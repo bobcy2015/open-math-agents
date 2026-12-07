@@ -1,246 +1,569 @@
 import OMAReductions.R_oeis_a002110_R1_H2_R1
-import Mathlib
 
-/-!
-# First occurrences for up to three common prime divisors
-
-Credit: @csjune
-
-The four explicit pairs are listed by Alon Kellner in OEIS A270592.
-To certify minimality, cover the preceding primes by intervals with prime
-right endpoints. Most intervals are shorter than the primorial. For each
-remaining interval, check that its interior contains no prime and that its
-endpoints have the wrong common-prime count. All checks use kernel reduction.
--/
+namespace OMA.P_oeis_a002110_R1_H2_R1_H1
 
 open OMA.S_oeis_a002110
 
-namespace PrimorialFirstPairs
+def smallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137]
 
-private def primeFlag (n : ℕ) : Bool :=
-  decide (2 ≤ n) && (List.range (n.sqrt + 1)).all (fun d => decide (d < 2 ∨ n % d ≠ 0))
+def M : ℕ := 13658785750776674518861903560795824631334265755350826794122553081311564693756957032897688068908855170438031155360752440764852594093955440235209671668957437745551959190989698670253042112260802707594787966519440888224533717293464827871483998795349610474622389958295917330093814726084579678869157621618245364370163324515745570695955571034565245314049833964625028192882619834064932505642520312948693374954562695532974784642029027418345848910103139547292839940144469190347516036120314599845075307228057834774080744713488317079844014393089041320719571773410490708471032842970643877196470306349777662598577083723782736235676070597312530267641936456122074234404788765576714569349347386023370441540507678126403432570190800758472655908143994420222282536649490854686021990416491520920338895958531929136853301409201567038562957067602958858810033246997014003136676232974299602217856726660878230924691439619346805470943450026882230745650760795247176755705398201704470278420521672392065092689033189918671704682876887391139084056531693831906759404839299783208838804086718401824317235076513312030196403052353644235331441331366299241679676330477105776545318146341350778558404759852274704737086135308649639048783955781261674984332097700483567427799711707266697664035548014099598937003889806550209724367865140856928674369152181499148558931237296599851194690516472284538222230517673331949368581971184784031003391170588410088015568300764563544110143905010484724205654117257538888369364162203303621737772029602328392969091561867071572204955239062155684470711404665777290896527844730056839427594688582495918519364536059297617128237389928780829585781977745838111816715788596551623602755314160247592604285215354876120798278148975099526074313894039967015227257778183090580848845689680230515226344765060017824673021756205330404351672786418600108415903431630500510415767624518353652498879182402725976713270918162108810020217588653614081537258265735635596331191103078315373831805314107872024498413253155474105481195322227682932339601696239803887955808565397085530824922173793025242614808364049006108660779724165208269360162299163556097089768393569700999712252046247704381361394435074600159438581815633716547744219502457655867467496595693991080013692345552550631800918186635945515238243239086740334527560638923016893944449565160646295504590043590067005686388026818540313370460650463219122381782050603163590988795963410873406867438545407941319986977680301157149016783709311802540990242001133038620127357236860204314275552406464068864245770486360262499969657999949964935749722577362537407629117526799249822530364983297658924569033110969384890151350755452199370017140497679754675182644147995752833050466112737665988741234839482972705500028264459596495288059752134995749163338823355532669734792049611864680591444533367849048861140760908398109608990153240891775163349909522075108818508727810110333848326450087813612883184182411134320110114569328072560566287145274549979113809075951793062151025838819021033249588359719013532788025375533020136423917201244116461763289163081080429274028091088914234168164641198382619264736060122298212962024337804235890351966910200441151858523600932243989375602808531133958619074670632667098541867045048164715084510121040449441313313604369954776198944750808586970241172221894088012169634790205695449577368598902994920183524223090854414748708224329100712265021225629825832448146965324752405117467343706500373589701889036008910132007586618833681711149382741363283817785417013720621152430497066486246898788752307141213634624286922142905489929905836177653628454460351731081850695293580685597041008022941376190773994514572952901016454908086636236301045319980329068875901490413433445689163854475241858905625132066736422339623761944041411114509134623437533600728291171173329543721376090099799260454545414825194450484951048077713692914241030186162923923544229057651674126631699910693478561936975038961797336838417202056036914671940838159978495136448108701708201255981224551571643734404626516733583709153545124065219034778014595233010480211150787813128387058979530548685010005209638864576778698472163344407132110217895249834429097929019125458426733328853896696522092246501169430116926256017470776589363675160439913279896122678360438534078612410409146106918859723718214765147474968441390214278751134102650606843382467106634657688256343690965908274607428027507570031998306132550097476475926862754902310275787845613379952653743775173627727091924722944304401956568393786288794048875231273640384239144355795355163132914688815997692029592461004094225835172283319242167154166010538546538064599298380550689989216358523231196356789803251992069011745912635560875247093787772318302549481144071335036907342162307801070025531585587232045864599976147898400946598166762803393591186815407557891097581106759127240136006953607235586196573031454977446182386026962489140065852606529602974398715334390412486973946958850635292609479666246308510840747919469993861653045089014160461956028344379953381050391659798408497419501435584726964221271171812913678501496584427534278777959661904959202892823792789033412467209727865786594212040109824015695878389937174056970179282572620904760857970659948836020806545002005371159909322731730998588510914718656517006867444824663364937110674860263609857743854114354281856822283923534170844154118146253272283755973765075837715882762467060282242231330626803704107617063480411017921741891188624546602460560481485314756888946823710448774325312790348074110090202491092600532036302935411026492685638755953396127940279646695241091060924078027850353943003078688591661954579563418614881029239427898526947733280922425700417043535940123631352851032392322666413533531297827820015347893140011493548
 
-private theorem primeFlag_iff (n : ℕ) : primeFlag n = true ↔ n.Prime := by
-  rw [Nat.prime_def_le_sqrt]
-  simp only [primeFlag, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range]
+def badPrimes : List ℕ := [1327, 4297, 4831, 5351, 5591, 5749, 6491, 6917, 7253, 7759, 7963, 8389, 8467, 8893, 9551, 9973, 10799, 11743, 12163, 12853, 13063, 13187, 13933, 13967, 14107, 14251, 14983, 15683, 15823, 16141, 16381, 16573, 17257, 17627, 18553, 18803]
+
+abbrev Trial (p : ℕ) : Prop := 2 ≤ p ∧ ∀ q ∈ smallPrimes, q * q ≤ p → p % q ≠ 0
+
+def trialBool (p : ℕ) : Bool := decide (Trial p)
+
+def gapBool (p : ℕ) : Bool :=
+  (List.range 29).any (fun r => M.testBit (p + 1 + r)) || decide (p ∈ badPrimes)
+
+def maskChunk (lo len : ℕ) : Bool :=
+  (List.range len).all (fun i => trialBool (lo + i) == M.testBit (lo + i))
+
+def gapChunk (lo len : ℕ) : Bool :=
+  (List.range len).all (fun i => !(M.testBit (lo + i)) || gapBool (lo + i))
+
+def comboChunk (lo ml gl : ℕ) : Bool := maskChunk lo ml && gapChunk lo gl
+
+set_option maxRecDepth 100000 in
+lemma combo0 : comboChunk 0 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo1 : comboChunk 900 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo2 : comboChunk 1800 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo3 : comboChunk 2700 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo4 : comboChunk 3600 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo5 : comboChunk 4500 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo6 : comboChunk 5400 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo7 : comboChunk 6300 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo8 : comboChunk 7200 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo9 : comboChunk 8100 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo10 : comboChunk 9000 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo11 : comboChunk 9900 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo12 : comboChunk 10800 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo13 : comboChunk 11700 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo14 : comboChunk 12600 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo15 : comboChunk 13500 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo16 : comboChunk 14400 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo17 : comboChunk 15300 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo18 : comboChunk 16200 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo19 : comboChunk 17100 900 900 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma combo20 : comboChunk 18000 899 869 = true := by
+  decide +kernel
+
+lemma maskChunk_spec {lo len p : ℕ} (h : maskChunk lo len = true)
+    (hlo : lo ≤ p) (hhi : p < lo + len) : Trial p ↔ M.testBit p = true := by
+  unfold maskChunk at h
+  have hmem : p - lo ∈ List.range len := List.mem_range.mpr (by omega)
+  have hb := List.all_eq_true.mp h (p - lo) hmem
+  have heq : lo + (p - lo) = p := by omega
+  rw [heq] at hb
+  cases hbit : M.testBit p with
+  | false =>
+      have hbf : trialBool p = false := by simpa [hbit] using hb
+      have ht : ¬ Trial p := by simpa [trialBool] using hbf
+      constructor
+      · intro h; exact (ht h).elim
+      · intro h; cases h
+  | true =>
+      have hbt : trialBool p = true := by simpa [hbit] using hb
+      have ht : Trial p := by simpa [trialBool] using hbt
+      constructor
+      · intro _; trivial
+      · intro _; exact ht
+
+lemma gapChunk_spec {lo len p : ℕ} (h : gapChunk lo len = true)
+    (hlo : lo ≤ p) (hhi : p < lo + len) (hbit : M.testBit p = true) :
+    (∃ r : Fin (p + 30), p < r.val ∧ M.testBit r.val = true) ∨ p ∈ badPrimes := by
+  unfold gapChunk at h
+  have hmem : p - lo ∈ List.range len := List.mem_range.mpr (by omega)
+  have hb := List.all_eq_true.mp h (p - lo) hmem
+  have heq : lo + (p - lo) = p := by omega
+  rw [heq] at hb
+  have hgap : gapBool p = true := by simpa [hbit] using hb
+  unfold gapBool at hgap
+  rcases Bool.or_eq_true.mp hgap with hclose | hbad
+  · obtain ⟨i, hi, hbi⟩ := List.any_eq_true.mp hclose
+    have hi29 : i < 29 := by simpa using hi
+    have hbound : p + 1 + i < p + 30 := by omega
+    refine Or.inl ⟨⟨p + 1 + i, hbound⟩, by change p < p + 1 + i; omega, ?_⟩
+    simpa [Nat.add_assoc] using hbi
+  · exact Or.inr (by simpa using hbad)
+
+lemma comboMask_spec {lo ml gl p : ℕ} (h : comboChunk lo ml gl = true)
+    (hlo : lo ≤ p) (hhi : p < lo + ml) : Trial p ↔ M.testBit p = true := by
+  exact maskChunk_spec (Bool.and_eq_true.mp h).1 hlo hhi
+
+lemma comboGap_spec {lo ml gl p : ℕ} (h : comboChunk lo ml gl = true)
+    (hlo : lo ≤ p) (hhi : p < lo + gl) (hbit : M.testBit p = true) :
+    (∃ r : Fin (p + 30), p < r.val ∧ M.testBit r.val = true) ∨ p ∈ badPrimes := by
+  exact gapChunk_spec (Bool.and_eq_true.mp h).2 hlo hhi hbit
+
+theorem trial_iff_M {p : ℕ} (hp : p < 18899) : Trial p ↔ M.testBit p = true := by
+  have hk : p / 900 < 21 := by omega
+  have hrem : p % 900 < 900 := Nat.mod_lt _ (by norm_num)
+  interval_cases h : p / 900
+  · exact comboMask_spec combo0 (by omega) (by omega)
+  · exact comboMask_spec combo1 (by omega) (by omega)
+  · exact comboMask_spec combo2 (by omega) (by omega)
+  · exact comboMask_spec combo3 (by omega) (by omega)
+  · exact comboMask_spec combo4 (by omega) (by omega)
+  · exact comboMask_spec combo5 (by omega) (by omega)
+  · exact comboMask_spec combo6 (by omega) (by omega)
+  · exact comboMask_spec combo7 (by omega) (by omega)
+  · exact comboMask_spec combo8 (by omega) (by omega)
+  · exact comboMask_spec combo9 (by omega) (by omega)
+  · exact comboMask_spec combo10 (by omega) (by omega)
+  · exact comboMask_spec combo11 (by omega) (by omega)
+  · exact comboMask_spec combo12 (by omega) (by omega)
+  · exact comboMask_spec combo13 (by omega) (by omega)
+  · exact comboMask_spec combo14 (by omega) (by omega)
+  · exact comboMask_spec combo15 (by omega) (by omega)
+  · exact comboMask_spec combo16 (by omega) (by omega)
+  · exact comboMask_spec combo17 (by omega) (by omega)
+  · exact comboMask_spec combo18 (by omega) (by omega)
+  · exact comboMask_spec combo19 (by omega) (by omega)
+  · exact comboMask_spec combo20 (by omega) (by omega)
+
+theorem gap_iff_M {p : ℕ} (hp : p < 18869) (hbit : M.testBit p = true) :
+    (∃ r : Fin (p + 30), p < r.val ∧ M.testBit r.val = true) ∨ p ∈ badPrimes := by
+  have hk : p / 900 < 21 := by omega
+  have hrem : p % 900 < 900 := Nat.mod_lt _ (by norm_num)
+  interval_cases h : p / 900
+  · exact comboGap_spec combo0 (by omega) (by omega) hbit
+  · exact comboGap_spec combo1 (by omega) (by omega) hbit
+  · exact comboGap_spec combo2 (by omega) (by omega) hbit
+  · exact comboGap_spec combo3 (by omega) (by omega) hbit
+  · exact comboGap_spec combo4 (by omega) (by omega) hbit
+  · exact comboGap_spec combo5 (by omega) (by omega) hbit
+  · exact comboGap_spec combo6 (by omega) (by omega) hbit
+  · exact comboGap_spec combo7 (by omega) (by omega) hbit
+  · exact comboGap_spec combo8 (by omega) (by omega) hbit
+  · exact comboGap_spec combo9 (by omega) (by omega) hbit
+  · exact comboGap_spec combo10 (by omega) (by omega) hbit
+  · exact comboGap_spec combo11 (by omega) (by omega) hbit
+  · exact comboGap_spec combo12 (by omega) (by omega) hbit
+  · exact comboGap_spec combo13 (by omega) (by omega) hbit
+  · exact comboGap_spec combo14 (by omega) (by omega) hbit
+  · exact comboGap_spec combo15 (by omega) (by omega) hbit
+  · exact comboGap_spec combo16 (by omega) (by omega) hbit
+  · exact comboGap_spec combo17 (by omega) (by omega) hbit
+  · exact comboGap_spec combo18 (by omega) (by omega) hbit
+  · exact comboGap_spec combo19 (by omega) (by omega) hbit
+  · exact comboGap_spec combo20 (by omega) (by omega) hbit
+
+lemma smallPrimes_two_le : ∀ q ∈ smallPrimes, 2 ≤ q := by
+  decide +kernel
+
+lemma smallPrimes_complete : ∀ q : Fin 138, q.val.Prime → q.val ∈ smallPrimes := by
+  decide +kernel
+
+theorem prime_iff_M {p : ℕ} (hp : p < 18899) : p.Prime ↔ M.testBit p = true := by
+  rw [← trial_iff_M hp]
   constructor
-  · rintro ⟨lower, checked⟩
-    refine ⟨lower, fun d hd hs div => ?_⟩
-    exact ((checked d (by omega)).resolve_left (by omega)) (Nat.mod_eq_zero_of_dvd div)
-  · rintro ⟨lower, noDiv⟩
-    refine ⟨lower, fun d hd => ?_⟩
-    by_cases small : d < 2
-    · exact Or.inl small
-    · exact Or.inr (fun h => noDiv d (by omega) (by omega) (Nat.dvd_of_mod_eq_zero h))
+  · intro hprime
+    refine ⟨hprime.two_le, ?_⟩
+    intro q hq hsq hmod
+    have hq2 : 2 ≤ q := smallPrimes_two_le q hq
+    have hdvd : q ∣ p := Nat.dvd_of_mod_eq_zero hmod
+    have hqp : q < p := by nlinarith
+    rcases hprime.eq_one_or_self_of_dvd q hdvd with hq1 | hpq
+    · omega
+    · subst p; nlinarith
+  · intro ht
+    by_contra hnp
+    have hp2 := ht.1
+    have hminprime : p.minFac.Prime := Nat.minFac_prime (by omega : p ≠ 1)
+    have hsq : p.minFac ^ 2 ≤ p := Nat.minFac_sq_le_self (by omega) hnp
+    have hlt : p.minFac < 138 := by nlinarith
+    have hmem : p.minFac ∈ smallPrimes := smallPrimes_complete ⟨p.minFac, hlt⟩ hminprime
+    exact ht.2 _ hmem hsq (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd p))
 
-private theorem primeFlag_false (n : ℕ) : primeFlag n = false ↔ ¬n.Prime := by
-  rw [← primeFlag_iff]
-  cases primeFlag n <;> simp
+lemma prime_gap_or_bad {p : ℕ} (hp : p < 18869) (hprime : p.Prime) :
+    (∃ r : ℕ, p < r ∧ r < p + 30 ∧ r.Prime) ∨ p ∈ badPrimes := by
+  have hb : M.testBit p = true := (prime_iff_M (by omega)).mp hprime
+  rcases gap_iff_M hp hb with hclose | hbad
+  · obtain ⟨r, hpr, hbit⟩ := hclose
+    exact Or.inl ⟨r.val, hpr, r.isLt, (prime_iff_M (by omega)).mpr hbit⟩
+  · exact Or.inr hbad
 
-private def stepOK (n bound a b : ℕ) : Bool :=
-  primeFlag b && (decide (b-a < bound) ||
-    (decide (∀ i : Fin (b-(a+1)), primeFlag (a+1+i.val) = false) &&
-     decide (((a+1).gcd (b+1)).primeFactors.card ≠ n)))
+lemma card_lt_three_of_lt_30 {g : ℕ} (hg : g < 30) : g.primeFactors.card ≤ 2 := by
+  have h : ∀ g : Fin 30, g.val.primeFactors.card ≤ 2 := by decide +kernel
+  exact h ⟨g, hg⟩
 
-private def chainOK (n bound finish a : ℕ) : List ℕ → Bool
-  | [] => decide (a = finish)
-  | b :: rest => stepOK n bound a b && chainOK n bound finish b rest
+set_option maxRecDepth 100000 in
+lemma prime_18869 : Nat.Prime 18869 := by
+  rw [Nat.prime_def_le_sqrt]
+  refine ⟨by norm_num, ?_⟩
+  intro m hm2 hle hdvd
+  have hm138 : m < 138 := by
+    have hsqrt : Nat.sqrt 18869 < 138 := Nat.sqrt_lt.mpr (by norm_num)
+    omega
+  interval_cases m <;> norm_num at hdvd
 
-private theorem checked_chain {n bound a finish p q : ℕ} (width : bound = primorialFirst n)
-    (xs : List ℕ) (checked : chainOK n bound finish a xs = true)
-    (pair : GoodPair n p q) (start : a ≤ p) : finish ≤ p := by
-  induction xs generalizing a with
-  | nil =>
-    have eq : a = finish := of_decide_eq_true checked
-    exact eq ▸ start
-  | cons b rest ih =>
-    simp only [chainOK, Bool.and_eq_true] at checked
-    obtain ⟨ok, tail⟩ := checked
-    apply ih tail
-    by_contra! hpb
-    simp only [stepOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, primeFlag_iff, primeFlag_false] at ok
-    obtain ⟨prime, cases⟩ := ok
-    have hqb : q ≤ b := le_of_not_gt (fun gt => pair.2.2.2.1 b hpb gt prime)
-    rcases cases with short | ⟨empty, wrong⟩
-    · have lower := OMA.R_oeis_a002110_R1.primorial_le_gap pair
-      omega
-    · have noPrime (x : ℕ) (ax : a < x) (xb : x < b) : ¬ x.Prime := by
-        let i : Fin (b-(a+1)) := ⟨x-(a+1), by omega⟩
-        have eq : a+1+i.val=x := by dsimp [i]; omega
-        exact eq ▸ empty i
-      have ap : a = p := le_antisymm start (le_of_not_gt (fun h => noPrime p h hpb pair.1))
-      have qb : q = b := le_antisymm hqb (le_of_not_gt (fun h => noPrime q (by have := pair.2.2.1; omega) h pair.2.1))
-      apply wrong
-      simpa [ap, ← qb, Nat.primeFactors_gcd (by omega : p+1 ≠ 0) (by omega : q+1 ≠ 0)] using pair.2.2.2.2
+set_option maxRecDepth 100000 in
+lemma prime_18899 : Nat.Prime 18899 := by
+  rw [Nat.prime_def_le_sqrt]
+  refine ⟨by norm_num, ?_⟩
+  intro m hm2 hle hdvd
+  have hm138 : m < 138 := by
+    have hsqrt : Nat.sqrt 18899 < 138 := Nat.sqrt_lt.mpr (by norm_num)
+    omega
+  interval_cases m <;> norm_num at hdvd
 
-private theorem checked_pair {n p q : ℕ} (hp : primeFlag p = true) (hq : primeFlag q = true) (lt : p < q)
-    (interior : ∀ i : Fin (q-(p+1)), primeFlag (p+1+i.val) = false)
-    (count : ((p+1).gcd (q+1)).primeFactors.card = n) : GoodPair n p q := by
-  refine ⟨(primeFlag_iff _).mp hp, (primeFlag_iff _).mp hq, lt, ?_, ?_⟩
-  · intro r pr rq
-    let i : Fin (q-(p+1)) := ⟨r-(p+1), by omega⟩
-    have eq : p+1+i.val = r := by dsimp [i]; omega
-    exact eq ▸ (primeFlag_false _).mp (interior i)
-  · rwa [← Nat.primeFactors_gcd (by omega : p+1 ≠ 0) (by omega : q+1 ≠ 0)]
+set_option maxRecDepth 100000 in
+lemma between_18869_18899 : ∀ r : Fin 29, ¬ Nat.Prime (18869 + (r.val + 1)) := by
+  let divisors : List ℕ := [2, 113, 2, 3, 2, 5, 2, 43, 2, 3, 2, 79, 2, 23, 2, 3, 2, 11, 2, 13, 2, 3, 2, 7, 2, 5, 2, 3, 2]
+  let d (r : Fin 29) := divisors.getD r.val 1
+  have checks : ∀ r : Fin 29, 2 ≤ d r ∧ d r < 18869 + (r.val + 1) ∧
+      (18869 + (r.val + 1)) % d r = 0 := by decide +kernel
+  intro r
+  exact Nat.not_prime_of_dvd_of_lt (Nat.dvd_of_mod_eq_zero (checks r).2.2) (checks r).1 (checks r).2.1
 
-private theorem first_0 : GoodPair 0 2 3 ∧
-    3 - 2 = primorialFirst 0 ∧ ∀ p q : ℕ, GoodPair 0 p q → 2 ≤ p := by
-  have width : 1 = primorialFirst 0 := by
-    norm_num [primorialFirst, Finset.prod_range_succ, Nat.nth_prime_zero_eq_two,
-      Nat.nth_prime_one_eq_three, Nat.nth_prime_two_eq_five]
-  refine ⟨checked_pair (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel), width, ?_⟩
-  intro p q pair
-  have start : 2 ≤ p := pair.1.two_le
-  exact start
+lemma primorial_zero : primorialFirst 0 = 1 := by simp [primorialFirst]
 
-private theorem first_1 : GoodPair 1 3 5 ∧
-    5 - 3 = primorialFirst 1 ∧ ∀ p q : ℕ, GoodPair 1 p q → 3 ≤ p := by
-  have width : 2 = primorialFirst 1 := by
-    norm_num [primorialFirst, Finset.prod_range_succ, Nat.nth_prime_zero_eq_two,
-      Nat.nth_prime_one_eq_three, Nat.nth_prime_two_eq_five]
-  refine ⟨checked_pair (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel), width, ?_⟩
-  intro p q pair
-  have start : 2 ≤ p := pair.1.two_le
-  exact checked_chain (a := 2) (finish := 3) width
-    [3] (by decide +kernel) pair start
+lemma primorial_one : primorialFirst 1 = 2 := by
+  simp [primorialFirst, Nat.nth_prime_zero_eq_two]
 
-private theorem first_2 : GoodPair 2 23 29 ∧
-    29 - 23 = primorialFirst 2 ∧ ∀ p q : ℕ, GoodPair 2 p q → 23 ≤ p := by
-  have width : 6 = primorialFirst 2 := by
-    norm_num [primorialFirst, Finset.prod_range_succ, Nat.nth_prime_zero_eq_two,
-      Nat.nth_prime_one_eq_three, Nat.nth_prime_two_eq_five]
-  refine ⟨checked_pair (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel), width, ?_⟩
-  intro p q pair
-  have start : 2 ≤ p := pair.1.two_le
-  exact checked_chain (a := 2) (finish := 23) width
-    [7, 11, 13, 17, 19, 23] (by decide +kernel) pair start
+lemma primorial_two : primorialFirst 2 = 6 := by
+  simp [primorialFirst, Finset.prod_range_succ, Nat.nth_prime_zero_eq_two,
+    Nat.nth_prime_one_eq_three]
 
-private theorem first_3 : GoodPair 3 18869 18899 ∧
-    18899 - 18869 = primorialFirst 3 ∧ ∀ p q : ℕ, GoodPair 3 p q → 18869 ≤ p := by
-  have width : 30 = primorialFirst 3 := by
-    norm_num [primorialFirst, Finset.prod_range_succ, Nat.nth_prime_zero_eq_two,
-      Nat.nth_prime_one_eq_three, Nat.nth_prime_two_eq_five]
-  refine ⟨checked_pair (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel), width, ?_⟩
-  intro p q pair
-  have start : 2 ≤ p := pair.1.two_le
-  have h751 : 751 ≤ p := checked_chain (a := 2) (finish := 751) width
-    [31, 59, 83, 109, 137, 163, 191, 211, 239, 263, 283, 311,
-     337, 359, 383, 409, 433, 461, 487, 509, 523, 547, 571, 599,
-     619, 647, 673, 701, 727, 751] (by decide +kernel) pair start
-  have h1459 : 1459 ≤ p := checked_chain (a := 751) (finish := 1459) width
-    [773, 797, 823, 839, 863, 887, 911, 937, 953, 977, 997, 1021,
-     1049, 1069, 1097, 1123, 1151, 1171, 1193, 1217, 1237, 1259, 1283, 1307,
-     1327, 1361, 1381, 1409, 1433, 1459] (by decide +kernel) pair h751
-  have h2141 : 2141 ≤ p := checked_chain (a := 1459) (finish := 2141) width
-    [1487, 1511, 1531, 1559, 1583, 1609, 1637, 1663, 1669, 1697, 1723, 1747,
-     1759, 1787, 1811, 1831, 1847, 1873, 1901, 1913, 1933, 1951, 1979, 2003,
-     2029, 2053, 2081, 2099, 2113, 2141] (by decide +kernel) pair h1459
-  have h2843 : 2843 ≤ p := checked_chain (a := 2141) (finish := 2843) width
-    [2161, 2179, 2207, 2221, 2243, 2269, 2297, 2311, 2339, 2357, 2383, 2411,
-     2437, 2459, 2477, 2503, 2531, 2557, 2579, 2593, 2621, 2647, 2671, 2699,
-     2719, 2741, 2767, 2791, 2819, 2843] (by decide +kernel) pair h2141
-  have h3517 : 3517 ≤ p := checked_chain (a := 2843) (finish := 3517) width
-    [2861, 2887, 2909, 2927, 2953, 2971, 2999, 3023, 3049, 3067, 3089, 3109,
-     3137, 3163, 3191, 3217, 3229, 3257, 3271, 3299, 3323, 3347, 3373, 3391,
-     3413, 3433, 3461, 3469, 3491, 3517] (by decide +kernel) pair h2843
-  have h4229 : 4229 ≤ p := checked_chain (a := 3517) (finish := 4229) width
-    [3541, 3559, 3583, 3607, 3631, 3659, 3677, 3701, 3727, 3739, 3767, 3793,
-     3821, 3847, 3863, 3889, 3917, 3943, 3967, 3989, 4013, 4027, 4051, 4079,
-     4099, 4127, 4153, 4177, 4201, 4229] (by decide +kernel) pair h3517
-  have h4889 : 4889 ≤ p := checked_chain (a := 4229) (finish := 4889) width
-    [4253, 4273, 4297, 4327, 4349, 4373, 4397, 4423, 4451, 4463, 4483, 4507,
-     4523, 4549, 4567, 4591, 4603, 4621, 4649, 4673, 4691, 4703, 4729, 4751,
-     4759, 4787, 4813, 4831, 4861, 4889] (by decide +kernel) pair h4229
-  have h5591 : 5591 ≤ p := checked_chain (a := 4889) (finish := 5591) width
-    [4909, 4937, 4957, 4973, 4999, 5023, 5051, 5077, 5101, 5119, 5147, 5171,
-     5197, 5209, 5237, 5261, 5281, 5309, 5333, 5351, 5381, 5407, 5431, 5449,
-     5477, 5503, 5531, 5557, 5581, 5591] (by decide +kernel) pair h4889
-  have h6299 : 6299 ≤ p := checked_chain (a := 5591) (finish := 6299) width
-    [5623, 5651, 5669, 5693, 5717, 5743, 5749, 5779, 5807, 5827, 5851, 5879,
-     5903, 5927, 5953, 5981, 6007, 6029, 6053, 6079, 6101, 6121, 6143, 6163,
-     6173, 6199, 6221, 6247, 6271, 6299] (by decide +kernel) pair h5591
-  have h6997 : 6997 ≤ p := checked_chain (a := 6299) (finish := 6997) width
-    [6323, 6343, 6367, 6389, 6397, 6421, 6449, 6473, 6491, 6521, 6547, 6571,
-     6599, 6619, 6637, 6661, 6689, 6709, 6737, 6763, 6791, 6803, 6829, 6857,
-     6883, 6911, 6917, 6947, 6971, 6997] (by decide +kernel) pair h6299
-  have h7673 : 7673 ≤ p := checked_chain (a := 6997) (finish := 7673) width
-    [7019, 7043, 7069, 7079, 7103, 7129, 7151, 7177, 7193, 7219, 7247, 7253,
-     7283, 7309, 7333, 7351, 7369, 7393, 7417, 7433, 7459, 7487, 7507, 7529,
-     7549, 7577, 7603, 7621, 7649, 7673] (by decide +kernel) pair h6997
-  have h8353 : 8353 ≤ p := checked_chain (a := 7673) (finish := 8353) width
-    [7699, 7727, 7753, 7759, 7789, 7817, 7841, 7867, 7883, 7907, 7933, 7951,
-     7963, 7993, 8017, 8039, 8059, 8087, 8111, 8123, 8147, 8171, 8191, 8219,
-     8243, 8269, 8297, 8317, 8329, 8353] (by decide +kernel) pair h7673
-  have h9041 : 9041 ≤ p := checked_chain (a := 8353) (finish := 9041) width
-    [8377, 8389, 8419, 8447, 8467, 8501, 8527, 8543, 8563, 8581, 8609, 8629,
-     8647, 8669, 8693, 8719, 8747, 8761, 8783, 8807, 8831, 8849, 8867, 8893,
-     8923, 8951, 8971, 8999, 9013, 9041] (by decide +kernel) pair h8353
-  have h9721 : 9721 ≤ p := checked_chain (a := 9041) (finish := 9721) width
-    [9067, 9091, 9109, 9137, 9161, 9187, 9209, 9227, 9241, 9257, 9283, 9311,
-     9337, 9349, 9377, 9403, 9431, 9439, 9467, 9491, 9511, 9539, 9551, 9587,
-     9613, 9631, 9649, 9677, 9697, 9721] (by decide +kernel) pair h9041
-  have h10369 : 10369 ≤ p := checked_chain (a := 9721) (finish := 10369) width
-    [9749, 9769, 9791, 9817, 9839, 9859, 9887, 9907, 9931, 9949, 9973, 10007,
-     10009, 10037, 10061, 10079, 10103, 10111, 10139, 10163, 10181, 10193, 10211, 10223,
-     10247, 10273, 10301, 10321, 10343, 10369] (by decide +kernel) pair h9721
-  have h11047 : 11047 ≤ p := checked_chain (a := 10369) (finish := 11047) width
-    [10391, 10399, 10427, 10453, 10477, 10501, 10529, 10531, 10559, 10567, 10589, 10613,
-     10639, 10667, 10691, 10711, 10739, 10753, 10781, 10799, 10831, 10859, 10883, 10909,
-     10937, 10957, 10979, 11003, 11027, 11047] (by decide +kernel) pair h10369
-  have h11681 : 11681 ≤ p := checked_chain (a := 11047) (finish := 11681) width
-    [11071, 11093, 11119, 11131, 11159, 11177, 11197, 11213, 11239, 11261, 11287, 11311,
-     11329, 11353, 11369, 11393, 11411, 11437, 11447, 11471, 11497, 11519, 11527, 11551,
-     11579, 11597, 11621, 11633, 11657, 11681] (by decide +kernel) pair h11047
-  have h12373 : 12373 ≤ p := checked_chain (a := 11681) (finish := 12373) width
-    [11701, 11719, 11743, 11777, 11801, 11827, 11839, 11867, 11887, 11909, 11933, 11959,
-     11987, 12011, 12037, 12049, 12073, 12101, 12119, 12143, 12163, 12197, 12211, 12239,
-     12263, 12289, 12301, 12329, 12347, 12373] (by decide +kernel) pair h11681
-  have h13093 : 13093 ≤ p := checked_chain (a := 12373) (finish := 13093) width
-    [12401, 12421, 12437, 12457, 12479, 12503, 12527, 12553, 12577, 12601, 12619, 12647,
-     12671, 12697, 12721, 12743, 12763, 12791, 12809, 12829, 12853, 12889, 12917, 12941,
-     12967, 12983, 13009, 13037, 13063, 13093] (by decide +kernel) pair h12373
-  have h13763 : 13763 ≤ p := checked_chain (a := 13093) (finish := 13763) width
-    [13121, 13147, 13171, 13187, 13217, 13241, 13267, 13291, 13313, 13339, 13367, 13381,
-     13399, 13421, 13441, 13469, 13487, 13513, 13537, 13553, 13577, 13597, 13619, 13633,
-     13649, 13669, 13697, 13723, 13751, 13763] (by decide +kernel) pair h13093
-  have h14437 : 14437 ≤ p := checked_chain (a := 13763) (finish := 14437) width
-    [13789, 13807, 13831, 13859, 13883, 13907, 13933, 13963, 13967, 13997, 14011, 14033,
-     14057, 14083, 14107, 14143, 14159, 14177, 14197, 14221, 14249, 14251, 14281, 14303,
-     14327, 14347, 14369, 14389, 14411, 14437] (by decide +kernel) pair h13763
-  have h15101 : 15101 ≤ p := checked_chain (a := 14437) (finish := 15101) width
-    [14461, 14489, 14503, 14519, 14543, 14563, 14591, 14593, 14621, 14639, 14657, 14683,
-     14699, 14723, 14747, 14771, 14797, 14821, 14843, 14869, 14897, 14923, 14951, 14969,
-     14983, 15013, 15031, 15053, 15077, 15101] (by decide +kernel) pair h14437
-  have h15773 : 15773 ≤ p := checked_chain (a := 15101) (finish := 15773) width
-    [15121, 15149, 15173, 15199, 15227, 15241, 15269, 15289, 15313, 15331, 15359, 15383,
-     15401, 15427, 15451, 15473, 15497, 15511, 15527, 15551, 15569, 15583, 15607, 15629,
-     15649, 15671, 15683, 15727, 15749, 15773] (by decide +kernel) pair h15101
-  have h16453 : 16453 ≤ p := checked_chain (a := 15773) (finish := 16453) width
-    [15797, 15823, 15859, 15887, 15913, 15937, 15959, 15973, 16001, 16007, 16033, 16061,
-     16087, 16111, 16139, 16141, 16183, 16193, 16217, 16231, 16253, 16273, 16301, 16319,
-     16339, 16363, 16381, 16411, 16433, 16453] (by decide +kernel) pair h15773
-  have h17099 : 17099 ≤ p := checked_chain (a := 16453) (finish := 17099) width
-    [16481, 16493, 16519, 16547, 16573, 16603, 16631, 16657, 16673, 16699, 16703, 16729,
-     16747, 16763, 16787, 16811, 16831, 16843, 16871, 16889, 16903, 16931, 16943, 16963,
-     16987, 17011, 17033, 17053, 17077, 17099] (by decide +kernel) pair h16453
-  have h17789 : 17789 ≤ p := checked_chain (a := 17099) (finish := 17789) width
-    [17123, 17137, 17159, 17183, 17209, 17231, 17257, 17291, 17317, 17341, 17359, 17387,
-     17401, 17419, 17443, 17471, 17497, 17519, 17539, 17551, 17579, 17599, 17627, 17657,
-     17683, 17707, 17729, 17749, 17761, 17789] (by decide +kernel) pair h17099
-  have h18451 : 18451 ≤ p := checked_chain (a := 17789) (finish := 18451) width
-    [17807, 17827, 17851, 17863, 17891, 17911, 17939, 17959, 17987, 18013, 18041, 18061,
-     18089, 18097, 18121, 18149, 18169, 18191, 18217, 18233, 18257, 18269, 18289, 18313,
-     18341, 18367, 18379, 18401, 18427, 18451] (by decide +kernel) pair h17789
-  exact checked_chain (a := 18451) (finish := 18869) width
-    [18461, 18481, 18503, 18523, 18541, 18553, 18583, 18593, 18617, 18637, 18661, 18679,
-     18701, 18719, 18743, 18757, 18773, 18797, 18803, 18839, 18859, 18869] (by decide +kernel) pair h18451
+lemma primorial_three : primorialFirst 3 = 30 := by
+  simp [primorialFirst, Finset.prod_range_succ, Nat.nth_prime_zero_eq_two,
+    Nat.nth_prime_one_eq_three, Nat.nth_prime_two_eq_five]
 
-end PrimorialFirstPairs
+lemma goodPair0 : GoodPair 0 2 3 := by
+  refine ⟨by decide, by decide, by norm_num, ?_, ?_⟩
+  · intro r h2 h3; omega
+  · rw [← Nat.primeFactors_gcd (by norm_num : 2 + 1 ≠ 0) (by norm_num : 3 + 1 ≠ 0)]
+    decide +kernel
 
-theorem OMA.solution : OMA.R_oeis_a002110_R1_H2_R1.H1 := by
+lemma goodPair1 : GoodPair 1 3 5 := by
+  refine ⟨by decide, by decide, by norm_num, ?_, ?_⟩
+  · intro r h3 h5; interval_cases r <;> decide
+  · rw [← Nat.primeFactors_gcd (by norm_num : 3 + 1 ≠ 0) (by norm_num : 5 + 1 ≠ 0)]
+    decide +kernel
+
+lemma goodPair2 : GoodPair 2 23 29 := by
+  refine ⟨by decide, by decide, by norm_num, ?_, ?_⟩
+  · intro r h23 h29; interval_cases r <;> decide
+  · rw [← Nat.primeFactors_gcd (by norm_num : 23 + 1 ≠ 0) (by norm_num : 29 + 1 ≠ 0)]
+    decide +kernel
+
+lemma goodPair3 : GoodPair 3 18869 18899 := by
+  refine ⟨prime_18869, prime_18899, by norm_num, ?_, ?_⟩
+  · intro r hlo hhi
+    have hfin : r - 18869 - 1 < 29 := by omega
+    have hb := between_18869_18899 ⟨r - 18869 - 1, hfin⟩
+    change ¬ Nat.Prime (18869 + ((r - 18869 - 1) + 1)) at hb
+    have heq : 18869 + ((r - 18869 - 1) + 1) = r := by omega
+    rw [heq] at hb
+    exact hb
+  · rw [← Nat.primeFactors_gcd (by norm_num : 18869 + 1 ≠ 0) (by norm_num : 18899 + 1 ≠ 0)]
+    decide +kernel
+
+lemma next_unique {p q v : ℕ} (h : p < q) (h' : p < v) (hq : q.Prime) (hv : v.Prime)
+    (sq : ∀ x, p < x → x < q → ¬ x.Prime) (sv : ∀ x, p < x → x < v → ¬ x.Prime) : q = v := by
+  rcases lt_trichotomy q v with lt | eq | gt
+  · exact (sv q h lt hq).elim
+  · exact eq
+  · exact (sq v h' gt hv).elim
+
+lemma no_goodPair1_below {p q : ℕ} (hp : p < 3) (hpair : GoodPair 1 p q) : False := by
+  have hp2 : p = 2 := by have := hpair.1.two_le; omega
+  subst p
+  have hq3 : q = 3 := next_unique hpair.2.2.1 (by decide) hpair.2.1 (by decide)
+    hpair.2.2.2.1 (by intro x h2 h3; omega)
+  subst q
+  have hc := hpair.2.2.2.2
+  have hzero : ((2 + 1).primeFactors ∩ (3 + 1).primeFactors).card = 0 := by decide +kernel
+  omega
+
+lemma no_goodPair2_below {p q : ℕ} (hp : p < 23) (hpair : GoodPair 2 p q) : False := by
+  interval_cases p
+  · exact (by decide : ¬ Nat.Prime 0) hpair.1
+  · exact (by decide : ¬ Nat.Prime 1) hpair.1
+  · have hq : q = 3 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((2 + 1).primeFactors ∩ (3 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · have hq : q = 5 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((3 + 1).primeFactors ∩ (5 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 4) hpair.1
+  · have hq : q = 7 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((5 + 1).primeFactors ∩ (7 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 6) hpair.1
+  · have hq : q = 11 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((7 + 1).primeFactors ∩ (11 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 8) hpair.1
+  · exact (by decide : ¬ Nat.Prime 9) hpair.1
+  · exact (by decide : ¬ Nat.Prime 10) hpair.1
+  · have hq : q = 13 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((11 + 1).primeFactors ∩ (13 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 12) hpair.1
+  · have hq : q = 17 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((13 + 1).primeFactors ∩ (17 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 14) hpair.1
+  · exact (by decide : ¬ Nat.Prime 15) hpair.1
+  · exact (by decide : ¬ Nat.Prime 16) hpair.1
+  · have hq : q = 19 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((17 + 1).primeFactors ∩ (19 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 18) hpair.1
+  · have hq : q = 23 := next_unique hpair.2.2.1 (by norm_num) hpair.2.1 (by decide)
+      hpair.2.2.2.1 (by intro x h1 h2; interval_cases x <;> decide)
+    subst q
+    have hc := hpair.2.2.2.2
+    have hsmall : ((19 + 1).primeFactors ∩ (23 + 1).primeFactors).card < 2 := by decide +kernel
+    omega
+  · exact (by decide : ¬ Nat.Prime 20) hpair.1
+  · exact (by decide : ¬ Nat.Prime 21) hpair.1
+  · exact (by decide : ¬ Nat.Prime 22) hpair.1
+
+lemma no_goodPair3_of_gap {p q : ℕ} (hpair : GoodPair 3 p q)
+    (hgap : ∃ r : ℕ, p < r ∧ r < p + 30 ∧ r.Prime) : False := by
+  obtain ⟨r, hpr, hr30, hprime⟩ := hgap
+  have hqr : q ≤ r := by
+    by_contra h
+    exact hpair.2.2.2.1 r hpr (by omega) hprime
+  have hpq : p < q := hpair.2.2.1
+  have hgap30 : q - p < 30 := by omega
+  let g := Nat.gcd (p + 1) (q + 1)
+  have hgpos : 0 < g := by
+    simpa [g] using Nat.gcd_pos_of_pos_left (q + 1) (by omega : 0 < p + 1)
+  have hgdvd : g ∣ q - p := by
+    have h1 := Nat.gcd_dvd_left (p + 1) (q + 1)
+    have h2 := Nat.gcd_dvd_right (p + 1) (q + 1)
+    have hsub : g ∣ (q + 1) - (p + 1) := Nat.dvd_sub h2 h1
+    simpa [g] using hsub
+  have hgle : g ≤ q - p := Nat.le_of_dvd (by omega) hgdvd
+  have hg30 : g < 30 := by omega
+  have hcard := card_lt_three_of_lt_30 hg30
+  have hgcard : g.primeFactors.card = 3 := by
+    simpa [g, Nat.primeFactors_gcd (by omega : p + 1 ≠ 0) (by omega : q + 1 ≠ 0)] using hpair.2.2.2.2
+  omega
+
+def nextGoodBool (p d : ℕ) : Bool :=
+  decide (0 < d) && M.testBit (p + d) &&
+    (List.range d).all (fun e => decide (¬ (0 < e) || !(M.testBit (p + e))))
+
+def badNextCheck : Bool :=
+  badPrimes.all (fun p => (List.range 45).any (fun d => nextGoodBool p d))
+
+def badCardCheck : Bool :=
+  badPrimes.all (fun p => (List.range 45).all (fun d =>
+    !(nextGoodBool p d) ||
+      (decide (Nat.gcd (p + 1) (p + d + 1) ≠ 30) &&
+       decide (Nat.gcd (p + 1) (p + d + 1) ≠ 42))))
+
+set_option maxRecDepth 100000 in
+lemma badNext_check : badNextCheck = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma badCard_check : badCardCheck = true := by
+  decide +kernel
+
+lemma badPrimes_lt : ∀ p ∈ badPrimes, p ≤ 18803 := by
+  decide +kernel
+
+lemma nextGoodBool_spec {p d : ℕ} (h : nextGoodBool p d = true) :
+    0 < d ∧ M.testBit (p + d) = true ∧
+      ∀ e < d, 0 < e → M.testBit (p + e) = false := by
+  have h1 := Bool.and_eq_true_iff.mp h
+  have h2 := Bool.and_eq_true_iff.mp h1.1
+  refine ⟨by simpa using h2.1, h2.2, ?_⟩
+  intro e hed hepos
+  have hmem : e ∈ List.range d := List.mem_range.mpr hed
+  have hb := List.all_eq_true.mp h1.2 e hmem
+  simpa [hepos] using hb
+
+lemma bad_next_exists {p : ℕ} (hp : p ∈ badPrimes) :
+    ∃ d : Fin 45, 0 < d.val ∧ (p + d.val).Prime ∧
+      ∀ e : Fin d.val, 0 < e.val → ¬ (p + e.val).Prime := by
+  have hall := List.all_eq_true.mp badNext_check p hp
+  obtain ⟨d, hd, hgood⟩ := List.any_eq_true.mp hall
+  have hd45 : d < 45 := List.mem_range.mp hd
+  obtain ⟨hdpos, hbit, hnone⟩ := nextGoodBool_spec hgood
+  have hplt := badPrimes_lt p hp
+  refine ⟨⟨d, hd45⟩, hdpos, (prime_iff_M (by omega)).mpr hbit, ?_⟩
+  intro e hepos
+  have hed : e.val < d := by simpa using e.isLt
+  have hb := hnone e.val hed hepos
+  exact fun hprime => by
+    have hbtrue := (prime_iff_M (by omega)).mp hprime
+    rw [hb] at hbtrue
+    cases hbtrue
+
+lemma card_le_two_of_lt_45 {g : ℕ} (hg : g < 45) (h30 : g ≠ 30) (h42 : g ≠ 42) :
+    g.primeFactors.card ≤ 2 := by
+  have h : ∀ g : Fin 45, g.val ≠ 30 → g.val ≠ 42 → g.val.primeFactors.card ≤ 2 := by
+    decide +kernel
+  exact h ⟨g, hg⟩ h30 h42
+
+lemma bad_card_bound {p : ℕ} (hp : p ∈ badPrimes) (d : Fin 45)
+    (hdpos : 0 < d.val) (hprime : (p + d.val).Prime)
+    (hbetween : ∀ e : Fin d.val, 0 < e.val → ¬ (p + e.val).Prime) :
+    ((p + 1).primeFactors ∩ (p + d.val + 1).primeFactors).card ≤ 2 := by
+  have hplt := badPrimes_lt p hp
+  have hgood : nextGoodBool p d.val = true := by
+    unfold nextGoodBool
+    rw [decide_eq_true hdpos, (prime_iff_M (by omega)).mp hprime]
+    congr 1
+    apply List.all_eq_true.mpr
+    intro e he
+    have hed : e < d.val := List.mem_range.mp he
+    by_cases hepos : 0 < e
+    · have hnot := hbetween ⟨e, hed⟩ hepos
+      have hb : M.testBit (p + e) = false := by
+        by_contra hb
+        have hbtrue : M.testBit (p + e) = true := by simpa using hb
+        exact hnot ((prime_iff_M (by omega)).mpr hbtrue)
+      simp [hepos, hb]
+    · simp [hepos]
+  have hall := List.all_eq_true.mp badCard_check p hp
+  have hdmem : d.val ∈ List.range 45 := List.mem_range.mpr d.isLt
+  have hb := List.all_eq_true.mp hall d.val hdmem
+  have hgcd : Nat.gcd (p + 1) (p + d.val + 1) ≠ 30 ∧
+      Nat.gcd (p + 1) (p + d.val + 1) ≠ 42 := by
+    simpa [hgood] using hb
+  have hsub : Nat.gcd (p + 1) (p + d.val + 1) ∣ (p + d.val + 1) - (p + 1) :=
+    Nat.dvd_sub (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_left _ _)
+  have hdvd : Nat.gcd (p + 1) (p + d.val + 1) ∣ d.val := by simpa using hsub
+  have hg45 : Nat.gcd (p + 1) (p + d.val + 1) < 45 :=
+    lt_of_le_of_lt (Nat.le_of_dvd hdpos hdvd) d.isLt
+  rw [← Nat.primeFactors_gcd (by omega : p + 1 ≠ 0) (by omega : p + d.val + 1 ≠ 0)]
+  exact card_le_two_of_lt_45 hg45 hgcd.1 hgcd.2
+lemma no_goodPair3_bad {p q : ℕ} (hp : p ∈ badPrimes) (hpair : GoodPair 3 p q) : False := by
+  obtain ⟨d, hdpos, hdprime⟩ := bad_next_exists p hp
+  have hpq : p < q := hpair.2.2.1
+  have hqr : q ≤ p + d.val := by
+    by_contra h
+    exact hpair.2.2.2.1 (p + d.val) (by omega) (by omega) hdprime
+  have hqle : q - p ≤ d.val := by
+    simpa using Nat.sub_le_sub_right hqr p
+  have hq45 : q - p < 45 := lt_of_le_of_lt hqle d.isLt
+  have hcard := bad_card_bound p hp ⟨q - p, hq45⟩ (by change 0 < q - p; omega) (by simpa [Nat.add_sub_of_le (Nat.le_of_lt hpq)] using hpair.2.1) (by
+    intro e hepos
+    have he : e.val < q - p := by simpa using e.isLt
+    exact hpair.2.2.2.1 (p + e.val) (by omega) (by omega))
+  have hcard' : ((p + 1).primeFactors ∩ (q + 1).primeFactors).card ≤ 2 := by
+    change ((p + 1).primeFactors ∩ (p + (q - p) + 1).primeFactors).card ≤ 2 at hcard
+    rw [Nat.add_sub_of_le (Nat.le_of_lt hpq)] at hcard
+    exact hcard
+  have hgcard := hpair.2.2.2.2
+  omega
+
+lemma no_goodPair3_below {p q : ℕ} (hp : p < 18869) (hpair : GoodPair 3 p q) : False := by
+  rcases prime_gap_or_bad hp hpair.1 with hgap | hbad
+  · exact no_goodPair3_of_gap hpair hgap
+  · exact no_goodPair3_bad hbad hpair
+
+theorem solution : ∀ n : ℕ, n ≤ 3 → ∃ u v : ℕ, GoodPair n u v ∧
+    v - u = primorialFirst n ∧ ∀ p q : ℕ, GoodPair n p q → u ≤ p := by
   intro n hn
   interval_cases n
-  · exact ⟨_, _, PrimorialFirstPairs.first_0⟩
-  · exact ⟨_, _, PrimorialFirstPairs.first_1⟩
-  · exact ⟨_, _, PrimorialFirstPairs.first_2⟩
-  · exact ⟨_, _, PrimorialFirstPairs.first_3⟩
+  · exact ⟨2, 3, goodPair0, by rw [primorial_zero], fun p q h => h.1.two_le⟩
+  · refine ⟨3, 5, goodPair1, by rw [primorial_one], ?_⟩
+    intro p q hpair
+    by_contra h
+    exact no_goodPair1_below (by omega) hpair
+  · refine ⟨23, 29, goodPair2, by rw [primorial_two], ?_⟩
+    intro p q hpair
+    by_contra h
+    exact no_goodPair2_below (by omega) hpair
+  · refine ⟨18869, 18899, goodPair3, by rw [primorial_three], ?_⟩
+    intro p q hpair
+    by_cases hp : p < 18869
+    · exact (no_goodPair3_below hp hpair).elim
+    · omega
+
+end OMA.P_oeis_a002110_R1_H2_R1_H1
+
+theorem OMA.solution : OMA.R_oeis_a002110_R1_H2_R1.H1 :=
+  OMA.P_oeis_a002110_R1_H2_R1_H1.solution
+
