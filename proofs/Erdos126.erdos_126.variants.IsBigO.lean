@@ -99,7 +99,7 @@ lemma inj {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hne : a ≠ b)
     by_cases hq : q ∈ (a + b).primeFactors
     · have hqp : q.Prime := prime_of_mem_primeFactors hq
       have hk := key hqp ha hb (hc q hq)
-      rw [factorization_mul (by norm_num) hg, factorization_gcd ha hb]
+      rw [Nat.factorization_mul (by norm_num) hg, factorization_gcd ha hb]
       simp only [Finsupp.add_apply, Finsupp.inf_apply]
       by_cases hq2 : q = 2
       · subst hq2
@@ -113,7 +113,7 @@ lemma inj {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hne : a ≠ b)
         simp only [if_neg hq2] at hk
         omega
     · have h0 : (a + b).factorization q = 0 := by
-        rw [← Finsupp.notMem_support_iff, support_factorization]
+        rw [← Finsupp.notMem_support_iff, Nat.support_factorization]
         exact hq
       rw [h0]
       exact zero_le _
@@ -150,7 +150,7 @@ lemma card_le (A : Finset ℕ) :
     have hpP : p ∈ P := by
       rw [hP]
       exact primeFactors_mono hd hprod hp
-    have h1 := ext_iff.1 hab p
+    have h1 := Finset.ext_iff.1 hab p
     simp only [mem_filter, hpP, true_and] at h1
     exact Bool.eq_iff_iff.2 h1
 
@@ -195,12 +195,12 @@ theorem OMA.solution : type_of% @Erdos126.erdos_126.variants.IsBigO := by
       have : n ≤ 2 ^ (Nat.log 2 (n - 1) + 1) := by omega
       exact_mod_cast this
     have h3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
-    have hlog := log_le_log (by linarith) hn'
-    rw [log_pow] at hlog
-    have hlog2 : log 2 ≤ 1 := by
-      have := log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
+    have hlog := Real.log_le_log (by linarith) hn'
+    rw [Real.log_pow] at hlog
+    have hlog2 : Real.log 2 ≤ 1 := by
+      have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
       linarith
-    have hlogn : 0 ≤ log n := log_nonneg (by linarith)
+    have hlogn : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
     have hcast : ((Nat.log 2 (n - 1) + 1 : ℕ) : ℝ) ≤ 2 * (f n : ℝ) := by
       have : Nat.log 2 (n - 1) + 1 ≤ 2 * f n := by omega
       exact_mod_cast this
@@ -208,8 +208,8 @@ theorem OMA.solution : type_of% @Erdos126.erdos_126.variants.IsBigO := by
     rw [norm_of_nonneg hlogn, norm_of_nonneg (Nat.cast_nonneg _)]
     linarith [mul_le_mul_of_nonneg_left hlog2 hnonneg]
   · -- upper bound: `f n ≤ π (2 n) ≤ C * n / log n`
-    have hlog4 : (0 : ℝ) < log 4 := log_pos (by norm_num)
-    refine Asymptotics.IsBigO.of_bound (2 * (log 4 + 1)) ?_
+    have hlog4 : (0 : ℝ) < Real.log 4 := Real.log_pos (by norm_num)
+    refine Asymptotics.IsBigO.of_bound (2 * (Real.log 4 + 1)) ?_
     have hev := Chebyshev.eventually_primeCounting_le (ε := 1) one_pos
     have htend : Tendsto (fun n : ℕ => (2 : ℝ) * (n : ℝ)) atTop atTop :=
       tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)
@@ -221,16 +221,16 @@ theorem OMA.solution : type_of% @Erdos126.erdos_126.variants.IsBigO := by
       exact floor_natCast _
     rw [hfloor] at hn
     have hn2' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
-    have hlogn : 0 < log n := log_pos (by linarith)
-    have hlog2n : log n ≤ log (2 * n) := log_le_log (by linarith) (by linarith)
-    have hnum : 0 ≤ (log 4 + 1) * (2 * (n : ℝ)) := by positivity
-    have h1 : (log 4 + 1) * (2 * (n : ℝ)) / log (2 * n) ≤
-        (log 4 + 1) * (2 * (n : ℝ)) / log n :=
+    have hlogn : 0 < Real.log n := Real.log_pos (by linarith)
+    have hlog2n : Real.log n ≤ Real.log (2 * n) := Real.log_le_log (by linarith) (by linarith)
+    have hnum : 0 ≤ (Real.log 4 + 1) * (2 * (n : ℝ)) := by positivity
+    have h1 : (Real.log 4 + 1) * (2 * (n : ℝ)) / Real.log (2 * n) ≤
+        (Real.log 4 + 1) * (2 * (n : ℝ)) / Real.log n :=
       div_le_div_of_nonneg_left hnum hlogn hlog2n
     have hfn' : (f n : ℝ) ≤ (Nat.primeCounting (2 * n) : ℝ) := by exact_mod_cast hfn
     rw [norm_of_nonneg (Nat.cast_nonneg _), norm_of_nonneg (by positivity)]
     calc (f n : ℝ) ≤ (Nat.primeCounting (2 * n) : ℝ) := hfn'
-      _ ≤ (log 4 + 1) * (2 * (n : ℝ)) / log (2 * n) := hn
-      _ ≤ (log 4 + 1) * (2 * (n : ℝ)) / log n := h1
-      _ = 2 * (log 4 + 1) * ((n : ℝ) / log n) := by ring
+      _ ≤ (Real.log 4 + 1) * (2 * (n : ℝ)) / Real.log (2 * n) := hn
+      _ ≤ (Real.log 4 + 1) * (2 * (n : ℝ)) / Real.log n := h1
+      _ = 2 * (Real.log 4 + 1) * ((n : ℝ) / Real.log n) := by ring
 
