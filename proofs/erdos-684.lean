@@ -75,9 +75,9 @@ lemma primes_many (Y : ℕ) (hY : 256 ≤ Y) :
     calc 4 ^ m < m * centralBinom m := h1
       _ ≤ Y ^ 2 * (Y ^ 2) ^ ((range (2 * m + 1)).filter Nat.Prime).card := by
           apply Nat.mul_le_mul (by omega)
-          exact h2.trans (pow_le_pow_left h2m _)
+          exact h2.trans (Nat.pow_le_pow_left h2m _)
       _ = (Y ^ 2) ^ (((range (2 * m + 1)).filter Nat.Prime).card + 1) := by ring
-      _ ≤ (Y ^ 2) ^ (12 * Y) := pow_le_pow_right (by positivity) hcard
+      _ ≤ (Y ^ 2) ^ (12 * Y) := Nat.pow_le_pow_right (by positivity) hcard
   set L := Nat.log 2 Y + 1 with hL
   have hYL : Y < 2 ^ L := lt_pow_succ_log_self (by norm_num) Y
   have hLY : 2 ^ (L - 1) ≤ Y := by
@@ -87,17 +87,17 @@ lemma primes_many (Y : ℕ) (hY : 256 ≤ Y) :
   have hL9 : 9 ≤ L := by
     by_contra h
     push Not at h
-    have : 2 ^ L ≤ 2 ^ 8 := pow_le_pow_right (by norm_num) (by omega)
+    have : 2 ^ L ≤ 2 ^ 8 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   have hLb := log_bound L hL9
   have h4 : (Y ^ 2) ^ (12 * Y) ≤ 2 ^ (L * (24 * Y)) := by
     calc (Y ^ 2) ^ (12 * Y) = Y ^ (24 * Y) := by rw [← pow_mul]; congr 1; ring
-      _ ≤ (2 ^ L) ^ (24 * Y) := pow_le_pow_left hYL.le _
+      _ ≤ (2 ^ L) ^ (24 * Y) := Nat.pow_le_pow_left hYL.le _
       _ = 2 ^ (L * (24 * Y)) := by rw [← pow_mul]
   have h5 : L * (24 * Y) ≤ 2 * m := by nlinarith
   have h6 : (4 : ℕ) ^ m = 2 ^ (2 * m) := by
     rw [pow_mul]; norm_num
-  have h7 : 2 ^ (L * (24 * Y)) ≤ 2 ^ (2 * m) := pow_le_pow_right (by norm_num) h5
+  have h7 : 2 ^ (L * (24 * Y)) ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by norm_num) h5
   omega
 
 lemma bad_card (n Y A : ℕ) (hA : A ≤ n) (h1 : 2 * n < Y ^ 3) (B : Finset ℕ)
@@ -180,7 +180,8 @@ lemma core (n Y : ℕ) (hY : 256 ≤ Y) (h1 : 2 * n < Y ^ 3) (h2 : 2 * Y ^ 2 ≤
       have := (mem_filter.1 hpS).2.pos
       grind
     have h := card_le_card this
-    rwa [card_Icc, add_sub_cancel] at h
+    rw [card_Icc] at h
+    omega
   have hBc : B.card ≤ 2 * (4 * Y) := by
     apply bad_card n Y (4 * Y) (by omega) h1
     grind
@@ -216,7 +217,7 @@ lemma core (n Y : ℕ) (hY : 256 ≤ Y) (h1 : 2 * n < Y ^ 3) (h2 : 2 * Y ^ 2 ≤
     (choose_pos (by omega)).ne'
   have hprod : Y ^ H.card ≤ ∏ p ∈ H, p :=
     pow_card_le_prod H (fun p => p) Y (fun p hp => (hHmem p hp).2.1.le)
-  have hY6 : Y ^ 6 ≤ Y ^ H.card := pow_le_pow_right (by omega) hk6
+  have hY6 : Y ^ 6 ≤ Y ^ H.card := Nat.pow_le_pow_right (by omega) hk6
   have hn : n ^ 2 < Y ^ 6 := by nlinarith
   omega
 
@@ -230,28 +231,28 @@ theorem OMA.solution : type_of% @OMA.S_erdos_684.main := by
     refine ⟨2 * n + 1, ?_⟩
     grind
   classical
-  set Y := find hex with hYdef
-  have hY1 : 2 * n < Y ^ 3 := find_spec hex
+  set Y := Nat.find hex with hYdef
+  have hY1 : 2 * n < Y ^ 3 := Nat.find_spec hex
   have hYpos : Y ≠ 0 := by grind
   obtain ⟨Z, hZ⟩ : ∃ Z, Y = Z + 1 := ⟨Y - 1, by omega⟩
   have hZ3 : Z ^ 3 ≤ 2 * n := by
-    have := find_min hex (m := Z) (by omega)
+    have := Nat.find_min hex (m := Z) (by omega)
     omega
   have hY256 : 256 ≤ Y := by
     by_contra h
     push Not at h
-    have : Y ^ 3 ≤ 255 ^ 3 := pow_le_pow_left (by omega) 3
+    have : Y ^ 3 ≤ 255 ^ 3 := Nat.pow_le_pow_left (by omega) 3
     omega
   have hZ1 : 1 ≤ Z := by omega
   have hnpos : 0 < n := lt_of_lt_of_le (by positivity) hn
   have hpow : (2 * Y ^ 2) ^ 43 ≤ n ^ 30 := by
     have a1 : 2 * Y ^ 2 ≤ 8 * Z ^ 2 := by nlinarith
-    have a2 : Z ^ 86 ≤ Z ^ 87 := pow_le_pow_right hZ1 (by norm_num)
+    have a2 : Z ^ 86 ≤ Z ^ 87 := Nat.pow_le_pow_right hZ1 (by norm_num)
     have a3 : Z ^ 87 ≤ (2 * n) ^ 29 := by
       have : Z ^ 87 = (Z ^ 3) ^ 29 := by rw [← pow_mul]
       rw [this]
-      exact pow_le_pow_left hZ3 29
-    calc (2 * Y ^ 2) ^ 43 ≤ (8 * Z ^ 2) ^ 43 := pow_le_pow_left a1 43
+      exact Nat.pow_le_pow_left hZ3 29
+    calc (2 * Y ^ 2) ^ 43 ≤ (8 * Z ^ 2) ^ 43 := Nat.pow_le_pow_left a1 43
       _ = 2 ^ 129 * Z ^ 86 := by rw [mul_pow, ← pow_mul]; norm_num
       _ ≤ 2 ^ 129 * (2 * n) ^ 29 := Nat.mul_le_mul_left _ (a2.trans a3)
       _ = 2 ^ 158 * n ^ 29 := by rw [mul_pow, ← mul_assoc, ← pow_add]
@@ -261,7 +262,7 @@ theorem OMA.solution : type_of% @OMA.S_erdos_684.main := by
     by_contra h
     push Not at h
     have b1 : n ^ 43 < (2 * Y ^ 2) ^ 43 := pow_lt_pow_left h (by norm_num)
-    have b2 : n ^ 30 ≤ n ^ 43 := pow_le_pow_right hnpos (by norm_num)
+    have b2 : n ^ 30 ≤ n ^ 43 := Nat.pow_le_pow_right hnpos (by norm_num)
     omega
   obtain ⟨k, hk, hsm⟩ := core n Y hY256 hY1 h2
   have hf : f n ≤ k := by
