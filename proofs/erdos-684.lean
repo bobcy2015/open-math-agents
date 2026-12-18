@@ -42,7 +42,7 @@ lemma log_bound (L : ℕ) (hL : 9 ≤ L) : 24 * L + 1 ≤ 2 ^ (L - 1) := by
     omega
 
 lemma primes_many (Y : ℕ) (hY : 256 ≤ Y) :
-    12 * Y ≤ ((range (Y ^ 2 + 1)).filter Prime).card := by
+    12 * Y ≤ ((range (Y ^ 2 + 1)).filter Nat.Prime).card := by
   by_contra hcon
   push Not at hcon
   set m := Y ^ 2 / 2 with hm
@@ -51,19 +51,19 @@ lemma primes_many (Y : ℕ) (hY : 256 ≤ Y) :
   have h2m : 2 * m ≤ Y ^ 2 := by omega
   have h2m' : Y ^ 2 ≤ 2 * m + 1 := by omega
   have h1 := four_pow_lt_mul_centralBinom m hm4
-  have h2 : centralBinom m ≤ (2 * m) ^ ((range (2 * m + 1)).filter Prime).card := by
+  have h2 : centralBinom m ≤ (2 * m) ^ ((range (2 * m + 1)).filter Nat.Prime).card := by
     rw [← prod_const]
     conv_lhs => rw [← prod_pow_factorization_centralBinom m]
-    rw [← prod_subset (filter_subset Prime (range (2 * m + 1)))]
+    rw [← prod_subset (filter_subset Nat.Prime (range (2 * m + 1)))]
     · apply prod_le_prod
       · omega
       · intro p _
         rw [centralBinom_eq_two_mul_choose]
         exact pow_factorization_choose_le (by omega)
     · aesop
-  have hcard : ((range (2 * m + 1)).filter Prime).card + 1 ≤ 12 * Y := by
-    have : ((range (2 * m + 1)).filter Prime).card
-        ≤ ((range (Y ^ 2 + 1)).filter Prime).card := by
+  have hcard : ((range (2 * m + 1)).filter Nat.Prime).card + 1 ≤ 12 * Y := by
+    have : ((range (2 * m + 1)).filter Nat.Prime).card
+        ≤ ((range (Y ^ 2 + 1)).filter Nat.Prime).card := by
       apply card_le_card
       apply filter_subset_filter
       intro x hx
@@ -73,15 +73,15 @@ lemma primes_many (Y : ℕ) (hY : 256 ≤ Y) :
   have hYpos : 0 < Y := by omega
   have h3 : 4 ^ m < (Y ^ 2) ^ (12 * Y) := by
     calc 4 ^ m < m * centralBinom m := h1
-      _ ≤ Y ^ 2 * (Y ^ 2) ^ ((range (2 * m + 1)).filter Prime).card := by
-          apply mul_le_mul (by omega)
+      _ ≤ Y ^ 2 * (Y ^ 2) ^ ((range (2 * m + 1)).filter Nat.Prime).card := by
+          apply Nat.mul_le_mul (by omega)
           exact h2.trans (pow_le_pow_left h2m _)
-      _ = (Y ^ 2) ^ (((range (2 * m + 1)).filter Prime).card + 1) := by ring
+      _ = (Y ^ 2) ^ (((range (2 * m + 1)).filter Nat.Prime).card + 1) := by ring
       _ ≤ (Y ^ 2) ^ (12 * Y) := pow_le_pow_right (by positivity) hcard
-  set L := log 2 Y + 1 with hL
+  set L := Nat.log 2 Y + 1 with hL
   have hYL : Y < 2 ^ L := lt_pow_succ_log_self (by norm_num) Y
   have hLY : 2 ^ (L - 1) ≤ Y := by
-    have : L - 1 = log 2 Y := by omega
+    have : L - 1 = Nat.log 2 Y := by omega
     rw [this]
     exact pow_log_le_self 2 (by omega)
   have hL9 : 9 ≤ L := by
@@ -139,7 +139,7 @@ lemma bad_card (n Y A : ℕ) (hA : A ≤ n) (h1 : 2 * n < Y ^ 3) (B : Finset ℕ
     have hbig : Y ^ 3 ≤ p * q * r := by
       have e : Y ^ 3 = Y * Y * Y := by ring
       rw [e]
-      exact mul_le_mul (mul_le_mul hp2.le hq2.le) hr2.le
+      exact Nat.mul_le_mul (Nat.mul_le_mul hp2.le hq2.le) hr2.le
     omega
   have h := card_le_mul_card_image B 2 hfib
   have h2 := card_le_card himg
@@ -167,7 +167,7 @@ lemma core (n Y : ℕ) (hY : 256 ≤ Y) (h1 : 2 * n < Y ^ 3) (h2 : 2 * Y ^ 2 ≤
     ∃ k, k < 2 * Y ^ 2 ∧ n ^ 2 < smoothPart k (n.choose k) := by
   classical
   have hYY : 256 * Y ≤ Y ^ 2 := by nlinarith
-  set S := (range (Y ^ 2 + 1)).filter Prime with hS
+  set S := (range (Y ^ 2 + 1)).filter Nat.Prime with hS
   have hScard : 12 * Y ≤ S.card := primes_many Y hY
   set Sm := S.filter (fun p => p ≤ Y) with hSm
   set B := S.filter (fun p => Y < p ∧ p ≤ n % p + 4 * Y) with hBdef
@@ -253,9 +253,9 @@ theorem OMA.solution : type_of% @OMA.S_erdos_684.main := by
       exact pow_le_pow_left hZ3 29
     calc (2 * Y ^ 2) ^ 43 ≤ (8 * Z ^ 2) ^ 43 := pow_le_pow_left a1 43
       _ = 2 ^ 129 * Z ^ 86 := by rw [mul_pow, ← pow_mul]; norm_num
-      _ ≤ 2 ^ 129 * (2 * n) ^ 29 := mul_le_mul_left _ (a2.trans a3)
+      _ ≤ 2 ^ 129 * (2 * n) ^ 29 := Nat.mul_le_mul_left _ (a2.trans a3)
       _ = 2 ^ 158 * n ^ 29 := by rw [mul_pow, ← mul_assoc, ← pow_add]
-      _ ≤ n * n ^ 29 := mul_le_mul_right _ hn
+      _ ≤ n * n ^ 29 := Nat.mul_le_mul_right _ hn
       _ = n ^ 30 := by rw [← pow_succ']
   have h2 : 2 * Y ^ 2 ≤ n := by
     by_contra h
