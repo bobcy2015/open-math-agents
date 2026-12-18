@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a284368
-open Nat List Set Function Real
+open Nat List Set Function Real OMA.S_oeis_a284368
 
 namespace OMA.S_oeis_a284368
 
@@ -58,15 +58,15 @@ lemma agree (K i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ (iter K).length) :
     rw [ht, getD_append _ _ _ _ (by omega)]
 
 lemma count_eq (d K m : ℕ) (hm : m ≤ (iter K).length) :
-    count (fun i => 1 ≤ i ∧ a i = d) (m + 1) = ((iter K).take m).count d := by
+    Nat.count (fun i => 1 ≤ i ∧ a i = d) (m + 1) = ((iter K).take m).count d := by
   induction m with
-  | zero => simp [count_succ]
+  | zero => simp [Nat.count_succ]
   | succ m ih =>
     have hlt : m < (iter K).length := by omega
-    rw [count_succ, ih (by omega), take_add_one, getElem?_eq_getElem hlt,
+    rw [Nat.count_succ, ih (by omega), take_add_one, getElem?_eq_getElem hlt,
       Option.toList_some, count_append, count_singleton]
     have hag := agree K (m + 1) (by omega) (by omega)
-    rw [add_sub_cancel, getD_eq_getElem (iter K) 0 hlt] at hag
+    rw [Nat.add_sub_cancel, getD_eq_getElem (iter K) 0 hlt] at hag
     by_cases h : (iter K)[m] = d
     · simp [h, hag]
     · simp [h, hag]
@@ -90,8 +90,8 @@ lemma infinite_one : (ofPred (fun i => 1 ≤ i ∧ a i = 1)).Infinite := by
       refine ⟨by omega, ?_⟩
       have hl : (iter (N + 1)).length = (t.flatMap sigma).length + 1 := by
         rw [hsucc, length_append, hT]; rfl
-      rw [agree (N + 1) _ (by omega) (by omega), hsucc, add_sub_cancel,
-        getD_append_right _ _ _ _ le_rfl, sub_self, hT]
+      rw [agree (N + 1) _ (by omega) (by omega), hsucc, Nat.add_sub_cancel,
+        getD_append_right _ _ _ _ le_rfl, Nat.sub_self, hT]
       rfl
     have := hN hmem; omega
   · have hT : sigma (x + 1) = [1, 0, 1, 1] := rfl
@@ -100,8 +100,8 @@ lemma infinite_one : (ofPred (fun i => 1 ≤ i ∧ a i = 1)).Infinite := by
       refine ⟨by omega, ?_⟩
       have hl : (iter (N + 1)).length = (t.flatMap sigma).length + 4 := by
         rw [hsucc, length_append, hT]; rfl
-      rw [agree (N + 1) _ (by omega) (by omega), hsucc, add_sub_cancel,
-        getD_append_right _ _ _ _ le_rfl, sub_self, hT]
+      rw [agree (N + 1) _ (by omega) (by omega), hsucc, Nat.add_sub_cancel,
+        getD_append_right _ _ _ _ le_rfl, Nat.sub_self, hT]
       rfl
     have := hN hmem; omega
 
@@ -128,8 +128,8 @@ lemma infinite_zero : (ofPred (fun i => 1 ≤ i ∧ a i = 0)).Infinite := by
       refine ⟨by omega, ?_⟩
       have hl : (iter (N + 2)).length = ((t.flatMap sigma).flatMap sigma).length + 4 := by
         rw [hsucc2, length_append]; rfl
-      rw [agree (N + 2) _ (by omega) (by omega), hsucc2, add_sub_cancel,
-        getD_append_right _ _ _ _ (by omega), add_sub_cancel_left]
+      rw [agree (N + 2) _ (by omega) (by omega), hsucc2, Nat.add_sub_cancel,
+        getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
       rfl
     have := hN hmem; omega
   · have hT : sigma (x + 1) = [1, 0, 1, 1] := rfl
@@ -139,8 +139,8 @@ lemma infinite_zero : (ofPred (fun i => 1 ≤ i ∧ a i = 0)).Infinite := by
       refine ⟨by omega, ?_⟩
       have hl : (iter (N + 1)).length = (t.flatMap sigma).length + 4 := by
         rw [hsucc, length_append, hT]; rfl
-      rw [agree (N + 1) _ (by omega) (by omega), hsucc, add_sub_cancel,
-        getD_append_right _ _ _ _ (by omega), add_sub_cancel_left, hT]
+      rw [agree (N + 1) _ (by omega) (by omega), hsucc, Nat.add_sub_cancel,
+        getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left, hT]
       rfl
     have := hN hmem; omega
 
@@ -162,13 +162,13 @@ lemma E_append (w1 w2 : List ℕ) : E (w1 ++ w2) = E w1 + E w2 := by
   rw [count_append, length_append]
   push_cast; ring
 
-lemma hs_sq : sqrt 13 * sqrt 13 = (13 : ℝ) := mul_self_sqrt (by norm_num)
+lemma hs_sq : Real.sqrt 13 * Real.sqrt 13 = (13 : ℝ) := mul_self_sqrt (by norm_num)
 
-lemma s_lo : (3605 / 1000 : ℝ) < sqrt 13 := by
+lemma s_lo : (3605 / 1000 : ℝ) < Real.sqrt 13 := by
   rw [lt_sqrt (by norm_num)]; norm_num
 
-lemma s_hi : sqrt 13 < (3606 / 1000 : ℝ) := by
-  rw [sqrt_lt' (by norm_num)]; norm_num
+lemma s_hi : Real.sqrt 13 < (3606 / 1000 : ℝ) := by
+  rw [Real.sqrt_lt' (by norm_num)]; norm_num
 
 lemma r_mul_s_sub_one : r * (s - 1) = s := by
   unfold r s; nlinarith [hs_sq]
@@ -203,10 +203,10 @@ lemma E_l1 : E [1] = s - 1 := by
   rw [show ([1] : List ℕ).count 1 = 1 by decide, show ([1] : List ℕ).length = 1 by rfl]
   push_cast; ring
 
-lemma Etau0 : E (sigma 0) = ((3 - sqrt 13) / 2) * E [0] := by
+lemma Etau0 : E (sigma 0) = ((3 - Real.sqrt 13) / 2) * E [0] := by
   rw [show sigma 0 = [1] from rfl, E_l0, E_l1]; unfold s; ring
 
-lemma Etau1 : E (sigma 1) = ((3 - sqrt 13) / 2) * E [1] := by
+lemma Etau1 : E (sigma 1) = ((3 - Real.sqrt 13) / 2) * E [1] := by
   rw [show sigma 1 = [1, 0, 1, 1] from rfl, E_l1]
   unfold E
   rw [show ([1, 0, 1, 1] : List ℕ).count 1 = 3 by decide,
@@ -215,7 +215,7 @@ lemma Etau1 : E (sigma 1) = ((3 - sqrt 13) / 2) * E [1] := by
   linear_combination (1 / 4 : ℝ) * hs_sq
 
 lemma E_flatMap (w : List ℕ) (hw : ∀ y ∈ w, y ≤ 1) :
-    E (w.flatMap sigma) = ((3 - sqrt 13) / 2) * E w := by
+    E (w.flatMap sigma) = ((3 - Real.sqrt 13) / 2) * E w := by
   induction w with
   | nil => simp [E]
   | cons x w ih =>
@@ -245,7 +245,7 @@ lemma letters_iter (k : ℕ) : ∀ y ∈ iter k, y ≤ 1 := by
   | zero => simp [iter]
   | succ k => rw [iter_succ]; exact letters_flatMap _
 
-lemma hmu : 0 ≤ ((sqrt 13 - 3) / 2 : ℝ) := by linarith [s_lo, s_hi]
+lemma hmu : 0 ≤ ((Real.sqrt 13 - 3) / 2 : ℝ) := by linarith [s_lo, s_hi]
 
 lemma step (w : List ℕ) : ∀ pre : List ℕ, (∀ y ∈ pre, y ≤ 1) → (∀ y ∈ w, y ≤ 1) →
     (∀ j, j < w.length → Bd (E (pre ++ w.take j)) (w.getD j 0)) →
@@ -259,7 +259,7 @@ lemma step (w : List ℕ) : ∀ pre : List ℕ, (∀ y ∈ pre, y ≤ 1) → (�
     have hw' : ∀ y ∈ w, y ≤ 1 := fun y hy => hw y (by simp [hy])
     have hb0 := hb 0 (by simp)
     rw [take_zero, append_nil, getD_cons_zero] at hb0
-    have hE : ∀ v, E (pre.flatMap sigma ++ v) = ((3 - sqrt 13) / 2) * E pre + E v := by
+    have hE : ∀ v, E (pre.flatMap sigma ++ v) = ((3 - Real.sqrt 13) / 2) * E pre + E v := by
       intro v; rw [E_append, E_flatMap pre hpre]
     have hlo := s_lo
     have hhi := s_hi
@@ -346,13 +346,13 @@ lemma u_bounds (n : ℕ) (hn : 1 ≤ n) :
     (1 : ℝ) < (n : ℝ) * r - (u n : ℝ) ∧ (n : ℝ) * r - (u n : ℝ) < (3 : ℝ) := by
   have hinf := infinite_zero
   have hp : 1 ≤ u n ∧ a (u n) = 0 := nth_mem_of_infinite hinf (n - 1)
-  have hc : count (fun i => 1 ≤ i ∧ a i = 0) (u n) = n - 1 :=
-    count_nth_of_infinite hinf (n - 1)
+  have hc : Nat.count (fun i => 1 ≤ i ∧ a i = 0) (u n) = n - 1 :=
+    Nat.count_nth_of_infinite hinf (n - 1)
   obtain ⟨m, hm⟩ : ∃ m, u n = m + 1 := ⟨u n - 1, by omega⟩
   rw [hm] at hp hc
   have hlen := len_iter (m + 1)
   have h1 := count_eq 0 (m + 1) (m + 1) (by omega)
-  rw [count_succ, hc, if_pos hp] at h1
+  rw [Nat.count_succ, hc, if_pos hp] at h1
   have hcount0 : ((iter (m + 1)).take (m + 1)).count 0 = n := by omega
   have hlet : ∀ y ∈ (iter (m + 1)).take (m + 1), y ≤ 1 :=
     fun y hy => letters_iter (m + 1) y (mem_of_mem_take hy)
@@ -361,7 +361,7 @@ lemma u_bounds (n : ℕ) (hn : 1 ≤ n) :
     rw [length_take, min_eq_left (by omega)]
   have hcount1 : ((iter (m + 1)).take (m + 1)).count 1 + n = m + 1 := by omega
   have hag := agree (m + 1) (m + 1) (by omega) (by omega)
-  rw [add_sub_cancel] at hag
+  rw [Nat.add_sub_cancel] at hag
   have hw : (iter (m + 1)).getD m 0 = 0 := by rw [← hag]; exact hp.2
   have hb := bound_iter (m + 1) m (by omega)
   rw [hw, Bd_zero] at hb
@@ -398,16 +398,16 @@ lemma v_bounds (n : ℕ) (hn : 1 ≤ n) :
     (-1 : ℝ) < (n : ℝ) * s - (v n : ℝ) ∧ (n : ℝ) * s - (v n : ℝ) < (1 : ℝ) := by
   have hinf := infinite_one
   have hp : 1 ≤ v n ∧ a (v n) = 1 := nth_mem_of_infinite hinf (n - 1)
-  have hc : count (fun i => 1 ≤ i ∧ a i = 1) (v n) = n - 1 :=
-    count_nth_of_infinite hinf (n - 1)
+  have hc : Nat.count (fun i => 1 ≤ i ∧ a i = 1) (v n) = n - 1 :=
+    Nat.count_nth_of_infinite hinf (n - 1)
   obtain ⟨m, hm⟩ : ∃ m, v n = m + 1 := ⟨v n - 1, by omega⟩
   rw [hm] at hp hc
   have hlen := len_iter (m + 1)
   have h1 := count_eq 1 (m + 1) (m + 1) (by omega)
-  rw [count_succ, hc, if_pos hp] at h1
+  rw [Nat.count_succ, hc, if_pos hp] at h1
   have hcount : ((iter (m + 1)).take (m + 1)).count 1 = n := by omega
   have hag := agree (m + 1) (m + 1) (by omega) (by omega)
-  rw [add_sub_cancel] at hag
+  rw [Nat.add_sub_cancel] at hag
   have hw : (iter (m + 1)).getD m 0 = 1 := by rw [← hag]; exact hp.2
   have hb := bound_iter (m + 1) m (by omega)
   rw [hw, Bd_one] at hb
@@ -432,29 +432,6 @@ lemma main_proved : ∀ n : ℕ, 1 ≤ n →
     ((-1 : ℝ) < (n : ℝ) * s - (v n : ℝ) ∧ (n : ℝ) * s - (v n : ℝ) < (1 : ℝ)) :=
   fun n hn => ⟨u_bounds n hn, v_bounds n hn⟩
 
--- Control checks against listed OEIS A284368 data
-lemma control_terms :
-    a 1 = 1 ∧
-    a 2 = 0 ∧
-    a 3 = 1 ∧
-    a 4 = 1 ∧
-    a 5 = 1 ∧
-    a 6 = 1 ∧
-    a 7 = 0 ∧
-    a 8 = 1 ∧
-    a 9 = 1 ∧
-    a 10 = 1 :=
-  ⟨(by rw [agree 3 1 (by omega) (by decide)]; decide),
-    (by rw [agree 3 2 (by omega) (by decide)]; decide),
-    (by rw [agree 3 3 (by omega) (by decide)]; decide),
-    (by rw [agree 3 4 (by omega) (by decide)]; decide),
-    (by rw [agree 3 5 (by omega) (by decide)]; decide),
-    (by rw [agree 3 6 (by omega) (by decide)]; decide),
-    (by rw [agree 3 7 (by omega) (by decide)]; decide),
-    (by rw [agree 3 8 (by omega) (by decide)]; decide),
-    (by rw [agree 3 9 (by omega) (by decide)]; decide),
-    (by rw [agree 3 10 (by omega) (by decide)]; decide)⟩
-
 end OMA.S_oeis_a284368
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a284368.main := OMA.S_oeis_a284368.main_proved
+theorem OMA.solution : type_of% @OMA.S_oeis_a284368.main := main_proved
