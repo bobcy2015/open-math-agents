@@ -58,12 +58,12 @@ lemma agree (K i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ (iter K).length) :
     rw [ht, getD_append _ _ _ _ (by omega)]
 
 lemma count_eq (d K m : ℕ) (hm : m ≤ (iter K).length) :
-    Nat.count (fun i => 1 ≤ i ∧ a i = d) (m + 1) = ((iter K).take m).count d := by
+    count (fun i => 1 ≤ i ∧ a i = d) (m + 1) = ((iter K).take m).count d := by
   induction m with
-  | zero => simp [Nat.count_succ]
+  | zero => simp [count_succ]
   | succ m ih =>
     have hlt : m < (iter K).length := by omega
-    rw [Nat.count_succ, ih (by omega), take_add_one, getElem?_eq_getElem hlt,
+    rw [count_succ, ih (by omega), take_add_one, getElem?_eq_getElem hlt,
       Option.toList_some, count_append, count_singleton]
     have hag := agree K (m + 1) (by omega) (by omega)
     rw [Nat.add_sub_cancel, getD_eq_getElem (iter K) 0 hlt] at hag
@@ -346,13 +346,13 @@ lemma u_bounds (n : ℕ) (hn : 1 ≤ n) :
     (1 : ℝ) < (n : ℝ) * r - (u n : ℝ) ∧ (n : ℝ) * r - (u n : ℝ) < (3 : ℝ) := by
   have hinf := infinite_zero
   have hp : 1 ≤ u n ∧ a (u n) = 0 := nth_mem_of_infinite hinf (n - 1)
-  have hc : Nat.count (fun i => 1 ≤ i ∧ a i = 0) (u n) = n - 1 :=
-    Nat.count_nth_of_infinite hinf (n - 1)
+  have hc : count (fun i => 1 ≤ i ∧ a i = 0) (u n) = n - 1 :=
+    count_nth_of_infinite hinf (n - 1)
   obtain ⟨m, hm⟩ : ∃ m, u n = m + 1 := ⟨u n - 1, by omega⟩
   rw [hm] at hp hc
   have hlen := len_iter (m + 1)
   have h1 := count_eq 0 (m + 1) (m + 1) (by omega)
-  rw [Nat.count_succ, hc, if_pos hp] at h1
+  rw [count_succ, hc, if_pos hp] at h1
   have hcount0 : ((iter (m + 1)).take (m + 1)).count 0 = n := by omega
   have hlet : ∀ y ∈ (iter (m + 1)).take (m + 1), y ≤ 1 :=
     fun y hy => letters_iter (m + 1) y (mem_of_mem_take hy)
@@ -398,13 +398,13 @@ lemma v_bounds (n : ℕ) (hn : 1 ≤ n) :
     (-1 : ℝ) < (n : ℝ) * s - (v n : ℝ) ∧ (n : ℝ) * s - (v n : ℝ) < (1 : ℝ) := by
   have hinf := infinite_one
   have hp : 1 ≤ v n ∧ a (v n) = 1 := nth_mem_of_infinite hinf (n - 1)
-  have hc : Nat.count (fun i => 1 ≤ i ∧ a i = 1) (v n) = n - 1 :=
-    Nat.count_nth_of_infinite hinf (n - 1)
+  have hc : count (fun i => 1 ≤ i ∧ a i = 1) (v n) = n - 1 :=
+    count_nth_of_infinite hinf (n - 1)
   obtain ⟨m, hm⟩ : ∃ m, v n = m + 1 := ⟨v n - 1, by omega⟩
   rw [hm] at hp hc
   have hlen := len_iter (m + 1)
   have h1 := count_eq 1 (m + 1) (m + 1) (by omega)
-  rw [Nat.count_succ, hc, if_pos hp] at h1
+  rw [count_succ, hc, if_pos hp] at h1
   have hcount : ((iter (m + 1)).take (m + 1)).count 1 = n := by omega
   have hag := agree (m + 1) (m + 1) (by omega) (by omega)
   rw [Nat.add_sub_cancel] at hag
