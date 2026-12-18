@@ -24,10 +24,10 @@ lemma key {p : ℕ} (hp : p.Prime) {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
     rw [add_comm, min_comm]
     exact h
   have hab : a + b ≠ 0 := by omega
-  obtain ⟨a', ha'⟩ : ∃ a', a' = a / p ^ a.factorization p := ⟨_, rfl⟩
-  obtain ⟨b', hb'⟩ : ∃ b', b' = b / p ^ b.factorization p := ⟨_, rfl⟩
-  obtain ⟨i, hi⟩ : ∃ i, i = a.factorization p := ⟨_, rfl⟩
-  obtain ⟨j, hj⟩ : ∃ j, j = b.factorization p := ⟨_, rfl⟩
+  set a' := a / p ^ a.factorization p with ha'
+  set b' := b / p ^ b.factorization p with hb'
+  set i := a.factorization p with hi
+  set j := b.factorization p with hj
   have hae : p ^ i * a' = a := by rw [hi, ha']; exact ordProj_mul_ordCompl_eq_self a p
   have hbe : p ^ j * b' = b := by rw [hj, hb']; exact ordProj_mul_ordCompl_eq_self b p
   have hpa : ¬ p ∣ a' := by rw [ha']; exact not_dvd_ordCompl hp ha
