@@ -33,7 +33,6 @@ lemma key {p : ℕ} (hp : p.Prime) {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
   have hpa : ¬ p ∣ a' := by rw [ha']; exact not_dvd_ordCompl hp ha
   have hpb : ¬ p ∣ b' := by rw [hb']; exact not_dvd_ordCompl hp hb
   have hp2 := hp.two_le
-  rw [← hi, ← hj] at hij ⊢
   rw [min_eq_left hij]
   by_contra hcon
   have hdvd : p ^ i * p ^ ((if p = 2 then 1 else 0) + 1) ∣ a + b := by
