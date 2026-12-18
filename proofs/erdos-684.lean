@@ -1,5 +1,7 @@
 import OMAStatements.S_erdos_684
 
+open Finset Nat OMA.S_erdos_684
+
 -- Problem: Erdos Problem 684 (upper bound f(n) <= n^(30/43+o(1)))
 -- Elementary argument: for Y with 2n < Y^3 and 2Y^2 <= n, some k < 2Y^2 has at least six
 -- primes p in (Y, k] with n % p < k % p; each divides C(n,k) by Lucas, so the k-smooth
@@ -7,7 +9,6 @@ import OMAStatements.S_erdos_684
 
 namespace OMA.Helpers
 
-open Finset Nat OMA.S_erdos_684
 
 lemma dvd_choose_of_mod_lt {n k p : ℕ} (hp : p.Prime) (h : n % p < k % p) :
     p ∣ n.choose k := by
@@ -261,14 +262,14 @@ theorem OMA.solution : type_of% @OMA.S_erdos_684.main := by
   have h2 : 2 * Y ^ 2 ≤ n := by
     by_contra h
     push Not at h
-    have b1 : n ^ 43 < (2 * Y ^ 2) ^ 43 := pow_lt_pow_left h (by norm_num)
+    have b1 : n ^ 43 < (2 * Y ^ 2) ^ 43 := Nat.pow_lt_pow_left h (by norm_num)
     have b2 : n ^ 30 ≤ n ^ 43 := Nat.pow_le_pow_right hnpos (by norm_num)
     omega
   obtain ⟨k, hk, hsm⟩ := core n Y hY256 hY1 h2
   have hf : f n ≤ k := by
     unfold f
     exact sInf_le ⟨by omega, hsm⟩
-  have hn0 : (0 : ℝ) ≤ (n : ℝ) := cast_nonneg n
+  have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
   have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hnpos
   have hreal : ((2 * Y ^ 2 : ℕ) : ℝ) ≤ (n : ℝ) ^ ((30 : ℝ) / 43) := by
     have c1 : (((2 * Y ^ 2 : ℕ) : ℝ)) ^ 43 ≤ (n : ℝ) ^ 30 := by exact_mod_cast hpow
@@ -276,7 +277,7 @@ theorem OMA.solution : type_of% @OMA.S_erdos_684.main := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hn0]
       simp
     rw [← c2] at c1
-    exact (pow_le_pow_iff_left₀ (cast_nonneg _) (Real.rpow_nonneg hn0 _) (by norm_num)).1 c1
+    exact (pow_le_pow_iff_left₀ (Nat.cast_nonneg _) (Real.rpow_nonneg hn0 _) (by norm_num)).1 c1
   calc (f n : ℝ) ≤ (k : ℝ) := by exact_mod_cast hf
     _ ≤ ((2 * Y ^ 2 : ℕ) : ℝ) := by exact_mod_cast hk.le
     _ ≤ (n : ℝ) ^ ((30 : ℝ) / 43) := hreal
