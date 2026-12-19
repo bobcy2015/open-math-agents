@@ -20,7 +20,6 @@ lemma pick_inj {ι} (s : ι → Set ℝ) (hs : ∀ i, #ι ≤ #(s i)) :
     fun h' => h'.elim id fun h' => ((hf i).2 ⟨⟨j, h'⟩, h.symm⟩).elim, fun i => (hf i).1⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
-  classical
   let PC := {K : Set ℝ // K ⊆ Icc 0 1 ∧ IsCompact K ∧ 0 < volume K}
   have h1 : volume (Icc (0 : ℝ) 1) = 1 := by simp
   have hcardK (K : PC) : 𝔠 ≤ #K.1 := by
@@ -49,7 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
   have : Nonempty ι := ⟨(⟨0, le_rfl, zero_le_one⟩, ⟨Icc 0 1, Subset.rfl, isCompact_Icc, by simp [h1]⟩)⟩
   let A (i : Icc (0 : ℝ) 1) := {x ∈ Icc 0 1 | (invFun pick x).1 = i}
   refine ⟨A, fun i j hij => disjoint_left.mpr fun _ hi hj => hij (hi.2.symm.trans hj.2),
-    ext x => ⟨fun hx => let ⟨_, hi⟩ := mem_iUnion.mp hx; hi.1,
+    ext fun x => ⟨fun hx => let ⟨_, hi⟩ := mem_iUnion.mp hx; hi.1,
       fun hx => mem_iUnion.mpr ⟨_, hx, rfl⟩⟩, fun i => ?_⟩
   refine le_antisymm (h1 ▸ measure_mono fun _ hx => hx.1) ?_
   by_contra! hlt
