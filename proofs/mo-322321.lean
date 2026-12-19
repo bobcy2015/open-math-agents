@@ -111,3 +111,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_322321.main) := by
     simp [hnz j]
   rw [this] at hcard
   simp at hcard
+
+-- check trigger
