@@ -96,7 +96,7 @@ set_option maxRecDepth 8000 in
 theorem index_ok : ∀ i : Fin 728, 2 ≤ i.val → indexOf (value i.val) = i.val := by
   decide +kernel
 
-def uniqueRow (n u v : ℕ) : Prop :=
+abbrev uniqueRow (n u v : ℕ) : Prop :=
   ∀ k : Fin n, let m := indexOf (value n - value k.val)
                2 ≤ k.val → k.val < m → m < n → value n = value k.val + value m →
                  k.val = u ∧ m = v
