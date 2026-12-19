@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_264599
 
-open Cardinal MeasureTheory Set Function Real MeasurableSpace Measure Subtype Prod ENNReal
+open Cardinal MeasureTheory Set Function MeasurableSpace Subtype Prod
 
 lemma pick_inj {ι} (s : ι → Set ℝ) (hs : ∀ i, #ι ≤ #(s i)) :
     ∃ f : ι → ℝ, Injective f ∧ ∀ i, f i ∈ s i := by
@@ -28,7 +28,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
     obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
       (sub_mem_nhds_zero_of_addHaar_pos_ne_top volume K.1 K.2.2.1.measurableSet K.2.2.2 hfin)
     have hsub : Ioo (-ε) ε ⊆ range (fun p : K.1 × K.1 ↦ (p.1 : ℝ) - p.2) := fun x hx => by
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp (hball (by simpa [mem_ball, dist_eq, abs_lt] using hx))
+      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp (hball (by simpa [Metric.mem_ball, Real.dist_eq, abs_lt] using hx))
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
     have hinf : ℵ₀ ≤ #K.1 := by
       by_contra! h; exact K.2.2.2.ne' ((le_aleph0_iff_set_countable.mp h.le).measure_zero volume)
