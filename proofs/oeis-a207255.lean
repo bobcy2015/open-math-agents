@@ -200,3 +200,5 @@ end A207255Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a207255.main := by
   exact ⟨A207255Proof.generating_function, A207255Proof.recurrence⟩
+
+-- check trigger
