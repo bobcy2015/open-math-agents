@@ -64,3 +64,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
   let idx := (i, ⟨K, hKB.trans sdiff_subset, hK, hKpos⟩)
   exact (hKB (hpick idx)).2 (hAT ⟨hKB.trans sdiff_subset (hpick idx),
     congrArg Prod.fst (leftInverse_invFun hinj idx)⟩)
+
+-- check trigger
