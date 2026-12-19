@@ -24,10 +24,13 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
       let SL : Finset S := univ.filter (fun p : S => (p : ℝ²) ∈ L)
       have himg : SL.image Subtype.val = S.filter (fun p => p ∈ L) := by
         ext x
-        simp only [SL, mem_image, mem_filter, Finset.mem_image, mem_univ, true_and]
         constructor
-        · rintro ⟨a, haS, haL, rfl⟩; exact ⟨haS, haL⟩
-        · rintro ⟨hxS, hxL⟩; exact ⟨x, hxS, hxL, rfl⟩
+        · intro hx
+          obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+          exact ⟨a.property, (Finset.mem_filter.mp ha).2⟩
+        · intro hx
+          refine Finset.mem_image.mpr ⟨⟨x, hx.1⟩, ?_, rfl⟩
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx.2⟩
       have hSL_card : SL.card = 4 := by
         have hcoe : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) =
             (↑L : Set ℝ²) ∩ (S : Set ℝ²) := by
