@@ -3,15 +3,15 @@ import Mathlib
 
 namespace OMA.W255_423128
 
-open Finset Nat Real
+open Finset OMA.S_mo_423128
 
 section
 variable {E : Type*} [Fintype E] (p : E → ℝ)
 
 noncomputable def wt {n : ℕ} (w : Fin n → E) : ℝ := ∏ i, p (w i)
-noncomputable def ell (x : E) : ℝ := -log (p x)
+noncomputable def ell (x : E) : ℝ := -Real.log (p x)
 noncomputable def Lw {n : ℕ} (w : Fin n → E) : ℝ := ∑ i, ell p (w i)
-noncomputable def Hh : ℝ := ∑ x, negMulLog (p x)
+noncomputable def Hh : ℝ := ∑ x, Real.negMulLog (p x)
 noncomputable def Vv : ℝ := ∑ x, p x * (ell p x - Hh p) ^ 2
 
 lemma gen (n : ℕ) (g : Fin n → E → ℝ) :
@@ -35,7 +35,7 @@ lemma sum_p_ell : ∑ x, p x * ell p x = Hh p := by
   unfold Hh ell
   apply sum_congr rfl
   intro x _
-  rw [negMulLog]; ring
+  rw [Real.negMulLog]; ring
 
 lemma sum_centered (hs : ∑ x, p x = 1) : ∑ x, p x * (ell p x - Hh p) = 0 := by
   simp only [mul_sub, sum_sub_distrib, sum_p_ell, ← sum_mul, hs, one_mul, sub_self]
@@ -76,7 +76,7 @@ lemma second (hs : ∑ x, p x = 1) (n : ℕ) :
         rw [sum_comm]
     _ = n * Vv p := by
         simp only [hpair, sum_ite_eq, mem_univ, if_true, sum_const,
-          card_univ, Fintype.card_fin, nsmul_eq_mul]
+          Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 lemma cheb (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1) (n : ℕ) (hn : 0 < n) (δ : ℝ) (hδ : 0 < δ) :
     ∑ w : Fin n → E, (if n * δ ≤ |Lw p w - n * Hh p| then wt p w else 0) ≤ Vv p / (n * δ ^ 2) := by
@@ -98,7 +98,7 @@ lemma cheb (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1) (n : ℕ) (hn : 0 < n) 
         field_simp
 
 lemma wt_eq (hp : ∀ x, 0 ≤ p x) {n : ℕ} (w : Fin n → E) (hw : 0 < wt p w) :
-    wt p w = exp (-Lw p w) := by
+    wt p w = Real.exp (-Lw p w) := by
   have hpos : ∀ i, 0 < p (w i) := by
     intro i
     rcases (hp (w i)).lt_or_eq with h | h
@@ -106,10 +106,10 @@ lemma wt_eq (hp : ∀ x, 0 ≤ p x) {n : ℕ} (w : Fin n → E) (hw : 0 < wt p w
     · exfalso
       have : wt p w = 0 := prod_eq_zero (mem_univ i) h.symm
       linarith
-  rw [← exp_log hw]
+  rw [← Real.exp_log hw]
   congr 1
   unfold wt Lw ell
-  rw [log_prod (fun i _ => (hpos i).ne')]
+  rw [Real.log_prod (fun i _ => (hpos i).ne')]
   simp
 
 end
@@ -121,10 +121,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_423128.main := by
   intro E _ p hp hs ε hε0 hε1
   -- bounds for a fixed δ and n
   have upper : ∀ δ : ℝ, 0 < δ → ∀ n : ℕ, 0 < n → Vv p / (n * δ ^ 2) ≤ ε →
-      log (OMA.S_mo_423128.coverSize p ε n : ℝ) ≤ n * (Hh p + δ) := by
+      Real.log (coverSize p ε n : ℝ) ≤ n * (Hh p + δ) := by
     intro δ hδ n hn hV
     classical
-    set U := univ.filter (fun w : Fin n → E => 0 < wt p w ∧ Lw p w ≤ n * (Hh p + δ))
+    set U := Finset.univ.filter (fun w : Fin n → E => 0 < wt p w ∧ Lw p w ≤ n * (Hh p + δ))
     have hcov : 1 - ε ≤ ∑ w ∈ U, ∏ i : Fin n, p (w i) := by
       have hpt : ∀ w : Fin n → E, wt p w ≤ (if w ∈ U then wt p w else 0) +
           (if n * δ ≤ |Lw p w - n * Hh p| then wt p w else 0) := by
@@ -138,104 +138,104 @@ theorem OMA.solution : type_of% @OMA.S_mo_423128.main := by
           · split_ifs <;> linarith [wt_nonneg hp w]
           · rw [if_pos]
             rw [le_abs]; left; linarith
-      have := sum_le_sum (fun w (_ : w ∈ univ) => hpt w)
+      have := sum_le_sum (fun w (_ : w ∈ Finset.univ) => hpt w)
       rw [sum_add_distrib, sum_wt hs, ← sum_filter] at this
       have hc := cheb hp hs n hn δ hδ
       have : 1 ≤ ∑ w ∈ U, wt p w + Vv p / (n * δ ^ 2) := by
-        have e : univ.filter (fun w => w ∈ U) = U := by ext; simp
+        have e : Finset.univ.filter (fun w => w ∈ U) = U := by ext; simp
         rw [e] at this; linarith
       show 1 - ε ≤ ∑ w ∈ U, wt p w
       linarith
-    have hle : OMA.S_mo_423128.coverSize p ε n ≤ U.card := sInf_le ⟨U, rfl, hcov⟩
-    have hcard : (U.card : ℝ) * exp (-(n * (Hh p + δ))) ≤ 1 := by
-      calc (U.card : ℝ) * exp (-(n * (Hh p + δ))) = ∑ w ∈ U, exp (-(n * (Hh p + δ))) := by
+    have hle : coverSize p ε n ≤ U.card := Nat.sInf_le ⟨U, rfl, hcov⟩
+    have hcard : (U.card : ℝ) * Real.exp (-(n * (Hh p + δ))) ≤ 1 := by
+      calc (U.card : ℝ) * Real.exp (-(n * (Hh p + δ))) = ∑ w ∈ U, Real.exp (-(n * (Hh p + δ))) := by
             rw [sum_const, nsmul_eq_mul]
         _ ≤ ∑ w ∈ U, wt p w := by
             apply sum_le_sum
             intro w hw
             simp only [U, mem_filter, mem_univ, true_and] at hw
             rw [wt_eq hp w hw.1]
-            exact exp_le_exp.2 (by linarith [hw.2])
+            exact Real.exp_le_exp.2 (by linarith [hw.2])
         _ ≤ ∑ w : Fin n → E, wt p w :=
             sum_le_sum_of_subset_of_nonneg (subset_univ _)
               (fun w _ _ => wt_nonneg hp w)
         _ = 1 := sum_wt hs n
-    have hcard' : (U.card : ℝ) ≤ exp (n * (Hh p + δ)) := by
-      have := mul_le_mul_of_nonneg_right hcard (exp_pos (n * (Hh p + δ))).le
-      rwa [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one, one_mul] at this
-    rcases eq_zero_or_pos (OMA.S_mo_423128.coverSize p ε n) with h0 | hpos
-    · rw [h0]; simp only [cast_zero, log_zero]
+    have hcard' : (U.card : ℝ) ≤ Real.exp (n * (Hh p + δ)) := by
+      have := mul_le_mul_of_nonneg_right hcard (Real.exp_pos (n * (Hh p + δ))).le
+      rwa [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one, one_mul] at this
+    rcases Nat.eq_zero_or_pos (coverSize p ε n) with h0 | hpos
+    · rw [h0]; simp only [Nat.cast_zero, Real.log_zero]
       have hH : 0 ≤ Hh p := by
         unfold Hh
         apply sum_nonneg
         intro x _
-        apply negMulLog_nonneg (hp x)
+        apply Real.negMulLog_nonneg (hp x)
         rw [← hs]
         exact single_le_sum (fun y _ => hp y) (mem_univ x)
       positivity
-    · calc log (OMA.S_mo_423128.coverSize p ε n : ℝ) ≤ log (exp (n * (Hh p + δ))) := by
-            apply log_le_log (by exact_mod_cast hpos)
+    · calc Real.log (coverSize p ε n : ℝ) ≤ Real.log (Real.exp (n * (Hh p + δ))) := by
+            apply Real.log_le_log (by exact_mod_cast hpos)
             exact le_trans (by exact_mod_cast hle) hcard'
-        _ = n * (Hh p + δ) := log_exp _
+        _ = n * (Hh p + δ) := Real.log_exp _
   have lower : ∀ δ : ℝ, 0 < δ → ∀ n : ℕ, 0 < n → Vv p / (n * δ ^ 2) ≤ (1 - ε) / 2 →
-      log ((1 - ε) / 2) + n * (Hh p - δ) ≤
-        log (OMA.S_mo_423128.coverSize p ε n : ℝ) := by
+      Real.log ((1 - ε) / 2) + n * (Hh p - δ) ≤
+        Real.log (coverSize p ε n : ℝ) := by
     intro δ hδ n hn hV
     classical
     have hne : {k : ℕ | ∃ A : Finset (Fin n → E), A.card = k ∧
         1 - ε ≤ ∑ w ∈ A, ∏ i : Fin n, p (w i)}.Nonempty := by
-      refine ⟨_, univ, rfl, ?_⟩
+      refine ⟨_, Finset.univ, rfl, ?_⟩
       have := sum_wt hs n
       unfold wt at this
       rw [this]; linarith
-    obtain ⟨A, hA, hmass⟩ := sInf_mem hne
-    have hpt : ∀ w : Fin n → E, wt p w ≤ exp (-(n * (Hh p - δ))) +
+    obtain ⟨A, hA, hmass⟩ := Nat.sInf_mem hne
+    have hpt : ∀ w : Fin n → E, wt p w ≤ Real.exp (-(n * (Hh p - δ))) +
         (if n * δ ≤ |Lw p w - n * Hh p| then wt p w else 0) := by
       intro w
       rcases (wt_nonneg hp w).lt_or_eq with hw | hw
       · by_cases hL : n * (Hh p - δ) ≤ Lw p w
         · rw [wt_eq hp w hw]
-          have : exp (-Lw p w) ≤ exp (-(n * (Hh p - δ))) :=
-            exp_le_exp.2 (by linarith)
-          split_ifs <;> linarith [exp_pos (-Lw p w)]
+          have : Real.exp (-Lw p w) ≤ Real.exp (-(n * (Hh p - δ))) :=
+            Real.exp_le_exp.2 (by linarith)
+          split_ifs <;> linarith [Real.exp_pos (-Lw p w)]
         · rw [if_pos]
-          · linarith [exp_pos (-(n * (Hh p - δ)))]
+          · linarith [Real.exp_pos (-(n * (Hh p - δ)))]
           · rw [le_abs]; right; push Not at hL; linarith
-      · rw [← hw]; split_ifs <;> linarith [exp_pos (-(n * (Hh p - δ)))]
-    have hsum : 1 - ε ≤ A.card * exp (-(n * (Hh p - δ))) + Vv p / (n * δ ^ 2) := by
+      · rw [← hw]; split_ifs <;> linarith [Real.exp_pos (-(n * (Hh p - δ)))]
+    have hsum : 1 - ε ≤ A.card * Real.exp (-(n * (Hh p - δ))) + Vv p / (n * δ ^ 2) := by
       calc 1 - ε ≤ ∑ w ∈ A, wt p w := hmass
-        _ ≤ ∑ w ∈ A, (exp (-(n * (Hh p - δ))) +
+        _ ≤ ∑ w ∈ A, (Real.exp (-(n * (Hh p - δ))) +
             (if n * δ ≤ |Lw p w - n * Hh p| then wt p w else 0)) :=
             sum_le_sum (fun w _ => hpt w)
-        _ = A.card * exp (-(n * (Hh p - δ))) +
+        _ = A.card * Real.exp (-(n * (Hh p - δ))) +
             ∑ w ∈ A, (if n * δ ≤ |Lw p w - n * Hh p| then wt p w else 0) := by
             rw [sum_add_distrib, sum_const, nsmul_eq_mul]
-        _ ≤ A.card * exp (-(n * (Hh p - δ))) +
+        _ ≤ A.card * Real.exp (-(n * (Hh p - δ))) +
             ∑ w : Fin n → E, (if n * δ ≤ |Lw p w - n * Hh p| then wt p w else 0) := by
             apply add_le_add_right
             exact sum_le_sum_of_subset_of_nonneg (subset_univ A)
               (fun w _ _ => by split_ifs <;> linarith [wt_nonneg hp w])
         _ ≤ _ := by gcongr; exact cheb hp hs n hn δ hδ
-    have h2 : (1 - ε) / 2 ≤ A.card * exp (-(n * (Hh p - δ))) := by linarith
-    have h3 : (1 - ε) / 2 * exp (n * (Hh p - δ)) ≤ A.card := by
-      have := mul_le_mul_of_nonneg_right h2 (exp_pos (n * (Hh p - δ))).le
-      rwa [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one] at this
-    have hpos : 0 < (1 - ε) / 2 * exp (n * (Hh p - δ)) := by
+    have h2 : (1 - ε) / 2 ≤ A.card * Real.exp (-(n * (Hh p - δ))) := by linarith
+    have h3 : (1 - ε) / 2 * Real.exp (n * (Hh p - δ)) ≤ A.card := by
+      have := mul_le_mul_of_nonneg_right h2 (Real.exp_pos (n * (Hh p - δ))).le
+      rwa [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one] at this
+    have hpos : 0 < (1 - ε) / 2 * Real.exp (n * (Hh p - δ)) := by
       have : 0 < 1 - ε := by linarith
       positivity
-    unfold OMA.S_mo_423128.coverSize
+    unfold coverSize
     rw [← hA]
-    calc log ((1 - ε) / 2) + n * (Hh p - δ)
-        = log ((1 - ε) / 2 * exp (n * (Hh p - δ))) := by
-          rw [log_mul (by linarith) (exp_pos _).ne', log_exp]
-      _ ≤ log (A.card : ℝ) := log_le_log hpos h3
+    calc Real.log ((1 - ε) / 2) + n * (Hh p - δ)
+        = Real.log ((1 - ε) / 2 * Real.exp (n * (Hh p - δ))) := by
+          rw [Real.log_mul (by linarith) (Real.exp_pos _).ne', Real.log_exp]
+      _ ≤ Real.log (A.card : ℝ) := Real.log_le_log hpos h3
   -- eventual bounds
   have ev : ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in Filter.atTop,
-      Hh p - 2 * δ ≤ log (OMA.S_mo_423128.coverSize p ε n : ℝ) / n ∧
-      log (OMA.S_mo_423128.coverSize p ε n : ℝ) / n ≤ Hh p + δ := by
+      Hh p - 2 * δ ≤ Real.log (coverSize p ε n : ℝ) / n ∧
+      Real.log (coverSize p ε n : ℝ) / n ≤ Hh p + δ := by
     intro δ hδ
     have t1 := (tendsto_const_div_atTop_nhds_zero_nat (Vv p / δ ^ 2))
-    have t2 := (tendsto_const_div_atTop_nhds_zero_nat (log ((1 - ε) / 2)))
+    have t2 := (tendsto_const_div_atTop_nhds_zero_nat (Real.log ((1 - ε) / 2)))
     have m := lt_min hε0 (by linarith : (0 : ℝ) < (1 - ε) / 2)
     have e1 := (t1.eventually (gt_mem_nhds m))
     have e2 := (t2.eventually (lt_mem_nhds (neg_lt_zero.2 hδ)))
@@ -251,7 +251,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_423128.main := by
     have l := lower δ hδ n hn hV2
     constructor
     · rw [le_div_iff₀ hnr]
-      have : -δ * n < log ((1 - ε) / 2) := by
+      have : -δ * n < Real.log ((1 - ε) / 2) := by
         have := (lt_div_iff₀ hnr).1 h2; linarith
       nlinarith
     · rw [div_le_iff₀ hnr]; linarith
