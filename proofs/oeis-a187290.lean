@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a187290
-import Mathlib
 
 /-! The general translation-counting and power-series lemmas follow Genbox’s proof in
 PR 23762. The final section certifies the enumeration and coefficients for this move set. -/
@@ -272,6 +271,7 @@ end OMA.TourCount
 namespace TourMoments
 
 open scoped BigOperators
+open Finset
 
 def placements {α : Type*} (walks : Finset α) (width height : α → ℕ) (n : ℕ) : ℕ :=
   ∑ w ∈ walks, (n-width w)*(n-height w)
@@ -366,24 +366,25 @@ theorem eq_polynomial_of_prefix
     (checked : ∀ i : Fin length, thirdDifference a i = p.coeff i.val) :
     mk a * (1 - X)^3 = (p : PowerSeries ℤ) := by
   refine eq_of_prefix a cutoff length A B C _ quadratic length_ge (fun i => ?_) fun n hn => ?_ <;>
-    rw [coeff_coe]
+    rw [Polynomial.coeff_coe]
   exacts [checked i, coeff_eq_zero_of_natDegree_lt (degree_lt.trans_le hn)]
 
 end OMA.TourSeries
 
 namespace OMA.TourExample187290
 
-open OMA.TourCount
-open OMA.S_oeis_a187290 (a moves)
-open scoped BigOperators
+open OMA.TourCount OMA.TourSeries TourMoments
+open OMA.S_oeis_a187290
+open Finset
+open PowerSeries
 
-private abbrev Words := SimpleWord moves.toFinset 4
+abbrev Words := SimpleWord moves.toFinset 4
 def allWords : Finset Words := univ
 def wide (w : Words) : ℕ := width w.val
 def tall (w : Words) : ℕ := height w.val
 
 theorem placements_eq (n : ℕ) :
-    a n = TourMoments.placements allWords wide tall n := by
+    a n = placements allWords wide tall n := by
   unfold OMA.S_oeis_a187290.a OMA.S_oeis_a187290.IsTour
   exact countList moves n 4
 
@@ -395,14 +396,14 @@ theorem width_bound : ∀ w : Words, wide w ≤ 8 ∧ tall w ≤ 8 := by
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 theorem moments : allWords.card = 2540 ∧
-    TourMoments.sums allWords wide tall = 12896 ∧
-    TourMoments.products allWords wide tall = 14016 := by
+    sums allWords wide tall = 12896 ∧
+    products allWords wide tall = 14016 := by
   decide +kernel
 
 theorem tail (n : ℕ) (hn : 8 ≤ n) :
     (a n : ℤ) = 2540 * (n : ℤ)^2 + (-12896) * n + 14016 := by
   rw [placements_eq]
-  have out := TourMoments.quadratic allWords wide tall n
+  have out := quadratic allWords wide tall n
     (fun w _ => (width_bound w).1.trans hn) (fun w _ => (width_bound w).2.trans hn)
   rw [moments.1, moments.2.1, moments.2.2] at out
   exact out.trans (by push_cast; ring)
@@ -412,20 +413,21 @@ def table (i : ℕ) : ℕ := ([0, 0, 0, 720, 4576, 13640, 28224, 48232, 73408, 1
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 theorem prefix_check : ∀ i : Fin 11,
-    TourMoments.placements allWords wide tall i = table i := by
+    placements allWords wide tall i = table i := by
   decide +kernel
 
 theorem values (i : ℕ) (hi : i < 11) : (a i : ℤ) = table i := by
   have checked := prefix_check ⟨i, hi⟩
-  change TourMoments.placements allWords wide tall i = table i at checked
+  change placements allWords wide tall i = table i at checked
   rw [placements_eq, checked]
 
-private noncomputable def polynomial : Polynomial ℤ :=
+def polynomial : Polynomial ℤ :=
   4 * Polynomial.X ^ 3 * (180 + 604 * Polynomial.X + 518 * Polynomial.X ^ 2 + 78 * Polynomial.X ^ 3 - 24 * Polynomial.X ^ 4 - 64 * Polynomial.X ^ 5 - 15 * Polynomial.X ^ 6 - 7 * Polynomial.X ^ 7)
 
 def targetCoefficient (n : ℕ) : ℤ :=
   (if n = 3 then 720 else 0) + (if n = 4 then 2416 else 0) + (if n = 5 then 2072 else 0) + (if n = 6 then 312 else 0) - (if n = 7 then 96 else 0) - (if n = 8 then 256 else 0) - (if n = 9 then 60 else 0) - (if n = 10 then 28 else 0)
 
+open Polynomial in
 theorem polynomial_coefficient (n : ℕ) :
     polynomial.coeff n = targetCoefficient n := by
   have expanded : polynomial =
@@ -437,11 +439,11 @@ theorem polynomial_coefficient (n : ℕ) :
     coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
 
 theorem table_coefficients : ∀ i : Fin 11,
-    OMA.TourSeries.thirdDifference (fun n => (table n : ℤ)) i = targetCoefficient i.val := by
+    thirdDifference (fun n => (table n : ℤ)) i = targetCoefficient i.val := by
   decide +kernel
 
 theorem coefficients (i : Fin 11) :
-    OMA.TourSeries.thirdDifference (fun n => (a n : ℤ)) i = polynomial.coeff i.val := by
+    thirdDifference (fun n => (a n : ℤ)) i = polynomial.coeff i.val := by
   rw [polynomial_coefficient, ← table_coefficients i]
   have bound := i.isLt
   simp only [OMA.TourSeries.thirdDifference, OMA.TourSeries.shift]
@@ -453,22 +455,20 @@ theorem main : type_of% @OMA.S_oeis_a187290.main := by
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
     simpa only [sub_eq_add_neg, neg_mul] using tail n (by omega)
-  · have h := OMA.TourSeries.eq_polynomial_of_prefix (fun n => (a n : ℤ)) 8 11 2540 (-12896) 14016
+  · have h := eq_polynomial_of_prefix (fun n => (a n : ℤ)) 8 11 2540 (-12896) 14016
       polynomial tail (by decide) (by unfold polynomial; compute_degree <;> decide) coefficients
     have numeral (n : ℕ) [n.AtLeastTwo] :
         ((OfNat.ofNat n : Polynomial ℤ) : PowerSeries ℤ) = (OfNat.ofNat n : PowerSeries ℤ) :=
-      map_ofNat (coeToPowerSeries.ringHom : Polynomial ℤ →+* PowerSeries ℤ) n
+      map_ofNat (Polynomial.coeToPowerSeries.ringHom : Polynomial ℤ →+* PowerSeries ℤ) n
     change _ = 4 * X ^ 3 * (180 + 604 * X + 518 * X ^ 2 + 78 * X ^ 3 - 24 * X ^ 4 - 64 * X ^ 5 - 15 * X ^ 6 - 7 * X ^ 7)
     exact h.trans (by
       unfold polynomial
       simp only [coe_mul, coe_pow, coe_X, coe_sub,
         coe_add, coe_one, coe_zero, coe_neg, numeral])
   · intro n hn
-    exact OMA.TourSeries.recurrence_of_quadratic (fun n => (a n : ℤ)) 8 2540 (-12896) 14016 tail n (by omega)
+    exact recurrence_of_quadratic (fun n => (a n : ℤ)) 8 2540 (-12896) 14016 tail n (by omega)
 
 end OMA.TourExample187290
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a187290.main :=
   OMA.TourExample187290.main
-
--- check trigger
