@@ -2,8 +2,9 @@ import OMAReductions.R_CramerConjecture_cramer_conjecture_R1
 import Mathlib
 -- Credit: @LordMike
 
-open Filter Real Asymptotics ArithmeticFunction Finset
-open Nat renaming log → nlog
+open Filter Real Asymptotics Finset
+open ArithmeticFunction renaming log → alog
+open _root_.Nat renaming log → nlog
 open scoped Topology
 
 lemma qs_space {m n j x h : ℕ} (hmn : m < n) (hj : 1 ≤ j) (hx : x ≤ n^(j+1))
