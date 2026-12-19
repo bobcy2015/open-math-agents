@@ -117,3 +117,4 @@ theorem OMA.solution : OMA.R_oeis_a374911_R1.H1 := fun b => by
   by_cases he : Even (a (3 ^ m - 1))
   · exact ⟨_, by omega, he⟩
   · exact ⟨_, by omega, e ▸ even_add_one.2 he⟩
+ 
