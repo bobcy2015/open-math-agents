@@ -11,13 +11,13 @@ the required three factors directly in this monoid.
 open Set CategoryTheory
 namespace EpicFrobenius
 /-- The exponent has height at least one throughout some nonempty rational interval. -/
-private def High (f : ℚ → ℚ) := ∃ a b : ℚ, a < b ∧ ∀ i ∈ Ioo a b, 1 ≤ f i
+def High (f : ℚ → ℚ) := ∃ a b : ℚ, a < b ∧ ∀ i ∈ Ioo a b, 1 ≤ f i
 
-private theorem high_mono {f g : ℚ → ℚ} (hf : High f) (h : ∀ i, f i ≤ g i) : High g := by
+theorem high_mono {f g : ℚ → ℚ} (hf : High f) (h : ∀ i, f i ≤ g i) : High g := by
   obtain ⟨a,b,hab,hf⟩ := hf
   exact ⟨a,b,hab,fun i hi => (hf i hi).trans (h i)⟩
 
-private def exponents : AddSubmonoid ((ℚ → ℚ) × ℚ) where
+def exponents : AddSubmonoid ((ℚ → ℚ) × ℚ) where
   carrier := {v | (∀ i, 0 ≤ v.1 i) ∧ (0 ≤ v.2 ∨ High v.1)}
   zero_mem' := ⟨fun _ => le_rfl, Or.inl le_rfl⟩
   add_mem' := by
@@ -29,12 +29,12 @@ private def exponents : AddSubmonoid ((ℚ → ℚ) × ℚ) where
       · exact Or.inr (high_mono ht (fun i => le_add_of_nonneg_left (hf i)))
     · exact Or.inr (high_mono hs (fun i => le_add_of_nonneg_right (hg i)))
 
-private abbrev M := ↥exponents
-private abbrev R := AddMonoidAlgebra (ZMod 2) M
-private noncomputable instance : CharP R 2 :=
+abbrev M := ↥exponents
+abbrev R := AddMonoidAlgebra (ZMod 2) M
+noncomputable instance : CharP R 2 :=
   charP_of_injective_algebraMap (algebraMap (ZMod 2) R).injective 2
 
-private theorem half_of_nonneg (x : M) (hx : 0 ≤ x.val.2) : ∃ y : M, y+y=x := by
+theorem half_of_nonneg (x : M) (hx : 0 ≤ x.val.2) : ∃ y : M, y+y=x := by
   let y : M := ⟨(fun i => x.val.1 i / 2, x.val.2/2),
     ⟨fun i => div_nonneg (x.property.1 i) (by norm_num),Or.inl (div_nonneg hx (by norm_num))⟩⟩
   refine ⟨y,Subtype.ext (Prod.ext (funext (fun i => ?_)) ?_)⟩
@@ -43,7 +43,7 @@ private theorem half_of_nonneg (x : M) (hx : 0 ≤ x.val.2) : ∃ y : M, y+y=x :
 
 /-- Split the interval into left and right pieces. A compensating middle term
 makes itself and both adjacent sums divisible by two. -/
-private theorem split (x : M) (hx : ¬ 0 ≤ x.val.2) :
+theorem split (x : M) (hx : ¬ 0 ≤ x.val.2) :
     ∃ l m r : M, l+m+r=x ∧ 0 ≤ m.val.2 ∧ 0 ≤ (l+m).val.2 ∧ 0 ≤ (m+r).val.2 := by
   obtain ⟨a,b,hab,hf⟩ := x.property.2.resolve_left hx
   let c := (a+b)/2
@@ -67,9 +67,9 @@ private theorem split (x : M) (hx : ¬ 0 ≤ x.val.2) :
   · change 0 ≤ -x.val.2 + x.val.2
     simp
 
-private noncomputable def mon (x : M) : R := AddMonoidAlgebra.single x 1
-private theorem mon_add (x y : M) : mon (x+y) = mon x * mon y := by simp [mon]
-private theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) := by
+def mon (x : M) : R := .single x 1
+theorem mon_add (x y : M) : mon (x+y) = mon x * mon y := by simp [mon]
+theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) := by
   constructor
   intro Z f g h
   apply CommRingCat.hom_ext
@@ -95,10 +95,10 @@ private theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) :=
       _ = (f.hom (mon l) * f.hom (mon m)) * g.hom (mon r) := by rw [good m hm,mul_assoc]
       _ = _ := by rw [pairL]
 
-private def witness : M := ⟨(fun _ => 1,-1),
+def witness : M := ⟨(fun _ => 1,-1),
   ⟨fun _ => zero_le_one,Or.inr ⟨0,1,zero_lt_one,fun _ _ => le_rfl⟩⟩⟩
 
-private theorem no_half (y : M) : y+y ≠ witness := by
+theorem no_half (y : M) : y+y ≠ witness := by
   intro h
   have hv := congrArg (fun z : M => z.val.2) h
   change y.val.2 + y.val.2 = -1 at hv
@@ -109,14 +109,14 @@ private theorem no_half (y : M) : y+y ≠ witness := by
   change y.val.1 i + y.val.1 i = 1 at hw
   linarith [hf i hi]
 
-private theorem coeff_sq (z : R) : (z^2).coeff witness = 0 := by
+theorem coeff_sq (z : R) : (z^2).coeff witness = 0 := by
   classical
   induction z using AddMonoidAlgebra.induction_on with
   | of m =>
     have hh : 2 • m ≠ witness := by simpa [two_nsmul] using no_half m
     simp [AddMonoidAlgebra.of_apply,AddMonoidAlgebra.single_pow,hh]
   | add a b ha hb => simp [add_pow_char,ha,hb]
-  | smul r v hv => rcases (show r = 0 ∨ r = 1 by fin_cases r <;> first | exact Or.inl rfl | exact Or.inr rfl) with rfl | rfl <;> simp [hv]
+  | smul r v hv => fin_cases r <;> simp [hv]
 
 end EpicFrobenius
 open EpicFrobenius in
