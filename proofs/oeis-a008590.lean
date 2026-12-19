@@ -13,23 +13,23 @@ import OMAStatements.S_oeis_a008590
 open OMA.S_oeis_a008590 Nat Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
   have key : ∀ (f : ℕ → ℕ) (m : ℕ),
-      (Even (∑ k ∈ (Icc 1 m).filter (fun k => gcd k m ≠ 1), f (gcd k m)) ↔
-        Even (∑ k ∈ ((Icc 1 m).filter (fun k => gcd k m ≠ 1)).filter
-          (fun k => k = m ∨ 2 * k = m), f (gcd k m))) := by
+      (Even (∑ k ∈ (Icc 1 m).filter (fun k => Nat.gcd k m ≠ 1), f (Nat.gcd k m)) ↔
+        Even (∑ k ∈ ((Icc 1 m).filter (fun k => Nat.gcd k m ≠ 1)).filter
+          (fun k => k = m ∨ 2 * k = m), f (Nat.gcd k m))) := by
     intro f m
     rw [← ZMod.natCast_eq_zero_iff_even, ← ZMod.natCast_eq_zero_iff_even,
-      ← sum_filter_add_sum_filter_not ((Icc 1 m).filter (fun k => gcd k m ≠ 1))
+      ← sum_filter_add_sum_filter_not ((Icc 1 m).filter (fun k => Nat.gcd k m ≠ 1))
         (fun k => k = m ∨ 2 * k = m), cast_add]
-    have hz : ((∑ k ∈ ((Icc 1 m).filter (fun k => gcd k m ≠ 1)).filter
-        (fun k => ¬(k = m ∨ 2 * k = m)), f (gcd k m) : ℕ) : ZMod 2) = 0 := by
+    have hz : ((∑ k ∈ ((Icc 1 m).filter (fun k => Nat.gcd k m ≠ 1)).filter
+        (fun k => ¬(k = m ∨ 2 * k = m)), f (Nat.gcd k m) : ℕ) : ZMod 2) = 0 := by
       rw [cast_sum]
       refine sum_involution (fun a _ => m - a) ?_ ?_ ?_ ?_
       · intro a ha
         simp only [mem_filter, mem_Icc] at ha
-        show (f (gcd a m) : ZMod 2) + (f (gcd (m - a) m) : ZMod 2) = 0
+        show (f (Nat.gcd a m) : ZMod 2) + (f (Nat.gcd (m - a) m) : ZMod 2) = 0
         rw [gcd_self_sub_left (by omega : a ≤ m), ← cast_add,
           ZMod.natCast_eq_zero_iff_even]
-        exact ⟨f (gcd a m), rfl⟩
+        exact ⟨f (Nat.gcd a m), rfl⟩
       · intro a ha _
         simp only [mem_filter, mem_Icc] at ha
         show m - a ≠ a
@@ -46,7 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
         omega
     rw [hz, add_zero]
   have hT1 : ∀ m : ℕ, m % 2 = 1 → 2 ≤ m →
-      ((Icc 1 m).filter (fun k => gcd k m ≠ 1)).filter
+      ((Icc 1 m).filter (fun k => Nat.gcd k m ≠ 1)).filter
         (fun k => k = m ∨ 2 * k = m) = {m} := by
     intro m hm hm2
     ext k
@@ -58,7 +58,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
       rw [h, gcd_self]
       omega
   have hT2 : ∀ j : ℕ, 2 ≤ j →
-      ((Icc 1 (2 * j)).filter (fun k => gcd k (2 * j) ≠ 1)).filter
+      ((Icc 1 (2 * j)).filter (fun k => Nat.gcd k (2 * j) ≠ 1)).filter
         (fun k => k = 2 * j ∨ 2 * k = 2 * j) = {j, 2 * j} := by
     intro j hj
     ext k
@@ -72,28 +72,28 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
         omega
       · rw [h, gcd_self]
         omega
-  have hT3 : ((Icc 1 2).filter (fun k => gcd k 2 ≠ 1)).filter
+  have hT3 : ((Icc 1 2).filter (fun k => Nat.gcd k 2 ≠ 1)).filter
       (fun k => k = 2 ∨ 2 * k = 2) = {2} := by decide
   have hodd : ∀ (f : ℕ → ℕ) (m : ℕ), m % 2 = 1 → 2 ≤ m →
-      (Even (∑ k ∈ (Icc 1 m).filter (fun k => gcd k m ≠ 1), f (gcd k m)) ↔
+      (Even (∑ k ∈ (Icc 1 m).filter (fun k => Nat.gcd k m ≠ 1), f (Nat.gcd k m)) ↔
         Even (f m)) := by
     intro f m hm hm2
     rw [key f m, hT1 m hm hm2, sum_singleton, gcd_self]
   have heven : ∀ (f : ℕ → ℕ) (j : ℕ), 2 ≤ j →
-      (Even (∑ k ∈ (Icc 1 (2 * j)).filter (fun k => gcd k (2 * j) ≠ 1),
-          f (gcd k (2 * j))) ↔ Even (f j + f (2 * j))) := by
+      (Even (∑ k ∈ (Icc 1 (2 * j)).filter (fun k => Nat.gcd k (2 * j) ≠ 1),
+          f (Nat.gcd k (2 * j))) ↔ Even (f j + f (2 * j))) := by
     intro f j hj
     rw [key f (2 * j), hT2 j hj, sum_pair (by omega : j ≠ 2 * j),
       gcd_mul_left_right, gcd_self]
   have htwo : ∀ (f : ℕ → ℕ),
-      (Even (∑ k ∈ (Icc 1 2).filter (fun k => gcd k 2 ≠ 1), f (gcd k 2)) ↔
+      (Even (∑ k ∈ (Icc 1 2).filter (fun k => Nat.gcd k 2 ≠ 1), f (Nat.gcd k 2)) ↔
         Even (f 2)) := by
     intro f
     rw [key f 2, hT3, sum_singleton, gcd_self]
   have hf1 : ∀ n i : ℕ, n = 2 * i → 1 ≤ i → (properDivisors n).sup id = i := by
     intro n i hn hi
     apply le_antisymm
-    · apply sup_le
+    · apply Finset.sup_le
       intro d hd
       rw [mem_properDivisors] at hd
       obtain ⟨⟨e, he⟩, hlt⟩ := hd
@@ -103,7 +103,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
       have hde : d * 2 ≤ d * e := mul_le_mul (le_refl d) he2
       show d ≤ i
       omega
-    · apply le_sup (f := id)
+    · apply Finset.le_sup (f := id)
       rw [mem_properDivisors]
       exact ⟨⟨2, by omega⟩, by omega⟩
   have hmin2 : ∀ n : ℕ, 2 ∣ n → minFac n = 2 := fun n h => (minFac_eq_two_iff n).mpr h
