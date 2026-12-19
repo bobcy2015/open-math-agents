@@ -352,3 +352,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113547.main := by
       sum_ite_eq', sum_ite_eq', sum_ite_eq', if_pos (by simp), if_pos (by simp),
       if_pos (by simp), show k + 4 - 4 = k by omega, show k + 4 - 3 = k + 1 by omega, pow_succ]
     ring
+ 
