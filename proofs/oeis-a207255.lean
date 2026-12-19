@@ -9,7 +9,7 @@ columns therefore form a decreasing sequence in the coordinatewise order.
 
 namespace A207255Proof
 
-open OMA.S_oeis_a207255
+open OMA.S_oeis_a207255 Finset Fin
 
 abbrev Column := Fin 4 → Bool
 
@@ -30,16 +30,16 @@ def full : Column := fun _ => true
 
 /-- Each column follows its predecessor, using c as the initial upper bound. -/
 def Chain {n : ℕ} (c : Column) (f : Fin n → Column) : Prop :=
-  ∀ i : Fin n, follows (Fin.cons (α := fun _ => Column) c f i.castSucc) (f i)
+  ∀ i : Fin n, follows (cons (α := fun _ => Column) c f i.castSucc) (f i)
 
 instance {n : ℕ} (c : Column) (f : Fin n → Column) : Decidable (Chain c f) := by
   unfold Chain
   infer_instance
 
 theorem chain_cons {n : ℕ} (c d : Column) (f : Fin n → Column) :
-    Chain c (Fin.cons d f) ↔ follows c d ∧ Chain d f := by
+    Chain c (cons d f) ↔ follows c d ∧ Chain d f := by
   unfold Chain
-  rw [Fin.forall_fin_succ]
+  rw [forall_fin_succ]
   rfl
 
 theorem chain_full {n : ℕ} (f : Fin (n + 1) → Column) :
@@ -48,14 +48,14 @@ theorem chain_full {n : ℕ} (f : Fin (n + 1) → Column) :
   rw [forall_and]
   apply and_congr_right
   intro _
-  rw [Fin.forall_fin_succ]
+  rw [forall_fin_succ]
   change (below (f 0) full ∧ _) ↔ _
   have h : below (f 0) full := fun _ _ => rfl
   rw [and_iff_right h]
   rfl
 
 def assemble {n : ℕ} (c : Column) (f : Fin n → Column) : Grid (n + 1) :=
-  fun r j => Fin.cons (α := fun _ => Column) c f j r
+  fun r j => cons (α := fun _ => Column) c f j r
 
 def gridEquiv (n : ℕ) : (Column × (Fin n → Column)) ≃ Grid (n + 1) where
   toFun p := assemble p.1 p.2
@@ -64,7 +64,7 @@ def gridEquiv (n : ℕ) : (Column × (Fin n → Column)) ≃ Grid (n + 1) where
   right_inv := by
     intro g
     funext r j
-    refine Fin.cases ?_ (fun i => ?_) j <;> rfl
+    simpa [gridEquiv, assemble] using congrFun (Fin.cons_self_tail (g r)) j
 
 theorem horizontal_bits : ∀ x y z : Bool,
     ((x, y, z) ≠ (false, false, true) ∧ (x, y, z) ≠ (true, false, true)) ↔
@@ -74,7 +74,7 @@ theorem valid_assemble {n : ℕ} (c : Column) (f : Fin n → Column) :
     IsValid (assemble c f) ↔ legal c ∧ Chain full f := by
   cases n with
   | zero =>
-    simp [IsValid, assemble, Chain, legal, Fin.forall_fin_succ]
+    simp [IsValid, assemble, Chain, legal]
   | succ n =>
     rw [chain_full]
     have row (r : Fin 4) (j : Fin n) :
@@ -88,11 +88,11 @@ theorem valid_assemble {n : ℕ} (c : Column) (f : Fin n → Column) :
     · rintro ⟨hc, hf, hm⟩
       refine ⟨fun r j => (row r j).mpr (hm j r), ?_⟩
       intro j
-      refine Fin.cases ?_ (fun i => ?_) j
+      refine cases ?_ (fun i => ?_) j
       · exact hc
       · exact hf i
 
-def successors (c : Column) : Finset Column := Finset.univ.filter (follows c)
+def successors (c : Column) : Finset Column := univ.filter (follows c)
 
 /-- Number of ways to append n columns, all weakly below the preceding column. -/
 def ways : ℕ → Column → ℤ
@@ -104,34 +104,33 @@ theorem count_chains (n : ℕ) (c : Column) :
   induction n generalizing c with
   | zero => simp [ways, Chain]
   | succ n ih =>
-    let e := Fin.consEquiv (fun _ : Fin (n + 1) => Column)
+    let e := consEquiv (fun _ : Fin (n + 1) => Column)
     rw [← e.sum_comp (fun f => if Chain c f then (1 : ℤ) else 0), Fintype.sum_prod_type]
-    change (∑ d : Column, ∑ f : Fin n → Column, if Chain c (Fin.cons d f) then (1 : ℤ) else 0) = _
-    rw [ways, successors, Finset.sum_filter]
-    apply Finset.sum_congr rfl
+    change (∑ d : Column, ∑ f : Fin n → Column, if Chain c (cons d f) then (1 : ℤ) else 0) = _
+    rw [ways, successors, sum_filter]
+    apply sum_congr rfl
     intro d _
     by_cases hd : follows c d
     · simpa only [chain_cons, hd, true_and, if_true] using ih d
     · simp [chain_cons, hd]
 
 theorem count_grids (n : ℕ) : a (n + 1) = 10 * ways n full := by
-  have ten : (Finset.univ.filter legal).card = 10 := by decide +kernel
+  have ten : (univ.filter legal).card = 10 := by decide
   calc
     a (n + 1) = ∑ g : Grid (n + 1), if IsValid g then (1 : ℤ) else 0 := by
-      simp [a, Finset.sum_boole]
+      simp [a, sum_boole]
     _ = ∑ p : Column × (Fin n → Column), if IsValid (gridEquiv n p) then (1 : ℤ) else 0 :=
       ((gridEquiv n).sum_comp _).symm
     _ = ∑ c : Column, if legal c then ways n full else 0 := by
       rw [Fintype.sum_prod_type]
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro c _
       change (∑ f : Fin n → Column, if IsValid (assemble c f) then (1 : ℤ) else 0) = _
       by_cases hc : legal c
       · simpa only [valid_assemble, hc, true_and, if_true] using count_chains n full
       · simp [valid_assemble, hc]
     _ = 10 * ways n full := by
-      rw [← Finset.sum_filter, Finset.sum_const, ten]
-      simp
+      simpa [← sum_filter, ten]
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
@@ -151,8 +150,8 @@ theorem ways_relation (n : ℕ) (c : Column) (hc : legal c) :
       5 * (∑ d ∈ successors c, ways (n + 4) d) - 10 * (∑ d ∈ successors c, ways (n + 3) d) +
       10 * (∑ d ∈ successors c, ways (n + 2) d) - 5 * (∑ d ∈ successors c, ways (n + 1) d) +
       ∑ d ∈ successors c, ways n d
-    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun d hd => ih d (Finset.mem_filter.mp hd).2.1
+    simp only [mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+    exact sum_congr rfl fun d hd => ih d (mem_filter.mp hd).2.1
 
 theorem recurrence (n : ℕ) (hn : 5 < n) :
     a n = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) -
@@ -171,28 +170,27 @@ theorem first_values :
   have h : ways 0 full = 1 ∧ ways 1 full = 10 ∧ ways 2 full = 37 ∧
       ways 3 full = 94 ∧ ways 4 full = 195 := by decide +kernel
   obtain ⟨h0, h1, h2, h3, h4⟩ := h
-  exact ⟨rfl, (count_grids 0).trans (by rw [h0]; decide),
-    (count_grids 1).trans (by rw [h1]; decide), (count_grids 2).trans (by rw [h2]; decide),
-    (count_grids 3).trans (by rw [h3]; decide), (count_grids 4).trans (by rw [h4]; decide)⟩
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [count_grids, h0, h1, h2, h3, h4]
 
 open PowerSeries
 
 theorem generating_function :
-    PowerSeries.mk a * (1 - X) ^ 5 = 10 * X * (1 + 5 * X - 3 * X ^ 2 - X ^ 3) := by
+    mk a * (1 - X) ^ 5 = 10 * X * (1 + 5 * X - 3 * X ^ 2 - X ^ 3) := by
   have denominator (A : PowerSeries ℤ) :
       A * (1 - X) ^ 5 = A - 5 • (A * X ^ 1) + 10 • (A * X ^ 2) -
         10 • (A * X ^ 3) + 5 • (A * X ^ 4) - A * X ^ 5 := by
-    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    simp [nsmul_eq_mul]
     ring
   have numerator : (10 : PowerSeries ℤ) * X * (1 + 5 * X - 3 * X ^ 2 - X ^ 3) =
       10 • X ^ 1 + 50 • X ^ 2 - 30 • X ^ 3 - 10 • X ^ 4 := by
-    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    simp [nsmul_eq_mul]
     ring
   rw [denominator, numerator]
   apply PowerSeries.ext
   intro n
   simp only [map_add, map_sub, map_nsmul, coeff_mul_X_pow', coeff_mk, coeff_X_pow]
-  simp only [nsmul_eq_mul, Nat.cast_ofNat]
+  simp [nsmul_eq_mul]
   by_cases hn : n ≤ 5
   · obtain ⟨h0, h1, h2, h3, h4, h5⟩ := first_values
     interval_cases n <;> norm_num [h0, h1, h2, h3, h4, h5]
