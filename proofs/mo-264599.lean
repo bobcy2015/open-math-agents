@@ -61,8 +61,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
     exact hlt.not_ge (hvolT ▸ h ▸ measure_mono inter_subset_right)
   obtain ⟨K, hKB, hK, hKpos⟩ := (measurableSet_Icc.diff hT).exists_lt_isCompact_of_ne_top
     ((measure_mono sdiff_subset).trans_lt (h1 ▸ one_lt_top)).ne hBpos
-  let idx := (i, ⟨K, hKB.trans sdiff_subset, hK, hKpos⟩)
+  let idx : ι := (i, ⟨K, hKB.trans sdiff_subset, hK, hKpos⟩)
   exact (hKB (hpick idx)).2 (hAT ⟨hKB.trans sdiff_subset (hpick idx),
     congrArg Prod.fst (leftInverse_invFun hinj idx)⟩)
-
--- check trigger
