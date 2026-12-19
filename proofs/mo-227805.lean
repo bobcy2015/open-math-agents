@@ -2,7 +2,7 @@ import OMAStatements.S_mo_227805
 
 namespace SquareMoments
 
-open Complex Finset
+open Complex (normSq) Finset
 
 def H (s : ℝ) : ℝ := 1 + 2*s + 2*s^2
 
