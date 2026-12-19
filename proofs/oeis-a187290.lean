@@ -472,3 +472,5 @@ end OMA.TourExample187290
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a187290.main :=
   OMA.TourExample187290.main
+
+-- check trigger
