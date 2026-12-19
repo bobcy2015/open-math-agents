@@ -67,7 +67,7 @@ theorem hockey : ∀ n k : ℕ, a n (k + 1) = ∑ p ∈ range (n + 1), a (n - p)
         = ∑ p ∈ range (n + 1), a (n - p) (k + 1 + p) := by
       apply sum_congr rfl
       intro p _
-      rw [add_sub_add_right, show k + (p + 1) = k + 1 + p by omega]
+      rw [Nat.add_sub_add_right, show k + (p + 1) = k + 1 + p by omega]
     rw [hs]
     simp only [sub_zero, add_zero]
     ring
@@ -104,7 +104,7 @@ theorem R_eq : ∀ j n k : ℕ,
           have e1 : j + 1 + (p + 1) = (j + 1 + p) + 1 := by omega
           have e2 : j + (p + 1) = j + 1 + p := by omega
           rw [e1, e2, choose_succ_succ']
-        rw [hc, add_sub_add_right, show p + 1 + k = p + (k + 1) by omega]
+        rw [hc, Nat.add_sub_add_right, show p + 1 + k = p + (k + 1) by omega]
         push_cast
         ring
       have hA : ∑ p ∈ range (n + 1), ((j + 1 + p).choose p : ℤ) * a (n - p) (p + (k + 1))
@@ -127,7 +127,7 @@ theorem T_add (N k : ℕ) :
   have h : (1 + X * Cx) * (X * Cx) ^ k = X ^ k * Cx ^ k + X ^ (k + 1) * Cx ^ (k + 1) := by ring
   unfold T a
   rw [h, map_add, coeff_X_pow_mul', coeff_X_pow_mul',
-    if_pos (le_add_right k N), add_sub_cancel_left]
+    if_pos (le_add_right k N), Nat.add_sub_cancel_left]
   congr 1
   by_cases hN : 0 < N
   · rw [if_pos hN, if_pos (by omega), show k + N - (k + 1) = N - 1 by omega]
@@ -140,7 +140,7 @@ theorem OMA.solution : OMA.R_oeis_a378145_R1.H1 := by
   intro n k m hk hm
   obtain ⟨N, rfl⟩ : ∃ N, n = k + N := ⟨n - k, by omega⟩
   obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  rw [add_sub_cancel_left]
+  rw [Nat.add_sub_cancel_left]
   have hterm : ∀ i ∈ range (N + 1), ((i + (j + 1) - 1).choose i : ℤ) * T (k + N) (i + k)
       = ((j + i).choose i : ℤ) * a (N - i) (i + k)
         + ((j + i).choose i : ℤ) * (if 0 < N - i then a (N - i - 1) (i + k + 1) else 0) := by
@@ -164,7 +164,7 @@ theorem OMA.solution : OMA.R_oeis_a378145_R1.H1 := by
           (if 0 < N' + 1 - (N' + 1) then a (N' + 1 - (N' + 1) - 1) (N' + 1 + k + 1) else 0)
             = 0 := by
         rw [if_neg (by omega), mul_zero]
-      rw [hlast, add_zero, add_sub_cancel, ← R_eq j N' (k + 1)]
+      rw [hlast, add_zero, Nat.add_sub_cancel, ← R_eq j N' (k + 1)]
       apply sum_congr rfl
       intro i hi
       have hiN : i ≤ N' := lt_succ_iff.mp (mem_range.mp hi)
