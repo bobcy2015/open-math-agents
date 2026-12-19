@@ -24,7 +24,7 @@ theorem vmin (p x y : ℕ) (hp : p.Prime) (hx : x ≠ 0) (hy : y ≠ 0)
     have hd := (hp.pow_dvd_iff_le_factorization hm).mpr h
     have hx1 : p ^ (y.factorization p + 1) ∣ x :=
       dvd_trans (pow_dvd_pow p hlt) (ordProj_dvd x p)
-    exact pow_succ_factorization_not_dvd hy hp ((dvd_add_right hx1).mp hd)
+    exact pow_succ_factorization_not_dvd hy hp ((Nat.dvd_add_right hx1).mp hd)
   omega
 
 /-- the comparison for one index `i ≠ i0`; `y` is the distance `|i0 - i|` -/
@@ -62,13 +62,13 @@ theorem fact_left (p i0 : ℕ) :
     ∑ i ∈ range i0, (i0 - i).factorization p = (i0.factorial).factorization p := by
   rw [← descFactorial_self, descFactorial_eq_prod_range,
     factorization_prod (fun i hi => by have := mem_range.mp hi; omega)]
-  simp only [Finsupp.coe_finset_sum, sum_apply]
+  simp only [Finsupp.coe_finset_sum, Finset.sum_apply]
 
 theorem fact_right (p m : ℕ) :
     ∑ j ∈ range m, (j + 1).factorization p = (m.factorial).factorization p := by
   rw [← prod_range_add_one_eq_factorial,
     factorization_prod (fun i _ => by omega)]
-  simp only [Finsupp.coe_finset_sum, sum_apply]
+  simp only [Finsupp.coe_finset_sum, Finset.sum_apply]
 
 theorem part1 (p k n : ℕ) (hp : p.Prime) (hk : k < n) (i0 : ℕ) (hi0 : i0 ≤ k)
     (hmax : ∀ i ∈ range (k + 1), (n - i).factorization p ≤ (n - i0).factorization p) :
@@ -89,7 +89,7 @@ theorem part1 (p k n : ℕ) (hp : p.Prime) (hk : k < n) (i0 : ℕ) (hi0 : i0 ≤
       ∑ i ∈ range (k + 1), (n - i).factorization p := by
     rw [descFactorial_eq_prod_range, factorization_prod (fun i hi => by
       have := mem_range.mp hi; omega)]
-    simp only [Finsupp.coe_finset_sum, sum_apply]
+    simp only [Finsupp.coe_finset_sum, Finset.sum_apply]
   rw [split_sum _ k i0 hi0] at hD
   -- termwise comparisons
   have hL : ∀ i ∈ range i0, (n - i).factorization p ≤ (i0 - i).factorization p ∧
@@ -115,9 +115,9 @@ theorem part1 (p k n : ℕ) (hp : p.Prime) (hk : k < n) (i0 : ℕ) (hi0 : i0 ≤
   have hk! : (k.factorial).factorization p = (k.choose i0).factorization p +
       (i0.factorial).factorization p + ((k - i0).factorial).factorization p := by
     rw [← choose_mul_factorial_mul_factorial hi0,
-      factorization_mul (mul_ne_zero (choose_pos hi0).ne' (factorial_ne_zero _))
+      Nat.factorization_mul (mul_ne_zero (choose_pos hi0).ne' (factorial_ne_zero _))
         (factorial_ne_zero _),
-      factorization_mul (choose_pos hi0).ne' (factorial_ne_zero _)]
+      Nat.factorization_mul (choose_pos hi0).ne' (factorial_ne_zero _)]
     simp only [Finsupp.coe_add, Pi.add_apply]
   have hbound : (n.descFactorial (k + 1)).factorization p ≤
       r + (i0.factorial).factorization p + ((k - i0).factorial).factorization p := by
@@ -128,13 +128,13 @@ theorem part1 (p k n : ℕ) (hp : p.Prime) (hk : k < n) (i0 : ℕ) (hi0 : i0 ≤
     omega
   refine ⟨?_, hbound, by omega, fun hkr => ?_⟩
   · calc p ^ ((n.descFactorial (k + 1)).factorization p - (k.factorial).factorization p)
-        ≤ p ^ r := pow_le_pow_right hp.pos (by omega)
+        ≤ p ^ r := Nat.pow_le_pow_right hp.pos (by omega)
       _ ≤ n := hpr
   -- below p ^ r every distance has valuation below r
   have hsmall : ∀ y, 0 < y → y ≤ k → y.factorization p < r := by
     intro y hy hyk
     have := ordProj_le p (show y ≠ 0 by omega)
-    exact (pow_lt_pow_iff_right hp.one_lt).mp (by omega)
+    exact (Nat.pow_lt_pow_iff_right hp.one_lt).mp (by omega)
   have heq1 : ∑ i ∈ range i0, (n - i).factorization p = (i0.factorial).factorization p := by
     rw [← fact_left]
     exact sum_congr rfl (fun i hi => (hL i hi).2
@@ -154,16 +154,16 @@ theorem part1 (p k n : ℕ) (hp : p.Prime) (hk : k < n) (i0 : ℕ) (hi0 : i0 ≤
   rcases lt_or_gt_of_ne hne with h | h
   · have e : n - i = (n - i0) + (i0 - i) := by omega
     rw [e] at hpi
-    have := le_of_dvd (by omega) ((dvd_add_right hpi0).mp hpi)
+    have := le_of_dvd (by omega) ((Nat.dvd_add_right hpi0).mp hpi)
     omega
   · have e : n - i0 = (n - i) + (i - i0) := by omega
     rw [e] at hpi0
-    have := le_of_dvd (by omega) ((dvd_add_right hpi).mp hpi0)
+    have := le_of_dvd (by omega) ((Nat.dvd_add_right hpi).mp hpi0)
     omega
 
 end O6e396r47
 
-open O6e396r47 in Nat Finset
+open Nat Finset O6e396r47 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R47.H1 := by
   have P1 : ∀ p k n : ℕ, p.Prime → k < n →
       let r := (range (k + 1)).sup (fun i => (n - i).factorization p)
@@ -183,7 +183,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R47.H1 := by
     obtain ⟨i0, hi0, hmax⟩ := exists_max_image (range (k + 1))
       (fun i => (n - i).factorization p) ⟨0, by simp⟩
     have hr : r = (n - i0).factorization p :=
-      le_antisymm (sup_le hmax) (le_sup (f := fun i => (n - i).factorization p) hi0)
+      le_antisymm (Finset.sup_le hmax) (le_sup (f := fun i => (n - i).factorization p) hi0)
     have h := part1 p k n hp hk i0 (by have := mem_range.mp hi0; omega) hmax
     rw [hr]
     exact ⟨h.1, i0, hi0, rfl, h.2⟩
