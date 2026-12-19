@@ -2,10 +2,10 @@ import OMAReductions.R_CramerConjecture_cramer_conjecture_R1
 import Mathlib
 -- Credit: @LordMike
 
+open Nat renaming log → nlog
 open Filter Real Asymptotics Finset
 open ArithmeticFunction renaming log → alog
-open _root_.Nat renaming log → nlog
-open scoped Topology
+open scoped Topology ArithmeticFunction
 
 lemma qs_space {m n j x h : ℕ} (hmn : m < n) (hj : 1 ≤ j) (hx : x ≤ n^(j+1))
     (hh : (2*h)^2 ≤ x) : m^(j+1) + 2*h ≤ n^(j+1) := by
@@ -17,8 +17,7 @@ lemma qs_space {m n j x h : ℕ} (hmn : m < n) (hj : 1 ≤ j) (hx : x ≤ n^(j+1
       _ ≤ n * n^j := mul_le_mul_right _ hmn
       _ = n^(j+1) := by ring
   have h2 : n ≤ n^j := by
-    have : n ≠ 0 := by omega
-    simpa using pow_le_pow_right (pos_of_ne_zero this) hj
+    simpa using pow_le_pow_right (pos_of_ne_zero (by omega)) hj
   have h3 : n^(j+1) ≤ n^j * n^j := by
     calc n^(j+1) = n^j * n := by ring
       _ ≤ n^j * n^j := mul_le_mul_left _ h2
