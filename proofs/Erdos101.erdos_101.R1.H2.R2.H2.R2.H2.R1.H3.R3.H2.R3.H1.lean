@@ -24,7 +24,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
       let SL : Finset S := univ.filter (fun p : S => (p : ℝ²) ∈ L)
       have himg : SL.image Subtype.val = S.filter (fun p => p ∈ L) := by
         ext x
-        simp only [SL, mem_image, mem_filter, mem_univ, true_and]
+        simp only [SL, mem_image, mem_filter, Finset.mem_image, mem_univ, true_and]
         constructor
         · rintro ⟨a, haS, haL, rfl⟩; exact ⟨haS, haL⟩
         · rintro ⟨hxS, hxL⟩; exact ⟨x, hxS, hxL, rfl⟩
@@ -118,7 +118,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
     let P : Fin 4 → Finset ℝ² := fun i => S.filter (fun p => ∃ hp : p ∈ S, f ⟨p, hp⟩ = i)
     refine ⟨P, fun i => filter_subset _ S, ?_, ?_⟩
     · intro i j hij
-      rw [disjoint_left]
+      rw [Finset.disjoint_left]
       intro p hp₁ hp₂
       obtain ⟨_, _, hfi⟩ := mem_filter.mp hp₁
       obtain ⟨_, _, hfj⟩ := mem_filter.mp hp₂
