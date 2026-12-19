@@ -105,7 +105,7 @@ theorem OMA.solution :
       |(∑ j ∈ Icc 1 n, f j) / (n : ℝ)| < δ := by
     intro n hn
     have h := hN₀' n ((le_max_right 1 N₀').trans hn)
-    rw [dist_eq, sub_zero] at h
+    rw [Real.dist_eq, sub_zero] at h
     exact h
   let S : ℕ → ℝ := fun n => ∑ j ∈ Icc 1 n, f j
   let C : ℝ := ∑ n ∈ Icc 1 (N₀ - 1), |S n / ((n : ℝ) * ((n : ℝ) + 1))|
@@ -197,6 +197,6 @@ theorem OMA.solution :
               add_le_add le_rfl (abs_add_le _ _)
         _ = _ := by ring
     linarith
-  rw [dist_eq, sub_zero, abs_div, abs_of_pos hlog_pos]
+  rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hlog_pos]
   rw [div_lt_iff₀ hlog_pos]
   nlinarith [hδ, hlog_pos, hδ_def]
