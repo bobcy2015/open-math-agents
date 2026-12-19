@@ -100,7 +100,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
       have he2 : 2 ≤ e := by
         by_contra! h
         interval_cases e <;> simp_all
-      have hde : d * 2 ≤ d * e := mul_le_mul (le_refl d) he2
+      have hde : d * 2 ≤ d * e := Nat.mul_le_mul_left d he2
       show d ≤ i
       omega
     · apply Finset.le_sup (f := id)
