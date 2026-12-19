@@ -66,7 +66,7 @@ lemma p_mono : Monotone p := monotone_nat_of_le_succ p_succ_le
 end PartitionCounts
 
 
-open Finset Nat List
+open Finset Nat
 
 lemma F07.sum_shift (f : ℕ → ℕ) (d n : ℕ) (hd : 0 < d) (hn : d ≤ n)
     (hz : ∀ j, 1 ≤ j → j < d → f j = 0) :
@@ -345,12 +345,12 @@ lemma row_multiset_eq (n : ℕ) (hn : 1 ≤ n) :
       (Icc 1 (f n)).val.map (fun j => n - OMA.rowStart f j + 1) := by
   classical
   rw [Icc_eq_range']
-  simp only [add_sub_cancel, range'_eq_map_range, Multiset.map_coe, map_map,
+  simp only [add_sub_cancel, List.range'_eq_map_range, Multiset.map_coe, List.map_map,
     Function.comp_apply, rowA336811, f_eq n hn]
   apply congrArg (fun l : List ℕ => (l : Multiset ℕ))
-  apply map_congr_left
+  apply List.map_congr_left
   intro i hi
-  have hib : i < A000041 (n - 1) := mem_range.mp hi
+  have hib : i < A000041 (n - 1) := List.mem_range.mp hi
   have he := start_eq n (i + 1) hn (by omega) (by omega)
   have hb : c (i + 1) ≤ n - 1 := csInf_le' (show i + 1 ≤ A000041 (n - 1) by omega)
   change n - c (i + 1) = n - OMA.rowStart f (1 + i) + 1
