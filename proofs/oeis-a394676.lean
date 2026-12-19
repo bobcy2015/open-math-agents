@@ -9,7 +9,7 @@ noncomputable def sumFour (i) :=
   term i + term (i + 1) + term (i + 2) + term (i + 3)
 
 theorem term_succ (i) : term (i + 1) = next (terms (i + 1)) := by
-  simp only [term, a, terms, getLastD_concat]
+  simp [term, a, terms]
 
 -- Express the finite history in sequence indices, so subsequent steps can use the greedy rule directly.
 theorem history (n) : terms n = ofFn (fun i : Fin n => term i.val) := by
