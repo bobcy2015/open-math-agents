@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.P_mo_188642
 
-open Set Function Classical Nat Finset
+open Set Topology Function Classical Nat Finset
 
 universe u v w
 
@@ -154,7 +154,7 @@ lemma p {X : Type u} [TopologicalSpace X] [T1Space X] [LindelofSpace X]
   · refine ⟨PEmpty, fun b => b.elim, fun b => b.elim, ?_, fun x => (hX.false x).elim,
       fun b => b.elim⟩
     exact eq_univ_of_forall fun x => (hX.false x).elim
-  have hmem : ∀ x, ∃ a, x ∈ s a := fun x => by
+  have hmem (x : X) : ∃ a, x ∈ s a := by
     have : x ∈ ⋃ a, s a := by rw [hcov]; trivial
     exact mem_iUnion.1 this
   choose a ha using hmem
@@ -184,7 +184,7 @@ lemma p {X : Type u} [TopologicalSpace X] [T1Space X] [LindelofSpace X]
     exact ⟨i, hyx⟩
   let V : ℕ → Set X := fun i =>
     {z | 0 < f (p i) z} ∩ ⋂ j ∈ range i, {z | f (p j) z < 1 / ((i : ℝ) + 1)}
-  have hVo := fun i =>
+  have hVo (i : ℕ) : IsOpen (V i) :=
     (isOpen_lt continuous_const (fc _)).inter
       (isOpen_biInter_finset fun j _ => isOpen_lt (fc _) continuous_const)
   have hVcov : ⋃ i, V i = univ := by
@@ -265,8 +265,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_188642.main := by
       rw [F1 x hx]
       norm_num
     · exact disjoint_left.2 fun x h1 h2 => lt_irrefl _ (lt_trans (show F x < 1 / 2 from h1) h2)
-  have hS : SigmaCompactSpace X :=
-    ⟨⟨fun n => range (ι n), fun n => isCompact_range (hι n), hU⟩⟩
   have hP : ParacompactSpace X := p hur
   refine ⟨inferInstance, hN, hP, fun κ U hUo hUc => ?_⟩
   exact PartitionOfUnity.exists_isSubordinate isClosed_univ U hUo hUc.ge
