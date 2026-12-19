@@ -15,7 +15,7 @@ def High (f : ℚ → ℚ) := ∃ a b, a < b ∧ ∀ i ∈ Ioo a b, 1 ≤ f i
 
 theorem high_mono {f g} (hf : High f) (h : ∀ i, f i ≤ g i) : High g := by
   obtain ⟨a,b,hab,hf⟩ := hf
-  ⟨a,b,hab,fun i hi => (hf i hi).trans (h i)⟩
+  exact ⟨a,b,hab,fun i hi => (hf i hi).trans (h i)⟩
 
 def exponents : AddSubmonoid ((ℚ → ℚ) × ℚ) where
   carrier := {v | (∀ i, 0 ≤ v.1 i) ∧ (0 ≤ v.2 ∨ High v.1)}
@@ -67,7 +67,7 @@ theorem split (x : M) (hx : ¬ 0 ≤ x.val.2) :
   · change 0 ≤ -x.val.2 + x.val.2
     simp
 
-noncomputable def mon (x : M) := .single x 1
+noncomputable def mon (x : M) : R := AddMonoidAlgebra.single x 1
 theorem mon_add (x y : M) : mon (x+y) = mon x * mon y := by simp [mon]
 theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) := by
   constructor
@@ -116,7 +116,7 @@ theorem coeff_sq (z : R) : (z^2).coeff witness = 0 := by
     have hh : 2 • m ≠ witness := by simpa [two_nsmul] using no_half m
     simp [AddMonoidAlgebra.of_apply,AddMonoidAlgebra.single_pow,hh]
   | add a b ha hb => simp [add_pow_char,ha,hb]
-  | smul r v hv => fin_cases r <;> simp [hv, Algebra.smul_def]
+  | smul r v hv => fin_cases r <;> simp [hv]
 
 end EpicFrobenius
 open EpicFrobenius in
