@@ -8,7 +8,7 @@ import OMAStatements.S_oeis_a008590
 -- only the terms k = m and k = m/2 remain. With minFac and the largest proper divisor of m and m/2
 -- the parity follows in four cases (m odd, m = 2, m = 2j with j odd, m = 4i).
 
-open OMA.S_oeis_a008590 in Nat Finset
+open OMA.S_oeis_a008590 Nat Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a008590.main := by
   have key : ∀ (f : ℕ → ℕ) (m : ℕ),
       (Even (∑ k ∈ (Icc 1 m).filter (fun k => gcd k m ≠ 1), f (gcd k m)) ↔
