@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a008590
 
+-- check trigger
+
 -- Problem: A008590: Multiples of 8.
 -- Upstream: formal-conjectures statements/oeis-a008590.lean:0 (declaration OMA.S_oeis_a008590.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
