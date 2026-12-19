@@ -2,12 +2,13 @@ import OMAReductions.R_CramerConjecture_cramer_conjecture_R1
 import Mathlib
 -- Credit: @LordMike
 
-open Nat renaming log → nlog
-open Filter Real Asymptotics Finset
+open Nat
+open Real renaming log → rlog
+open Filter Asymptotics Finset
 open ArithmeticFunction renaming log → alog
 open scoped Topology ArithmeticFunction
 
-lemma qs_space {m n j x h : ℕ} (hmn : m < n) (hj : 1 ≤ j) (hx : x ≤ n^(j+1))
+lemma qs_space {m n j x h : ℕ} (hmn : m < n) (hj : 1 ≤ j)
     (hh : (2*h)^2 ≤ x) : m^(j+1) + 2*h ≤ n^(j+1) := by
   have h1 : m^(j+1) + n^j ≤ n^(j+1) := by
     have : m^j ≤ n^j := pow_le_pow_left hmn.le j
@@ -17,7 +18,7 @@ lemma qs_space {m n j x h : ℕ} (hmn : m < n) (hj : 1 ≤ j) (hx : x ≤ n^(j+1
       _ ≤ n * n^j := mul_le_mul_right _ hmn
       _ = n^(j+1) := by ring
   have h2 : n ≤ n^j := by
-    simpa using pow_le_pow_right (pos_of_ne_zero (by omega)) hj
+    simpa using pow_le_pow_right (by omega) hj
   have h3 : n^(j+1) ≤ n^j * n^j := by
     calc n^(j+1) = n^j * n := by ring
       _ ≤ n^j * n^j := mul_le_mul_left _ h2
@@ -32,10 +33,10 @@ lemma qs_unique {m n j x h : ℕ} (hj : 1 ≤ j) (hh : (2*h)^2 ≤ x)
     (ha : x ≤ m^(j+1)) (ha' : m^(j+1) < x + 2*h)
     (hb : x ≤ n^(j+1)) (hb' : n^(j+1) < x + 2*h) : m = n := by
   rcases lt_trichotomy m n with h1 | h1 | h1
-  · have := qs_space h1 hj hb hh
+  · have := qs_space h1 hj hh
     omega
   · exact h1
-  · have := qs_space h1 hj ha hh
+  · have := qs_space h1 hj hh
     omega
 
 lemma qs_decomp {d : ℕ} (hd : Λ d ≠ 0) (hnp : ¬ d.Prime) :
@@ -56,10 +57,10 @@ lemma qs_decomp {d : ℕ} (hd : Λ d ≠ 0) (hnp : ¬ d.Prime) :
 
 lemma qs_sum (x h : ℕ) (hh : (2*h)^2 ≤ x) :
     ∑ d ∈ (Ico x (x + 2*h)).filter (fun d => ¬ d.Prime), (Λ d : ℝ)
-      ≤ log ((x + 2*h : ℕ) : ℝ) * (1 + log (nlog 2 (x + 2*h) : ℕ)) := by
+      ≤ rlog ((x + 2*h : ℕ) : ℝ) * (1 + rlog (log 2 (x + 2*h) : ℕ)) := by
   set N := x + 2*h with hN
-  set K := nlog 2 N with hK
-  set L := log (N : ℝ) with hL
+  set K := log 2 N with hK
+  set L := rlog (N : ℝ) with hL
   have hL0 : 0 ≤ L := log_natCast_nonneg N
   set s := (Ico x N).filter (fun d => ¬ d.Prime) with hs
   rw [← sum_filter_ne_zero]
@@ -106,9 +107,9 @@ lemma qs_sum (x h : ℕ) (hh : (2*h)^2 ≤ x) :
       have hdN : d < N := (mem_Ico.mp h1).2
       have hdpos : 0 < d := by
         rw [← h3]; exact pow_pos hp.pos _
-      have hlog : log (d : ℝ) ≤ L := log_le_log (by exact_mod_cast hdpos)
+      have hlog : rlog (d : ℝ) ≤ L := log_le_rlog (by exact_mod_cast hdpos)
         (by exact_mod_cast hdN.le)
-      have hlogd : log (d : ℝ) = k * log p := by
+      have hlogd : rlog (d : ℝ) = k * rlog p := by
         rw [← h3]; push_cast; rw [log_pow]
       rw [← h3, vonMangoldt_apply_pow hk0, vonMangoldt_apply_prime hp, le_div_iff₀ hkpos]
       rw [hlogd] at hlog
@@ -126,19 +127,19 @@ lemma qs_sum (x h : ℕ) (hh : (2*h)^2 ≤ x) :
         apply sum_le_sum_of_subset_of_nonneg
         · intro k hk; rw [mem_Icc] at hk ⊢; omega
         · intros; positivity
-    _ ≤ L * (1 + log K) := by
+    _ ≤ L * (1 + rlog K) := by
         apply mul_le_mul_of_nonneg_left _ hL0
-        have := harmonic_le_one_add_log K
+        have := harmonic_le_one_add_rlog K
         simp_rw [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at this
         exact this
 
-lemma qs_little : (fun t : ℝ => 2 * t * (1 + log (4 * t))) =o[atTop] fun t : ℝ => t ^ 2 := by
-  have h1 : (fun t : ℝ => log (4 * t)) =o[atTop] fun t : ℝ => t := by
+lemma qs_little : (fun t : ℝ => 2 * t * (1 + rlog (4 * t))) =o[atTop] fun t : ℝ => t ^ 2 := by
+  have h1 : (fun t : ℝ => rlog (4 * t)) =o[atTop] fun t : ℝ => t := by
     have h := isLittleO_log_id_atTop.comp_tendsto
       (tendsto_id.const_mul_atTop (show (0 : ℝ) < 4 by norm_num))
     refine h.trans_isBigO ?_
     exact Asymptotics.isBigO_const_mul_self 4 _ _
-  have h2 : (fun t : ℝ => 1 + log (4 * t)) =o[atTop] fun t : ℝ => t :=
+  have h2 : (fun t : ℝ => 1 + rlog (4 * t)) =o[atTop] fun t : ℝ => t :=
     (isLittleO_const_id_atTop (1 : ℝ)).add h1
   have h3 : (fun t : ℝ => 2 * t) =O[atTop] fun t : ℝ => t :=
     Asymptotics.isBigO_const_mul_self 2 _ _
@@ -147,7 +148,7 @@ lemma qs_little : (fun t : ℝ => 2 * t * (1 + log (4 * t))) =o[atTop] fun t : �
   intro t; ring
 
 lemma qs_eventually {C : ℝ} (hC : 0 < C) :
-    ∀ᶠ x : ℕ in atTop, ((2 * ⌈C * (log (x : ℝ)) ^ 2⌉₊ : ℕ))^2 ≤ x := by
+    ∀ᶠ x : ℕ in atTop, ((2 * ⌈C * (rlog (x : ℝ)) ^ 2⌉₊ : ℕ))^2 ≤ x := by
   have hlit := (isLittleO_pow_log_id_atTop (n := 4))
   have hpos : (0 : ℝ) < 4 * C ^ 2 + 8 * C + 4 := by positivity
   have hb := hlit.bound (show (0 : ℝ) < 1 / (4 * C ^ 2 + 8 * C + 4) by positivity)
@@ -155,9 +156,9 @@ lemma qs_eventually {C : ℝ} (hC : 0 < C) :
   have hb'' := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
     (eventually_ge_atTop (exp 1))
   filter_upwards [hb', hb'', eventually_ge_atTop 1] with x hx hx1 hx2
-  have ht : 1 ≤ log (x : ℝ) := by
+  have ht : 1 ≤ rlog (x : ℝ) := by
     rw [le_log_iff_exp_le (by exact_mod_cast hx2)]; exact hx1
-  set t := log (x : ℝ)
+  set t := rlog (x : ℝ)
   have hx0 : (0 : ℝ) ≤ x := cast_nonneg x
   have hn : ‖t ^ 4‖ ≤ 1 / (4 * C ^ 2 + 8 * C + 4) * ‖(x : ℝ)‖ := hx
   rw [norm_of_nonneg (by positivity), norm_of_nonneg hx0] at hn
@@ -180,18 +181,18 @@ lemma qs_eventually {C : ℝ} (hC : 0 < C) :
 
 theorem OMA.solution : OMA.R_CramerConjecture_cramer_conjecture_R1.H2 := by
   intro C hC
-  set B : ℕ → ℝ := fun x => 2 * log (x : ℝ) * (1 + log (4 * log (x : ℝ))) with hB
-  have hBo : B =o[atTop] fun x : ℕ => (log (x : ℝ)) ^ 2 :=
+  set B : ℕ → ℝ := fun x => 2 * rlog (x : ℝ) * (1 + rlog (4 * rlog (x : ℝ))) with hB
+  have hBo : B =o[atTop] fun x : ℕ => (rlog (x : ℝ)) ^ 2 :=
     qs_little.comp_tendsto (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
   refine IsBigO.trans_isLittleO ?_ hBo
   refine IsBigO.of_bound 1 ?_
   filter_upwards [qs_eventually hC, eventually_ge_atTop 3,
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually (eventually_ge_atTop (exp 1))]
     with x hx hx3 hxe
-  set h := ⌈C * (log (x : ℝ)) ^ 2⌉₊ with hh
-  have ht : 1 ≤ log (x : ℝ) := by
+  set h := ⌈C * (rlog (x : ℝ)) ^ 2⌉₊ with hh
+  have ht : 1 ≤ rlog (x : ℝ) := by
     rw [le_log_iff_exp_le (by exact_mod_cast (show 0 < x by omega))]; exact hxe
-  set t := log (x : ℝ) with htdef
+  set t := rlog (x : ℝ) with htdef
   have hS := qs_sum x h (by simpa using hx)
   have h2h : 2 * h ≤ x := by
     have : 2 * h ≤ (2 * h) ^ 2 := by nlinarith [zero_le (2 * h)]
@@ -201,33 +202,33 @@ theorem OMA.solution : OMA.R_CramerConjecture_cramer_conjecture_R1.H2 := by
     have : x + 2 * h ≤ x ^ 2 := by nlinarith
     exact_mod_cast this
   have hNpos : (0 : ℝ) < ((x + 2 * h : ℕ) : ℝ) := by positivity
-  have hL : log ((x + 2 * h : ℕ) : ℝ) ≤ 2 * t := by
+  have hL : rlog ((x + 2 * h : ℕ) : ℝ) ≤ 2 * t := by
     have := log_le_log hNpos hNx
     rwa [log_pow, cast_ofNat] at this
-  have hK : ((nlog 2 (x + 2 * h) : ℕ) : ℝ) ≤ 4 * t := by
-    have h1 : 2 ^ (nlog 2 (x + 2 * h)) ≤ x + 2 * h := pow_log_le_self 2 (by omega)
-    have h2 : ((2 : ℝ)) ^ (nlog 2 (x + 2 * h)) ≤ ((x + 2 * h : ℕ) : ℝ) := by
+  have hK : ((log 2 (x + 2 * h) : ℕ) : ℝ) ≤ 4 * t := by
+    have h1 : 2 ^ (log 2 (x + 2 * h)) ≤ x + 2 * h := pow_log_le_self 2 (by omega)
+    have h2 : ((2 : ℝ)) ^ (log 2 (x + 2 * h)) ≤ ((x + 2 * h : ℕ) : ℝ) := by
       exact_mod_cast h1
-    have h3 := log_le_log (by positivity) h2
+    have h3 := log_le_rlog (by positivity) h2
     rw [log_pow] at h3
     have := log_two_gt_d9
-    nlinarith [cast_nonneg (α := ℝ) (nlog 2 (x + 2 * h))]
-  have hlogK : log ((nlog 2 (x + 2 * h) : ℕ) : ℝ) ≤ log (4 * t) := by
-    rcases Nat.eq_zero_or_pos (nlog 2 (x + 2 * h)) with h0 | h0
+    nlinarith [cast_nonneg (α := ℝ) (log 2 (x + 2 * h))]
+  have hlogK : rlog ((log 2 (x + 2 * h) : ℕ) : ℝ) ≤ rlog (4 * t) := by
+    rcases Nat.eq_zero_or_pos (log 2 (x + 2 * h)) with h0 | h0
     · rw [h0]; simp only [cast_zero, log_zero]
       exact log_nonneg (by linarith)
-    · exact log_le_log (by exact_mod_cast h0) hK
-  have hlog4 : 0 ≤ log (4 * t) := log_nonneg (by linarith)
+    · exact log_le_rlog (by exact_mod_cast h0) hK
+  have hlog4 : 0 ≤ rlog (4 * t) := log_nonneg (by linarith)
   have hSnn : 0 ≤ ∑ d ∈ (Ico x (x + 2 * h)).filter (fun d => ¬ d.Prime), (Λ d : ℝ) :=
     sum_nonneg fun _ _ => vonMangoldt_nonneg
   have hBnn : 0 ≤ B x := by
     simp only [hB]; positivity
   rw [norm_of_nonneg hSnn, one_mul, norm_of_nonneg hBnn]
   refine hS.trans ?_
-  have hc0 : 0 ≤ 1 + log ((nlog 2 (x + 2 * h) : ℕ) : ℝ) := by
-    have := log_natCast_nonneg (nlog 2 (x + 2 * h)); linarith
-  have hc : 1 + log ((nlog 2 (x + 2 * h) : ℕ) : ℝ) ≤ 1 + log (4 * t) := by
+  have hc0 : 0 ≤ 1 + rlog ((log 2 (x + 2 * h) : ℕ) : ℝ) := by
+    have := log_natCast_nonneg (log 2 (x + 2 * h)); linarith
+  have hc : 1 + rlog ((log 2 (x + 2 * h) : ℕ) : ℝ) ≤ 1 + rlog (4 * t) := by
     linarith
-  calc _ ≤ (2 * t) * (1 + log (4 * t)) :=
+  calc _ ≤ (2 * t) * (1 + rlog (4 * t)) :=
         mul_le_mul hL hc hc0 (by linarith)
     _ = _ := rfl
