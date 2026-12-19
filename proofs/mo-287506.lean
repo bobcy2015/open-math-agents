@@ -12,7 +12,7 @@ private theorem abs_arctan_le (x : ℝ) : |arctan x| ≤ |x| := by
     (s := univ) (f := arctan) (C := 1)
     (fun t _ => differentiableAt_arctan t)
     (fun t _ => by
-      rw [deriv_arctan, norm_eq_abs, abs_of_nonneg (by positivity)]
+      rw [Real.deriv_arctan, norm_eq_abs, abs_of_nonneg (by positivity)]
       exact (div_le_one (by positivity)).2 (by nlinarith [sq_nonneg t]))
     (convex_univ) (mem_univ (0 : ℝ)) (mem_univ x)
   simpa [norm_eq_abs] using h
@@ -38,16 +38,16 @@ private theorem iterate_doubleTangent (j : ℕ) (u : ℝ) :
   | succ j ih =>
     rw [Function.iterate_succ_apply', ih, doubleTangent, ← tan_two_mul]
     congr 1
-    rw [pow_succ']
+    rw [pow_succ]
     ring
 
-private theorem step_denominator_pos (x : ℝ) (hx : |x| < pi / 2)
+private theorem step_denominator_pos (x : ℝ) (hx : |x| < Real.pi / 2)
     {n j : ℕ} (hj : j < n) :
     0 < 1 - (doubleTangent^[j] (x / (2 : ℝ) ^ n)) ^ 2 := by
   let t := (2 : ℝ) ^ j * arctan (x / (2 : ℝ) ^ n)
-  have h₁ : |t| < pi / 2 := (scaled_angle_bound x hj.le).trans_lt hx
-  have h₂ : |2 * t| < pi / 2 := by
-    simpa [t, pow_succ', mul_assoc] using
+  have h₁ : |t| < Real.pi / 2 := (scaled_angle_bound x hj.le).trans_lt hx
+  have h₂ : |2 * t| < Real.pi / 2 := by
+    simpa [t, pow_succ, mul_assoc] using
       (scaled_angle_bound x (succ_le_of_lt hj)).trans_lt hx
   have hc := cos_pos_of_mem_Ioo (abs_lt.mp h₁)
   have hcc := cos_pos_of_mem_Ioo (abs_lt.mp h₂)
@@ -57,7 +57,7 @@ private theorem step_denominator_pos (x : ℝ) (hx : |x| < pi / 2)
   rw [tan_eq_sin_div_cos, div_pow, sub_pos, div_lt_one (sq_pos_of_pos hc)]
   linarith
 
-private theorem inverse_identity (x : ℝ) (hx : |x| < pi / 2) (n : ℕ) :
+private theorem inverse_identity (x : ℝ) (hx : |x| < Real.pi / 2) (n : ℕ) :
     (2 : ℝ) ^ n * tan (arctan (tangentApprox n x) / 2 ^ n) = x := by
   have h := abs_lt.mp ((scaled_angle_bound x (le_refl n)).trans_lt hx)
   rw [tangentApprox, iterate_doubleTangent, arctan_tan h.1 h.2]
@@ -77,7 +77,7 @@ private theorem analytic_arctanSeries : AnalyticAt ℝ arctanSeries 0 := by
   have hr : (1 : ℝ≥0∞) ≤ p.radius := by
     apply p.le_radius_of_bound (r := 1) 1
     intro k
-    simp only [NNcoe_one, one_pow, mul_one, p, ofScalars_norm]
+    simp only [NNReal.coe_one, one_pow, mul_one, p, ofScalars_norm]
     rw [coefficient, norm_div, norm_pow, norm_neg, norm_one, one_pow,
       norm_of_nonneg (by positivity), div_le_one (by positivity)]
     linarith [cast_nonneg (α := ℝ) k]
@@ -94,7 +94,7 @@ private theorem arctan_eq_series (u : ℝ) (hu : ‖u‖ < 1) :
   push_cast
   ring
 
-private theorem angle_has_analytic_error (x : ℝ) (hx : |x| < pi / 2) :
+private theorem angle_has_analytic_error (x : ℝ) (hx : |x| < Real.pi / 2) :
     ∃ e : ℝ → ℝ, AnalyticAt ℝ e 0 ∧ e 0 = 0 ∧
       ∀ᶠ n : ℕ in atTop, tan x = tangentApprox n x + e ((1 / 4 : ℝ) ^ n) := by
   let angle := fun s : ℝ => x * arctanSeries (x ^ 2 * s)
@@ -117,7 +117,7 @@ private theorem angle_has_analytic_error (x : ℝ) (hx : |x| < pi / 2) :
       (show 0 ≤ (1 / 2 : ℝ) by norm_num) (by norm_num)).const_mul x
     simpa [div_eq_mul_inv, inv_pow] using h
   have hsmall : ∀ᶠ n : ℕ in atTop, ‖x / (2 : ℝ) ^ n‖ < 1 := by
-    simpa [dist_eq, norm_eq_abs] using
+    simpa [Real.dist_eq, norm_eq_abs] using
       (Metric.tendsto_nhds.mp hlim 1 zero_lt_one)
   filter_upwards [hsmall] with n hn
   have hpow : (x / (2 : ℝ) ^ n) ^ 2 = x ^ 2 * (1 / 4 : ℝ) ^ n := by
