@@ -64,7 +64,7 @@ def gridEquiv (n : ℕ) : (Column × (Fin n → Column)) ≃ Grid (n + 1) where
   right_inv := by
     intro g
     funext r j
-    cases j <;> simp [assemble]
+    simpa [assemble] using congrFun (Fin.cons_self_tail (g r)) j
 
 theorem horizontal_bits : ∀ x y z : Bool,
     ((x, y, z) ≠ (false, false, true) ∧ (x, y, z) ≠ (true, false, true)) ↔
@@ -203,5 +203,3 @@ end A207255Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a207255.main := by
   exact ⟨A207255Proof.generating_function, A207255Proof.recurrence⟩
-
--- check trigger
