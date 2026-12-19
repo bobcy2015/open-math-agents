@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_181826
 
-open OMA.S_mo_181826 Function Finset List
+open OMA.S_mo_181826 Function List
 
 namespace OMA.P_mo_181826
 
@@ -68,7 +68,7 @@ lemma edge_block {n : ℕ} (a b c d : Fin n) (hab : a < b) (hcd : c < d) :
 
 end OMA.P_mo_181826
 
-open OMA.P_mo_181826 in
+open Finset OMA.P_mo_181826 in
 theorem OMA.solution : type_of% @OMA.S_mo_181826.main := by
   intro n edges hE
   let V : List (List (Fin n)) := (finRange n).map (fun a => [a] ++ [a])
