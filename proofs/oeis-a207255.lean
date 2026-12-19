@@ -64,7 +64,7 @@ def gridEquiv (n : ℕ) : (Column × (Fin n → Column)) ≃ Grid (n + 1) where
   right_inv := by
     intro g
     funext r j
-    cases j <;> rfl
+    cases j <;> simp [assemble]
 
 theorem horizontal_bits : ∀ x y z : Bool,
     ((x, y, z) ≠ (false, false, true) ∧ (x, y, z) ≠ (true, false, true)) ↔
