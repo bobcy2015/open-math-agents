@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_264599
 
-open Cardinal MeasureTheory Set Function Classical Real Metric MeasurableSpace Measure Subtype Prod ENNReal
+open Cardinal MeasureTheory Set Function Real MeasurableSpace Measure Subtype Prod ENNReal
 
 lemma pick_inj {ι} (s : ι → Set ℝ) (hs : ∀ i, #ι ≤ #(s i)) :
     ∃ f : ι → ℝ, Injective f ∧ ∀ i, f i ∈ s i := by
@@ -12,17 +12,17 @@ lemma pick_inj {ι} (s : ι → Set ℝ) (hs : ∀ i, #ι ≤ #(s i)) :
     by_contra! hn
     have hsub : s i ⊆ range (fun j : Iio i ↦ prev j j.2) := fun x hx => hn x hx
     exact ((mk_range_le.trans_lt (mk_Iio_lt i hord)).trans_le (hs i)).not_ge (mk_le_mk_of_subset hsub)
-  let f : ι → ℝ := wellFounded_lt.fix fun i prev => choose (hex i prev)
+  let f : ι → ℝ := wellFounded_lt.fix fun i prev => Classical.choose (hex i prev)
   have hf (i) : f i ∈ s i ∧ f i ∉ range (fun j : Iio i ↦ f j) := by
-    rw [show f i = choose (hex i fun j _ => f j) from wellFounded_lt.fix_eq _ i]
-    exact choose_spec (hex i fun j _ => f j)
+    rw [show f i = Classical.choose (hex i fun j _ => f j) from wellFounded_lt.fix_eq _ i]
+    exact Classical.choose_spec (hex i fun j _ => f j)
   exact ⟨f, fun i j h => (lt_trichotomy i j).elim (fun h' => ((hf j).2 ⟨⟨i, h'⟩, h⟩).elim)
     fun h' => h'.elim id fun h' => ((hf i).2 ⟨⟨j, h'⟩, h.symm⟩).elim, fun i => (hf i).1⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
   classical
   let PC := {K : Set ℝ // K ⊆ Icc 0 1 ∧ IsCompact K ∧ 0 < volume K}
-  have h1 : volume (Icc (0 : ℝ) 1) = 1 := by simp [volume_Icc]
+  have h1 : volume (Icc (0 : ℝ) 1) = 1 := by simp
   have hcardK (K : PC) : 𝔠 ≤ #K.1 := by
     have hfin : volume K.1 ≠ ⊤ := ((measure_mono K.2.1).trans_lt (h1 ▸ one_lt_top)).ne
     obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
