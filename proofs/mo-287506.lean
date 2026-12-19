@@ -47,7 +47,7 @@ private theorem step_denominator_pos (x : ℝ) (hx : |x| < Real.pi / 2)
   let t := (2 : ℝ) ^ j * arctan (x / (2 : ℝ) ^ n)
   have h₁ : |t| < Real.pi / 2 := (scaled_angle_bound x hj.le).trans_lt hx
   have h₂ : |2 * t| < Real.pi / 2 := by
-    simpa [t, pow_succ, mul_assoc] using
+    simpa [t, pow_succ, mul_assoc, mul_comm, mul_left_comm] using
       (scaled_angle_bound x (succ_le_of_lt hj)).trans_lt hx
   have hc := cos_pos_of_mem_Ioo (abs_lt.mp h₁)
   have hcc := cos_pos_of_mem_Ioo (abs_lt.mp h₂)
