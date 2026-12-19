@@ -64,8 +64,7 @@ def gridEquiv (n : ℕ) : (Column × (Fin n → Column)) ≃ Grid (n + 1) where
   right_inv := by
     intro g
     funext r j
-    change cons (g r 0) (tail (g r)) j = g r j
-    exact congrFun (Fin.cons_self_tail (g r)) j
+    simpa [gridEquiv, assemble] using congrFun (Fin.cons_self_tail (g r)) j
 
 theorem horizontal_bits : ∀ x y z : Bool,
     ((x, y, z) ≠ (false, false, true) ∧ (x, y, z) ≠ (true, false, true)) ↔
