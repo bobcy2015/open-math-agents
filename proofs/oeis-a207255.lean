@@ -64,20 +64,24 @@ def gridEquiv (n : ℕ) : (Column × (Fin n → Column)) ≃ Grid (n + 1) where
   right_inv := by
     intro g
     funext r j
-    refine cases ?_ (fun i => ?_) j <;> rfl
+    cases j <;> rfl
+
+theorem horizontal_bits : ∀ x y z : Bool,
+    ((x, y, z) ≠ (false, false, true) ∧ (x, y, z) ≠ (true, false, true)) ↔
+      (z = true → y = true) := by decide
 
 theorem valid_assemble {n : ℕ} (c : Column) (f : Fin n → Column) :
     IsValid (assemble c f) ↔ legal c ∧ Chain full f := by
   cases n with
   | zero =>
-    simp [IsValid, assemble, Chain, legal, forall_fin_succ]
+    simp [IsValid, assemble, Chain, legal]
   | succ n =>
     rw [chain_full]
     have row (r : Fin 4) (j : Fin n) :
         (window (assemble c f r) j ≠ (false, false, true) ∧
          window (assemble c f r) j ≠ (true, false, true)) ↔
           (f j.succ r = true → f j.castSucc r = true) :=
-      by decide
+      horizontal_bits _ _ _
     constructor
     · intro h
       exact ⟨h.2 0, (fun j => h.2 j.succ), fun j r => (row r j).mp (h.1 r j)⟩
@@ -111,7 +115,7 @@ theorem count_chains (n : ℕ) (c : Column) :
     · simp [chain_cons, hd]
 
 theorem count_grids (n : ℕ) : a (n + 1) = 10 * ways n full := by
-  have ten : (univ.filter legal).card = 10 := by decide +kernel
+  have ten : (univ.filter legal).card = 10 := by decide
   calc
     a (n + 1) = ∑ g : Grid (n + 1), if IsValid g then (1 : ℤ) else 0 := by
       simp [a, sum_boole]
@@ -126,8 +130,7 @@ theorem count_grids (n : ℕ) : a (n + 1) = 10 * ways n full := by
       · simpa only [valid_assemble, hc, true_and, if_true] using count_chains n full
       · simp [valid_assemble, hc]
     _ = 10 * ways n full := by
-      rw [← sum_filter, sum_const, ten]
-      simp
+      simpa [← sum_filter, ten]
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
@@ -178,17 +181,17 @@ theorem generating_function :
   have denominator (A : PowerSeries ℤ) :
       A * (1 - X) ^ 5 = A - 5 • (A * X ^ 1) + 10 • (A * X ^ 2) -
         10 • (A * X ^ 3) + 5 • (A * X ^ 4) - A * X ^ 5 := by
-    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    simp [nsmul_eq_mul]
     ring
   have numerator : (10 : PowerSeries ℤ) * X * (1 + 5 * X - 3 * X ^ 2 - X ^ 3) =
       10 • X ^ 1 + 50 • X ^ 2 - 30 • X ^ 3 - 10 • X ^ 4 := by
-    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    simp [nsmul_eq_mul]
     ring
   rw [denominator, numerator]
-  apply ext
+  apply PowerSeries.ext
   intro n
   simp only [map_add, map_sub, map_nsmul, coeff_mul_X_pow', coeff_mk, coeff_X_pow]
-  simp only [nsmul_eq_mul, Nat.cast_ofNat]
+  simp [nsmul_eq_mul]
   by_cases hn : n ≤ 5
   · obtain ⟨h0, h1, h2, h3, h4, h5⟩ := first_values
     interval_cases n <;> norm_num [h0, h1, h2, h3, h4, h5]
@@ -200,5 +203,3 @@ end A207255Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a207255.main := by
   exact ⟨A207255Proof.generating_function, A207255Proof.recurrence⟩
-
--- check trigger
