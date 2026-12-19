@@ -5,7 +5,7 @@ PR 23762. The final section certifies the enumeration and coefficients for this 
 
 namespace OMA.TourCount
 
-open Finset Polynomial
+open Finset
 
 abbrev Point := ℤ × ℤ
 
@@ -367,7 +367,7 @@ theorem eq_polynomial_of_prefix
     mk a * (1 - X)^3 = (p : PowerSeries ℤ) := by
   refine eq_of_prefix a cutoff length A B C _ quadratic length_ge (fun i => ?_) fun n hn => ?_ <;>
     rw [Polynomial.coeff_coe]
-  exacts [checked i, coeff_eq_zero_of_natDegree_lt (degree_lt.trans_le hn)]
+  exacts [checked i, Polynomial.coeff_eq_zero_of_natDegree_lt (degree_lt.trans_le hn)]
 
 end OMA.TourSeries
 
@@ -375,15 +375,13 @@ namespace OMA.TourExample187290
 
 open OMA.TourCount OMA.TourSeries TourMoments
 open OMA.S_oeis_a187290
-open Finset
-open PowerSeries
 
 abbrev Words := SimpleWord moves.toFinset 4
-def allWords : Finset Words := univ
+def allWords : Finset Words := Finset.univ
 def wide (w : Words) : ℕ := width w.val
 def tall (w : Words) : ℕ := height w.val
 
-theorem placements_eq (n : ℕ) :
+theorem placements_eq (n) :
     a n = placements allWords wide tall n := by
   unfold OMA.S_oeis_a187290.a OMA.S_oeis_a187290.IsTour
   exact countList moves n 4
@@ -421,7 +419,7 @@ theorem values (i : ℕ) (hi : i < 11) : (a i : ℤ) = table i := by
   change placements allWords wide tall i = table i at checked
   rw [placements_eq, checked]
 
-def polynomial : Polynomial ℤ :=
+noncomputable def polynomial : Polynomial ℤ :=
   4 * Polynomial.X ^ 3 * (180 + 604 * Polynomial.X + 518 * Polynomial.X ^ 2 + 78 * Polynomial.X ^ 3 - 24 * Polynomial.X ^ 4 - 64 * Polynomial.X ^ 5 - 15 * Polynomial.X ^ 6 - 7 * Polynomial.X ^ 7)
 
 def targetCoefficient (n : ℕ) : ℤ :=
@@ -451,6 +449,7 @@ theorem coefficients (i : Fin 11) :
     values (i.val-2) (by omega), values (i.val-3) (by omega)]
 
 
+open PowerSeries in
 theorem main : type_of% @OMA.S_oeis_a187290.main := by
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
@@ -472,5 +471,3 @@ end OMA.TourExample187290
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a187290.main :=
   OMA.TourExample187290.main
-
--- check trigger
