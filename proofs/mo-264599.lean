@@ -26,7 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
   have hcardK (K : PC) : 𝔠 ≤ #K.1 := by
     have hfin : volume K.1 ≠ ⊤ := ((measure_mono K.2.1).trans_lt (h1 ▸ ENNReal.one_lt_top)).ne
     obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
-      (sub_mem_nhds_zero_of_haar_pos_ne_top volume K.1 K.2.2.1.measurableSet K.2.2.2 hfin)
+      (Measure.sub_mem_nhds_zero_of_addHaar_pos_ne_top volume K.1 K.2.2.1.measurableSet K.2.2.2 hfin)
     have hsub : Ioo (-ε) ε ⊆ range (fun p : K.1 × K.1 ↦ (p.1 : ℝ) - p.2) := fun x hx => by
       obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp (hball (Metric.mem_ball.2 (by simpa [Real.dist_eq, abs_lt] using hx)))
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
@@ -49,7 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
   have : Nonempty ι := ⟨(⟨0, le_rfl, zero_le_one⟩, ⟨Icc 0 1, Subset.rfl, isCompact_Icc, by simp [h1]⟩)⟩
   let A (i : Icc (0 : ℝ) 1) := {x ∈ Icc 0 1 | (invFun pick x).1 = i}
   refine ⟨A, fun i j hij => disjoint_left.mpr fun _ hi hj => hij (hi.2.symm.trans hj.2),
-    ext fun x => ⟨fun hx => let ⟨_, hi⟩ := mem_iUnion.mp hx; hi.1,
+    ext x => ⟨fun hx => let ⟨_, hi⟩ := mem_iUnion.mp hx; hi.1,
       fun hx => mem_iUnion.mpr ⟨_, hx, rfl⟩⟩, fun i => ?_⟩
   refine le_antisymm (h1 ▸ measure_mono fun _ hx => hx.1) ?_
   by_contra! hlt
