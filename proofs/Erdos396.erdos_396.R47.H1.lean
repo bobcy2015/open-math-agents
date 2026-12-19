@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos396_erdos_396_R47
 import Mathlib
 
+open Finset Nat
+
 -- Step Erdos396.erdos_396.R47.H1 by faddat (claude-code, claude-opus-5-5)
 -- Let i0 maximize v_p(n - i) over i at most k, with value r. For i other than i0,
 -- v_p(n - i) is at most v_p(|i0 - i|), with equality when v_p(|i0 - i|) < r (ultrametric
