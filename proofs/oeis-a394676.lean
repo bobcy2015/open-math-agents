@@ -173,3 +173,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a394676.main := by
   change OMA.S_oeis_a394676.term i ≤ (5 * (i + 1) - 1) / 4
   omega
 
+
+-- check trigger
