@@ -223,3 +223,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_154427.main := by
     have := card_le_card_of_injOn g (t := c) (fun A _ => hg A) inj
     rw [card_powerset] at this
     omega
+
+-- check trigger
