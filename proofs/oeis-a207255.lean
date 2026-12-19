@@ -170,9 +170,8 @@ theorem first_values :
   have h : ways 0 full = 1 ∧ ways 1 full = 10 ∧ ways 2 full = 37 ∧
       ways 3 full = 94 ∧ ways 4 full = 195 := by decide +kernel
   obtain ⟨h0, h1, h2, h3, h4⟩ := h
-  exact ⟨rfl, (count_grids 0).trans (by rw [h0]; decide),
-    (count_grids 1).trans (by rw [h1]; decide), (count_grids 2).trans (by rw [h2]; decide),
-    (count_grids 3).trans (by rw [h3]; decide), (count_grids 4).trans (by rw [h4]; decide)⟩
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [count_grids, h0, h1, h2, h3, h4]
 
 open PowerSeries
 
