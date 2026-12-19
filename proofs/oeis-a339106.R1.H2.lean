@@ -1,6 +1,5 @@
 import OMAReductions.R_oeis_a339106_R1
 import Mathlib
-import Mathlib.Order.Interval.Nat
 
 -- The row sum of T(n, k) = sigma(n - k + 1) * p(k - 1) equals the sum of all
 -- parts of all partitions of n. Both sides are sum_m sigma(m) * p(n - m).
