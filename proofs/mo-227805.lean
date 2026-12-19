@@ -2,6 +2,8 @@ import OMAStatements.S_mo_227805
 
 namespace SquareMoments
 
+open Complex Finset
+
 def H (s : ℝ) : ℝ := 1 + 2*s + 2*s^2
 
 noncomputable def K (U : ℝ) (z : ℂ) : ℝ := 1 + (3/2) * (H (U * normSq z) / H U) * z.re +
@@ -128,7 +130,7 @@ theorem on_circle {z : ℂ} {U : ℝ} (hU : 0 ≤ U) (h : normSq z = 1) (hk : K 
 
 end SquareMoments
 
-open SquareMoments Set Finset Complex
+open SquareMoments Set
 
 theorem OMA.solution : type_of% @OMA.S_mo_227805.main := by
   intro a ha h₃ h₂ h₁
