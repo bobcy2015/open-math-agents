@@ -11,11 +11,11 @@ the required three factors directly in this monoid.
 open Set CategoryTheory
 namespace EpicFrobenius
 /-- The exponent has height at least one throughout some nonempty rational interval. -/
-def High (f : ℚ → ℚ) := ∃ a b : ℚ, a < b ∧ ∀ i ∈ Ioo a b, 1 ≤ f i
+def High (f : ℚ → ℚ) := ∃ a b, a < b ∧ ∀ i ∈ Ioo a b, 1 ≤ f i
 
-theorem high_mono {f g : ℚ → ℚ} (hf : High f) (h : ∀ i, f i ≤ g i) : High g := by
+theorem high_mono {f g} (hf : High f) (h : ∀ i, f i ≤ g i) : High g := by
   obtain ⟨a,b,hab,hf⟩ := hf
-  exact ⟨a,b,hab,fun i hi => (hf i hi).trans (h i)⟩
+  ⟨a,b,hab,fun i hi => (hf i hi).trans (h i)⟩
 
 def exponents : AddSubmonoid ((ℚ → ℚ) × ℚ) where
   carrier := {v | (∀ i, 0 ≤ v.1 i) ∧ (0 ≤ v.2 ∨ High v.1)}
@@ -26,8 +26,8 @@ def exponents : AddSubmonoid ((ℚ → ℚ) × ℚ) where
     rcases hs with hs | hs
     · rcases ht with ht | ht
       · exact Or.inl (add_nonneg hs ht)
-      · exact Or.inr (high_mono ht (fun i => le_add_of_nonneg_left (hf i)))
-    · exact Or.inr (high_mono hs (fun i => le_add_of_nonneg_right (hg i)))
+      · exact Or.inr (high_mono ht fun i => le_add_of_nonneg_left (hf i))
+    · exact Or.inr (high_mono hs fun i => le_add_of_nonneg_right (hg i))
 
 abbrev M := ↥exponents
 abbrev R := AddMonoidAlgebra (ZMod 2) M
@@ -36,8 +36,8 @@ noncomputable instance : CharP R 2 :=
 
 theorem half_of_nonneg (x : M) (hx : 0 ≤ x.val.2) : ∃ y : M, y+y=x := by
   let y : M := ⟨(fun i => x.val.1 i / 2, x.val.2/2),
-    ⟨fun i => div_nonneg (x.property.1 i) (by norm_num),Or.inl (div_nonneg hx (by norm_num))⟩⟩
-  refine ⟨y,Subtype.ext (Prod.ext (funext (fun i => ?_)) ?_)⟩
+    ⟨fun i => div_nonneg (x.property.1 i) (by norm_num),Or.inl <| div_nonneg hx (by norm_num)⟩⟩
+  refine ⟨y,Subtype.ext <| Prod.ext (funext fun i => ?_) ?_⟩
   · exact add_halves _
   · exact add_halves _
 
@@ -56,8 +56,8 @@ theorem split (x : M) (hx : ¬ 0 ≤ x.val.2) :
     ⟨fun i => by by_cases hi : i < c <;> simp [hi,x.property.1],Or.inr ⟨c,b,cb,fun i hi => by
       simpa [not_lt.mpr hi.1.le] using hf i ⟨ac.trans hi.1,hi.2⟩⟩⟩⟩
   let m : M := ⟨(0,-x.val.2),⟨fun _ => le_rfl,Or.inl (by exact neg_nonneg.mpr (le_of_not_ge hx))⟩⟩
-  refine ⟨l,m,r,Subtype.ext (Prod.ext (funext (fun i => ?_)) ?_),?_,?_,?_⟩
-  · change (if i < c then x.val.1 i else 0) + (0 : ℚ) + (if i < c then 0 else x.val.1 i) = x.val.1 i
+  refine ⟨l,m,r,Subtype.ext <| Prod.ext (funext fun i => ?_) ?_,?_,?_,?_⟩
+  · change (if i < c then x.val.1 i else 0) + 0 + (if i < c then 0 else x.val.1 i) = x.val.1 i
     split <;> simp_all
   · change x.val.2 + -x.val.2 + x.val.2 = _
     ring
@@ -67,7 +67,7 @@ theorem split (x : M) (hx : ¬ 0 ≤ x.val.2) :
   · change 0 ≤ -x.val.2 + x.val.2
     simp
 
-def mon (x : M) : R := .single x 1
+noncomputable def mon (x : M) := .single x 1
 theorem mon_add (x y : M) : mon (x+y) = mon x * mon y := by simp [mon]
 theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) := by
   constructor
@@ -98,14 +98,14 @@ theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) := by
 def witness : M := ⟨(fun _ => 1,-1),
   ⟨fun _ => zero_le_one,Or.inr ⟨0,1,zero_lt_one,fun _ _ => le_rfl⟩⟩⟩
 
-theorem no_half (y : M) : y+y ≠ witness := by
+theorem no_half y : y+y ≠ witness := by
   intro h
-  have hv := congrArg (fun z : M => z.val.2) h
+  have hv := congrArg (fun z => z.val.2) h
   change y.val.2 + y.val.2 = -1 at hv
   obtain ⟨a,b,hab,hf⟩ := y.property.2.resolve_left (by linarith)
   let i := (a+b)/2
   have hi : i ∈ Ioo a b := by dsimp [i]; constructor <;> linarith
-  have hw := congrArg (fun z : M => z.val.1 i) h
+  have hw := congrArg (fun z => z.val.1 i) h
   change y.val.1 i + y.val.1 i = 1 at hw
   linarith [hf i hi]
 
@@ -116,7 +116,7 @@ theorem coeff_sq (z : R) : (z^2).coeff witness = 0 := by
     have hh : 2 • m ≠ witness := by simpa [two_nsmul] using no_half m
     simp [AddMonoidAlgebra.of_apply,AddMonoidAlgebra.single_pow,hh]
   | add a b ha hb => simp [add_pow_char,ha,hb]
-  | smul r v hv => fin_cases r <;> simp [hv]
+  | smul r v hv => fin_cases r <;> simp [hv, Algebra.smul_def]
 
 end EpicFrobenius
 open EpicFrobenius in
