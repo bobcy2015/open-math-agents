@@ -24,14 +24,14 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R8_H2_R2.H3 := by
     · obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hprim
       have hq_info := mem_filter.mp hq
       have heq : p = q := (prime_dvd_prime_iff_eq hp hq_info.2).mp hpq
-      have hq_le : q ≤ B := lt_succ_iff.mp (mem_range.mp hq_info.1)
+      have hq_le : q ≤ B := Nat.lt_succ_iff.mp (mem_range.mp hq_info.1)
       omega
   · intro t p hp hpB
     let n := M * (t + 1) - 1
     have hMpos : 0 < M * (t + 1) := mul_pos (by omega) (succ_pos t)
     have hn1 : n + 1 = M * (t + 1) := by dsimp [n]; omega
     have hkn : k < n := by
-      have h1 : M ≤ M * (t + 1) := le_mul_of_pos_right M (succ_pos t)
+      have h1 : M ≤ M * (t + 1) := Nat.le_mul_of_pos_right M (succ_pos t)
       dsimp [n]
       omega
     have hMdiv : M ∣ n + 1 := by rw [hn1]; exact dvd_mul_right M (t + 1)
@@ -51,7 +51,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R8_H2_R2.H3 := by
       change ∑ i ∈ range (k + 1), (n - i).factorization p = (k + 1).factorial.factorization p
       rw [hfac_prod, factorization_prod_apply (fun i _ => by omega)]
       refine sum_congr rfl fun i hi => ?_
-      have hik : i ≤ k := lt_succ_iff.mp (mem_range.mp hi)
+      have hik : i ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hi)
       have hni_ne : n - i ≠ 0 := by omega
       have hi_ne : i + 1 ≠ 0 := by omega
       set v := (i + 1).factorization p
@@ -66,12 +66,12 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R8_H2_R2.H3 := by
       have hpni : p ^ v ∣ n - i := by
         have hsum : p ^ v ∣ (n - i) + (i + 1) := by
           rw [hsplit]; exact (pow_dvd_pow p (le_succ v)).trans hps
-        exact (dvd_add_iff_left hpi).2 hsum
+        exact (Nat.dvd_add_iff_left hpi).2 hsum
       have hpni_not : ¬ p ^ (v + 1) ∣ n - i := by
         intro h
         apply hpi_not
         rw [← hsplit] at hps
-        exact (dvd_add_iff_right h).2 hps
+        exact (Nat.dvd_add_iff_right h).2 hps
       have hlow := (hp.pow_dvd_iff_le_factorization hni_ne).1 hpni
       have hup : ¬ v + 1 ≤ (n - i).factorization p := fun h =>
         hpni_not ((hp.pow_dvd_iff_le_factorization hni_ne).2 h)
