@@ -15,11 +15,11 @@ in-degree 1 or out-degree 1.
   (`∀ y, ¬ adj' b y`), so again `cycles (reverse adj b c) ⊂ cycles adj`.
 -/
 
-namespace OpgAdamsConjectureR1H1Proof
+namespace P
 
 open OMA.S_opg_adams_conjecture
 
-private lemma mem_zip_rotate_both {α : Type*} {l : List α} {p : α × α}
+lemma mz {α : Type*} {l : List α} {p : α × α}
     (hp : p ∈ l.zip (l.rotate 1)) :
     (∃ q ∈ l.zip (l.rotate 1), q.2 = p.1) ∧ ∃ q ∈ l.zip (l.rotate 1), q.1 = p.2 := by
   rw [List.mem_iff_getElem] at hp
@@ -54,7 +54,7 @@ private lemma mem_zip_rotate_both {α : Type*} {l : List α} {p : α × α}
     refine ⟨(l.zip (l.rotate 1))[j]'hj_zip, List.getElem_mem hj_zip, ?_⟩
     rw [List.getElem_zip, hp2]
 
-end OpgAdamsConjectureR1H1Proof
+end P
 
 theorem OMA.solution : OMA.R_opg_adams_conjecture_R1.H1 := by
   open OMA.S_opg_adams_conjecture in
@@ -75,13 +75,13 @@ theorem OMA.solution : OMA.R_opg_adams_conjecture_R1.H1 := by
       refine ⟨l, hnd, hlen, fun q hq => ?_, rfl⟩
       rcases harcs q hq with ⟨hqa, _⟩ | ⟨hq1, hq2⟩
       · exact hqa
-      · obtain ⟨r, hr, hr2⟩ := (OpgAdamsConjectureR1H1Proof.mem_zip_rotate_both hq).1
+      · obtain ⟨r, hr, hr2⟩ := (P.mz hq).1
         have hrb : r.2 = b := hr2.trans hq1
         exact absurd (hrb ▸ harcs r hr) (hno_in r.1)
     have hC_notin : C ∉ cycles (reverse adj a b) := by
       rintro ⟨l, _, _, harcs, hCeq⟩
       rw [hCeq, List.mem_toFinset] at hpC
-      obtain ⟨r, hr, hr2⟩ := (OpgAdamsConjectureR1H1Proof.mem_zip_rotate_both hpC).1
+      obtain ⟨r, hr, hr2⟩ := (P.mz hpC).1
       have hrb : r.2 = b := hr2.trans hpb
       exact hno_in r.1 (hrb ▸ harcs r hr)
     have hssub : cycles (reverse adj a b) ⊂ cycles adj :=
@@ -102,7 +102,7 @@ theorem OMA.solution : OMA.R_opg_adams_conjecture_R1.H1 := by
       refine ⟨l, hnd, hlen, fun q hq => ?_, rfl⟩
       rcases harcs q hq with ⟨hqa, _⟩ | ⟨hq1, hq2⟩
       · exact hqa
-      · obtain ⟨r, hr, hr1⟩ := (OpgAdamsConjectureR1H1Proof.mem_zip_rotate_both hq).2
+      · obtain ⟨r, hr, hr1⟩ := (P.mz hq).2
         have hrb : r.1 = b := hr1.trans hq2
         exact absurd (hrb ▸ harcs r hr) (hno_out r.2)
     have hC_notin : C ∉ cycles (reverse adj b c) := by
