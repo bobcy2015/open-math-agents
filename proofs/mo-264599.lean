@@ -24,19 +24,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
   let PC := {K : Set ℝ // K ⊆ Icc 0 1 ∧ IsCompact K ∧ 0 < volume K}
   have h1 : volume (Icc (0 : ℝ) 1) = 1 := by simp
   have hcardK (K : PC) : 𝔠 ≤ #K.1 := by
-    have hfin : volume K.1 ≠ ⊤ := ((measure_mono K.2.1).trans_lt (h1 ▸ one_lt_top)).ne
+    have hfin : volume K.1 ≠ ⊤ := ((measure_mono K.2.1).trans_lt (h1 ▸ ENNReal.one_lt_top)).ne
     obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
-      (sub_mem_nhds_zero_of_addHaar_pos_ne_top volume K.1 K.2.2.1.measurableSet K.2.2.2 hfin)
+      (sub_mem_nhds_zero_of_haar_pos_ne_top volume K.1 K.2.2.1.measurableSet K.2.2.2 hfin)
     have hsub : Ioo (-ε) ε ⊆ range (fun p : K.1 × K.1 ↦ (p.1 : ℝ) - p.2) := fun x hx => by
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp (hball (by simpa [Metric.mem_ball, Real.dist_eq, abs_lt] using hx))
+      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp (hball (Metric.mem_ball.2 (by simpa [Real.dist_eq, abs_lt] using hx)))
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
     have hinf : ℵ₀ ≤ #K.1 := by
-      by_contra! h; exact K.2.2.2.ne' ((le_aleph0_iff_set_countable.mp h.le).measure_zero volume)
+      by_contra! h; exact K.2.2.2.ne' ((le_aleph0_iff_set_countable.mp h.le).measure_zero _)
     simpa [mk_Ioo_real (by linarith : -ε < ε), mk_prod, mul_eq_self hinf] using
       (mk_le_mk_of_subset hsub).trans mk_range_le
   let ι := Icc (0 : ℝ) 1 × PC
   have hcard : #ι ≤ 𝔠 := by
-    obtain ⟨b, hb, hgen⟩ := (inferInstance : CountablyGenerated ℝ).isCountablyGenerated
+    obtain ⟨b, hb, hgen⟩ := CountablyGenerated.isCountablyGenerated (α := ℝ)
     have hPC : #PC ≤ 𝔠 := (mk_le_of_injective (f := fun K : PC ↦ (⟨K.1, K.2.2.1.measurableSet⟩ :
         {S : Set ℝ | MeasurableSet S})) fun _ _ h =>
         Subtype.ext (congrArg (fun S : {S : Set ℝ | MeasurableSet S} => S.1) h)).trans <| by
@@ -60,7 +60,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_264599.main := by
     rw [le_antisymm hn bot_le, add_zero, h1] at h
     exact hlt.not_ge (hvolT ▸ h ▸ measure_mono inter_subset_right)
   obtain ⟨K, hKB, hK, hKpos⟩ := (measurableSet_Icc.diff hT).exists_lt_isCompact_of_ne_top
-    ((measure_mono sdiff_subset).trans_lt (h1 ▸ one_lt_top)).ne hBpos
+    ((measure_mono sdiff_subset).trans_lt (h1 ▸ ENNReal.one_lt_top)).ne hBpos
   let idx : ι := (i, ⟨K, hKB.trans sdiff_subset, hK, hKpos⟩)
   exact (hKB (hpick idx)).2 (hAT ⟨hKB.trans sdiff_subset (hpick idx),
     congrArg Prod.fst (leftInverse_invFun hinj idx)⟩)
