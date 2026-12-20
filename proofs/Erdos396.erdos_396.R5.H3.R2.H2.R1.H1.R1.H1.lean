@@ -87,7 +87,7 @@ lemma sq_bound {p : ℕ} (hp : 2 ≤ p) : 2 * ((p + 1) / 2) ^ 2 ≤ p ^ 2 := by
     norm_num
   · have h1 : 2 * ((p + 1) / 2) ≤ p + 1 := mul_div_le _ _
     generalize (p + 1) / 2 = a at h1 ⊢
-    have h3 : (2 * a) * (2 * a) ≤ (p + 1) * (p + 1) := mul_le_mul h1 h1
+    have h3 : (2 * a) * (2 * a) ≤ (p + 1) * (p + 1) := Nat.mul_le_mul h1 h1
     have h4 : 3 * p ≤ p * p := mul_le_mul_right p h
     nlinarith
 
@@ -107,7 +107,7 @@ lemma pow_bound {p : ℕ} (hp : 2 ≤ p) (t : ℕ) :
           (((p + 1) / 2) ^ t * 2 ^ (t / 2)) * (2 * ((p + 1) / 2) ^ 2) := by ring
       have e2 : p ^ (t + 1 + 1) = p ^ t * p ^ 2 := by ring
       rw [e0, e1, e2]
-      exact mul_le_mul ih.1 hsq
+      exact Nat.mul_le_mul ih.1 hsq
   exact (key t).1
 
 lemma main_count {p X t : ℕ} (hp : p.Prime) (S : Finset ℕ)
@@ -149,7 +149,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R5_H3_R2_H2_R1_H1_R1.H1 := by
   have hp2 := hp.two_le
   have hL : 1 ≤ Nat.log p X := Nat.log_pos hp.one_lt hpX
   obtain ⟨t, ht⟩ : ∃ t, Nat.log p X = t + 1 := ⟨Nat.log p X - 1, by omega⟩
-  rw [ht, add_sub_cancel]
+  rw [ht, Nat.add_sub_cancel]
   have hN : 0 < p ^ (t + 1) := pos_of_ne_zero (pow_ne_zero _ hp.ne_zero)
   have hle : p ^ (t + 1) ≤ X := by
     rw [← ht]
