@@ -8,10 +8,10 @@ namespace OMA.S_mo_426360
 
 private theorem radialDerivative_step (n : ℕ) {y : ℝ} (hy : 0 < y) :
     HasDerivAt (radialDerivative n) (radialDerivative (n+1) y) y := by
-  let s : ℂ := (sqrt y : ℂ)
+  let s : ℂ := (Real.sqrt y : ℂ)
   have hs : s ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 hy).ne'
-  have hroot := (hasDerivAt_sqrt hy.ne').ofReal_comp
-  have he := (hroot.const_mul I).cexp
+  have hroot := (Real.hasDerivAt_sqrt hy.ne').ofReal_comp
+  have he := (hroot.const_mul Complex.I).cexp
   have hp := ((radialNumerator n).hasDerivAt s).scomp y hroot
   have hpow := (hroot.inv hs).pow (2*n+1)
   have H := (he.mul hp).mul hpow
@@ -68,7 +68,7 @@ private theorem expPrimitive_derivative (P : Polynomial ℂ) (s : ℝ) :
   have Hp := ((expPrimitive P).hasDerivAt (s : ℂ)).comp_ofReal
   have H := (phase_derivative s).mul Hp
   change HasDerivAt (fun x : ℝ => phase x*(expPrimitive P).eval (x : ℂ)) _ s at H
-  have h := congrArg (eval (s : ℂ)) (expPrimitive_identity P)
+  have h := congrArg (Polynomial.eval (s : ℂ)) (expPrimitive_identity P)
   simp only [eval_add, eval_mul, eval_C] at h
   convert H using 1
   rw [← h]
@@ -192,13 +192,13 @@ private theorem hankel_poly_transform (n l m : ℕ) (hm : m ≤ n) {a b t : ℝ}
     hankelIntegrand n l m a b t =
       ((-2 : ℂ)^n*(a : ℂ)^m) * ((angularPoly n l m a b).eval (argSq a b t : ℂ) *
         radialDerivative n (argSq a b t)) := by
-  let s := sqrt (argSq a b t)
+  let s := Real.sqrt (argSq a b t)
   let x := (a*t+b)/s
   have hb := ha.trans hab
   have hy : 0 < argSq a b t :=
     (pow_pos (sub_pos.mpr hab) 2).trans_le (argSq_bounds ha hab ht).1
   have hs : 0 < s := Real.sqrt_pos.2 hy
-  have hss : s^2 = argSq a b t := sq_sqrt hy.le
+  have hss : s^2 = argSq a b t := Real.sq_sqrt hy.le
   have hsc : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
   have hB : 0 ≤ 1-t^2 := by
     have H := ht.1; have H' := ht.2
@@ -209,12 +209,12 @@ private theorem hankel_poly_transform (n l m : ℕ) (hm : m ≤ n) {a b t : ℝ}
   have hgeom : s^2*(1-x^2) = a^2*(1-t^2) := by
     rw [mul_sub, mul_one, hsx, hss, argSq]
     ring
-  have hroot : s*sqrt (1-x^2) = a*sqrt (1-t^2) := by
+  have hroot : s*Real.sqrt (1-x^2) = a*Real.sqrt (1-t^2) := by
     calc
-      _ = sqrt (s^2*(1-x^2)) := by rw [sqrt_mul (sq_nonneg _), sqrt_sq hs.le]
-      _ = _ := by rw [hgeom, sqrt_mul (sq_nonneg _), sqrt_sq ha.le]
-  let p := (sqrt (1-x^2) : ℂ)
-  let q := (sqrt (1-t^2) : ℂ)
+      _ = Real.sqrt (s^2*(1-x^2)) := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hs.le]
+      _ = _ := by rw [hgeom, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq ha.le]
+  let p := (Real.sqrt (1-x^2) : ℂ)
+  let q := (Real.sqrt (1-t^2) : ℂ)
   have hr : (s : ℂ)^m*p^m = (a : ℂ)^m*q^m := by
     have H := congrArg (fun z : ℝ => ((z:ℂ)^m)) hroot
     simpa only [ofReal_mul, mul_pow, p, q] using H
