@@ -14,31 +14,30 @@ No dimension-independent threshold or general K = 2 claim is made.
 -- The standard unit-action norm identity removes the explicit sign cases.
 
 open scoped BigOperators
-open OMA.S_mo_91250
+open OMA.S_mo_91250 Function Nat Finset Real Matrix
 
 private theorem det_le_factorial_mul_pow {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (T : ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hT : ∀ i j, A i j ≤ T) :
-    |A.det| ≤ (Nat.factorial n : ℝ) * T ^ n := by
+    |A.det| ≤ (factorial n : ℝ) * T ^ n := by
   classical
   have hterm (σ : Equiv.Perm (Fin n)) :
       |Equiv.Perm.sign σ • ∏ i : Fin n, A (σ i) i| ≤ T ^ n := by
     have hprod :
         (∏ i : Fin n, A (σ i) i) ≤ ∏ _ : Fin n, T :=
-      Finset.prod_le_prod (fun i _ => hA (σ i) i) (fun i _ => hT (σ i) i)
-    rw [← Real.norm_eq_abs, norm_units_zsmul, Real.norm_eq_abs,
-      abs_of_nonneg (Finset.prod_nonneg (fun i _ => hA (σ i) i))]
-    simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using hprod
-  rw [Matrix.det_apply]
+      prod_le_prod (fun i _ => hA (σ i) i) (fun i _ => hT (σ i) i)
+    rw [← norm_eq_abs, norm_units_zsmul, norm_eq_abs,
+      abs_of_nonneg (prod_nonneg (fun i _ => hA (σ i) i))]
+    simpa using hprod
+  rw [det_apply]
   calc
     |∑ σ : Equiv.Perm (Fin n), Equiv.Perm.sign σ • ∏ i : Fin n, A (σ i) i| ≤
         ∑ σ : Equiv.Perm (Fin n), |Equiv.Perm.sign σ • ∏ i : Fin n, A (σ i) i| :=
-      Finset.abs_sum_le_sum_abs _ _
+      abs_sum_le_sum_abs _ _
     _ ≤ ∑ _ : Equiv.Perm (Fin n), T ^ n :=
-      Finset.sum_le_sum (fun σ _ => hterm σ)
-    _ = (Nat.factorial n : ℝ) * T ^ n := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-        Fintype.card_fin, nsmul_eq_mul]
+      sum_le_sum (fun σ _ => hterm σ)
+    _ = (factorial n : ℝ) * T ^ n := by
+      simp [Fintype.card_perm]
 
 theorem OMA.solution : type_of% @OMA.S_mo_91250.main := by
   classical
@@ -47,8 +46,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_91250.main := by
   refine ⟨(n : ℝ), hnR, ?_⟩
   intro K' hK A B hA hB hdom
   by_cases hzero : B = 0
-  · refine ⟨n, hn, le_rfl, id, id, Function.injective_id, Function.injective_id, ?_⟩
-    simp only [hzero, add_zero, Matrix.submatrix_id_id, le_refl]
+  · refine ⟨n, hn, le_rfl, id, id, injective_id, injective_id, ?_⟩
+    simp [hzero]
   · have hex : ∃ i j, B i j ≠ 0 := by
       by_contra! hall
       apply hzero
@@ -62,10 +61,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_91250.main := by
         A r s * (n : ℝ) ≤ A r s * K' := mul_le_mul_of_nonneg_left hK (hA r s)
         _ = K' * A r s := mul_comm _ _
         _ ≤ B i j := hdom i j hij r s
-    have hfactorial : (Nat.factorial n : ℝ) ≤ (n : ℝ) ^ n := by
-      exact_mod_cast Nat.factorial_le_pow n
+    have hfactorial : (factorial n : ℝ) ≤ (n : ℝ) ^ n := by
+      exact_mod_cast factorial_le_pow n
     have hdet : |A.det| ≤ (B i j) ^ n := calc
-      |A.det| ≤ (Nat.factorial n : ℝ) * (B i j / (n : ℝ)) ^ n :=
+      |A.det| ≤ (factorial n : ℝ) * (B i j / (n : ℝ)) ^ n :=
         det_le_factorial_mul_pow A _ hA hentry
       _ ≤ (n : ℝ) ^ n * (B i j / (n : ℝ)) ^ n :=
         mul_le_mul_of_nonneg_right hfactorial (pow_nonneg (div_nonneg hb hnR.le) _)
@@ -74,15 +73,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_91250.main := by
     have hroot : |A.det| ^ (1 / (n : ℝ)) ≤ B i j := by
       calc
         |A.det| ^ (1 / (n : ℝ)) ≤ ((B i j) ^ n) ^ (1 / (n : ℝ)) :=
-          Real.rpow_le_rpow (abs_nonneg _) hdet (div_nonneg zero_le_one hnR.le)
+          rpow_le_rpow (abs_nonneg _) hdet (div_nonneg zero_le_one hnR.le)
         _ = B i j := by
-          rw [one_div, Real.pow_rpow_inv_natCast hb (Nat.ne_of_gt hn)]
-    refine ⟨1, Nat.one_pos, hn, (fun _ => i), (fun _ => j), ?_, ?_, ?_⟩
+          rw [one_div, pow_rpow_inv_natCast hb (ne_of_gt hn)]
+    refine ⟨1, one_pos, hn, (fun _ => i), (fun _ => j), ?_, ?_, ?_⟩
     · intro a b _
       exact Subsingleton.elim a b
     · intro a b _
       exact Subsingleton.elim a b
-    · rw [Matrix.det_fin_one, Matrix.submatrix_apply, Matrix.add_apply]
-      simp only [Nat.cast_one, div_one, Real.rpow_one,
+    · rw [det_fin_one, submatrix_apply, add_apply]
+      simp only [cast_one, div_one, rpow_one,
         abs_of_nonneg (add_nonneg (hA i j) hb)]
       exact hroot.trans (le_add_of_nonneg_left (hA i j))
