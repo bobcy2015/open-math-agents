@@ -12,7 +12,7 @@ lemma simultaneous (J : Finset ℕ) (hp : ∀ p ∈ J, Nat.Prime p) (i z : ℕ) 
   induction J using Finset.induction_on with
   | empty => simp [ModEq] <;> omega
   | @insert p J hnot ih =>
-    have pj : ∀ q ∈ J, Prime q := fun q h => hp q (mem_insert_of_mem h)
+    have pj : ∀ q ∈ J, Nat.Prime q := fun q h => hp q (mem_insert_of_mem h)
     have pp := hp p (mem_insert_self ..)
     have cop : Coprime p (∏ q ∈ J,q) := coprime_prod_right_iff.mpr
       (fun q h => (coprime_primes pp (pj q h)).mpr (fun e => hnot (e ▸ h)))
@@ -51,9 +51,9 @@ lemma residue_count (a Q k : ℕ) (h : ℕ → ℤ) (J : Finset ℕ)
   have mr : (0:ℝ) < m := by exact_mod_cast hm
   have rem := mod_lt k hm
   have qlo : m*(k/m) ≤ k := mul_div_le k m
-  have qhi : k ≤ m*(k/m+1) := by have := mod_add_div k m; rw [mul_add,mul_one]; omega
-  have lo : ((k/m : ℕ):ℝ) ≤ (k:ℝ)/m := (le_div_iff₀ mr).mpr (by exact_mod_cast (mul_comm .. ▸ qlo : (k/m)*m ≤ k))
-  have hi : (k:ℝ)/m ≤ ((k/m : ℕ):ℝ)+1 := (div_le_iff₀ mr).mpr (by exact_mod_cast (mul_comm .. ▸ qhi : k ≤ (k/m+1)*m))
+  have qhi : k ≤ m*(k/m+1) := by have := Nat.mod_add_div k m; rw [Nat.mul_add,Nat.mul_one]; omega
+  have lo : ((k/m : ℕ):ℝ) ≤ (k:ℝ)/m := (le_div_iff₀ mr).mpr (by exact_mod_cast (Nat.mul_comm .. ▸ qlo : (k/m)*m ≤ k))
+  have hi : (k:ℝ)/m ≤ ((k/m : ℕ):ℝ)+1 := (div_le_iff₀ mr).mpr (by exact_mod_cast (Nat.mul_comm .. ▸ qhi : k ≤ (k/m+1)*m))
   split <;> push_cast <;> rw [abs_le] <;> constructor <;> linarith
 
 end Progression69
@@ -66,13 +66,13 @@ theorem OMA.solution : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H1 := by
   intro hQ hp
   by_cases empty : N.Nonempty
   swap
-  · rw [not_nonempty_iff_eq_empty.mp empty]; simp
+  · rw [Finset.not_nonempty_iff_eq_empty.mp empty]; simp
   let a := N.min' empty
   let z := N.max' empty
-  have ha : a ∈ N := min'_mem _ _
-  have hz : z ∈ N := max'_mem _ _
-  have ar := mem_filter.mp ha
-  have zr := mem_filter.mp hz
+  have ha : a ∈ N := Finset.min'_mem _ _
+  have hz : z ∈ N := Finset.max'_mem _ _
+  have ar := Finset.mem_filter.mp ha
+  have zr := Finset.mem_filter.mp hz
   let k := (z-a)/Q+1
   let f (i : ℕ) := a+Q*i
   have inj : Function.Injective f := fun i j he => eq_of_mul_eq_mul_left hQ (add_left_cancel he)
