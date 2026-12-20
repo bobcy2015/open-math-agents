@@ -82,10 +82,10 @@ lemma A_le (n : ℕ) (hn : 1 ≤ n) :
     calc log (n.factorial : ℝ) ≤ log ((n : ℝ) ^ n) := by
           apply log_le_log hpos
           exact_mod_cast hle
-      _ = n * log n := by rw [log_pow]
+      _ = n * log n := by rw [Real.log_pow]
   have h3 := theta_le n
-  have h4 : ∑ p ∈ (range (n + 1)).filter Prime, ((n : ℝ) / p - 1) * log p
-      ≤ ∑ p ∈ (range (n + 1)).filter Prime, ((n / p : ℕ) : ℝ) * log p := by
+  have h4 : ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n : ℝ) / p - 1) * Real.log p
+      ≤ ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * Real.log p := by
     apply sum_le_sum
     intro p hp
     have hp' : p.Prime := (mem_filter.mp hp).2
@@ -98,22 +98,22 @@ lemma A_le (n : ℕ) (hn : 1 ≤ n) :
     have e1 : (n : ℝ) = p * (n / p : ℕ) + (n % p : ℕ) := by exact_mod_cast hdm.symm
     have e2 : ((n % p : ℕ) : ℝ) < p := by exact_mod_cast hmod
     nlinarith
-  have h5 : ∑ p ∈ (range (n + 1)).filter Prime, ((n : ℝ) / p - 1) * log p
-      = n * ∑ p ∈ (range (n + 1)).filter Prime, log p / p
-        - ∑ p ∈ (range (n + 1)).filter Prime, log p := by
+  have h5 : ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n : ℝ) / p - 1) * Real.log p
+      = n * ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p
+        - ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p := by
     rw [mul_sum, ← sum_sub_distrib]
     apply sum_congr rfl
     intro p _
     ring
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h6 : (n : ℝ) * ∑ p ∈ (range (n + 1)).filter Prime, log p / p
-      ≤ n * (log n + log 4) := by nlinarith
+  have h6 : (n : ℝ) * ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p
+      ≤ n * (Real.log n + Real.log 4) := by nlinarith
   exact le_of_mul_le_mul_left h6 hn'
 
 lemma filter_succ (n : ℕ) :
     (range (n + 1 + 1)).filter Prime
       = if (n + 1).Prime then insert (n + 1) ((range (n + 1)).filter Prime)
-        else (range (n + 1)).filter Prime := by
+        else (range (n + 1)).filter Nat.Prime := by
   rw [range_add_one (n := n + 1), filter_insert]
 
 lemma not_mem_filter (n : ℕ) : n + 1 ∉ (range (n + 1)).filter Prime := by
@@ -135,12 +135,12 @@ lemma step_bound (n : ℕ) (hn : 1 ≤ n) :
 
 lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
     ∑ p ∈ (range (n + 1)).filter Prime, -log (1 - (p : ℝ)⁻¹)
-      - (∑ p ∈ (range (n + 1)).filter Prime, log p / p) / log n
-      ≤ log (log n) - log (log 2) + log 4 / log 2
-        - log 4 / log n + 1 - 1 / n := by
+      - (∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p) / Real.log n
+      ≤ Real.log (Real.log n) - Real.log (Real.log 2) + Real.log 4 / Real.log 2
+        - Real.log 4 / Real.log n + 1 - 1 / n := by
   induction n, hn using le_induction with
   | base =>
-    have hP : (range (2 + 1)).filter Prime = {2} := by decide
+    have hP : (range (2 + 1)).filter Nat.Prime = {2} := by decide
     rw [hP, sum_singleton, sum_singleton]
     have hl2 : 0 < log 2 := log_pos (by norm_num)
     have hlt : log 2 < 1 := by
@@ -153,7 +153,7 @@ lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
     rw [e2]
     linarith
   | succ n hn ih =>
-    set S := (range (n + 1)).filter Prime with hS
+    set S := (range (n + 1)).filter Nat.Prime with hS
     have hn1 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
     have hL : 0 < log n := log_pos hn1
     have hL' : 0 < log ((n : ℝ) + 1) := log_pos (by linarith)
@@ -209,16 +209,16 @@ lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
 theorem mertens_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ x : ℕ, 2 ≤ x →
     c₀ / log (x : ℝ) ≤
       ∏ p ∈ (range (x + 1)).filter Prime, (1 - (p : ℝ)⁻¹) := by
-  have hl2 : 0 < log 2 := log_pos (by norm_num)
-  have hK : 0 ≤ log 4 := log_nonneg (by norm_num)
-  refine ⟨exp (-(1 + log 4 / log 2
-    + (-log (log 2) + log 4 / log 2 + 1))), exp_pos _, ?_⟩
+  have hl2 : 0 < log 2 := Real.log_pos (by norm_num)
+  have hK : 0 ≤ Real.log 4 := log_nonneg (by norm_num)
+  refine ⟨exp (-(1 + Real.log 4 / Real.log 2
+    + (-Real.log (Real.log 2) + Real.log 4 / Real.log 2 + 1))), exp_pos _, ?_⟩
   intro x hx
   have hx1 : (1 : ℝ) < x := by exact_mod_cast (by omega : 1 < x)
-  have hL : 0 < log x := log_pos hx1
+  have hL : 0 < log x := Real.log_pos hx1
   have hind := main_ind x hx
   have hA := A_le x (by omega)
-  have hL2 : log 2 ≤ log x := log_le_log (by norm_num) (by exact_mod_cast hx)
+  have hL2 : Real.log 2 ≤ Real.log x := log_le_log (by norm_num) (by exact_mod_cast hx)
   have hAdiv : (∑ p ∈ (range (x + 1)).filter Prime, log p / p) / log x
       ≤ 1 + log 4 / log 2 := by
     rw [div_le_iff₀ hL]
