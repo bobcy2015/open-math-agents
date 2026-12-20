@@ -10,7 +10,7 @@ private lemma odd_prime_pow_le_totient_sq {p k : ℕ} (hp : p.Prime) (hp3 : 3 �
     p ^ k ≤ (totient (p ^ k)) ^ 2 := by
   rw [totient_prime_pow hp (by omega), mul_pow]
   rcases eq_or_lt_of_le hk with rfl | hk2
-  · simp only [sub_self, pow_zero, pow_one]
+  · simp only [Nat.sub_self, pow_zero, pow_one]
     have h1 : p - 1 + 1 = p := by omega
     nlinarith
   · have hpow_le : p ^ k ≤ (p ^ (k - 1)) ^ 2 := by
