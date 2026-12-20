@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a308649
 import Mathlib
 
-open OMA.S_oeis_a308649
+open OMA.S_oeis_a308649 Nat
 
 theorem AW_natAbs_lin (c b n : ℕ) : ((c : ℤ) * (n : ℤ) + (b : ℤ)).natAbs = c * n + b := by
   have : ((c : ℤ) * (n : ℤ) + (b : ℤ)) = ((c * n + b : ℕ) : ℤ) := by push_cast; ring
@@ -9,12 +9,12 @@ theorem AW_natAbs_lin (c b n : ℕ) : ((c : ℤ) * (n : ℤ) + (b : ℤ)).natAbs
 
 theorem AW_count_gap (a b : ℕ) (hab : a < b) (ha : a.Prime)
     (hgap : ∀ t, a < t → t < b → ¬ t.Prime) :
-    Nat.count Nat.Prime b = Nat.count Nat.Prime a + 1 := by
+    count Prime b = count Prime a + 1 := by
   obtain ⟨d, rfl⟩ : ∃ d, b = a + 1 + d := ⟨b - a - 1, by omega⟩
   induction d with
-  | zero => simp [Nat.count_succ, ha]
+  | zero => simp [count_succ, ha]
   | succ d ih =>
-    rw [show a + 1 + (d + 1) = (a + 1 + d) + 1 by ring, Nat.count_succ,
+    rw [show a + 1 + (d + 1) = (a + 1 + d) + 1 by ring, count_succ,
       ih (by omega) (fun t h1 h2 => hgap t h1 (by omega))]
     simp [hgap (a + 1 + d) (by omega) (by omega)]
 
@@ -33,7 +33,7 @@ theorem AW_adm : ∀ p : ℕ, p.Prime → ∃ n : ℤ,
   · refine ⟨1, ?_⟩
     have h' : p ∣ 59 * 61 * 67 * 71 * 73 * 79 := by exact_mod_cast h
     have hle : p ≤ 79 := by
-      have e : ∀ q : ℕ, q.Prime → p ∣ q → p = q := fun q hq hd => (Nat.prime_dvd_prime_iff_eq hp hq).1 hd
+      have e : ∀ q : ℕ, q.Prime → p ∣ q → p = q := fun q hq hd => (prime_dvd_prime_iff_eq hp hq).1 hd
       rcases hp.dvd_mul.1 h' with h' | h6
       · rcases hp.dvd_mul.1 h' with h' | h5
         · rcases hp.dvd_mul.1 h' with h' | h4
@@ -79,11 +79,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308649.main := by
     AW_natAbs_lin] at h4
   rw [show (210 : ℤ) = ((210 : ℕ) : ℤ) by rfl, show (79 : ℤ) = ((79 : ℕ) : ℤ) by rfl,
     AW_natAbs_lin] at h5
-  have c1 : Nat.count Nat.Prime (210 * n + 61) = Nat.count Nat.Prime (210 * n + 59) + 1 := by
+  have c1 : count Prime (210 * n + 61) = count Prime (210 * n + 59) + 1 := by
     apply AW_count_gap _ _ (by omega) h0
     intro t ht1 ht2
     exact AW_np t 2
-  have c2 : Nat.count Nat.Prime (210 * n + 67) = Nat.count Nat.Prime (210 * n + 61) + 1 := by
+  have c2 : count Prime (210 * n + 67) = count Prime (210 * n + 61) + 1 := by
     apply AW_count_gap _ _ (by omega) h1
     intro t ht1 ht2
     obtain h | h | h | h | h : t = 210 * n + 62 ∨ t = 210 * n + 63 ∨ t = 210 * n + 64 ∨
@@ -93,18 +93,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308649.main := by
     · exact AW_np t 2
     · exact AW_np t 5
     · exact AW_np t 2
-  have c3 : Nat.count Nat.Prime (210 * n + 71) = Nat.count Nat.Prime (210 * n + 67) + 1 := by
+  have c3 : count Prime (210 * n + 71) = count Prime (210 * n + 67) + 1 := by
     apply AW_count_gap _ _ (by omega) h2
     intro t ht1 ht2
     obtain h | h | h : t = 210 * n + 68 ∨ t = 210 * n + 69 ∨ t = 210 * n + 70 := by omega
     · exact AW_np t 2
     · exact AW_np t 3
     · exact AW_np t 2
-  have c4 : Nat.count Nat.Prime (210 * n + 73) = Nat.count Nat.Prime (210 * n + 71) + 1 := by
+  have c4 : count Prime (210 * n + 73) = count Prime (210 * n + 71) + 1 := by
     apply AW_count_gap _ _ (by omega) h3
     intro t ht1 ht2
     exact AW_np t 2
-  have c5 : Nat.count Nat.Prime (210 * n + 79) = Nat.count Nat.Prime (210 * n + 73) + 1 := by
+  have c5 : count Prime (210 * n + 79) = count Prime (210 * n + 73) + 1 := by
     apply AW_count_gap _ _ (by omega) h4
     intro t ht1 ht2
     obtain h | h | h | h | h : t = 210 * n + 74 ∨ t = 210 * n + 75 ∨ t = 210 * n + 76 ∨
@@ -114,17 +114,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308649.main := by
     · exact AW_np t 2
     · exact AW_np t 7
     · exact AW_np t 2
-  set k := Nat.count Nat.Prime (210 * n + 59) with hk
-  have e0 : Nat.nth Nat.Prime k = 210 * n + 59 := Nat.nth_count h0
-  have e1 : Nat.nth Nat.Prime (k + 1) = 210 * n + 61 := by rw [← c1]; exact Nat.nth_count h1
-  have e2 : Nat.nth Nat.Prime (k + 2) = 210 * n + 67 := by
-    rw [show k + 2 = Nat.count Nat.Prime (210 * n + 67) by omega]; exact Nat.nth_count h2
-  have e3 : Nat.nth Nat.Prime (k + 3) = 210 * n + 71 := by
-    rw [show k + 3 = Nat.count Nat.Prime (210 * n + 71) by omega]; exact Nat.nth_count h3
-  have e4 : Nat.nth Nat.Prime (k + 4) = 210 * n + 73 := by
-    rw [show k + 4 = Nat.count Nat.Prime (210 * n + 73) by omega]; exact Nat.nth_count h4
-  have e5 : Nat.nth Nat.Prime (k + 5) = 210 * n + 79 := by
-    rw [show k + 5 = Nat.count Nat.Prime (210 * n + 79) by omega]; exact Nat.nth_count h5
+  set k := count Prime (210 * n + 59) with hk
+  have e0 : nth Prime k = 210 * n + 59 := nth_count h0
+  have e1 : nth Prime (k + 1) = 210 * n + 61 := by rw [← c1]; exact nth_count h1
+  have e2 : nth Prime (k + 2) = 210 * n + 67 := by
+    rw [show k + 2 = count Prime (210 * n + 67) by omega]; exact nth_count h2
+  have e3 : nth Prime (k + 3) = 210 * n + 71 := by
+    rw [show k + 3 = count Prime (210 * n + 71) by omega]; exact nth_count h3
+  have e4 : nth Prime (k + 4) = 210 * n + 73 := by
+    rw [show k + 4 = count Prime (210 * n + 73) by omega]; exact nth_count h4
+  have e5 : nth Prime (k + 5) = 210 * n + 79 := by
+    rw [show k + 5 = count Prime (210 * n + 79) by omega]; exact nth_count h5
   refine ⟨k, e0.symm, ?_⟩
   simp only [det, P, e0, e1, e2, e3, e4, e5]
   push_cast
