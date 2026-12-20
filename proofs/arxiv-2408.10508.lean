@@ -1,6 +1,8 @@
 import OMAStatements.S_arxiv_2408_10508
 import Mathlib
 
+open Set Function Nat Finset SimpleGraph
+
 /-- firing indicator -/
 def OMA.X {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (τ : V → ℕ) (v : V) : ℤ :=
   if G.degree v ≤ τ v then 1 else 0
@@ -12,14 +14,14 @@ def OMA.nb {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (f : 
 /-- odometer -/
 def OMA.u {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (s : ℕ → V → ℕ)
     (k : ℕ) (v : V) : ℤ :=
-  ∑ j ∈ Finset.range k, OMA.X G (s j) v
+  ∑ j ∈ range k, OMA.X G (s j) v
 
 theorem OMA.nb_symm {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (a b : V → ℤ) :
     ∑ v, a v * OMA.nb G b v = ∑ v, b v * OMA.nb G a v := by
   unfold OMA.nb
-  simp only [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun w _ => ?_
+  simp only [mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun v _ => sum_congr rfl fun w _ => ?_
   by_cases h : G.Adj v w
   · rw [if_pos h, if_pos h.symm]; ring
   · rw [if_neg h, if_neg (fun h' => h h'.symm)]; ring
@@ -27,16 +29,16 @@ theorem OMA.nb_symm {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.A
 theorem OMA.nb_one {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
     OMA.nb G (fun _ => 1) v = (G.degree v : ℤ) := by
   unfold OMA.nb
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter,
-    Finset.card_filter]
+  rw [← card_neighborFinset_eq_degree, neighborFinset_eq_filter,
+    card_filter]
   push_cast
   rfl
 
 theorem OMA.nb_add {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (f g : V → ℤ)
     (v : V) : OMA.nb G (fun w => f w + g w) v = OMA.nb G f v + OMA.nb G g v := by
   unfold OMA.nb
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun w _ => ?_
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun w _ => ?_
   split_ifs <;> simp
 
 theorem OMA.nb_sum {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℤ) :
@@ -44,7 +46,7 @@ theorem OMA.nb_sum {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Ad
   have h := OMA.nb_symm G (fun _ => 1) f
   simp only [one_mul, OMA.nb_one] at h
   rw [h]
-  exact Finset.sum_congr rfl fun v _ => mul_comm _ _
+  exact sum_congr rfl fun v _ => mul_comm _ _
 
 theorem OMA.step_cast {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (τ : V → ℕ) (v : V) :
@@ -53,23 +55,23 @@ theorem OMA.step_cast {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   have hcard : (((G.neighborFinset v).filter fun w => G.degree w ≤ τ w).card : ℤ)
       = OMA.nb G (OMA.X G τ) v := by
     unfold OMA.nb OMA.X
-    rw [SimpleGraph.neighborFinset_eq_filter, Finset.filter_filter, Finset.card_filter]
+    rw [neighborFinset_eq_filter, filter_filter, card_filter]
     push_cast
-    refine Finset.sum_congr rfl fun w _ => ?_
+    refine sum_congr rfl fun w _ => ?_
     by_cases h1 : G.Adj v w <;> by_cases h2 : G.degree w ≤ τ w <;> simp [h1, h2]
   rw [← hcard]
   unfold OMA.S_arxiv_2408_10508.step OMA.X
   by_cases h : G.degree v ≤ τ v
-  · rw [if_pos h, if_pos h, Nat.cast_add, Nat.cast_sub h]; ring
-  · rw [if_neg h, if_neg h, Nat.sub_zero, Nat.cast_add]; ring
+  · rw [if_pos h, if_pos h, cast_add, cast_sub h]; ring
+  · rw [if_neg h, if_neg h, sub_zero, cast_add]; ring
 
 theorem OMA.step_sum {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (τ : V → ℕ) :
     ∑ v, OMA.S_arxiv_2408_10508.step G τ v = ∑ v, τ v := by
   have h : ((∑ v, OMA.S_arxiv_2408_10508.step G τ v : ℕ) : ℤ) = ((∑ v, τ v : ℕ) : ℤ) := by
-    rw [Nat.cast_sum, Nat.cast_sum]
+    rw [cast_sum, cast_sum]
     simp only [OMA.step_cast]
-    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, OMA.nb_sum]
+    rw [sum_add_distrib, sum_sub_distrib, OMA.nb_sum]
     ring
   exact_mod_cast h
 
@@ -93,7 +95,7 @@ theorem OMA.hN {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decid
 theorem OMA.u_succ {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (s : ℕ → V → ℕ) (k : ℕ) (v : V) :
     OMA.u G s (k + 1) v = OMA.u G s k v + OMA.X G (s k) v := by
-  unfold OMA.u; rw [Finset.sum_range_succ]
+  unfold OMA.u; rw [sum_range_succ]
 
 theorem OMA.nb_u_succ {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (s : ℕ → V → ℕ) (k : ℕ) (v : V) :
@@ -129,23 +131,23 @@ theorem OMA.hPsi {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Dec
     rw [OMA.u_succ]
     linear_combination (OMA.u G s k v) * h1 - (OMA.X G (s k) v) * h2
   have hsym := OMA.nb_symm G (OMA.u G s k) (OMA.X G (s k))
-  rw [Finset.sum_congr rfl (fun v _ => hpt v), Finset.sum_add_distrib, Finset.sum_add_distrib,
-    Finset.sum_sub_distrib, hsym]
+  rw [sum_congr rfl (fun v _ => hpt v), sum_add_distrib, sum_add_distrib,
+    sum_sub_distrib, hsym]
   ring
 
 theorem OMA.hTel {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (s : ℕ → V → ℕ) (hs : ∀ k, s (k + 1) = OMA.S_arxiv_2408_10508.step G (s k)) (n : ℕ) :
     ∑ v, OMA.u G s n v * ((s 0 v : ℤ) + (s n v : ℤ))
-      = ∑ k ∈ Finset.range n, ∑ v, OMA.X G (s k) v * ((s k v : ℤ) + (s (k + 1) v : ℤ)) := by
+      = ∑ k ∈ range n, ∑ v, OMA.X G (s k) v * ((s k v : ℤ) + (s (k + 1) v : ℤ)) := by
   induction n with
   | zero => simp [OMA.u]
-  | succ m ih => rw [Finset.sum_range_succ, ← ih, OMA.hPsi G s hs m]
+  | succ m ih => rw [sum_range_succ, ← ih, OMA.hPsi G s hs m]
 
 theorem OMA.harmonic_const {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hc : G.Connected) (f : V → ℤ)
     (hf : ∀ v, (G.degree v : ℤ) * f v = OMA.nb G f v) : ∃ m : ℤ, ∀ v, f v = m := by
   obtain ⟨v0⟩ := hc.nonempty
-  obtain ⟨vm, -, hmax⟩ := Finset.exists_max_image Finset.univ f ⟨v0, Finset.mem_univ _⟩
+  obtain ⟨vm, -, hmax⟩ := exists_max_image univ f ⟨v0, mem_univ _⟩
   have stepadj : ∀ a b, G.Adj a b → f a = f vm → f b = f vm := by
     intro a b hab ha
     have h1 : (G.degree a : ℤ) * f a = ∑ w, (if G.Adj a w then f w else 0) := hf a
@@ -154,16 +156,16 @@ theorem OMA.harmonic_const {V : Type} [Fintype V] (G : SimpleGraph V) [Decidable
       have e : ∑ w, (if G.Adj a w then (f vm - f w) else 0)
           = f vm * ∑ w, (if G.Adj a w then (1 : ℤ) else 0)
             - ∑ w, (if G.Adj a w then f w else 0) := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun w _ => ?_
+        rw [mul_sum, ← sum_sub_distrib]
+        refine sum_congr rfl fun w _ => ?_
         split_ifs <;> ring
       rw [e, h2, ← h1, ha]; ring
-    have hnn : ∀ w ∈ Finset.univ, 0 ≤ (if G.Adj a w then (f vm - f w) else 0) := by
+    have hnn : ∀ w ∈ univ, 0 ≤ (if G.Adj a w then (f vm - f w) else 0) := by
       intro w _
       split_ifs
-      · have := hmax w (Finset.mem_univ _); linarith
+      · have := hmax w (mem_univ _); linarith
       · exact le_rfl
-    have h3 := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp h0 b (Finset.mem_univ _)
+    have h3 := (sum_eq_zero_iff_of_nonneg hnn).mp h0 b (mem_univ _)
     rw [if_pos hab] at h3
     linarith
   have key : ∀ a b, G.Reachable a b → f a = f vm → f b = f vm := by
@@ -176,24 +178,24 @@ theorem OMA.harmonic_const {V : Type} [Fintype V] (G : SimpleGraph V) [Decidable
 
 theorem OMA.sumlem (q g a c : ℕ → ℤ) (n κ : ℤ)
     (h : ∀ k, q k = (g (k + 1) - g k) + 2 * a k + 2 * c k - n - κ) (T : ℕ) :
-    ∑ k ∈ Finset.range T, q k
-      = (g T - g 0) + 2 * ∑ k ∈ Finset.range T, a k + 2 * ∑ k ∈ Finset.range T, c k
+    ∑ k ∈ range T, q k
+      = (g T - g 0) + 2 * ∑ k ∈ range T, a k + 2 * ∑ k ∈ range T, c k
         - T * n - T * κ := by
   induction T with
   | zero => simp
   | succ t ih =>
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, ih, h t]
+    rw [sum_range_succ, sum_range_succ, sum_range_succ, ih, h t]
     push_cast
     ring
 
 theorem OMA.sumlem2 (q g a : ℕ → ℤ) (n : ℤ)
     (h : ∀ k, q k = (g (k + 1) - g k) + 2 * a k - n) (T : ℕ) :
-    ∑ k ∈ Finset.range T, q k
-      = (g T - g 0) + 2 * ∑ k ∈ Finset.range T, a k - T * n := by
+    ∑ k ∈ range T, q k
+      = (g T - g 0) + 2 * ∑ k ∈ range T, a k - T * n := by
   induction T with
   | zero => simp
   | succ t ih =>
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, ih, h t]
+    rw [sum_range_succ, sum_range_succ, ih, h t]
     push_cast
     ring
 
@@ -215,7 +217,7 @@ theorem OMA.pt {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (
   · rw [if_neg h1, if_pos h2]
     refine ⟨by norm_num, by norm_num, fun _ => by norm_num⟩
   · rw [if_neg h1, if_neg h2]
-    have h : (τ' v : ℤ) + 1 ≤ G.degree v := by exact_mod_cast (Nat.lt_of_not_le h1)
+    have h : (τ' v : ℤ) + 1 ≤ G.degree v := by exact_mod_cast (lt_of_not_le h1)
     refine ⟨by nlinarith, by nlinarith, fun h' => by nlinarith⟩
 
 def OMA.gk {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (s : ℕ → V → ℕ)
@@ -249,8 +251,8 @@ theorem OMA.hq {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decid
       - 2 * ∑ v, (s 0 v : ℤ) - ∑ v, (1 - 2 * (G.degree v : ℤ)) := by
   rw [← OMA.hN G s hs (k + 1)]
   unfold OMA.Qk OMA.gk OMA.Ak OMA.Ck
-  simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun v _ => ?_
+  simp only [mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
+  refine sum_congr rfl fun v _ => ?_
   ring
 
 theorem OMA.hy {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (s : ℕ → V → ℕ)
@@ -259,7 +261,7 @@ theorem OMA.hy {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (
       - (Fintype.card V : ℤ) := by
   have h1 : ∑ _v : V, (1 : ℤ) = (Fintype.card V : ℤ) := by simp
   unfold OMA.Yk OMA.cnt
-  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, h1]
+  rw [sum_sub_distrib, sum_add_distrib, h1]
   ring
 
 theorem OMA.periodic {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -275,32 +277,32 @@ theorem OMA.periodic {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     rw [hper] at h
     linarith
   obtain ⟨m, hm⟩ := OMA.harmonic_const G hc (OMA.u G s T) hw
-  have hm' : ∀ v, ∑ k ∈ Finset.range T, OMA.X G (s k) v = m := hm
-  have hA : ∑ k ∈ Finset.range T, OMA.Ak G s k = 2 * m * ∑ v, (s 0 v : ℤ) := by
+  have hm' : ∀ v, ∑ k ∈ range T, OMA.X G (s k) v = m := hm
+  have hA : ∑ k ∈ range T, OMA.Ak G s k = 2 * m * ∑ v, (s 0 v : ℤ) := by
     have h := OMA.hTel G s hs T
     rw [hper] at h
     unfold OMA.Ak
-    rw [← h, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v _ => ?_
+    rw [← h, mul_sum]
+    refine sum_congr rfl fun v _ => ?_
     rw [hm v]; ring
-  have hC : ∑ k ∈ Finset.range T, OMA.Ck G s k = m * ∑ v, (1 - 2 * (G.degree v : ℤ)) := by
+  have hC : ∑ k ∈ range T, OMA.Ck G s k = m * ∑ v, (1 - 2 * (G.degree v : ℤ)) := by
     unfold OMA.Ck
-    rw [Finset.sum_comm, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v _ => ?_
-    rw [← Finset.sum_mul, hm' v]
-  have hcnt : ∑ k ∈ Finset.range T, OMA.cnt G s k = m * (Fintype.card V : ℤ) := by
+    rw [sum_comm, mul_sum]
+    refine sum_congr rfl fun v _ => ?_
+    rw [← sum_mul, hm' v]
+  have hcnt : ∑ k ∈ range T, OMA.cnt G s k = m * (Fintype.card V : ℤ) := by
     unfold OMA.cnt
-    rw [Finset.sum_comm, Finset.sum_congr rfl (fun v _ => hm' v), Finset.sum_const,
-      Finset.card_univ, nsmul_eq_mul, mul_comm]
+    rw [sum_comm, sum_congr rfl (fun v _ => hm' v), sum_const,
+      card_univ, nsmul_eq_mul, mul_comm]
   have hg : OMA.gk G s T = OMA.gk G s 0 := by unfold OMA.gk; rw [hper]
   have hcT : OMA.cnt G s T = OMA.cnt G s 0 := by unfold OMA.cnt; rw [hper]
   have hdeg : ∑ v, (G.degree v : ℤ) = 2 * (G.edgeFinset.card : ℤ) := by
     exact_mod_cast G.sum_degrees_eq_twice_card_edges
   have hK : ∑ v, (1 - 2 * (G.degree v : ℤ))
       = (Fintype.card V : ℤ) - 2 * (2 * (G.edgeFinset.card : ℤ)) := by
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hdeg]
+    rw [sum_sub_distrib, ← mul_sum, hdeg]
     simp
-  have hNc : ∑ v, (s 0 v : ℤ) = ((∑ v, s 0 v : ℕ) : ℤ) := by rw [Nat.cast_sum]
+  have hNc : ∑ v, (s 0 v : ℤ) = ((∑ v, s 0 v : ℕ) : ℤ) := by rw [cast_sum]
   have h1z : 2 * (G.edgeFinset.card : ℤ) - (Fintype.card V : ℤ) < ((∑ v, s 0 v : ℕ) : ℤ) := by
     omega
   have h2z : ((∑ v, s 0 v : ℕ) : ℤ) < 2 * (G.edgeFinset.card : ℤ) := by omega
@@ -309,16 +311,16 @@ theorem OMA.periodic {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   have hYs := OMA.sumlem2 (OMA.Yk G s) (OMA.cnt G s) (OMA.cnt G s) _ (OMA.hy G s) T
   rw [hg, hA, hC, hNc, hK] at hTot
   rw [hcT, hcnt] at hYs
-  have hle1 : ∑ k ∈ Finset.range T, OMA.Yk G s k ≤ ∑ k ∈ Finset.range T, OMA.Qk G s k := by
-    refine Finset.sum_le_sum fun k _ => ?_
+  have hle1 : ∑ k ∈ range T, OMA.Yk G s k ≤ ∑ k ∈ range T, OMA.Qk G s k := by
+    refine sum_le_sum fun k _ => ?_
     unfold OMA.Yk OMA.Qk
-    exact Finset.sum_le_sum fun v _ => (OMA.pt G (s k) (s (k + 1)) v).1
-  have hle2 : -∑ k ∈ Finset.range T, OMA.Yk G s k ≤ ∑ k ∈ Finset.range T, OMA.Qk G s k := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_le_sum fun k _ => ?_
+    exact sum_le_sum fun v _ => (OMA.pt G (s k) (s (k + 1)) v).1
+  have hle2 : -∑ k ∈ range T, OMA.Yk G s k ≤ ∑ k ∈ range T, OMA.Qk G s k := by
+    rw [← sum_neg_distrib]
+    refine sum_le_sum fun k _ => ?_
     unfold OMA.Yk OMA.Qk
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun v _ => (OMA.pt G (s k) (s (k + 1)) v).2.1
+    rw [← sum_neg_distrib]
+    exact sum_le_sum fun v _ => (OMA.pt G (s k) (s (k + 1)) v).2.1
   have hA0 : 2 * m - (T : ℤ) = 0 := by
     rcases lt_trichotomy (2 * m - (T : ℤ)) 0 with h | h | h
     · exfalso
@@ -328,28 +330,28 @@ theorem OMA.periodic {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     · exfalso
       have hp := mul_pos h (sub_pos.mpr h2z)
       nlinarith
-  have hQ0 : ∑ k ∈ Finset.range T, OMA.Qk G s k = 0 := by
-    have e : ∑ k ∈ Finset.range T, OMA.Qk G s k
+  have hQ0 : ∑ k ∈ range T, OMA.Qk G s k = 0 := by
+    have e : ∑ k ∈ range T, OMA.Qk G s k
         = (2 * m - (T : ℤ)) * (2 * ((∑ v, s 0 v : ℕ) : ℤ)
             + ((Fintype.card V : ℤ) - 2 * (2 * (G.edgeFinset.card : ℤ)))) := by
       rw [hTot]; ring
     rw [e, hA0, zero_mul]
-  have hQnn : ∀ k ∈ Finset.range T, 0 ≤ OMA.Qk G s k := by
+  have hQnn : ∀ k ∈ range T, 0 ≤ OMA.Qk G s k := by
     intro k _
     unfold OMA.Qk
-    refine Finset.sum_nonneg fun v _ => ?_
+    refine sum_nonneg fun v _ => ?_
     have h := OMA.pt G (s k) (s (k + 1)) v
     linarith [h.1, h.2.1]
-  have hQ00 := (Finset.sum_eq_zero_iff_of_nonneg hQnn).mp hQ0 0 (Finset.mem_range.mpr hT)
+  have hQ00 := (sum_eq_zero_iff_of_nonneg hQnn).mp hQ0 0 (Finset.mem_range.mpr hT)
   have hy : ∀ v, OMA.X G (s 1) v + OMA.X G (s 0) v - 1 = 0 := by
     intro v
     unfold OMA.Qk at hQ00
-    have hnn : ∀ w ∈ Finset.univ, 0 ≤ (OMA.X G (s (0 + 1)) w + OMA.X G (s 0) w - 1)
+    have hnn : ∀ w ∈ univ, 0 ≤ (OMA.X G (s (0 + 1)) w + OMA.X G (s 0) w - 1)
         * (2 * (s (0 + 1) w : ℤ) - 2 * (G.degree w : ℤ) + 1) := by
       intro w _
       have h := OMA.pt G (s 0) (s (0 + 1)) w
       linarith [h.1, h.2.1]
-    have h3 := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hQ00 v (Finset.mem_univ _)
+    have h3 := (sum_eq_zero_iff_of_nonneg hnn).mp hQ00 v (mem_univ _)
     exact (OMA.pt G (s 0) (s (0 + 1)) v).2.2 (le_of_eq h3)
   constructor
   · funext v
@@ -378,21 +380,21 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2408_10508.main := by
     intro k
     induction k with
     | zero => rfl
-    | succ n ih => rw [Function.iterate_succ_apply', OMA.step_sum, ih]
-  have hfin : (Set.univ.pi fun _ : V => Set.Iic (∑ v, σ v)).Finite :=
-    Set.Finite.pi fun _ => Set.finite_Iic _
+    | succ n ih => rw [iterate_succ_apply', OMA.step_sum, ih]
+  have hfin : (Set.univ.pi fun _ : V => Iic (∑ v, σ v)).Finite :=
+    Set.Finite.pi fun _ => finite_Iic _
   have hmem : ∀ k, (OMA.S_arxiv_2408_10508.step G)^[k] σ
-      ∈ (Set.univ.pi fun _ : V => Set.Iic (∑ v, σ v)) := by
+      ∈ (Set.univ.pi fun _ : V => Iic (∑ v, σ v)) := by
     intro k
-    rw [Set.mem_univ_pi]
+    rw [mem_univ_pi]
     intro v
-    rw [Set.mem_Iic, ← hsum k]
-    exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
+    rw [mem_Iic, ← hsum k]
+    exact single_le_sum (fun _ _ => zero_le _) (mem_univ v)
   obtain ⟨a, b, hab, heq⟩ := Set.Finite.exists_lt_map_eq_of_forall_mem
     (f := fun k => (OMA.S_arxiv_2408_10508.step G)^[k] σ) hmem hfin
   have hper : (OMA.S_arxiv_2408_10508.step G)^[b - a] ((OMA.S_arxiv_2408_10508.step G)^[a] σ)
       = (OMA.S_arxiv_2408_10508.step G)^[a] σ := by
-    rw [← Function.iterate_add_apply, Nat.sub_add_cancel hab.le]
+    rw [← iterate_add_apply, sub_add_cancel hab.le]
     exact heq.symm
   have h1' : 2 * G.edgeFinset.card - Fintype.card V
       < ∑ v, (OMA.S_arxiv_2408_10508.step G)^[a] σ v := by rw [hsum a]; exact h1
@@ -400,7 +402,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2408_10508.main := by
     rw [hsum a]; exact h2
   have key := OMA.periodic G hconn
     (fun k => (OMA.S_arxiv_2408_10508.step G)^[k] ((OMA.S_arxiv_2408_10508.step G)^[a] σ))
-    (fun k => Function.iterate_succ_apply' _ _ _) (b - a) (Nat.sub_pos_of_lt hab) hper h1' h2'
+    (fun k => iterate_succ_apply' _ _ _) (b - a) (sub_pos_of_lt hab) hper h1' h2'
   refine ⟨a, ?_, ?_⟩
-  · rw [add_comm a 2, Function.iterate_add_apply]; exact key.1
-  · rw [add_comm a 1, Function.iterate_add_apply]; exact key.2
+  · rw [add_comm a 2, iterate_add_apply]; exact key.1
+  · rw [add_comm a 1, iterate_add_apply]; exact key.2
