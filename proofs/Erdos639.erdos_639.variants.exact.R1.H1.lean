@@ -141,13 +141,13 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
   rw [hset, ncard_coe_finset]
   have hinj : InjOn (fun p : Fin n × Fin n => s(p.1, p.2)) ↑(A ×ˢ B) := by
     rintro ⟨a₁, b₁⟩ h1 ⟨a₂, b₂⟩ h2 heq
-    simp only [mem_coe, mem_product, A, B, mem_filter, mem_univ,
+    simp only [Finset.mem_coe, Finset.mem_product, A, B, Finset.mem_filter, Finset.mem_univ,
       true_and] at h1 h2
     simp only [Sym2.eq, Sym2.rel_iff', Prod.mk.injEq, Prod.swap_prod_mk] at heq
     rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rfl
     · exact absurd h1.1 h2.2
-  rw [card_image_of_injOn hinj, card_product]
+  rw [Finset.card_image_of_injOn hinj, Finset.card_product]
   have hAcard : A.card = n / 2 := by
     rw [← Fintype.card_fin (n / 2), ← card_univ]
     refine card_bij (fun (x : Fin n) hx => (⟨x.val, (mem_filter.mp hx).2⟩ : Fin (n / 2))) ?_ ?_ ?_
