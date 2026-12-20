@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a278008
 
 namespace OMA.S_oeis_a278008
 
-open PowerSeries
+open PowerSeries Nat Finset List Real
 
 
 
@@ -11,15 +11,15 @@ open PowerSeries
 
 /-- The ways to add m rows below c (with p above c) and finish the scan. -/
 def N (p : Option (Fin 3 × Fin 3)) (c : Fin 3 × Fin 3) (m : ℕ) : ℕ :=
-  ∑ y : Fin m → Fin 3 × Fin 3, if okRows p c (List.ofFn y) = true then 1 else 0
+  ∑ y : Fin m → Fin 3 × Fin 3, if okRows p c (ofFn y) = true then 1 else 0
 
 theorem sum_cons (m : ℕ) (f : List (Fin 3 × Fin 3) → ℕ) :
-    ∑ x : Fin (m + 1) → Fin 3 × Fin 3, f (List.ofFn x) =
-      ∑ c : Fin 3 × Fin 3, ∑ y : Fin m → Fin 3 × Fin 3, f (c :: List.ofFn y) := by
+    ∑ x : Fin (m + 1) → Fin 3 × Fin 3, f (ofFn x) =
+      ∑ c : Fin 3 × Fin 3, ∑ y : Fin m → Fin 3 × Fin 3, f (c :: ofFn y) := by
   rw [← (Fin.consEquiv fun _ => Fin 3 × Fin 3).sum_comp]
   rw [Fintype.sum_prod_type (f := fun q : (Fin 3 × Fin 3) × (Fin m → Fin 3 × Fin 3) =>
-    f (List.ofFn ((Fin.consEquiv fun _ => Fin 3 × Fin 3) q)))]
-  simp [List.ofFn_succ]
+    f (ofFn ((Fin.consEquiv fun _ => Fin 3 × Fin 3) q)))]
+  simp [ofFn_succ]
 
 theorem N_zero (p : Option (Fin 3 × Fin 3)) (c : Fin 3 × Fin 3) :
     N p c 0 = if rowOK p c none = true then 1 else 0 := by
@@ -30,18 +30,18 @@ theorem N_succ (p : Option (Fin 3 × Fin 3)) (c : Fin 3 × Fin 3) (m : ℕ) :
   have h := sum_cons m (fun l => if okRows p c l = true then 1 else 0)
   unfold N
   rw [h]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro r _
   by_cases hr : rowOK p c (some r) = true
   · rw [if_pos hr]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro y _
     simp only [okRows, hr, Bool.true_and]
   · rw [if_neg hr]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro y _
     have hr' := Bool.eq_false_iff.mpr hr
-    have hk : okRows p c (r :: List.ofFn y) = false := by
+    have hk : okRows p c (r :: ofFn y) = false := by
       simp only [okRows, hr', Bool.false_and]
     simp [hk]
 
@@ -94,8 +94,8 @@ theorem N_rec (m : ℕ) : ∀ (p : Option (Fin 3 × Fin 3)) (c : Fin 3 × Fin 3)
     intro p c
     rw [N_succ p c (m + 3), N_succ p c (m + 2), N_succ p c (m + 1)]
     push_cast
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun r _ => ?_)
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl (fun r _ => ?_)
     split_ifs
     · exact ih _ _
     · simp
@@ -103,17 +103,17 @@ theorem N_rec (m : ℕ) : ∀ (p : Option (Fin 3 × Fin 3)) (c : Fin 3 × Fin 3)
 theorem a_succ (n : ℕ) : a (n + 1) = ∑ c : Fin 3 × Fin 3, if c.1 = 0 then N none c n else 0 := by
   have h := sum_cons n (fun l => if valid l = true then 1 else 0)
   unfold a
-  rw [Finset.card_filter, h]
-  apply Finset.sum_congr rfl
+  rw [card_filter, h]
+  apply sum_congr rfl
   intro c _
   by_cases hc : c.1 = 0
   · rw [if_pos hc]
     unfold N
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro y _
     simp only [valid, hc, decide_true, Bool.true_and]
   · rw [if_neg hc]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro y _
     simp [valid, hc]
 
@@ -121,8 +121,8 @@ theorem a_succ (n : ℕ) : a (n + 1) = ∑ c : Fin 3 × Fin 3, if c.1 = 0 then N
 theorem a_rec (m : ℕ) : (a (m + 4) : ℤ) = 5 * a (m + 3) + 8 * a (m + 2) := by
   rw [a_succ (m + 3), a_succ (m + 2), a_succ (m + 1)]
   push_cast
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun c _ => ?_)
+  rw [mul_sum, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl (fun c _ => ?_)
   split_ifs
   · exact N_rec m _ _
   · simp
@@ -142,7 +142,7 @@ lemma values : a 1 = 0 ∧ a 2 = 6 ∧ a 3 = 30 := by
 /-- a(n) = 5 a(n-1) + 8 a(n-2), for n >= 3. -/
 theorem recurrence (n : ℕ) (hn : 3 ≤ n) : (a n : ℤ) = 5 * a (n - 1) + 8 * a (n - 2) := by
   obtain ⟨v1, v2, v3⟩ := values
-  rcases Nat.lt_or_ge n 4 with h4 | h4
+  rcases lt_or_ge n 4 with h4 | h4
   · interval_cases n
     simp [v1, v2, v3]
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
@@ -150,8 +150,8 @@ theorem recurrence (n : ℕ) (hn : 3 ≤ n) : (a n : ℤ) = 5 * a (n - 1) + 8 * 
     exact a_rec m
 
 /-- Barker's g.f., as A(x) (1 - 5x - 8x^2) = 6x^2 in Z[[x]]. -/
-theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - 5 * X - 8 * X ^ 2) = 6 * X ^ 2 := by
-  set A : ℤ⟦X⟧ := PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) with hA
+theorem gf : mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - 5 * X - 8 * X ^ 2) = 6 * X ^ 2 := by
+  set A : ℤ⟦X⟧ := mk (fun n => if n = 0 then (0 : ℤ) else a n) with hA
   have e1 : A * (1 - 5 * X - 8 * X ^ 2) = A - C 5 * (A * X ^ 1) - C 8 * (A * X ^ 2) := by
     simp only [map_ofNat]; ring
   have e2 : (6 * X ^ 2 : ℤ⟦X⟧) = X ^ 2 * C 6 := by
@@ -161,7 +161,7 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - 5
   have hc : ∀ k, coeff k A = if k = 0 then (0 : ℤ) else a k := fun k => by rw [hA, coeff_mk]
   simp only [map_sub, coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_mul_X_pow', hc]
   have v := values
-  rcases Nat.lt_or_ge n 3 with hn | hn
+  rcases lt_or_ge n 3 with hn | hn
   · interval_cases n <;> simp_all
   · obtain ⟨q, rfl⟩ : ∃ q, n = q + 3 := ⟨n - 3, by omega⟩
     have h := recurrence (q + 3) (by omega)
@@ -178,13 +178,13 @@ lemma zpow_eq (n : ℕ) : (2 : ℝ) ^ (-3 - (n : ℤ)) = 1 / 8 * (1 / 2) ^ n := 
 
 /-- Barker's closed form, for n >= 1. -/
 theorem closed (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = 2 ^ (-3 - (n : ℤ)) *
-    ((57 - 5 * Real.sqrt 57) * (5 + Real.sqrt 57) ^ n + (5 - Real.sqrt 57) ^ n * (57 + 5 * Real.sqrt 57)) / 19 := by
-  have hs : Real.sqrt 57 ^ 2 = 57 := Real.sq_sqrt (by norm_num)
+    ((57 - 5 * sqrt 57) * (5 + sqrt 57) ^ n + (5 - sqrt 57) ^ n * (57 + 5 * sqrt 57)) / 19 := by
+  have hs : sqrt 57 ^ 2 = 57 := sq_sqrt (by norm_num)
   obtain ⟨v1, v2, -⟩ := values
-  induction n using Nat.strong_induction_on with
+  induction n using strong_induction_on with
   | _ n ih =>
     rw [zpow_eq]
-    rcases Nat.lt_or_ge n 3 with h3 | h3
+    rcases lt_or_ge n 3 with h3 | h3
     · interval_cases n
       · rw [v1]
         push_cast
@@ -197,26 +197,26 @@ theorem closed (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = 2 ^ (-3 - (n : ℤ)) *
       simp only [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega] at h
       have h' : (a (k + 3) : ℝ) = 5 * a (k + 2) + 8 * a (k + 1) := by exact_mod_cast h
       rw [h', ih (k + 2) (by omega) (by omega), ih (k + 1) (by omega) (by omega), zpow_eq, zpow_eq]
-      have r1 : (5 + Real.sqrt 57) ^ 2 = 10 * (5 + Real.sqrt 57) + 32 := by nlinarith [hs]
-      have r2 : (5 - Real.sqrt 57) ^ 2 = 10 * (5 - Real.sqrt 57) + 32 := by nlinarith [hs]
-      have e1 : (5 + Real.sqrt 57) ^ (k + 3) = (10 * (5 + Real.sqrt 57) + 32) * (5 + Real.sqrt 57) ^ (k + 1) := by
+      have r1 : (5 + sqrt 57) ^ 2 = 10 * (5 + sqrt 57) + 32 := by nlinarith [hs]
+      have r2 : (5 - sqrt 57) ^ 2 = 10 * (5 - sqrt 57) + 32 := by nlinarith [hs]
+      have e1 : (5 + sqrt 57) ^ (k + 3) = (10 * (5 + sqrt 57) + 32) * (5 + sqrt 57) ^ (k + 1) := by
         rw [show k + 3 = (k + 1) + 2 by omega, pow_add, r1]
         ring
-      have e2 : (5 + Real.sqrt 57) ^ (k + 2) = (5 + Real.sqrt 57) * (5 + Real.sqrt 57) ^ (k + 1) := by
+      have e2 : (5 + sqrt 57) ^ (k + 2) = (5 + sqrt 57) * (5 + sqrt 57) ^ (k + 1) := by
         rw [pow_succ]; ring
-      have e3 : (5 - Real.sqrt 57) ^ (k + 3) = (10 * (5 - Real.sqrt 57) + 32) * (5 - Real.sqrt 57) ^ (k + 1) := by
+      have e3 : (5 - sqrt 57) ^ (k + 3) = (10 * (5 - sqrt 57) + 32) * (5 - sqrt 57) ^ (k + 1) := by
         rw [show k + 3 = (k + 1) + 2 by omega, pow_add, r2]
         ring
-      have e4 : (5 - Real.sqrt 57) ^ (k + 2) = (5 - Real.sqrt 57) * (5 - Real.sqrt 57) ^ (k + 1) := by
+      have e4 : (5 - sqrt 57) ^ (k + 2) = (5 - sqrt 57) * (5 - sqrt 57) ^ (k + 1) := by
         rw [pow_succ]; ring
       rw [e1, e2, e3, e4]
       ring
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - 5 * X - 8 * X ^ 2) = 6 * X ^ 2 ∧
+    mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - 5 * X - 8 * X ^ 2) = 6 * X ^ 2 ∧
     ∀ n : ℕ, 1 ≤ n → (a n : ℝ) = 2 ^ (-3 - (n : ℤ)) *
-      ((57 - 5 * Real.sqrt 57) * (5 + Real.sqrt 57) ^ n + (5 - Real.sqrt 57) ^ n * (57 + 5 * Real.sqrt 57)) / 19 :=
+      ((57 - 5 * sqrt 57) * (5 + sqrt 57) ^ n + (5 - sqrt 57) ^ n * (57 + 5 * sqrt 57)) / 19 :=
   ⟨gf, closed⟩
 
 end OMA.S_oeis_a278008
