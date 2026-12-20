@@ -72,7 +72,7 @@ private lemma card_trianglesContaining_eq {n : ℕ} (G : SimpleGraph (Fin n)) {u
   dsimp only at heq_set
   have hw₁' := (mem_filter.mp (mem_coe.mp hw₁)).2
   have h1 : w₁ ∈ ({u, v, w₂} : Finset (Fin n)) := by rw [← heq_set]; simp
-  simp only [mem_insert, mem_singleton] at h1
+  simp only [Finset.mem_insert, Finset.mem_singleton] at h1
   rcases h1 with rfl | rfl | h12
   · exact (G.loopless.irrefl w₁ hw₁'.1).elim
   · exact (G.loopless.irrefl w₁ hw₁'.2).elim
@@ -85,7 +85,7 @@ private lemma eFunction_set_nonempty (n r : ℕ) : {e : ℕ | Erdos600.Erdos600P
 
 private lemma eFunction_mono (n r : ℕ) : Erdos600.eFunction n r ≤ Erdos600.eFunction n (r + 1) := by
   unfold Erdos600.eFunction
-  refine sInf_le ?_
+  refine Nat.sInf_le ?_
   have hmem := sInf_mem (eFunction_set_nonempty n (r + 1))
   intro G hG htri
   obtain ⟨uv, huv, hge⟩ := hmem G hG htri
@@ -115,7 +115,7 @@ private lemma disjoint_triangles_lower_bound (n r : ℕ) (hr : 2 ≤ r) :
       have hset : (univ.filter fun w : Fin n => G.Adj v w) = {a, b} := by
         ext w
         simp only [mem_filter, mem_univ, true_and, mem_insert,
-          mem_singleton, hG]
+          Finset.mem_singleton, hG]
         constructor
         · rintro ⟨hvw, hqw, _⟩
           have hne_val : v.1 ≠ w.1 := fun h => hvw (Fin.ext h)
@@ -129,19 +129,19 @@ private lemma disjoint_triangles_lower_bound (n r : ℕ) (hr : 2 ≤ r) :
       rw [hset, card_pair hab]
     · have hset : (univ.filter fun w : Fin n => G.Adj v w) = ∅ := by
         ext w; simp [hG, hlt]
-      rw [hset, card_empty]
+      rw [hset, Finset.card_empty]
   have hedge_card : G.edgeFinset.card = 3 * (n / 3) := by
     have hhand := G.sum_degrees_eq_twice_card_edges
     have hsum : ∑ v : Fin n, G.degree v = 2 * (3 * (n / 3)) := by
       simp_rw [hdeg]
       rw [sum_ite, sum_const_zero, add_zero, sum_const, smul_eq_mul]
-      have hcnt : (univ.filter fun v : Fin n => v.1 / 3 < n / 3).card = 3 * (n / 3) := by
+      have hcnt : (Finset.univ.filter fun v : Fin n => v.1 / 3 < n / 3).card = 3 * (n / 3) := by
         have hbij : (univ.filter fun v : Fin n => v.1 / 3 < n / 3) =
             (range (3 * (n / 3))).attach.image (fun x => ⟨x.1, by
-              have hx := mem_range.mp x.2; omega⟩) := by
+              have hx := Finset.mem_range.mp x.2; omega⟩) := by
           ext v
-          simp only [mem_filter, mem_univ, true_and, mem_image,
-            mem_attach, exists, mem_range]
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
+            Finset.mem_attach, Subtype.exists, Finset.mem_range]
           constructor
           · intro hv
             exact ⟨v.1, by omega, rfl⟩
@@ -244,7 +244,7 @@ theorem OMA.solution : OMA.R_Erdos600_erdos_600_parts_ii_R1.H1 := by
     omega
   have he1_le : Erdos600.eFunction n (r + 1) ≤ E := by
     unfold Erdos600.eFunction
-    refine sInf_le fun H hHe hHtri => ?_
+    refine Nat.sInf_le fun H hHe hHtri => ?_
     have hHmul : (m + 1) * Erdos600.eFunction n r ≤ m * H.edgeFinset.card :=
       hE_mul.trans (mul_le_mul_left m hHe)
     have hHtri' : ∀ u v : Fin n, H.Adj u v →
