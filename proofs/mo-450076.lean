@@ -11,12 +11,12 @@ a continuous path in `E_ε` starting inside such a square with `R_k > 3` cannot 
 
 namespace OMA.P_mo_450076
 
-open Complex Set Nat Real Polynomial
+open Complex Real
 
-noncomputable def g (z : ℂ) : ℂ := z * (exp z - 1)
-noncomputable def h (z : ℂ) : ℂ := exp z + 1
+noncomputable def g (z : ℂ) : ℂ := z * (Complex.exp z - 1)
+noncomputable def h (z : ℂ) : ℂ := Complex.exp z + 1
 
-noncomputable def R (k : ℕ) : ℝ := pi / 2 + k * (2 * pi)
+noncomputable def R (k : ℕ) : ℝ := Real.pi / 2 + k * (2 * Real.pi)
 
 noncomputable def N (z : ℂ) : ℝ := max |z.re| |z.im|
 
@@ -27,13 +27,13 @@ lemma R_ge (k : ℕ) : (k : ℝ) * 6 ≤ R k := by
   nlinarith
 
 lemma ratio (k : ℕ) (hk : 1 ≤ k) (z : ℂ) (hz : N z = R k) :
-    ‖exp z + 1‖ ≤ 3 * ‖exp z - 1‖ := by
+    ‖Complex.exp z + 1‖ ≤ 3 * ‖Complex.exp z - 1‖ := by
   have hR1 : (1 : ℝ) ≤ R k := by
     have := R_ge k
     have : (1 : ℝ) ≤ k := by exact_mod_cast hk
     linarith
-  set w := exp z with hw
-  have hn : ‖w‖ = exp z.re := norm_exp z
+  set w := Complex.exp z with hw
+  have hn : ‖w‖ = Real.exp z.re := norm_exp z
   have h1 : ‖w + 1‖ ≤ ‖w‖ + 1 := by
     simpa using norm_add_le w 1
   have h2 : ‖w‖ - 1 ≤ ‖w - 1‖ := by
@@ -60,7 +60,7 @@ lemma ratio (k : ℕ) (hk : 1 ≤ k) (z : ℂ) (hz : N z = R k) :
         linarith
       linarith
   · -- `e^z` is purely imaginary
-    have hcos : cos z.im = 0 := by
+    have hcos : Real.cos z.im = 0 := by
       rcases abs_eq (by linarith : (0 : ℝ) ≤ R k) |>.1 hz with him | him
       · rw [him, R, cos_add_nat_mul_two_pi, cos_pi_div_two]
       · rw [him, cos_neg, R, cos_add_nat_mul_two_pi, cos_pi_div_two]
@@ -85,13 +85,13 @@ lemma F_lb (k : ℕ) (hk : 1 ≤ k) (z : ℂ) (hz : N z = R k) (hh : h z ≠ 0) 
     rw [← hz]; unfold N
     exact max_le (abs_re_le_norm z) (abs_im_le_norm z)
   have hR0 : 0 ≤ R k := by have := R_ge k; have : (0 : ℝ) ≤ k := cast_nonneg k; linarith
-  nlinarith [norm_nonneg (exp z - 1), norm_nonneg (exp z + 1)]
+  nlinarith [norm_nonneg (Complex.exp z - 1), norm_nonneg (Complex.exp z + 1)]
 
-lemma exp_two_pi_int (k : ℤ) : exp (2 * pi * I * k) = 1 := by
-  rw [show (2 * pi * I * k : ℂ) = k * (2 * pi * I) by ring]
+lemma exp_two_pi_int (k : ℤ) : Complex.exp (2 * Real.pi * Complex.I * k) = 1 := by
+  rw [show (2 * Real.pi * Complex.I * k : ℂ) = k * (2 * Real.pi * Complex.I) by ring]
   exact exp_int_mul_two_pi_mul_I k
 
-lemma g_zero (k : ℤ) : g (2 * pi * I * k) = 0 := by
+lemma g_zero (k : ℤ) : g (2 * Real.pi * Complex.I * k) = 0 := by
   unfold g; rw [exp_two_pi_int]; ring
 
 lemma h_zero (k : ℤ) : h (2 * Real.pi * Complex.I * k + Real.pi * Complex.I) = 0 := by
@@ -112,7 +112,7 @@ lemma h_ne_of_g (k : ℤ) : h (2 * Real.pi * Complex.I * k) ≠ 0 := by
 lemma exp_one_ne : Complex.exp 1 ≠ 1 := by
   intro h
   have := congrArg re h
-  rw [← ofReal_one, ← ofReal_exp] at this
+  rw [← ofReal_one, ← Complex.ofReal_exp] at this
   simp only [ofReal_re, one_re] at this
   have := add_one_le_exp (1 : ℝ)
   linarith [add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
@@ -120,7 +120,7 @@ lemma exp_one_ne : Complex.exp 1 ≠ 1 := by
 lemma exp_one_ne_neg : Complex.exp 1 + 1 ≠ 0 := by
   intro h
   have := congrArg re h
-  rw [← ofReal_one, ← ofReal_exp] at this
+  rw [← ofReal_one, ← Complex.ofReal_exp] at this
   simp only [add_re, ofReal_re, one_re, zero_re] at this
   linarith [exp_pos 1]
 
@@ -138,7 +138,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
     have : z = 0 := by
       have : z * (-2) = 0 := by linear_combination hg
       simpa using this
-    rw [this, exp_zero] at he
+    rw [this, Complex.exp_zero] at he
     norm_num at he
   · exact Set.infinite_of_injective_forall_mem (f := fun k : ℤ => 2 * Real.pi * Complex.I * k + 0)
       (inj_two_pi 0) (fun k => by simpa using g_zero k)
@@ -176,22 +176,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
           intro h0
           have := congrArg Complex.re hc1
           have hc' : c = (c.re : ℂ) := Complex.ext rfl (by simp [h0])
-          rw [hc', ← ofReal_exp] at this
+          rw [hc', ← Complex.ofReal_exp] at this
           simp only [ofReal_re, neg_re, one_re] at this
           linarith [exp_pos c.re]
         unfold g h
         rw [Complex.exp_add, hc1]
         intro heq
         -- both sides are (multiples of) the real number `(e - 1)/(e + 1)`
-        have e1 : exp 1 = ((exp 1 : ℝ) : ℂ) := by rw [ofReal_exp]; simp
+        have e1 : exp 1 = ((Real.exp 1 : ℝ) : ℂ) := by rw [ofReal_exp]; simp
         rw [e1] at heq
-        have hd1 : ((exp 1 : ℝ) : ℂ) + 1 ≠ 0 := by rw [← e1]; exact exp_one_ne_neg
-        have hd2 : ((exp 1 : ℝ) : ℂ) * -1 + 1 ≠ 0 := by
+        have hd1 : ((Real.exp 1 : ℝ) : ℂ) + 1 ≠ 0 := by rw [← e1]; exact exp_one_ne_neg
+        have hd2 : ((Real.exp 1 : ℝ) : ℂ) * -1 + 1 ≠ 0 := by
           intro h0; apply exp_one_ne; rw [e1]; linear_combination -h0
         rw [div_eq_div_iff hd2 hd1] at heq
-        have hE : 1 < exp 1 := by
+        have hE : 1 < Real.exp 1 := by
           linarith [add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
-        generalize exp 1 = E at heq hE
+        generalize Real.exp 1 = E at heq hE
         have := congrArg im heq
         simp only [mul_im, mul_re, add_re, add_im, one_re,
           one_im, ofReal_re, ofReal_im, sub_re, sub_im,
@@ -208,7 +208,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
           rw [Complex.exp_add, hone, mul_one]
           intro heq
           rw [div_left_inj' exp_one_ne_neg] at heq
-          have : c * (exp 1 - 1) = 0 := by linear_combination heq
+          have : c * (Complex.exp 1 - 1) = 0 := by linear_combination heq
           rcases mul_eq_zero.1 this with h0 | h0
           · exact hc h0
           · exact exp_one_ne (by linear_combination h0)
