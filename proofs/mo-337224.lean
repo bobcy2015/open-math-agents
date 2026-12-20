@@ -1,9 +1,8 @@
 import OMAStatements.S_mo_337224
-open OMA.S_mo_337224 Matrix Subtype
-open Matrix
+open OMA.S_mo_337224 Matrix
 
 lemma bar_mul337 (A B : M) : bar (A * B) = bar A * bar B := by
-  exact map_mul
+  exact Matrix.map_mul
 
 lemma bar_bar337 (A : M) : bar (bar A) = A := by
   ext i j
@@ -31,9 +30,9 @@ lemma bar_su337 (g : SU) : bar g.val ∈ specialUnitaryGroup (Fin 3) ℂ := by
 def conj337 : SU ≃* SU where
   toFun g := ⟨bar g.val, bar_su337 g⟩
   invFun g := ⟨bar g.val, bar_su337 g⟩
-  left_inv g := ext (bar_bar337 g.val)
-  right_inv g := ext (bar_bar337 g.val)
-  map_mul' g h := ext (bar_mul337 g.val h.val)
+  left_inv g := Subtype.ext (bar_bar337 g.val)
+  right_inv g := Subtype.ext (bar_bar337 g.val)
+  map_mul' g h := Subtype.ext (bar_mul337 g.val h.val)
 
 def a337 : H ≃* H :=
   (MulEquiv.refl SU).prodCongr (conj337.prodCongr conj337)
@@ -45,17 +44,17 @@ lemma tr337 (X : sl) : X.valᵀ.trace = 0 := by
 def tau337 : sl ≃ₗ[ℂ] sl where
   toFun X := ⟨X.valᵀ, tr337 X⟩
   invFun X := ⟨X.valᵀ, tr337 X⟩
-  left_inv _X := ext (transpose_transpose _)
-  right_inv _X := ext (transpose_transpose _)
-  map_add' _X _Y := ext rfl
-  map_smul' _c _X := ext rfl
+  left_inv _X := Subtype.ext (transpose_transpose _)
+  right_inv _X := Subtype.ext (transpose_transpose _)
+  map_add' _X _Y := Subtype.ext rfl
+  map_smul' _c _X := Subtype.ext rfl
 
 def tauW337 : W ≃ₗ[ℂ] W :=
   (LinearEquiv.refl ℂ sl).prodCongr
     (tau337.prodCongr (tau337.prodCongr (LinearEquiv.refl ℂ (T × T))))
 
 lemma tau_adj337 (g : SU) (X : sl) : tau337 (adj (conj337 g) X) = adj g (tau337 X) := by
-  apply ext
+  apply Subtype.ext
   change (bar g.val * X.val * ((conj337 g)⁻¹ : SU).val)ᵀ =
     g.val * X.valᵀ * (g⁻¹ : SU).val
   have hh : ((conj337 g)⁻¹ : SU).val = g.valᵀ := by
@@ -87,8 +86,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_337224.main := by
     · rintro ⟨x, rfl⟩
       exact ⟨a337 x, rfl⟩
     · rintro ⟨x, rfl⟩
-      obtain ⟨z, rfl⟩ := a337.surjective x
-      exact ⟨z, rfl⟩
+      exact a337.surjective x
   · intro G V _ _ _ i ρ
     constructor
     · rintro ⟨e, he⟩
@@ -103,4 +101,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_337224.main := by
       apply tauW337.injective
       change tauW337 (tauW337.symm (e (ρ (i (a337 h)) v))) =
         tauW337 (branching false (a337 h) (tauW337.symm (e v)))
-      simpa only [LinearEquiv.apply_symm_apply, branch337] using he h v
+      simpa [branch337] using he h v
