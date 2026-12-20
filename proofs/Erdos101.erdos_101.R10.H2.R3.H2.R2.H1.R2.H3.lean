@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R10_H2_R3_H2_R2_H1_R2
+
+-- check trigger
 /- References:
 The parent reduction describes the within-block pair bound and the use of common block indices.
 The ordered-buckets argument in proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R1.H3.R1.H2.R1.H2.lean supplies the rank block construction.
