@@ -104,7 +104,7 @@ private theorem count_lower (s m : ℕ) (hm : 4 ≤ m) (hs : 2 * m = 2 ^ s) :
     calc 2 ^ (2 * (m - 2 * m / 3)) = 4 ^ (m - 2 * m / 3) := by rw [pow_mul]; norm_num
       _ < (2 * m) ^ (sqrt (2 * m) + N + 1) := h5
       _ = _ := by rw [pow_mul, ← hs]
-  have h7 := (pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 h6
+  have h7 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 h6
   have h8 : 2 * m ≤ 3 * (2 * (m - 2 * m / 3)) := by omega
   calc 2 * m ≤ 3 * (2 * (m - 2 * m / 3)) := h8
     _ < 3 * (s * (sqrt (2 * m) + N + 1)) := by omega
@@ -150,7 +150,7 @@ private theorem W_key (B K j p q : ℕ) (hj : j < K) (hlo : p % B ^ j = q % B ^ 
   have hbig : ∀ k, j + 1 ≤ k → p % B ^ k + q = q % B ^ k + p := by
     intro k hk
     have hdiv : p / B ^ k = q / B ^ k := by
-      obtain ⟨i, rfl⟩ := exists_eq_add_of_le hk
+      obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hk
       rw [pow_add, ← div_div_eq_div_mul, ← div_div_eq_div_mul, hhi]
     have h1 := mod_add_div p (B ^ k)
     have h2 := mod_add_div q (B ^ k)
@@ -186,8 +186,8 @@ private theorem no_const (c : ℕ)
   obtain ⟨B, hB⟩ : ∃ B, B = 2 ^ b := ⟨_, rfl⟩
   have hK1 : 1 ≤ K := by omega
   have hbig : 6 * b * (K + 1) ^ 2 < B := by
-    have h1 : 12 * (K + 1) ^ 2 < 2 ^ (12 * (K + 1) ^ 2) := lt_two_pow_self
-    have h2 := pow_lt_pow_left h1 (two_ne_zero)
+    have h1 : 12 * (K + 1) ^ 2 < 2 ^ (12 * (K + 1) ^ 2) := Nat.lt_two_pow_self
+    have h2 := Nat.pow_lt_pow_left h1 (two_ne_zero)
     rw [← pow_mul] at h2
     rw [hB, hb]
     calc 6 * (24 * (K + 1) ^ 2) * (K + 1) ^ 2 = (12 * (K + 1) ^ 2) ^ 2 := by ring
@@ -200,19 +200,19 @@ private theorem no_const (c : ℕ)
   have hsK : 48 ≤ b * (K + 1) := by nlinarith
   obtain ⟨m, hm⟩ : ∃ m, m = 2 ^ (b * (K + 1) - 1) := ⟨_, rfl⟩
   have hn : B ^ (K + 1) = 2 * m := by
-    rw [hB, hm, ← pow_mul, ← pow_succ']
+    rw [hB, hm, ← pow_mul, ← _root_.pow_succ']
     congr 1
     omega
   have hm4 : 4 ≤ m := by
     rw [hm]
     calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (b * (K + 1) - 1) := pow_le_pow_right (by norm_num) (by omega)
+      _ ≤ 2 ^ (b * (K + 1) - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hBK : 0 < B ^ K := pow_pos hBpos K
   -- the primes in `(m, 2m]`
   set P : Finset ℕ := {p ∈ Ioc m (2 * m) | p.Prime} with hP
   have hPmem : ∀ p ∈ P, p.Prime ∧ m < p ∧ p ≤ 2 * m := by
     intro p hp
-    simp only [hP, mem_filter, mem_Ioc] at hp
+    simp only [hP, mem_filter, Finset.mem_Ioc] at hp
     exact ⟨hp.2, hp.1.1, hp.1.2⟩
   have hPr : ∀ p ∈ P, p ∈ Pr (2 * m) := by
     intro p hp
@@ -243,7 +243,7 @@ private theorem no_const (c : ℕ)
     rw [sub_add_cancel hxf.le] at h1
     exact (modEq_zero_iff_dvd).1 (h1.trans ((modEq_zero_iff_dvd).2 hpf))
   obtain ⟨l, hl⟩ : ∃ l : ℕ → ℕ, ∀ p ∈ P, f p - x + W B K p = p * l p :=
-    ⟨fun p => (f p - x + W B K p) / p, fun p hp => (mul_div_cancel' (hdvd p hp)).symm⟩
+    ⟨fun p => (f p - x + W B K p) / p, fun p hp => (Nat.mul_div_cancel' (hdvd p hp)).symm⟩
   have hlpos : ∀ p ∈ P, 1 ≤ l p := by
     intro p hp
     obtain ⟨-, hxf, -⟩ := hf p (hPr p hp)
