@@ -206,7 +206,7 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
     (hm : Monotone t)
     (h : ∀ s : Fin n → ℝ, (∀ i, s i = 1 ∨ s i = -1) →
       ‖∑ i, (s i : ℂ) * endpoint (r i) (t i)‖ ≤ 1) :
-    ∑ i, r i ≤ (n : ℝ) * sin (pi / (2 * n)) := by
+    ∑ i, r i ≤ (n : ℝ) * Real.sin (pi / (2 * n)) := by
   let first : Fin n := ⟨0, hn⟩
   let a (j : ℕ) := if hj : j < n then t ⟨j, hj⟩ else t first + pi
   let R (j : ℕ) := if hj : j < n then r ⟨j, hj⟩ else 0
@@ -297,7 +297,7 @@ private lemma sorted_reindex {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
     (ht : ∀ i, -(pi / 2) ≤ t i ∧ t i ≤ pi / 2)
     (h : ∀ s : Fin n → ℝ, (∀ i, s i = 1 ∨ s i = -1) →
       ‖∑ i, (s i : ℂ) * endpoint (r i) (t i)‖ ≤ 1) :
-    ∑ i, r i ≤ (n : ℝ) * sin (pi / (2 * n)) := by
+    ∑ i, r i ≤ (n : ℝ) * Real.sin (pi / (2 * n)) := by
   let σ := Tuple.sort t
   have hsum : ∑ i, r (σ i) = ∑ i, r i := Equiv.sum_comp σ r
   rw [← hsum]
