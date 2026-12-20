@@ -5,18 +5,18 @@ namespace MO432359
 open OMA.S_mo_432359 Nat Finset Metric Real Complex
 open scoped NNReal BigOperators Nat
 
-private noncomputable def coeff (n : ℕ) : ℝ :=
+noncomputable def coeff (n : ℕ) : ℝ :=
   (if n % 2 = 0 then 1 else if n % 4 = 1 then 2 else 0) / n !
 
-private theorem coeff_nonneg (n : ℕ) : 0 ≤ coeff n := by
+theorem coeff_nonneg (n : ℕ) : 0 ≤ coeff n := by
   unfold coeff
   split_ifs <;> positivity
 
-private theorem coeff_bound (n : ℕ) : coeff n ≤ 2 / (n ! : ℝ) := by
+theorem coeff_bound (n : ℕ) : coeff n ≤ 2 / (n ! : ℝ) := by
   unfold coeff
   split_ifs <;> gcongr <;> norm_num
 
-private theorem series (z : ℂ) :
+theorem series (z : ℂ) :
     HasSum (fun n : ℕ => (coeff n : ℂ) * z^n) (Complex.exp z + Complex.sin z) := by
   rw [Complex.sin, Complex.exp_eq_exp_ℂ]
   have h := (NormedSpace.expSeries_div_hasSum_exp z).add
@@ -35,7 +35,7 @@ private theorem series (z : ℂ) :
     simp [coeff, hm2, hm, ofReal_div, pow_succ]
     ring <;> norm_num [I_sq] <;> ring
 
-private theorem upper (z : ℂ) (hz : ‖z‖ = 1) : objective z ≤ objective 1 := by
+theorem upper (z : ℂ) (hz : ‖z‖ = 1) : objective z ≤ objective 1 := by
   have hh (n : ℕ) : ‖(coeff n : ℂ) * z^n‖ = coeff n := by
     simp [norm_pow, hz, abs_of_nonneg (coeff_nonneg n)]
   have h₁ := Complex.hasSum_re (series 1)
@@ -48,7 +48,7 @@ private theorem upper (z : ℂ) (hz : ‖z‖ = 1) : objective z ≤ objective 1
   rw [hc.tsum_eq] at hn
   exact hn.trans (re_le_norm _)
 
-private theorem endpoint_values :
+theorem endpoint_values :
     objective (-1) = Real.sin 1 - Real.exp (-1) ∧ objective 1 = Real.exp 1 + Real.sin 1 := by
   have hs := Real.sin_gt_sub_cube (show (0 : ℝ) < 1 by norm_num)
   have he : Real.exp (-1) < 1/2 := by
@@ -58,15 +58,15 @@ private theorem endpoint_values :
   have hp : 0 ≤ Real.exp 1 + Real.sin 1 := by linarith [Real.exp_pos 1]
   constructor
   · unfold objective
-    rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← ofReal_exp, ← ofReal_sin,
-      ← ofReal_add, norm_real, norm_eq_abs, abs_of_nonpos hn, sin_neg]
+    rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_exp, ← Complex.ofReal_sin,
+      ← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos hn, Real.sin_neg]
     ring
   · unfold objective
     change ‖exp ((1 : ℝ) : ℂ) + sin ((1 : ℝ) : ℂ)‖ = _
     rw [← ofReal_exp, ← ofReal_sin, ← ofReal_add, norm_real, norm_eq_abs,
       abs_of_nonneg hp]
 
-private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
+theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
     (hK : IsCompact K) (hne : K.Nonempty) (δ : ℝ) (hδ : 0 < δ) :
     ∃ s : Finset X, s.Nonempty ∧ (↑s : Set X) ⊆ K ∧
       (∀ x ∈ K, ∃ y ∈ s, dist x y < δ) ∧
@@ -97,7 +97,7 @@ private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
     mul_le_mul_of_nonneg_left hxy.le L.coe_nonneg
   constructor <;> linarith [hmin y hy, hmax y hy]
 
-private theorem lipschitz_modulus (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem lipschitz_modulus (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (K : Set E) (f : E → ℂ) (L : ℝ≥0) (hK : Convex ℝ K)
     (hd : ∀ x ∈ K, DifferentiableAt ℝ f x)
     (hf : ∀ x ∈ K, ‖fderiv ℝ f x‖₊ ≤ L) :
@@ -107,14 +107,14 @@ private theorem lipschitz_modulus (E : Type) [NormedAddCommGroup E] [NormedSpace
   have hb := (hK.lipschitzOnWith_of_nnnorm_fderiv_le hd hf).dist_le_mul x hx y hy
   exact (dist_norm_norm_le (f x) (f y)).trans (by simpa [dist_eq_norm] using hb)
 
-private theorem unit_norm_sub_one_sq (w : ℂ) (hw : ‖w‖ = 1) :
+theorem unit_norm_sub_one_sq (w : ℂ) (hw : ‖w‖ = 1) :
     ‖w - 1‖^2 = 2 * (1 - w.re) := by
   rw [← normSq_eq_norm_sq, normSq_sub, normSq_eq_norm_sq,
     hw, normSq_one]
   simp
   ring
 
-private theorem power_diff (w : ℂ) (hw : ‖w‖ = 1) (m : ℕ) :
+theorem power_diff (w : ℂ) (hw : ‖w‖ = 1) (m : ℕ) :
     ‖w^m - 1‖ ≤ m * ‖w - 1‖ := by
   induction m with
   | zero => simp
@@ -126,7 +126,7 @@ private theorem power_diff (w : ℂ) (hw : ‖w‖ = 1) (m : ℕ) :
         rw [norm_mul, hw, mul_one, cast_succ, add_mul, one_mul]
         gcongr
 
-private theorem re_power_diff (z : ℂ) (hz : ‖z‖ = 1) (m : ℕ) :
+theorem re_power_diff (z : ℂ) (hz : ‖z‖ = 1) (m : ℕ) :
     |(z^m).re - ((-1 : ℂ)^m).re| ≤ (m : ℝ)^2 * (1 + z.re) := by
   let w := -z
   have hw : ‖w‖ = 1 := by simpa [w] using hz
@@ -145,7 +145,7 @@ private theorem re_power_diff (z : ℂ) (hz : ‖z‖ = 1) (m : ℕ) :
   change 2 * (1 - (w^m).re) ≤ (m : ℝ)^2 * (2 * (1 - -z.re)) at hs
   linarith
 
-private theorem tail_coeff_bound (n : ℕ) :
+theorem tail_coeff_bound (n : ℕ) :
     coeff (n+5) * (n+4 : ℝ)^2 ≤ (1/3 : ℝ) * (1/2 : ℝ)^n := by
   have hf : (6 : ℝ) * 2^n ≤ ( (n+3)! : ℝ) := by
     induction n with
@@ -172,13 +172,13 @@ private theorem tail_coeff_bound (n : ℕ) :
     _ ≤ 2 / (6 * (2 : ℝ)^n) := by gcongr
     _ = _ := by rw [div_pow]; ring
 
-private theorem projected_coeff {z : ℂ} (hz : ‖z‖ = 1) (m : ℕ) :
+theorem projected_coeff {z : ℂ} (hz : ‖z‖ = 1) (m : ℕ) :
     (((coeff (m+1) : ℂ) * z^(m+1)) * star z).re = coeff (m+1) * (z^m).re := by
   rw [pow_succ, mul_assoc, mul_assoc, star_def, mul_conj',
     hz, ofReal_one, one_pow, mul_one, mul_re]
   simp
 
-private theorem projected_series {z : ℂ} (hz : ‖z‖ = 1) :
+theorem projected_series {z : ℂ} (hz : ‖z‖ = 1) :
     ((exp z + sin z) * star z).re =
       2 + (3/2 : ℝ) * z.re + (z^3).re / 24 + ∑' n : ℕ, coeff (n+5) * (z^(n+4)).re := by
   have hs := hasSum_re ((series z).mul_right (star z))
@@ -199,13 +199,13 @@ private theorem projected_series {z : ℂ} (hz : ‖z‖ = 1) :
   norm_num [h₁, h₂, h₃, h₄]
   ring
 
-private theorem projected_tail_summable {z : ℂ} (hz : ‖z‖ = 1) :
+theorem projected_tail_summable {z : ℂ} (hz : ‖z‖ = 1) :
     Summable (fun n : ℕ => coeff (n+5) * (z^(n+4)).re) := by
   have hs := hasSum_re ((series z).mul_right (star z))
   exact (summable_nat_add_iff 5).mpr hs.summable |>.congr
     fun n => projected_coeff hz (n+4)
 
-private theorem lower (z : ℂ) (hz : ‖z‖ = 1) :
+theorem lower (z : ℂ) (hz : ‖z‖ = 1) :
     objective (-1) ≤ objective z := by
   have hneg : ‖(-1 : ℂ)‖ = 1 := by norm_num
   have hcre : 0 ≤ 1 + z.re := by
@@ -251,8 +251,8 @@ private theorem lower (z : ℂ) (hz : ‖z‖ = 1) :
       ((Complex.exp (-1) + Complex.sin (-1)) * star (-1 : ℂ)).re = objective (-1) := by
     rw [endpoint_values.1]
     rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← ofReal_exp, ← ofReal_sin,
-      ← ofReal_add, show star (((-1 : ℝ) : ℂ)) = ((-1 : ℝ) : ℂ) by simp,
-      ← ofReal_mul, ofReal_re, sin_neg]
+      ← Complex.ofReal_add, show star (((-1 : ℝ) : ℂ)) = ((-1 : ℝ) : ℂ) by simp,
+      ← Complex.ofReal_mul, Complex.ofReal_re, Real.sin_neg]
     ring
   rw [hend] at hproj
   refine hproj.trans ((re_le_norm _).trans_eq ?_)
