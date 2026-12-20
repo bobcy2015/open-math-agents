@@ -172,7 +172,7 @@ private lemma le_maxPrime {a p : ℕ} (ha : 2 ≤ a) (hp : p ∈ a.primeFactors)
 private lemma exists_divisor_of_isStrongGiuga {X n : ℕ} (hn : AgohGiuga.IsStrongGiuga n)
     (hn_lt : sqrt X < n) (hn_le : n ≤ X) :
     ∃ a ∈ Icc 2 (sqrt X), a ∣ n ∧ sqrt X < a * maxPrime a := by
-  set M := sqrt X
+  set M := Nat.sqrt X
   obtain ⟨hsq, hdvd_sub, _⟩ := isStrongGiuga_props hn
   have hcomp : n.Composite := hn.1
   have hn2 : 2 ≤ n := hcomp.1
@@ -283,7 +283,7 @@ private lemma fiber_card_le {X a : ℕ} (hX : 4 ≤ X) (ha : a ∈ Icc 2 (sqrt X
     (((Icc 1 X).filter
       (fun n => AgohGiuga.IsStrongGiuga n ∧ sqrt X < n ∧ a ∣ n ∧
         sqrt X < a * maxPrime a)).card : ℝ) ≤ 2 * (X : ℝ).sqrt / (a : ℝ) + 1 := by
-  set M := sqrt X
+  set M := Nat.sqrt X
   set F := (Icc 1 X).filter
     (fun n => AgohGiuga.IsStrongGiuga n ∧ M < n ∧ a ∣ n ∧ M < a * maxPrime a)
   have ha2 : 2 ≤ a := (Finset.mem_Icc.mp ha).1
@@ -472,9 +472,9 @@ end StrongGiugaGrowth
 theorem OMA.solution : type_of% @AgohGiuga.agoh_giuga.variants.isStrongGiuga_growth := by
   classical
   intro G hG
-  refine ⟨4, 1 + 2 / log 2, fun X hX => ?_⟩
+  refine ⟨4, 1 + 2 / Real.log 2, fun X hX => ?_⟩
   rw [hG]
-  set M := sqrt X
+  set M := Nat.sqrt X
   have hM1 : 1 ≤ M := by
     have : 1 * 1 ≤ X := by omega
     exact Nat.le_sqrt.mpr this
