@@ -64,7 +64,7 @@ lemma leaf_embedding {l m : ℕ} (G : SimpleGraph (Fin l)) (C : SimpleGraph (Fin
   have hl : 0 < l := (zero_le x.val).trans_lt x.isLt
   have hc : (used ∪ red).card < (univ : Finset (Fin m)).card := by
     have hh := card_union_le used red
-    rw [card_univ, Fintype.card_fin]
+    rw [Finset.card_univ, Fintype.card_fin]
     omega
   obtain ⟨y, _, hy⟩ := exists_mem_notMem_of_card_lt_card hc
   have hyne (u : ↥U) : y ≠ f u := fun eq => hy
@@ -130,7 +130,7 @@ theorem OMA.solution : OMA.R_Erdos1182_erdos_1182_variants_befrs_lower_R1_H1_R1.
     rw [← card_filter_edgeFinset_toFinset_subset]
     let E := G.edgeFinset.filter (fun e => e.toFinset ⊆ U)
     have hdis : Disjoint E (G.incidenceFinset x) := by
-      apply disjoint_left.mpr
+      apply Finset.disjoint_left.mpr
       intro e he hinc
       rw [incidenceFinset_eq_filter, mem_filter] at hinc
       have hxU := (mem_filter.mp he).2 (Sym2.mem_toFinset.mpr hinc.2)
