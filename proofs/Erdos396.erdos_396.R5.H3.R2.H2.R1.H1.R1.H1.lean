@@ -16,7 +16,7 @@ lemma kummer {p m : ℕ} (hp : p.Prime) (h : ¬ p ∣ m.centralBinom) (i : ℕ) 
   have h2 : ((Ico 1 (max (log p (m + m)) i + 1)).filter
       (fun j => p ^ j ≤ m % p ^ j + m % p ^ j)).card = 0 := by
     exact_mod_cast h1.symm
-  rw [card_eq_zero, filter_eq_empty_iff] at h2
+  rw [Finset.card_eq_zero, filter_eq_empty_iff] at h2
   have h3 := h2 (x := i) (mem_Ico.mpr ⟨hi, by
     have := le_max_right (log p (m + m)) i
     omega⟩)
@@ -130,7 +130,7 @@ lemma main_count {p X t : ℕ} (hp : p.Prime) (S : Finset ℕ)
       have h : (m / p ^ (t + 1), m % p ^ (t + 1)) ∈
           (range (X / p ^ (t + 1) + 1) ×ˢ (S.image (· % p ^ (t + 1)))) :=
         mem_product.mpr
-          ⟨mem_range.mpr (lt_succ_of_le (div_le_div_right (hS m hm).1)),
+          ⟨mem_range.mpr (lt_succ_of_le (Nat.div_le_div_right (hS m hm).1)),
             mem_image.mpr ⟨m, hm, rfl⟩⟩
       exact h
     · intro a ha b hb hab
@@ -147,8 +147,8 @@ end Go1
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R5_H3_R2_H2_R1_H1_R1.H1 := by
   intro X p hp hpX
   have hp2 := hp.two_le
-  have hL : 1 ≤ log p X := log_pos hp.one_lt hpX
-  obtain ⟨t, ht⟩ : ∃ t, log p X = t + 1 := ⟨log p X - 1, by omega⟩
+  have hL : 1 ≤ Nat.log p X := Nat.log_pos hp.one_lt hpX
+  obtain ⟨t, ht⟩ : ∃ t, Nat.log p X = t + 1 := ⟨Nat.log p X - 1, by omega⟩
   rw [ht, add_sub_cancel]
   have hN : 0 < p ^ (t + 1) := pos_of_ne_zero (pow_ne_zero _ hp.ne_zero)
   have hle : p ^ (t + 1) ≤ X := by
