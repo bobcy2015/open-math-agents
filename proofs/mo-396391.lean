@@ -1,22 +1,22 @@
 import OMAStatements.S_mo_396391
 import Mathlib
 open scoped ContDiff
-open OMA.S_mo_396391
+open OMA.S_mo_396391 Finset Complex
 private theorem nz {n} {z : V n} (h : z ≠ 0) : normSq z ≠ 0 := by
   intro he
   apply h
   funext i
-  have hr := congrArg Complex.re he
+  have hr := congrArg re he
   have hr' : ∑ j, ((z j).re ^ 2 + (z j).im ^ 2) = 0 := by
-    simpa [normSq, Complex.re_sum, Complex.mul_re, Complex.star_def, pow_two] using hr
-  have hi := Finset.single_le_sum (f := fun j : I n => (z j).re ^ 2 + (z j).im ^ 2) (fun j _ => by positivity) (Finset.mem_univ i)
-  apply Complex.ext <;> simp <;> nlinarith [sq_nonneg (z i).re, sq_nonneg (z i).im]
+    simpa [normSq, re_sum, mul_re, star_def, pow_two] using hr
+  have hi := single_le_sum (f := fun j : I n => (z j).re ^ 2 + (z j).im ^ 2) (fun j _ => by positivity) (mem_univ i)
+  apply ext <;> simp <;> nlinarith [sq_nonneg (z i).re, sq_nonneg (z i).im]
 private theorem scaleN {n} (z : V n) (c : ℂ) : normSq (c • z) = (star c * c) * normSq z := by
-  simp only [normSq, Finset.mul_sum, Pi.smul_apply, smul_eq_mul, star_mul]
-  apply Finset.sum_congr rfl
+  simp only [normSq, mul_sum, Pi.smul_apply, smul_eq_mul, star_mul]
+  apply sum_congr rfl
   intros; ring
 private theorem sconj {n} (i : I n) : ContDiff ℝ ∞ (fun z : V n => star (z i)) := by
-  change ContDiff ℝ ∞ (fun z : V n => Complex.conjCLE (z i))
+  change ContDiff ℝ ∞ (fun z : V n => conjCLE (z i))
   exact Complex.conjCLE.contDiff.comp (by fun_prop)
 private theorem smoothN {n} : ContDiff ℝ ∞ (normSq (n := n)) := by
   unfold normSq
@@ -42,11 +42,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_396391.main := by
       simp only [div_eq_mul_inv]
       exact (Hk.mul hd).mul (contDiffOn_const.sub (Hi.contDiffOn.mul (Hj.mul hd)))
     · intro z hz
-      simp only [form, mul_assoc, ← Finset.mul_sum]
+      simp only [form, mul_assoc, ← mul_sum]
       have he : ∑ j, ((if i = j then (1:ℂ) else 0) - z i * (star (z j) / normSq z)) * z j = 0 := by
-        simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+        simp only [sub_mul, sum_sub_distrib, ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, if_true]
         have hh (j : I n) : z i * (star (z j) / normSq z) * z j = z i / normSq z * (star (z j) * z j) := by ring
-        simp only [hh, ← Finset.mul_sum]
+        simp only [hh, ← mul_sum]
         change z i - z i / normSq z * normSq z = 0
         field_simp [nz hz] <;> ring
       rw [he, mul_zero]
@@ -63,7 +63,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_396391.main := by
     · intro z hz j
       have hinner (k : I n) : ∑ i, coeff k i a z * form k i z j = (z k * star (z k) / normSq z) * a z j := by
         have he (i : I n) : coeff k i a z * form k i z j = (z k * star (z k) / normSq z) * (a z i * (if i = j then 1 else 0) - (a z i * z i) * (star (z j) / normSq z)) := by unfold coeff form; ring
-        simp [he, ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.sum_mul, ha.2.1 z hz, mul_ite]
-      simp only [hinner, ← Finset.sum_mul, ← Finset.sum_div]
+        simp [he, ← mul_sum, sum_sub_distrib, ← sum_mul, ha.2.1 z hz, mul_ite]
+      simp only [hinner, ← sum_mul, ← sum_div]
       have hh : ∑ k, z k * star (z k) = normSq z := by simp [normSq, mul_comm]
       rw [hh, div_self (nz hz), one_mul]
