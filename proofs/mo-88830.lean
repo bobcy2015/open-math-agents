@@ -186,7 +186,7 @@ theorem zeta_unique (N : ℕ → ℕ) (Z1 Z2 : PowerSeries ℚ) (h1 : IsZeta N Z
     (h2 : IsZeta N Z2) : Z1 = Z2 := by
   obtain ⟨a0, ad⟩ := h1
   obtain ⟨b0, bd⟩ := h2
-  have hinv : Z2 * Z2⁻¹ = 1 := mul_inv_cancel Z2 (by rw [b0]; exact one_ne_zero)
+  have hinv : Z2 * Z2⁻¹ = 1 := PowerSeries.mul_inv_cancel Z2 (by rw [b0]; exact one_ne_zero)
   have hV : Z1 * Z2⁻¹ = 1 := by
     apply PowerSeries.derivative.ext
     · rw [Derivation.leibniz, derivative_inv', ad, bd, PowerSeries.derivative_one]
@@ -205,7 +205,7 @@ theorem zc_isZeta (N : ℕ → ℕ) : IsZeta N (mk (zc N)) := by
   · rw [← coeff_zero_eq_constantCoeff_apply, coeff_mk]
     simp [zc]
   · ext n
-    rw [PowerSeries.coeff_derivative, coeff_mk, coeff_mul,
+    rw [PowerSeries.coeff_derivative, PowerSeries.coeff_mk, PowerSeries.coeff_mul,
       sum_antidiagonal_eq_sum_range_succ_mk]
     simp only [coeff_mk]
     rw [zc, Fin.sum_univ_eq_sum_range (fun k => (N k : ℚ) * zc N (n - k)),
@@ -223,8 +223,8 @@ theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
     intro n
     have hev : Even ((p ^ r) ^ (n + 1) + 1) := (hodd.pow).add_one
     have h2 : (p * (((p ^ r) ^ (n + 1) + 1) / 2)) * 2 = p * ((p ^ r) ^ (n + 1) + 1) := by
-      rw [mul_assoc, div_two_mul_two_of_even hev]
-    have := congrArg (cast : ℕ → ℚ) h2
+      rw [mul_assoc, Nat.div_two_mul_two_of_even hev]
+    have := congrArg (Nat.cast : ℕ → ℚ) h2
     push_cast at this ⊢
     linear_combination this
   have geom : ∀ c : ℚ,
@@ -243,7 +243,7 @@ theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
         mk (fun n => ((p ^ r : ℕ) : ℚ) ^ n) + mk (fun _ => (1 : ℚ))) := by
     ext n
     rw [← map_ofNat PowerSeries.C 2, ← map_natCast C p]
-    simp only [coeff_C_mul, map_add, coeff_mk]
+    simp only [PowerSeries.coeff_C_mul, map_add, PowerSeries.coeff_mk]
     have := hN n
     push_cast at this ⊢
     linear_combination this
@@ -252,7 +252,7 @@ theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
       ((1 - PowerSeries.X) *
       (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) ^ (p - 1) *
       ((1 - PowerSeries.X) * (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) := by
-    rw [← pow_succ, sub_add_cancel hp.one_le]
+    rw [← pow_succ, Nat.sub_add_cancel hp.one_le]
   apply PowerSeries.derivative.ext
   · rw [sq Z, derivative_one]
     simp only [Derivation.leibniz, derivative_pow, hd, map_sub,
