@@ -180,33 +180,33 @@ theorem real_est (g : C(Circle, ℂ)) (hg : ∀ x, (g x).im = 0) (ε : ℝ) (hε
   have hup : (T g z).re ≤ (c + ε) * r + K * p := by
     have h := re_mono hT g (((c + ε : ℝ) : ℂ) • (1 : C(Circle, ℂ)) + ((K : ℝ) : ℂ) • phi z) hg
       (fun w => by
-        simp only [add_apply, smul_apply, one_apply,
-          smul_eq_mul, mul_one, add_im, ofReal_im, im_ofReal_mul,
+        simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
+          smul_eq_mul, mul_one, Complex.add_im, Complex.ofReal_im, Complex.im_ofReal_mul,
           phi_real, mul_zero, add_zero])
       (fun w => by
-        simp only [add_apply, smul_apply, one_apply,
-          smul_eq_mul, mul_one, add_re, ofReal_re, re_ofReal_mul,
+        simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
+          smul_eq_mul, mul_one, Complex.add_re, Complex.ofReal_re, Complex.re_ofReal_mul,
           phi_apply]
         have := (abs_le.1 (hpt w z)).2
         linarith) z
-    simpa only [map_add, map_smul, add_apply, smul_apply,
-      smul_eq_mul, add_re, re_ofReal_mul] using h
+    simpa only [map_add, map_smul, ContinuousMap.add_apply, ContinuousMap.smul_apply,
+      smul_eq_mul, Complex.add_re, Complex.re_ofReal_mul] using h
   have hlo : (c - ε) * r - K * p ≤ (T g z).re := by
     have h := re_mono hT (((c - ε : ℝ) : ℂ) • (1 : C(Circle, ℂ)) - ((K : ℝ) : ℂ) • phi z) g
       (fun w => by
-        simp only [sub_apply, smul_apply, one_apply,
-          smul_eq_mul, mul_one, sub_im, ofReal_im, im_ofReal_mul,
+        simp only [ContinuousMap.sub_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
+          smul_eq_mul, mul_one, Complex.sub_im, Complex.ofReal_im, Complex.im_ofReal_mul,
           phi_real, mul_zero, sub_zero]) hg
       (fun w => by
-        simp only [sub_apply, smul_apply, one_apply,
-          smul_eq_mul, mul_one, sub_re, ofReal_re, re_ofReal_mul,
+        simp only [ContinuousMap.sub_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
+          smul_eq_mul, mul_one, Complex.sub_re, Complex.ofReal_re, Complex.re_ofReal_mul,
           phi_apply]
         have := (abs_le.1 (hpt w z)).1
         linarith) z
-    simpa only [map_sub, map_smul, sub_apply, smul_apply,
-      smul_eq_mul, sub_re, re_ofReal_mul] using h
+    simpa only [map_sub, map_smul, ContinuousMap.sub_apply, ContinuousMap.smul_apply,
+      smul_eq_mul, Complex.sub_re, Complex.re_ofReal_mul] using h
   have heq : (T g - g) z = (((T g z).re - c : ℝ) : ℂ) := by
-    apply ext
+    apply Complex.ext
     · simp [hc]
     · simp [real_of_real hT g hg z, hg z]
   rw [heq, norm_real, norm_eq_abs]
@@ -230,7 +230,7 @@ theorem real_conv (T : ℕ → (C(Circle, ℂ) →ₗ[ℂ] C(Circle, ℂ))) (hT 
     (hb : Tendsto (fun n => ‖T n zfun - zfun‖) atTop (𝓝 0))
     (g : C(Circle, ℂ)) (hg : ∀ x, (g x).im = 0) :
     Tendsto (fun n => ‖T n g - g‖) atTop (𝓝 0) := by
-  rw [tendsto_nhds]
+  rw [Metric.tendsto_nhds]
   intro η hη
   obtain ⟨K, -, hK⟩ := real_est g hg (η / 2) (by positivity)
   have hB : Tendsto (fun n => η / 2 * (1 + ‖T n 1 - 1‖) + ‖g‖ * ‖T n 1 - 1‖
@@ -253,7 +253,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_332033.main := by
   have hv := OMA.P332033.real_conv T hT ha hb (OMA.P332033.imC g) (fun x => by simp)
   refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) (by simpa using hu.add hv)
   have he : T n g - g = (T n (OMA.P332033.reC g) - OMA.P332033.reC g)
-      + I • (T n (OMA.P332033.imC g) - OMA.P332033.imC g) := by
+      + Complex.I • (T n (OMA.P332033.imC g) - OMA.P332033.imC g) := by
     conv_lhs => rw [OMA.P332033.decomp g]
     rw [map_add, map_smul, smul_sub]
     abel
