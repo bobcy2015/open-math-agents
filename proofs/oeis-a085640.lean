@@ -104,13 +104,13 @@ theorem a_eq (w : ℂ) (hw : w ^ 2 + w + 1 = 0) (n : ℕ) : ((a n : ℤ) : ℂ) 
     rw [← hf, ← hg, hm]
     rfl
   have d1 : (X ^ 3 - 1 : ℤ[X]).natDegree = 3 := by compute_degree!
-  have d2 : (X ^ 3 - 1 : ℂ[X]).natDegree = 3 := by compute_degree!
+  have d2 : (Polynomial.X ^ 3 - 1 : ℂ[X]).natDegree = 3 := by compute_degree!
   have hgdeg : (Chebyshev.T ℂ (n : ℤ)).natDegree ≤ (Chebyshev.T ℤ (n : ℤ)).natDegree := by
     rw [← hg]
     exact natDegree_map_le
-  have hlc : (X ^ 3 - 1 : ℂ[X]).leadingCoeff = 1 := by
+  have hlc : (Polynomial.X ^ 3 - 1 : ℂ[X]).leadingCoeff = 1 := by
     exact Monic.leadingCoeff (by monicity!)
-  rw [e1, show (X ^ 3 - 1 : ℤ[X]).natDegree = (X ^ 3 - 1 : ℂ[X]).natDegree from d1.trans d2.symm,
+  rw [e1, show (Polynomial.X ^ 3 - 1 : ℤ[X]).natDegree = (Polynomial.X ^ 3 - 1 : ℂ[X]).natDegree from d1.trans d2.symm,
     resultant_eq_prod_eval _ _ _ hgdeg (splits3 w hw), hlc, one_pow, one_mul, roots_eq w hw,
     Multiset.map_add, Multiset.map_add, Multiset.prod_add, Multiset.prod_add,
     Multiset.map_singleton, Multiset.map_singleton, Multiset.map_singleton,
