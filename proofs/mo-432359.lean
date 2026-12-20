@@ -17,8 +17,8 @@ private theorem coeff_bound (n : ℕ) : coeff n ≤ 2 / (n ! : ℝ) := by
   split_ifs <;> gcongr <;> norm_num
 
 private theorem series (z : ℂ) :
-    HasSum (fun n : ℕ => (coeff n : ℂ) * z^n) (exp z + sin z) := by
-  rw [sin, exp_eq_exp_ℂ]
+    HasSum (fun n : ℕ => (coeff n : ℂ) * z^n) (Complex.exp z + Complex.sin z) := by
+  rw [Complex.sin, Complex.exp_eq_exp_ℂ]
   have h := (NormedSpace.expSeries_div_hasSum_exp z).add
     ((((NormedSpace.expSeries_div_hasSum_exp (-z * I)).sub
       (NormedSpace.expSeries_div_hasSum_exp (z * I))).mul_right I).div_const 2)
@@ -38,9 +38,9 @@ private theorem series (z : ℂ) :
 private theorem upper (z : ℂ) (hz : ‖z‖ = 1) : objective z ≤ objective 1 := by
   have hh (n : ℕ) : ‖(coeff n : ℂ) * z^n‖ = coeff n := by
     simp [norm_pow, hz, abs_of_nonneg (coeff_nonneg n)]
-  have h₁ := hasSum_re (series 1)
-  have hc : HasSum coeff (exp 1 + sin 1).re := by
-    simpa only [one_pow, mul_one, ofReal_re] using h₁
+  have h₁ := Complex.hasSum_re (series 1)
+  have hc : HasSum coeff (Complex.exp 1 + Complex.sin 1).re := by
+    simpa only [one_pow, mul_one, Complex.ofReal_re] using h₁
   have hn := norm_tsum_le_tsum_norm
     (show Summable (fun n => ‖(coeff n : ℂ) * z^n‖) by simpa only [hh] using hc.summable)
   rw [(series z).tsum_eq] at hn
@@ -49,13 +49,13 @@ private theorem upper (z : ℂ) (hz : ‖z‖ = 1) : objective z ≤ objective 1
   exact hn.trans (re_le_norm _)
 
 private theorem endpoint_values :
-    objective (-1) = sin 1 - exp (-1) ∧ objective 1 = exp 1 + sin 1 := by
-  have hs := sin_gt_sub_cube (show (0 : ℝ) < 1 by norm_num)
-  have he : exp (-1) < 1/2 := by
-    rw [exp_neg, ← one_div]
-    exact one_div_lt_one_div_of_lt (by norm_num) exp_one_gt_two
-  have hn : exp (-1) + sin (-1) ≤ 0 := by rw [sin_neg]; linarith
-  have hp : 0 ≤ exp 1 + sin 1 := by linarith [exp_pos 1]
+    objective (-1) = Real.sin 1 - Real.exp (-1) ∧ objective 1 = Real.exp 1 + Real.sin 1 := by
+  have hs := Real.sin_gt_sub_cube (show (0 : ℝ) < 1 by norm_num)
+  have he : Real.exp (-1) < 1/2 := by
+    rw [Real.exp_neg, ← one_div]
+    exact one_div_lt_one_div_of_lt (by norm_num) Real.exp_one_gt_two
+  have hn : Real.exp (-1) + Real.sin (-1) ≤ 0 := by rw [Real.sin_neg]; linarith
+  have hp : 0 ≤ Real.exp 1 + Real.sin 1 := by linarith [Real.exp_pos 1]
   constructor
   · unfold objective
     rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← ofReal_exp, ← ofReal_sin,
@@ -73,7 +73,7 @@ private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
       ∀ (L : ℝ≥0) (f : X → ℝ), LipschitzOnWith L f K →
       ∃ lo ∈ s, ∃ hi ∈ s, (∀ y ∈ s, f lo ≤ f y ∧ f y ≤ f hi) ∧
         ∀ x ∈ K, f lo - L * δ ≤ f x ∧ f x ≤ f hi + L * δ := by
-  obtain ⟨t, htK, htf, hcov⟩ := finite_approx_of_totallyBounded hK.totallyBounded δ hδ
+  obtain ⟨t, htK, htf, hcov⟩ := Metric.finite_approx_of_totallyBounded hK.totallyBounded δ hδ
   let s := htf.toFinset
   have hcover (x : X) (hx : x ∈ K) : ∃ y ∈ s, dist x y < δ := by
     have := hcov hx
@@ -92,7 +92,7 @@ private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
   obtain ⟨y, hy, hxy⟩ := hcover x hx
   have hyK : y ∈ K := htK (by simpa [s] using hy)
   have hd := hf.dist_le_mul x hx y hyK
-  rw [dist_eq, abs_le] at hd
+  rw [Real.dist_eq, abs_le] at hd
   have hl : (L : ℝ) * dist x y ≤ L * δ :=
     mul_le_mul_of_nonneg_left hxy.le L.coe_nonneg
   constructor <;> linarith [hmin y hy, hmax y hy]
@@ -241,14 +241,14 @@ private theorem lower (z : ℂ) (hz : ‖z‖ = 1) :
     rw [norm_pow, hz, one_pow, abs_le] at hh
     exact hh.1
   have hproj :
-      ((exp (-1) + sin (-1)) * star (-1 : ℂ)).re ≤
-        ((exp z + sin z) * star z).re := by
+      ((Complex.exp (-1) + Complex.sin (-1)) * star (-1 : ℂ)).re ≤
+        ((Complex.exp z + Complex.sin z) * star z).re := by
     rw [projected_series hz, projected_series hneg]
     rw [show ((-1 : ℂ)^3).re = -1 by norm_num [neg_re],
       show (-1 : ℂ).re = -1 by simp]
     linarith
   have hend :
-      ((exp (-1) + sin (-1)) * star (-1 : ℂ)).re = objective (-1) := by
+      ((Complex.exp (-1) + Complex.sin (-1)) * star (-1 : ℂ)).re = objective (-1) := by
     rw [endpoint_values.1]
     rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← ofReal_exp, ← ofReal_sin,
       ← ofReal_add, show star (((-1 : ℝ) : ℂ)) = ((-1 : ℝ) : ℂ) by simp,
