@@ -9,7 +9,7 @@ import Mathlib
 
 namespace OMA.Aux_mo_20419
 
-open OMA.S_mo_20419
+open OMA.S_mo_20419 Nat Finset List Matrix Polynomial
 open scoped BigOperators
 
 theorem flag_coeff {K : Type} [Field K] {n : ℕ}
@@ -24,7 +24,7 @@ theorem flag_coeff {K : Type} [Field K] {n : ℕ}
   by_contra hci
   let s := Finset.univ.filter (fun j : Fin n => c j ≠ 0)
   have his : i ∈ s := by simp [s, hci]
-  obtain ⟨j, hj, hjmax⟩ := Finset.exists_max_image s id ⟨i, his⟩
+  obtain ⟨j, hj, hjmax⟩ := exists_max_image s id ⟨i, his⟩
   have hjk : k ≤ j.castSucc := by
     change k.val ≤ j.val
     exact hi.trans (show i.val ≤ j.val from hjmax i his)
@@ -35,12 +35,12 @@ theorem flag_coeff {K : Type} [Field K] {n : ℕ}
     by_cases hcl : c l = 0
     · simp [hcl]
     · have hls : l ∈ s := by simp [s, hcl]
-      have hlj : l < j := lt_of_le_of_ne (hjmax l hls) (Finset.ne_of_mem_erase hl)
+      have hlj : l < j := lt_of_le_of_ne (hjmax l hls) (ne_of_mem_erase hl)
       exact (F j.castSucc).smul_mem _ (hF (show l.succ ≤ j.castSucc by
         change l.val + 1 ≤ j.val
         omega) (hv l))
   have hsum : (∑ l ∈ Finset.univ.erase j, c l • v l) + c j • v j ∈ F j.castSucc := by
-    rw [Finset.sum_erase_add _ _ (Finset.mem_univ j)]
+    rw [sum_erase_add _ _ (mem_univ j)]
     exact hF hjk hc
   have hm := (F j.castSucc).sub_mem hsum hrest
   rw [add_sub_cancel_left] at hm
@@ -60,15 +60,15 @@ theorem flag_trace {K A : Type} [Field K] [Ring A] [Algebra K A] {n : ℕ}
     apply flag_coeff F hm v hv hv' c 0
     · rw [hc]
       exact (F 0).zero_mem
-    · exact Nat.zero_le _
+    · exact zero_le _
   let b := basisOfLinearIndependentOfCardEqFinrank' v hli
     (Module.finrank_fintype_fun_eq_card K).symm
   have hb : (b : Fin n → (Fin n → K)) = v :=
     coe_basisOfLinearIndependentOfCardEqFinrank' v hli _
-  rw [← Matrix.trace_toLin'_eq, LinearMap.trace_eq_matrix_trace K b, Matrix.trace]
-  apply Finset.sum_congr rfl
+  rw [← trace_toLin'_eq, LinearMap.trace_eq_matrix_trace K b, trace]
+  apply sum_congr rfl
   intro i _
-  rw [Matrix.diag_apply, LinearMap.toMatrix_apply, Matrix.toLin'_apply]
+  rw [diag_apply, LinearMap.toMatrix_apply, toLin'_apply]
   let w := (ρ a).mulVec (b i) - χ i a • b i
   have hw : w ∈ F i.castSucc := by
     dsimp [w]
@@ -95,37 +95,37 @@ theorem multiset_char {K A : Type} [Field K] [CharZero K] [Ring A] [Algebra K A]
       (fun f g e => AlgHom.ext (DFunLike.congr_fun e :))
   have extend_sum (m : Multiset (A →ₐ[K] K)) (hm : m.toFinset ⊆ u) (a : A) :
       (m.map (fun f => f a)).sum = ∑ f ∈ u, (m.count f : K) * f a := by
-    rw [Finset.sum_multiset_map_count]
+    rw [sum_multiset_map_count]
     simp only [nsmul_eq_mul]
-    apply Finset.sum_subset hm
+    apply sum_subset hm
     intro f _ hf
     have hz : m.count f = 0 := Multiset.count_eq_zero_of_notMem (by simpa using hf)
     simp [hz]
   have hzero : ∑ f ∈ u, ((s.count f : K) - (t.count f : K)) • (f : A → K) = 0 := by
     funext a
-    simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul, sub_mul,
-      Finset.sum_sub_distrib]
-    rw [← extend_sum s Finset.subset_union_left, ← extend_sum t Finset.subset_union_right, h a, sub_self]
+    simp only [sum_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul, sub_mul,
+      sum_sub_distrib]
+    rw [← extend_sum s subset_union_left, ← extend_sum t subset_union_right, h a, sub_self]
   apply Multiset.ext.mpr
   intro f
   by_cases hf : f ∈ u
   · have he := linearIndependent_iff'.mp hli u _ hzero f hf
-    exact Nat.cast_injective (R := K) (sub_eq_zero.mp he)
+    exact cast_injective (R := K) (sub_eq_zero.mp he)
   · have hs : f ∉ s := by
       intro hs
-      exact hf (Finset.mem_union_left _ (Multiset.mem_toFinset.mpr hs))
+      exact hf (mem_union_left _ (Multiset.mem_toFinset.mpr hs))
     have ht : f ∉ t := by
       intro ht
-      exact hf (Finset.mem_union_right _ (Multiset.mem_toFinset.mpr ht))
+      exact hf (mem_union_right _ (Multiset.mem_toFinset.mpr ht))
     simp [Multiset.count_eq_zero_of_notMem hs, Multiset.count_eq_zero_of_notMem ht]
 
 theorem trace_iff {K A : Type} [Field K] [CharZero K] [Ring A] [Algebra K A] {n : ℕ}
     (ρ₁ ρ₂ : A →ₐ[K] Matrix (Fin n) (Fin n) K) (χ₁ χ₂ : Fin n → (A →ₐ[K] K))
     (h₁ : HasOneDimFiltration ρ₁ χ₁) (h₂ : HasOneDimFiltration ρ₂ χ₂) :
     (∀ a : A, (ρ₁ a).trace = (ρ₂ a).trace) ↔
-      Multiset.ofList (List.ofFn χ₁) = Multiset.ofList (List.ofFn χ₂) := by
+      Multiset.ofList (ofFn χ₁) = Multiset.ofList (ofFn χ₂) := by
   rw [← multiset_char]
-  simp only [Multiset.map_coe, Multiset.sum_coe, List.map_ofFn, List.sum_ofFn]
+  simp only [Multiset.map_coe, Multiset.sum_coe, map_ofFn, sum_ofFn]
   simp_rw [flag_trace ρ₁ χ₁ h₁, flag_trace ρ₂ χ₂ h₂]
   rfl
 
@@ -156,12 +156,12 @@ theorem cut_zero {K : Type} [Field K] (n : ℕ) : cut (K := K) n 0 = ⊥ := by
   intro v hv
   rw [Submodule.mem_bot]
   funext j
-  exact hv j (Nat.zero_le _)
+  exact hv j (zero_le _)
 
 theorem cut_top {K : Type} [Field K] (n : ℕ) : cut (K := K) n n = ⊤ := by
   apply le_antisymm le_top _
   intro v _ j hj
-  exact False.elim (Nat.not_le_of_lt j.isLt hj)
+  exact False.elim (not_le_of_lt j.isLt hj)
 
 theorem cut_witness {K : Type} [Field K] {n : ℕ} (i : Fin n) :
     ∃ v ∈ cut (K := K) n (i.val + 1), v ∉ cut (K := K) n i.val := by
@@ -188,26 +188,26 @@ theorem shift_apply {K : Type} [Field K] {n : ℕ} (v : Fin n → K) (i : Fin n)
     (jordanBlock n (0 : K)).mulVec v i =
       if h : i.val + 1 < n then v ⟨i.val + 1, h⟩ else 0 := by
   classical
-  rw [Matrix.mulVec_apply, dotProduct]
+  rw [mulVec_apply, dotProduct]
   by_cases h : i.val + 1 < n
   · rw [dif_pos h]
     let j : Fin n := ⟨i.val + 1, h⟩
-    rw [Finset.sum_eq_single j]
+    rw [sum_eq_single j]
     · have hne : i ≠ j := by intro e; have := congrArg Fin.val e; simp [j] at this
-      simp [Matrix.row, jordanBlock, hne, j]
+      simp [row, jordanBlock, hne, j]
     · intro l _ hl
       have hval : i.val + 1 ≠ l.val := by
         intro e
         exact hl (Fin.ext e.symm)
-      by_cases e : i = l <;> simp [Matrix.row, jordanBlock, e, hval]
+      by_cases e : i = l <;> simp [row, jordanBlock, e, hval]
     · simp
   · rw [dif_neg h]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro j _
     have hval : i.val + 1 ≠ j.val := by
       intro e
       exact h (e ▸ j.isLt)
-    by_cases e : i = j <;> simp [Matrix.row, jordanBlock, e, hval]
+    by_cases e : i = j <;> simp [row, jordanBlock, e, hval]
 
 theorem shift_lower {K : Type} [Field K] {n k : ℕ} {v : Fin n → K}
     (hv : v ∈ cut n (k + 1)) :
@@ -221,11 +221,11 @@ theorem shift_lower {K : Type} [Field K] {n k : ℕ} {v : Fin n → K}
 
 theorem jordan_delta {K : Type} [Field K] {n : ℕ} (lam : K) (v : Fin n → K) :
     (jordanBlock n lam).mulVec v - lam • v = (jordanBlock n (0 : K)).mulVec v := by
-  rw [jordan_decomp, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, add_sub_cancel_left]
+  rw [jordan_decomp, add_mulVec, smul_mulVec, one_mulVec, add_sub_cancel_left]
 
 theorem jordan_stable {K : Type} [Field K] {n k : ℕ} (lam : K) {v : Fin n → K}
     (hv : v ∈ cut n k) : (jordanBlock n lam).mulVec v ∈ cut n k := by
-  rw [jordan_decomp, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [jordan_decomp, add_mulVec, smul_mulVec, one_mulVec]
   exact (cut n k).add_mem ((cut n k).smul_mem _ hv)
     (shift_lower (cut_mono n (show k ≤ k + 1 by omega) hv))
 
@@ -235,28 +235,28 @@ theorem poly_delta {K : Type} [Field K] {n : ℕ}
     (hs : ∀ v ∈ S, M.mulVec v ∈ S)
     (ht : ∀ v ∈ T, M.mulVec v - lam • v ∈ S)
     (p : Polynomial K) :
-    ∀ v ∈ T, (Polynomial.aeval M p).mulVec v - Polynomial.aeval lam p • v ∈ S := by
+    ∀ v ∈ T, (aeval M p).mulVec v - aeval lam p • v ∈ S := by
   classical
-  induction p using Polynomial.induction_on with
+  induction p using induction_on with
   | C a =>
     intro v hv
-    simp [Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one, Matrix.smul_mulVec]
+    simp [aeval_C, Algebra.algebraMap_eq_smul_one, smul_mulVec]
   | add p q hp hq =>
     intro v hv
-    simp only [map_add, Matrix.add_mulVec, add_smul]
+    simp only [map_add, add_mulVec, add_smul]
     convert S.add_mem (hp v hv) (hq v hv) using 1
     abel
   | monomial k a ih =>
     intro v hv
-    have he : Polynomial.C a * Polynomial.X ^ (k + 1) =
-        Polynomial.X * (Polynomial.C a * Polynomial.X ^ k) := by ring
+    have he : C a * X ^ (k + 1) =
+        X * (C a * X ^ k) := by ring
     rw [he]
-    simp only [map_mul, Polynomial.aeval_X, ← Matrix.mulVec_mulVec]
+    simp only [map_mul, aeval_X, ← mulVec_mulVec]
     have h := S.add_mem
       (hs _ (ih v hv))
-      (S.smul_mem (Polynomial.aeval lam (Polynomial.C a * Polynomial.X ^ k)) (ht v hv))
-    simp only [Matrix.mulVec_sub, Matrix.mulVec_smul, smul_sub, ← mul_smul] at h
-    simp only [map_mul, ← Matrix.mulVec_mulVec] at h
+      (S.smul_mem (aeval lam (C a * X ^ k)) (ht v hv))
+    simp only [mulVec_sub, mulVec_smul, smul_sub, ← mul_smul] at h
+    simp only [map_mul, ← mulVec_mulVec] at h
     convert h using 1
     rw [mul_comm lam]
     abel
@@ -265,31 +265,31 @@ theorem matrix_filtration {K : Type} [Field K] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) K) (lam : K)
     (hs : ∀ k v, v ∈ cut n k → M.mulVec v ∈ cut n k)
     (ht : ∀ k v, v ∈ cut n (k + 1) → M.mulVec v - lam • v ∈ cut n k) :
-    HasOneDimFiltration (Polynomial.aeval M) (fun _ => Polynomial.aeval lam) := by
+    HasOneDimFiltration (aeval M) (fun _ => aeval lam) := by
   refine ⟨fun i => cut n i.val, cut_zero n, cut_top n, ?_, ?_, ?_⟩
   · intro i
-    exact cut_mono n (Nat.le_succ _)
+    exact cut_mono n (le_succ _)
   · intro i
     exact cut_witness i
   · intro i p v hv
     exact poly_delta M lam (cut n i.val) (cut n (i.val + 1)) (hs i.val) (ht i.val) p v hv
 
 theorem jordan_filtration {K : Type} [Field K] (n : ℕ) (lam : K) :
-    HasOneDimFiltration (Polynomial.aeval (jordanBlock n lam)) (fun _ => Polynomial.aeval lam) := by
+    HasOneDimFiltration (aeval (jordanBlock n lam)) (fun _ => aeval lam) := by
   refine matrix_filtration _ lam (fun k v hv => jordan_stable lam hv) ?_
   intro k v hv
   rw [jordan_delta]
   exact shift_lower hv
 
 theorem scalar_filtration {K : Type} [Field K] (n : ℕ) (lam : K) :
-    HasOneDimFiltration (Polynomial.aeval (lam • (1 : Matrix (Fin n) (Fin n) K)))
-      (fun _ => Polynomial.aeval lam) := by
+    HasOneDimFiltration (aeval (lam • (1 : Matrix (Fin n) (Fin n) K)))
+      (fun _ => aeval lam) := by
   apply matrix_filtration _ lam
   · intro k v hv
-    rw [Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [smul_mulVec, one_mulVec]
     exact (cut n k).smul_mem _ hv
   · intro k v hv
-    simp [Matrix.smul_mulVec]
+    simp [smul_mulVec]
 
 end OMA.Aux_mo_20419
 
@@ -385,7 +385,7 @@ theorem jordan_not_conj {K : Type} [Field K] (n : ℕ) (hn : 2 ≤ n) (lam : K) 
       IsUnit P ∧ P * jordanBlock n lam = (lam • (1 : Matrix (Fin n) (Fin n) K)) * P := by
   rintro ⟨P, hP, he⟩
   have h : P * jordanBlock n lam = P * (lam • (1 : Matrix (Fin n) (Fin n) K)) := by
-    rw [he, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
+    rw [he, smul_mul, mul_smul, one_mul, mul_one]
   have hh := hP.mul_left_cancel h
   let i : Fin n := ⟨0, by omega⟩
   let j : Fin n := ⟨1, by omega⟩
