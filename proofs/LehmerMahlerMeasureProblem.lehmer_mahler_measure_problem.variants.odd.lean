@@ -181,23 +181,23 @@ theorem ppr (s : Multiset ℂ) :
     · rw [map_mul, norm_mul, ht, hn, mahlerMeasure_mul, mahlerMeasure_X_sub_C]
 
 theorem pp (p : ℤ[X]) (hm : p.Monic) :
-    let q := p.map (castRingHom ℂ)
+    let q := p.map (Int.castRingHom ℂ)
     ∃ d f g : PowerSeries ℂ, Ct f ∧ Ct g ∧
-      d*f = ↑q ∧ d*g = ↑(p.reverse.map (castRingHom ℂ)) ∧
+      d*f = ↑q ∧ d*g = ↑(p.reverse.map (Int.castRingHom ℂ)) ∧
       ‖constantCoeff d‖ = q.mahlerMeasure := by
   intro q
   have H := ppr q.roots
   dsimp only at H
   rwa [← (IsAlgClosed.splits q).eq_prod_roots_of_monic (hm.map _),
     show q.map (starRingEnd ℂ) = q by ext; simp [q],
-    show q.reverse = p.reverse.map (castRingHom ℂ) by
+    show q.reverse = p.reverse.map (Int.castRingHom ℂ) by
       simp [q, reverse, reflect_map, hm.natDegree_map]] at H
 
 theorem qm :
-    (((X^2-X-1 : ℤ[X]).map (castRingHom ℂ))).mahlerMeasure = φ := by
-  have hsum : (φ : ℂ) + (ψ : ℂ) = 1 := by exact_mod_cast goldenRatio_add_goldenConj
-  have hprod : (φ : ℂ) * (ψ : ℂ) = -1 := by exact_mod_cast goldenRatio_mul_goldenConj
-  have hfac : ((X^2-X-1 : ℤ[X]).map (castRingHom ℂ)) =
+    (((X^2-X-1 : ℤ[X]).map (Int.castRingHom ℂ))).mahlerMeasure = φ := by
+  have hsum : (φ : ℂ) + (ψ : ℂ) = 1 := by exact_mod_cast Real.goldenRatio_add_goldenConj
+  have hprod : (φ : ℂ) * (ψ : ℂ) = -1 := by exact_mod_cast Real.goldenRatio_mul_goldenConj
+  have hfac : ((X^2-X-1 : ℤ[X]).map (Int.castRingHom ℂ)) =
       (X-C (φ : ℂ))*(X-C (ψ : ℂ)) := by
     simp only [map_sub,map_pow,map_X,map_one]
     have hsum' := congrArg (C : ℂ → ℂ[X]) hsum
@@ -205,8 +205,8 @@ theorem qm :
     simp only [map_add,map_mul,map_one,map_neg] at hsum' hprod'
     linear_combination X * hsum' - hprod'
   rw [hfac,mahlerMeasure_mul,mahlerMeasure_X_sub_C,mahlerMeasure_X_sub_C]
-  simp only [norm_real,norm_eq_abs,abs_of_pos goldenRatio_pos,
-    abs_of_neg goldenConj_neg]
+  simp only [Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.goldenRatio_pos,
+    abs_of_neg Real.goldenConj_neg]
   rw [max_eq_right Real.one_lt_goldenRatio.le,
     max_eq_left (by linarith [neg_one_lt_goldenConj] : -ψ ≤ 1), mul_one]
 
@@ -215,9 +215,9 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
     (hu : p.coeff 0 = 1 ∨ p.coeff 0 = -1)
     (hpos : p.reverse ≠ p) (hneg : p.reverse ≠ -p)
     (hodd : ∀ i ≤ p.natDegree, Odd (p.coeff i)) :
-    φ ≤ (p.map (castRingHom ℂ)).mahlerMeasure := by
+    φ ≤ (p.map (Int.castRingHom ℂ)).mahlerMeasure := by
   classical
-  let M := (p.map (castRingHom ℂ)).mahlerMeasure
+  let M := (p.map (Int.castRingHom ℂ)).mahlerMeasure
   have hM : 0 < M := mahlerMeasure_pos_of_ne_zero (hm.map _).ne_zero
   let ε : ℂ := (p.coeff 0 : ℤ)
   have e_cases : ε = 1 ∨ ε = -1 := by rcases hu with e|e <;> simp [ε,e]
@@ -226,7 +226,7 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
   let D := constantCoeff d
   have hD' : D ≠ 0 := norm_pos_iff.mp (hD.symm ▸ hM)
   have df0 : D * constantCoeff f = ε := by
-    simpa only [D,ε,map_mul,constantCoeff_coe,coeff_map,coe_castRingHom] using congrArg (constantCoeff (R := ℂ)) hdp
+    simpa only [D,ε,map_mul,constantCoeff_coe,coeff_map,coe_Int.castRingHom] using congrArg (constantCoeff (R := ℂ)) hdp
   have du0 : D * constantCoeff u = 1 := by
     simp only [u,map_mul,constantCoeff_C]
     rw [mul_left_comm,df0]
@@ -238,7 +238,7 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
   have idt (i : ℕ) : coeff i (d * (u-g)) = (δ i : ℤ) := by
     rw [mul_sub, show d*u = C ε * (d*f) by dsimp [u]; ring, hdp, hdr]
     simp only [δ, ε, map_sub, coeff_C_mul, coeff_coe, coeff_map,
-      coe_castRingHom]
+      coe_Int.castRingHom]
     push_cast
     ring
   have ex : ∃ k, coeff k (u-g) ≠ 0 := by
@@ -272,7 +272,7 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
   have hrevOdd : Odd (p.reverse.coeff k) := by
     rw [coeff_reverse,revAt_le hdeg]
     exact hodd _ (sub_le _ _)
-  have heven : Even (δ k) := ((hodd 0 (zero_le _)).mul (hodd k hdeg)).sub_odd hrevOdd
+  have heven : Even (δ k) := ((hodd 0 (Nat.zero_le _)).mul (hodd k hdeg)).sub_odd hrevOdd
   obtain ⟨b,hb⟩ := heven
   have hsize : (2 : ℝ) ≤ |(δ k : ℝ)| := by
     have : 2 ≤ |δ k| := by
@@ -300,22 +300,22 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
 
 theorem ob (p : ℤ[X]) (hpos : p.reverse ≠ p) (hneg : p.reverse ≠ -p)
     (hodd : ∀ i ≤ p.natDegree, Odd (p.coeff i)) :
-    φ ≤ (p.map (castRingHom ℂ)).mahlerMeasure := by
-  obtain ⟨b,hb⟩ := hodd 0 (zero_le _)
+    φ ≤ (p.map (Int.castRingHom ℂ)).mahlerMeasure := by
+  obtain ⟨b,hb⟩ := hodd 0 (Nat.zero_le _)
   have hp0 : p.coeff 0 ≠ 0 := by omega
   have hp : p ≠ 0 := by intro e; simp [e] at hp0
-  by_cases hbig : 2 ≤ (p.map (castRingHom ℂ)).mahlerMeasure
+  by_cases hbig : 2 ≤ (p.map (Int.castRingHom ℂ)).mahlerMeasure
   · exact Real.goldenRatio_lt_two.le.trans hbig
   have hsmall := lt_of_not_ge hbig
   have sign (z : ℤ) (hz : z ≠ 0) (h : ‖(z : ℂ)‖ < 2) : z = 1 ∨ z = -1 := by
-    rw [norm_intCast,abs_lt] at h
+    rw [Complex.norm_intCast,abs_lt] at h
     obtain ⟨h1,h2⟩ := h
     have h1' : -2 < z := by exact_mod_cast h1
     have h2' : z < 2 := by exact_mod_cast h2
     omega
-  have hl := (p.map (castRingHom ℂ)).leadingCoeff_le_mahlerMeasure.trans_lt hsmall
-  rw [leadingCoeff_map_of_injective (castRingHom ℂ).injective_int] at hl
-  have hc := (norm_coeff_le_choose_mul_mahlerMeasure 0 (p.map (castRingHom ℂ))).trans_lt
+  have hl := (p.map (Int.castRingHom ℂ)).leadingCoeff_le_mahlerMeasure.trans_lt hsmall
+  rw [leadingCoeff_map_of_injective (Int.castRingHom ℂ).injective_int] at hl
+  have hc := (norm_coeff_le_choose_mul_mahlerMeasure 0 (p.map (Int.castRingHom ℂ))).trans_lt
     (by simpa using hsmall)
   rw [coeff_map] at hc
   have hu := sign _ hp0 hc
@@ -340,7 +340,7 @@ open Polynomial in
 theorem OMA.solution : type_of% @LehmerMahlerMeasureProblem.lehmer_mahler_measure_problem.variants.odd := by
   intro f hf hf' hf'' hodd
   have bridge (p : ℤ[X]) :
-      LehmerMahlerMeasureProblem.mahlerMeasureZ p = (p.map (castRingHom ℂ)).mahlerMeasure := by
+      LehmerMahlerMeasureProblem.mahlerMeasureZ p = (p.map (Int.Int.castRingHom ℂ)).mahlerMeasure := by
     rw [mahlerMeasure_eq_leadingCoeff_mul_prod_roots]
     rfl
   rw [ge_iff_le, bridge, bridge, G.qm]
