@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_285670
 
-open Set MeasureTheory Filter Topology intervalIntegral OMA.S_mo_285670
+open Set MeasureTheory Filter Topology intervalIntegral OMA.S_mo_285670 Measure Real Complex
 
 namespace OMA.MellinCutoff
 
@@ -93,13 +93,13 @@ lemma hinge_mellin {b : ℝ} {s : ℂ} (hb : 0 < b) (hs : 0 < s.re) :
     HasMellin (fun x => (hinge b x : ℂ)) s ((b : ℂ) ^ (s+1) / (s*(s+1))) := by
   let f : ℝ → ℂ := fun x => (x : ℂ) ^ (s - 1)
   let g : ℝ → ℂ := fun x => (x : ℂ) ^ s
-  have hsm : -1 < (s-1).re := by simp [Complex.sub_re]; linarith
+  have hsm : -1 < (s-1).re := by simp [sub_re]; linarith
   have hsp : -1 < s.re := by linarith
   have hs0 : s ≠ 0 := by intro h; simp [h] at hs
   have hs1 : s+1 ≠ 0 := by
     intro h
-    have hh := congrArg Complex.re h
-    simp [Complex.add_re] at hh
+    have hh := congrArg re h
+    simp [add_re] at hh
     linarith
   have fi : IntervalIntegrable f volume 0 b := intervalIntegral.intervalIntegrable_cpow' hsm
   have gi : IntervalIntegrable g volume 0 b := intervalIntegral.intervalIntegrable_cpow' hsp
@@ -108,40 +108,40 @@ lemma hinge_mellin {b : ℝ} {s : ℂ} (hb : 0 < b) (hs : 0 < s.re) :
     intro x hx
     have hx' : 0 < x := hx
     by_cases h : x ≤ b
-    · have he := Complex.cpow_add (s-1) 1 (show (x : ℂ) ≠ 0 by exact_mod_cast hx'.ne')
-      rw [sub_add_cancel, Complex.cpow_one] at he
+    · have he := cpow_add (s-1) 1 (show (x : ℂ) ≠ 0 by exact_mod_cast hx'.ne')
+      rw [sub_add_cancel, cpow_one] at he
       rw [indicator_of_mem (show x ∈ Ioc 0 b from ⟨hx',h⟩)]
-      simp only [smul_eq_mul, hinge, max_eq_left (sub_nonneg.mpr h), Complex.ofReal_sub, f, g, he]
+      simp only [smul_eq_mul, hinge, max_eq_left (sub_nonneg.mpr h), ofReal_sub, f, g, he]
       ring
     · rw [indicator_of_notMem (show x ∉ Ioc 0 b from fun hh => h hh.2)]
       simp [hinge, max_eq_right (by linarith : b-x ≤ 0)]
   have hi := ((fi.const_mul (b : ℂ)).sub gi).1
   have hi' : IntegrableOn ((Ioc 0 b).indicator (fun x => (b : ℂ)*f x - g x)) (Ioi 0) := by
     simpa only [IntegrableOn, integrable_indicator_iff measurableSet_Ioc,
-      Measure.restrict_restrict_of_subset Ioc_subset_Ioi_self] using hi
+      restrict_restrict_of_subset Ioc_subset_Ioi_self] using hi
   refine ⟨hi'.congr (ae_restrict_of_forall_mem measurableSet_Ioi fun x hx => (hh x hx).symm), ?_⟩
   unfold mellin
   rw [setIntegral_congr_fun measurableSet_Ioi hh, MeasureTheory.integral_indicator measurableSet_Ioc,
-    Measure.restrict_restrict_of_subset Ioc_subset_Ioi_self, ← intervalIntegral.integral_of_le hb.le,
+    restrict_restrict_of_subset Ioc_subset_Ioi_self, ← intervalIntegral.integral_of_le hb.le,
     intervalIntegral.integral_sub (fi.const_mul _) gi, intervalIntegral.integral_const_mul]
   have hf : (∫ x in (0:ℝ)..b, f x) = (b : ℂ)^s/s := by
     dsimp [f]
-    rw [integral_cpow (Or.inl hsm), sub_add_cancel, Complex.ofReal_zero, Complex.zero_cpow hs0, sub_zero]
+    rw [integral_cpow (Or.inl hsm), sub_add_cancel, ofReal_zero, zero_cpow hs0, sub_zero]
   have hg : (∫ x in (0:ℝ)..b, g x) = (b : ℂ)^(s+1)/(s+1) := by
     dsimp [g]
-    rw [integral_cpow (Or.inl hsp), Complex.ofReal_zero, Complex.zero_cpow hs1, sub_zero]
-  rw [hf, hg, Complex.cpow_add s 1 (show (b : ℂ) ≠ 0 by exact_mod_cast hb.ne'), Complex.cpow_one]
+    rw [integral_cpow (Or.inl hsp), ofReal_zero, zero_cpow hs1, sub_zero]
+  rw [hf, hg, cpow_add s 1 (show (b : ℂ) ≠ 0 by exact_mod_cast hb.ne'), cpow_one]
   field_simp
   ring
 
-noncomputable def vert (σ t : ℝ) : ℂ := (σ : ℂ) + (t : ℂ)*Complex.I
-noncomputable def pw (b : ℝ) (s : ℂ) : ℂ := Complex.exp ((Real.log b : ℂ)*s)
+noncomputable def vert (σ t : ℝ) : ℂ := (σ : ℂ) + (t : ℂ)*I
+noncomputable def pw (b : ℝ) (s : ℂ) : ℂ := exp ((log b : ℂ)*s)
 noncomputable def num (d : ℝ) (s : ℂ) :=
   4 * (pw (1+d/2) (s+1) - pw (1-d/2) (s+1)) - (3/2) * (pw (1+d) (s+1) - pw (1-d) (s+1))
 
 lemma pw_eq {b : ℝ} (hb : 0 < b) (s : ℂ) : pw b s = (b : ℂ)^s := by
   unfold pw
-  rw [Complex.cpow_def_of_ne_zero (show (b : ℂ) ≠ 0 by exact_mod_cast hb.ne'), Complex.ofReal_log hb.le]
+  rw [cpow_def_of_ne_zero (show (b : ℂ) ≠ 0 by exact_mod_cast hb.ne'), ofReal_log hb.le]
 
 lemma ramp_mellin {d : ℝ} {s : ℂ} (hd : d < 1) (hs : 0 < s.re) (hp : 0 < d) :
     HasMellin (fun x => (ramp d x : ℂ)) s
@@ -151,21 +151,21 @@ lemma ramp_mellin {d : ℝ} {s : ℂ} (hd : d < 1) (hs : 0 < s.re) (hp : 0 < d) 
   obtain ⟨hc,hg⟩ := hasMellin_sub ha hb
   change MellinConvergent (fun x => (hinge (1+d) x : ℂ) - (hinge (1-d) x : ℂ)) s at hc
   change mellin (fun x => (hinge (1+d) x : ℂ) - (hinge (1-d) x : ℂ)) s = _ at hg
-  simp only [ramp, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_ofNat]
+  simp only [ramp, ofReal_div, ofReal_sub, ofReal_mul, ofReal_ofNat]
   refine ⟨hc.div_const _, ?_⟩
   rw [mellin_div_const, hg, he, hf, pw_eq (by linarith : 0 < 1+d), pw_eq (by linarith : 0 < 1-d),
     ← sub_div, div_div]
 
 lemma vert_add_ne {σ : ℝ} (hσ : 0 < σ) (t : ℝ) : vert σ t + 1 ≠ 0 := by
   intro h
-  have hh := congrArg Complex.re h
-  simp [vert, Complex.add_re, Complex.mul_re] at hh
+  have hh := congrArg re h
+  simp [vert, add_re, mul_re] at hh
   linarith
 
 lemma spec_formula {d σ t : ℝ} (hd : 0 < d) (hd' : d < 1) (hσ : 0 < σ) :
     spectralValue σ (cut d) t = ‖num d (vert σ t)‖ / ‖(d : ℂ) * (vert σ t + 1)‖ := by
   let s := vert σ t
-  have hs : 0 < s.re := by simpa [s, vert, Complex.add_re, Complex.mul_re] using hσ
+  have hs : 0 < s.re := by simpa [s, vert, add_re, mul_re] using hσ
   have h0 : s ≠ 0 := by intro h; simp [h] at hs
   have h1 : s+1 ≠ 0 := vert_add_ne hσ t
   have hdc : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
@@ -178,7 +178,7 @@ lemma spec_formula {d σ t : ℝ} (hd : 0 < d) (hd' : d < 1) (hσ : 0 < σ) :
   have h3 : mellin (fun x => 3 * (ramp d x : ℂ)) s = 3 * mellin (fun x => (ramp d x : ℂ)) s :=
     mellin_const_smul _ _ (3:ℂ)
   have hh : s * mellin (fun x => (cut d x : ℂ)) s = num d s / ((d : ℂ)*(s+1)) := by
-    simp only [cut, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_ofNat]
+    simp only [cut, ofReal_sub, ofReal_mul, ofReal_ofNat]
     rw [h, h4, h3, he, hf]
     unfold num
     push_cast
@@ -187,64 +187,64 @@ lemma spec_formula {d σ t : ℝ} (hd : 0 < d) (hd' : d < 1) (hσ : 0 < σ) :
   rw [← norm_mul, hh, norm_div]
 
 lemma pow_limit (σ a : ℝ) :
-    Tendsto (fun d : ℝ => pw (1+a*d) (vert σ (Real.pi/d)+1)) (𝓝[>] 0)
-      (𝓝 (Complex.exp ((a : ℂ)*Real.pi*Complex.I))) := by
-  have hder : HasDerivAt (fun d : ℝ => Real.log (1+a*d)) a 0 := by
+    Tendsto (fun d : ℝ => pw (1+a*d) (vert σ (pi/d)+1)) (𝓝[>] 0)
+      (𝓝 (exp ((a : ℂ)*pi*I))) := by
+  have hder : HasDerivAt (fun d : ℝ => log (1+a*d)) a 0 := by
     simpa using (((hasDerivAt_id (0:ℝ)).const_mul a).const_add 1).log (by simp)
-  have hlog : Tendsto (fun d : ℝ => Real.log (1+a*d)) (𝓝[>] 0) (𝓝 0) := by
+  have hlog : Tendsto (fun d : ℝ => log (1+a*d)) (𝓝[>] 0) (𝓝 0) := by
     simpa using hder.continuousAt.continuousWithinAt.tendsto (s := Ioi 0)
-  have hrat : Tendsto (fun d : ℝ => Real.log (1+a*d)/d) (𝓝[>] 0) (𝓝 a) := by
+  have hrat : Tendsto (fun d : ℝ => log (1+a*d)/d) (𝓝[>] 0) (𝓝 a) := by
     simpa [div_eq_mul_inv, mul_comm] using hder.tendsto_slope_zero_right
   have h₁ := (Complex.continuous_ofReal.tendsto 0).comp hlog
   have h₂ := (Complex.continuous_ofReal.tendsto a).comp hrat
-  have hh := (h₁.mul_const ((σ : ℂ)+1)).add ((h₂.mul_const (Real.pi : ℂ)).mul_const Complex.I)
-  simp only [Complex.ofReal_zero, zero_mul, zero_add] at hh
+  have hh := (h₁.mul_const ((σ : ℂ)+1)).add ((h₂.mul_const (pi : ℂ)).mul_const I)
+  simp only [ofReal_zero, zero_mul, zero_add] at hh
   apply (Complex.continuous_exp.tendsto _).comp
   refine hh.congr' ?_
   filter_upwards [self_mem_nhdsWithin (a := (0:ℝ)) (s := Ioi 0)] with d hd
   have hd0 : (d : ℂ) ≠ 0 := by exact_mod_cast (show 0 < d from hd).ne'
-  simp only [Function.comp_apply, Complex.ofReal_div, vert]
+  simp only [Function.comp_apply, ofReal_div, vert]
   field_simp
   ring
 
-lemma num_limit (σ : ℝ) : Tendsto (fun d : ℝ => num d (vert σ (Real.pi/d))) (𝓝[>] 0)
-    (𝓝 (8*Complex.I)) := by
-  have h₁ : Tendsto (fun d : ℝ => pw (1+d/2) (vert σ (Real.pi/d)+1)) (𝓝[>] 0) (𝓝 Complex.I) := by
+lemma num_limit (σ : ℝ) : Tendsto (fun d : ℝ => num d (vert σ (pi/d))) (𝓝[>] 0)
+    (𝓝 (8*I)) := by
+  have h₁ : Tendsto (fun d : ℝ => pw (1+d/2) (vert σ (pi/d)+1)) (𝓝[>] 0) (𝓝 I) := by
     convert pow_limit σ (1/2) using 1
     · funext d; congr 1; ring
     · push_cast
-      rw [show (1/2:ℂ)*↑Real.pi*Complex.I = ↑Real.pi/2*Complex.I by ring, Complex.exp_pi_div_two_mul_I]
-  have h₂ : Tendsto (fun d : ℝ => pw (1-d/2) (vert σ (Real.pi/d)+1)) (𝓝[>] 0) (𝓝 (-Complex.I)) := by
+      rw [show (1/2:ℂ)*↑pi*I = ↑pi/2*I by ring, exp_pi_div_two_mul_I]
+  have h₂ : Tendsto (fun d : ℝ => pw (1-d/2) (vert σ (pi/d)+1)) (𝓝[>] 0) (𝓝 (-I)) := by
     convert pow_limit σ (-1/2) using 1
     · funext d; congr 1; ring
     · push_cast
-      rw [show (-1/2:ℂ)*↑Real.pi*Complex.I = -↑Real.pi/2*Complex.I by ring, Complex.exp_neg_pi_div_two_mul_I]
-  have h₃ : Tendsto (fun d : ℝ => pw (1+d) (vert σ (Real.pi/d)+1)) (𝓝[>] 0) (𝓝 (-1)) := by
+      rw [show (-1/2:ℂ)*↑pi*I = -↑pi/2*I by ring, exp_neg_pi_div_two_mul_I]
+  have h₃ : Tendsto (fun d : ℝ => pw (1+d) (vert σ (pi/d)+1)) (𝓝[>] 0) (𝓝 (-1)) := by
     simpa using pow_limit σ 1
-  have h₄ : Tendsto (fun d : ℝ => pw (1-d) (vert σ (Real.pi/d)+1)) (𝓝[>] 0) (𝓝 (-1)) := by
+  have h₄ : Tendsto (fun d : ℝ => pw (1-d) (vert σ (pi/d)+1)) (𝓝[>] 0) (𝓝 (-1)) := by
     simpa [sub_eq_add_neg] using pow_limit σ (-1)
   convert ((h₁.sub h₂).const_mul (4:ℂ)).sub ((h₃.sub h₄).const_mul (3/2:ℂ)) using 1
   congr 1
   ring
 
-lemma denom_limit (σ : ℝ) : Tendsto (fun d : ℝ => (d : ℂ)*(vert σ (Real.pi/d)+1)) (𝓝[>] 0)
-    (𝓝 ((Real.pi:ℂ)*Complex.I)) := by
-  have h : Continuous (fun d : ℝ => (d : ℂ)*((σ : ℂ)+1) + (Real.pi:ℂ)*Complex.I) := by fun_prop
+lemma denom_limit (σ : ℝ) : Tendsto (fun d : ℝ => (d : ℂ)*(vert σ (pi/d)+1)) (𝓝[>] 0)
+    (𝓝 ((pi:ℂ)*I)) := by
+  have h : Continuous (fun d : ℝ => (d : ℂ)*((σ : ℂ)+1) + (pi:ℂ)*I) := by fun_prop
   have hh := h.continuousAt (x := (0:ℝ)) |>.continuousWithinAt (s := Ioi 0) |>.tendsto
-  simp only [Complex.ofReal_zero, zero_mul, zero_add] at hh
+  simp only [ofReal_zero, zero_mul, zero_add] at hh
   refine hh.congr' ?_
   filter_upwards [self_mem_nhdsWithin (a := (0:ℝ)) (s := Ioi 0)] with d hd
   have hdc : (d : ℂ) ≠ 0 := by exact_mod_cast (show 0 < d from hd).ne'
-  simp only [vert, Complex.ofReal_div]
+  simp only [vert, ofReal_div]
   field_simp
   ring
 
-lemma pw_norm (b σ t : ℝ) : ‖pw b (vert σ t+1)‖ = Real.exp (Real.log b * (σ+1)) := by
-  simp [pw, Complex.norm_exp, vert, Complex.mul_re, Complex.add_re]
+lemma pw_norm (b σ t : ℝ) : ‖pw b (vert σ t+1)‖ = exp (log b * (σ+1)) := by
+  simp [pw, norm_exp, vert, mul_re, add_re]
 
 lemma num_bound (d σ : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ t, ‖num d (vert σ t)‖ ≤ C := by
-  refine ⟨4 * (Real.exp (Real.log (1+d/2)*(σ+1)) + Real.exp (Real.log (1-d/2)*(σ+1))) +
-    (3/2) * (Real.exp (Real.log (1+d)*(σ+1)) + Real.exp (Real.log (1-d)*(σ+1))), by positivity, ?_⟩
+  refine ⟨4 * (exp (log (1+d/2)*(σ+1)) + exp (log (1-d/2)*(σ+1))) +
+    (3/2) * (exp (log (1+d)*(σ+1)) + exp (log (1-d)*(σ+1))), by positivity, ?_⟩
   intro t
   unfold num
   refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
@@ -275,9 +275,9 @@ lemma spec_max {d σ T t₀ : ℝ} (hd : 0 < d) (hd' : d < 1) (hσ : 0 < σ) (ht
     have ht' : C/(d*p) ≤ t := by linarith
     have htc : 0 ≤ t := (div_nonneg hC hdp.le).trans ht'
     have hnorm : t ≤ ‖vert σ t+1‖ := by
-      simpa [vert, Complex.add_im, Complex.mul_im, abs_of_nonneg htc] using Complex.abs_im_le_norm (vert σ t+1)
+      simpa [vert, add_im, mul_im, abs_of_nonneg htc] using abs_im_le_norm (vert σ t+1)
     have hn : C ≤ ‖(d : ℂ)*(vert σ t+1)‖ * p := by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hd]
+      rw [norm_mul, norm_real, norm_eq_abs, abs_of_pos hd]
       calc
         C ≤ t*(d*p) := (div_le_iff₀ hdp).1 ht'
         _ = (d*t)*p := by ring
@@ -294,31 +294,31 @@ lemma spec_max {d σ T t₀ : ℝ} (hd : 0 < d) (hd' : d < 1) (hσ : 0 < σ) (ht
 
 lemma small_values (T σ : ℝ) (hT : 0 < T) (hσ : 0 < σ) (r : ℝ) (hr : 0 < r) :
     ∃ q ∈ quotientValues T σ, q < r := by
-  have hn : ‖(Real.pi:ℂ)*Complex.I‖ = Real.pi := by
-    simp [Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
-  have hnum : ‖(8:ℂ)*Complex.I‖ = 8 := by norm_num [norm_mul]
-  have hlim : Tendsto (fun d : ℝ => ‖num d (vert σ (Real.pi/d))‖ / ‖(d : ℂ)*(vert σ (Real.pi/d)+1)‖)
-      (𝓝[>] 0) (𝓝 (8/Real.pi)) := by
-    have hne : ‖(Real.pi:ℂ)*Complex.I‖ ≠ 0 := hn.trans_ne Real.pi_pos.ne'
+  have hn : ‖(pi:ℂ)*I‖ = pi := by
+    simp [norm_real, norm_eq_abs, abs_of_pos pi_pos]
+  have hnum : ‖(8:ℂ)*I‖ = 8 := by norm_num [norm_mul]
+  have hlim : Tendsto (fun d : ℝ => ‖num d (vert σ (pi/d))‖ / ‖(d : ℂ)*(vert σ (pi/d)+1)‖)
+      (𝓝[>] 0) (𝓝 (8/pi)) := by
+    have hne : ‖(pi:ℂ)*I‖ ≠ 0 := hn.trans_ne Real.pi_pos.ne'
     have hh := (num_limit σ).norm.div (denom_limit σ).norm hne
     rw [hn, hnum] at hh
     exact hh
-  have hev := hlim.eventually (Ioi_mem_nhds (show (3:ℝ)/2 < 8/Real.pi from
-    (lt_div_iff₀ Real.pi_pos).2 (by linarith [Real.pi_le_four])))
-  have hsmall : ∀ᶠ d : ℝ in 𝓝[>] 0, d < min 1 (min (Real.pi/T) (r/196)) :=
+  have hev := hlim.eventually (Ioi_mem_nhds (show (3:ℝ)/2 < 8/pi from
+    (lt_div_iff₀ pi_pos).2 (by linarith [pi_le_four])))
+  have hsmall : ∀ᶠ d : ℝ in 𝓝[>] 0, d < min 1 (min (pi/T) (r/196)) :=
     nhdsWithin_le_nhds (Iio_mem_nhds (by positivity))
   have hpos : ∀ᶠ d : ℝ in 𝓝[>] 0, 0 < d := self_mem_nhdsWithin
   obtain ⟨d, hds, hd, hval⟩ := (hsmall.and (hpos.and hev)).exists
   have hd' := (lt_min_iff.mp hds).1
   obtain ⟨hdt, hdr⟩ := lt_min_iff.mp (lt_min_iff.mp hds).2
-  have hfreq : T ≤ Real.pi/d := (le_div_iff₀ hd).2 (by
+  have hfreq : T ≤ pi/d := (le_div_iff₀ hd).2 (by
     have h := (lt_div_iff₀ hT).1 hdt
     linarith [mul_comm d T])
-  have hv : (3:ℝ)/2 < spectralValue σ (cut d) (Real.pi/d) := by
+  have hv : (3:ℝ)/2 < spectralValue σ (cut d) (pi/d) := by
     rw [spec_formula hd hd' hσ]
     exact hval
   obtain ⟨e, he⟩ := spec_max hd hd' hσ hfreq (by linarith)
-  have he' : (3:ℝ)/2 < e := hv.trans_le (he.2 ⟨Real.pi/d, hfreq, rfl⟩)
+  have he' : (3:ℝ)/2 < e := hv.trans_le (he.2 ⟨pi/d, hfreq, rfl⟩)
   have hsq : (1:ℝ)/4 ≤ (1-e)^2 := by nlinarith [sq_nonneg (e-3/2)]
   refine ⟨_, ⟨d, cut d, e, cut_adm hd hd', he, by linarith, rfl⟩, ?_⟩
   apply (div_lt_iff₀ (by linarith : 0 < (1-e)^2)).2
