@@ -2,7 +2,7 @@ import OMAStatements.S_mo_337224
 open OMA.S_mo_337224 Matrix
 
 lemma bar_mul337 (A B : M) : bar (A * B) = bar A * bar B := by
-  exact map_mul
+  exact Matrix.map_mul
 
 lemma bar_bar337 (A : M) : bar (bar A) = A := by
   ext i j
@@ -25,14 +25,14 @@ lemma bar_su337 (g : SU) : bar g.val ∈ specialUnitaryGroup (Fin 3) ℂ := by
     rw [← ht, ← bar_mul337, hg]
     exact map_one ((starRingEnd ℂ).mapMatrix : M →+* M)
   · change ((starRingEnd ℂ).mapMatrix g.val).det = 1
-    rw [← map_det, hd, map_one]
+    rw [← RingHom.map_det, hd, map_one]
 
 def conj337 : SU ≃* SU where
   toFun g := ⟨bar g.val, bar_su337 g⟩
   invFun g := ⟨bar g.val, bar_su337 g⟩
-  left_inv g := Subtype.ext (bar_bar337 g.val)
-  right_inv g := Subtype.ext (bar_bar337 g.val)
-  map_mul' g h := Subtype.ext (bar_mul337 g.val h.val)
+  left_inv g := Subtype.ext (bar_bar337 _)
+  right_inv g := Subtype.ext (bar_bar337 _)
+  map_mul' g h := Subtype.ext (bar_mul337 _ _)
 
 def a337 : H ≃* H :=
   (MulEquiv.refl SU).prodCongr (conj337.prodCongr conj337)
