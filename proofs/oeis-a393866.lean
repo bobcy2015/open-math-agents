@@ -58,9 +58,9 @@ private lemma expand_lem (A g : PowerSeries ℚ) (n p : ℕ) (hn : 1 ≤ n) (hp 
 
 private lemma newton (A : PowerSeries ℚ) (hA : constantCoeff A = 1) (p m : ℕ) (hp : 1 ≤ p) :
     coeff (m + 1) (A ^ p) * ((m : ℚ) + 1) =
-      (p : ℚ) * ∑ k ∈ range (m + 1),
+      (p : ℚ) * ∑ k ∈ Finset.range (m + 1),
         coeff k (derivative ℚ A * A⁻¹) * coeff (m - k) (A ^ p) := by
-  have hinv : A⁻¹ * A = 1 := inv_mul_cancel _ (by rw [hA]; exact one_ne_zero)
+  have hinv : A⁻¹ * A = 1 := PowerSeries.inv_mul_cancel _ (by rw [hA]; exact one_ne_zero)
   have hd : derivative ℚ (A ^ p) = C (p : ℚ) * ((derivative ℚ A * A⁻¹) * A ^ p) := by
     obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
     rw [Derivation.leibniz_pow, add_sub_cancel, smul_eq_mul, nsmul_eq_mul,
@@ -68,7 +68,7 @@ private lemma newton (A : PowerSeries ℚ) (hA : constantCoeff A = 1) (p m : ℕ
       ← map_natCast (C (R := ℚ)) (q + 1)]
     ring
   have := congrArg (coeff m) hd
-  rw [coeff_derivative, coeff_C_mul, coeff_mul,
+  rw [PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul,
     sum_antidiagonal_eq_sum_range_succ_mk] at this
   push_cast at this
   exact this
@@ -85,19 +85,19 @@ private lemma step (A : PowerSeries ℚ) (hA0 : coeff 0 A = 1)
   have hpge : m + 2 ≤ p := pr_ge (m + 1) (by omega)
   have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hpp.ne_zero
   have hAc : constantCoeff A = 1 := by rw [← coeff_zero_eq_constantCoeff_apply, hA0]
-  let P : Polynomial ℤ := ∑ i ∈ range (m + 1), monomial i ⌊coeff i A⌋
-  let g : PowerSeries ℚ := ((P.map (castRingHom ℚ) : Polynomial ℚ) : PowerSeries ℚ)
+  let P : Polynomial ℤ := ∑ i ∈ Finset.range (m + 1), Polynomial.monomial i ⌊coeff i A⌋
+  let g : PowerSeries ℚ := ((P.map (Int.castRingHom ℚ) : Polynomial ℚ) : PowerSeries ℚ)
   have hgc : ∀ i, coeff i g = if i < m + 1 then coeff i A else 0 := by
     intro i
-    rw [coeff_coe, coeff_map, finset_sum_coeff]
-    simp only [coeff_monomial, sum_ite_eq', sum_ite_eq, mem_range]
+    rw [Polynomial.coeff_coe, Polynomial.coeff_map, Polynomial.finset_sum_coeff]
+    simp only [Polynomial.coeff_monomial, Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_range]
     split_ifs with hi
     · obtain ⟨z, hz⟩ := hA i hi
       rw [hz]; simp
     · simp
   have hgt : ∀ j, coeff j (g ^ p) = (((P ^ p).coeff j : ℤ) : ℚ) := by
     intro j
-    rw [← coe_pow, coeff_coe, ← map_pow, coeff_map]
+    rw [← Polynomial.coe_pow, Polynomial.coeff_coe, ← Polynomial.map_pow, Polynomial.coeff_map]
     rfl
   have hg0 : constantCoeff g = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply, hgc, if_pos (by omega), hA0]
@@ -119,9 +119,9 @@ private lemma step (A : PowerSeries ℚ) (hA0 : coeff 0 A = 1)
   have hlowm := hBt m le_rfl
   have hnewt := newton A hAc p m hpp.one_lt.le
   have hB0 : coeff 0 (A ^ p) = 1 := by
-    rw [coeff_zero_eq_constantCoeff_apply, map_pow, hAc, one_pow]
-  rw [sum_range_succ, sub_self, hB0, mul_one] at hnewt
-  set S := ∑ k ∈ range m, coeff k (derivative ℚ A * A⁻¹) * coeff (m - k) (A ^ p) with hSdef
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow, hAc, one_pow]
+  rw [Finset.sum_range_succ, Nat.sub_self, hB0, mul_one] at hnewt
+  set S := ∑ k ∈ Finset.range m, coeff k (derivative ℚ A * A⁻¹) * coeff (m - k) (A ^ p) with hSdef
   have hS : ∃ z : ℤ, S = (p : ℚ) * z := by
     have key : ∀ k ∈ range m,
         (fun x : ℚ => ∃ z : ℤ, x = (p : ℚ) * z)
