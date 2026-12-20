@@ -45,7 +45,7 @@ theorem key (m : ℕ) : s (2 * m) + 2 * (if Even m then s (m / 2) else 0) = 3 * 
     rw [if_pos he]
     have hd : 2 ^ (k + 1) * o / 2 = 2 ^ k * o := by
       have : 2 ^ (k + 1) * o = 2 * (2 ^ k * o) := by ring
-      rw [this, mul_div_cancel_left _ (by norm_num)]
+      rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
     rw [hd, s_mul _ _ ho]
     ring
 
