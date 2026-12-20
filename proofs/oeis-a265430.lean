@@ -35,35 +35,35 @@ lemma values : a 0 = 0 ∧ a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 3 ∧ a 4 = 5 := by
 
 /-- The OFF cells of row `n` inside `-n..n`. -/
 noncomputable def S (n : ℕ) : Finset ℤ :=
-  (Finset.Icc (-(n : ℤ)) n).filter (fun i => i < 0 ∨ (1 ≤ i ∧ (i + n) % 4 = 3))
+  (Icc (-(n : ℤ)) n).filter (fun i => i < 0 ∨ (1 ≤ i ∧ (i + n) % 4 = 3))
 
 lemma a_eq_S (n : ℕ) : a n = (S n).card := by
   unfold a S
   congr 1
-  refine Finset.filter_congr fun i hi => ?_
+  refine filter_congr fun i hi => ?_
   have key : (state n i = false) ↔ ¬ P n i := by rw [pattern]; exact decide_eq_false_iff_not
   rw [key]
   have hi' := Finset.mem_Icc.mp hi
   unfold P
   omega
 
-lemma S_succ4 (n : ℕ) : S (n + 4) = S n ∪ (Finset.Icc (-((n : ℤ) + 4)) (-((n : ℤ) + 1)) ∪
+lemma S_succ4 (n : ℕ) : S (n + 4) = S n ∪ (Icc (-((n : ℤ) + 4)) (-((n : ℤ) + 1)) ∪
     {if n % 2 = 0 then (n : ℤ) + 3 else (n : ℤ) + 1}) := by
   ext i
-  simp only [S, Finset.mem_union, Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+  simp only [S, mem_union, mem_filter, mem_Icc, mem_singleton]
   push_cast
   split_ifs with h <;> omega
 
 lemma a_succ4 (n : ℕ) : a (n + 4) = a n + 5 := by
-  rw [a_eq_S, a_eq_S, S_succ4, Finset.card_union_of_disjoint, Finset.card_union_of_disjoint,
-    Int.card_Icc, Finset.card_singleton]
+  rw [a_eq_S, a_eq_S, S_succ4, card_union_of_disjoint, card_union_of_disjoint,
+    Int.card_Icc, card_singleton]
   · omega
-  · rw [Finset.disjoint_singleton_right]
-    simp only [Finset.mem_Icc]
+  · rw [disjoint_singleton_right]
+    simp only [mem_Icc]
     split_ifs <;> omega
-  · rw [Finset.disjoint_left]
+  · rw [disjoint_left]
     intro i hi hi'
-    simp only [S, Finset.mem_filter, Finset.mem_Icc, Finset.mem_union, Finset.mem_singleton] at hi hi'
+    simp only [S, mem_filter, mem_Icc, mem_union, mem_singleton] at hi hi'
     split_ifs at hi' <;> omega
 
 /-- Barker's recurrence, for every `n > 4`. -/
@@ -87,43 +87,32 @@ lemma a_quasi (q r : ℕ) (hr : r < 4) : a (4 * q + r) = 5 * q + [0, 1, 3, 3].ge
 
 /-- Barker's closed form `a(n) = (10n + 3(-1)^n - (1-i)(-i)^n - (1+i)i^n - 1)/8`, in `ℂ`. -/
 theorem closed_form (n : ℕ) :
-    (a n : ℂ) = (10 * n + 3 * (-1) ^ n - (1 - Complex.I) * (-Complex.I) ^ n
-      - (1 + Complex.I) * Complex.I ^ n - 1) / 8 := by
+    (a n : ℂ) = (10 * n + 3 * (-1) ^ n - (1 - I) * (-I) ^ n
+      - (1 + I) * I ^ n - 1) / 8 := by
   obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 4 ∧ n = 4 * q + r :=
-    ⟨n / 4, n % 4, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 4).symm⟩
-  have hI4 : Complex.I ^ 4 = 1 := Complex.I_pow_four
-  have hmI4 : (-Complex.I) ^ 4 = 1 := by rw [neg_pow, hI4]; norm_num
+    ⟨n / 4, n % 4, mod_lt _ (by norm_num), (div_add_mod n 4).symm⟩
+  have hI4 : I ^ 4 = 1 := I_pow_four
+  have hmI4 : (-I) ^ 4 = 1 := by rw [neg_pow, hI4]; norm_num
   have hm14 : (-1 : ℂ) ^ 4 = 1 := by norm_num
   rw [a_quasi q r hr, pow_add, pow_add, pow_add, pow_mul, pow_mul, pow_mul, hI4, hmI4, hm14]
   simp only [one_pow, one_mul]
   interval_cases r <;>
-    simp [pow_succ, Complex.ext_iff, Complex.I_mul_I] <;> ring
-
-open PowerSeries in
-/-- Barker's g.f. `x(1+2x+2x^3)/((1-x)^2(1+x)(1+x^2))`, as an identity in `ℚ⟦X⟧`. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
-    (X * (1 + 2 * X + 2 * X ^ 3)) * ((1 - X) ^ 2 * (1 + X) * (1 + X ^ 2))⁻¹ := by
-  set A : ℚ⟦X⟧ := PowerSeries.mk (fun n => (a n : ℚ))
-  have hden : constantCoeff ((1 - X) ^ 2 * (1 + X) * (1 + X ^ 2) : ℚ⟦X⟧) ≠ 0 := by simp
-  have key : A * ((1 - X) ^ 2 * (1 + X) * (1 + X ^ 2)) = X ^ 1 + X ^ 2 + X ^ 2 + X ^ 4 + X ^ 4 := by
-    have e1 : A * ((1 - X) ^ 2 * (1 + X) * (1 + X ^ 2)) = A - A * X ^ 1 - A * X ^ 4 + A * X ^ 5 := by
-      ring
-    rw [e1]
-    ext n
-    simp only [map_sub, map_add, coeff_mul_X_pow', coeff_X_pow, A, coeff_mk]
-    obtain ⟨h0, h1, h2, h3, h4⟩ := values
-    rcases Nat.lt_or_ge n 5 with hn | hn
-    · interval_cases n <;> simp [h0, h1, h2, h3, h4] <;> norm_num
-    · rw [if_pos (by omega), if_pos (by omega), if_pos (by omega)]
-      simp only [show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 4 by omega, if_false]
-      have hr := recurrence n (by omega)
-      have : (a n : ℚ) = a (n - 1) + a (n - 4) - a (n - 5) := by exact_mod_cast hr
-      rw [this]; ring
-  have hN : (X * (1 + 2 * X + 2 * X ^ 3) : ℚ⟦X⟧) = X ^ 1 + X ^ 2 + X ^ 2 + X ^ 4 + X ^ 4 := by ring
-  rw [hN, ← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
+    simp [pow_succ, ext_iff, I_mul_I] <;> ring
 
 end OMA.S_oeis_a265430
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a265430.main :=
-  ⟨fun n => OMA.S_oeis_a265430.closed_form n,
-    fun n hn => OMA.S_oeis_a265430.recurrence n hn, OMA.S_oeis_a265430.gf⟩
+open OMA.S_oeis_a265430 PowerSeries in Nat Finset Complex
+theorem OMA.solution : type_of% @OMA.S_oeis_a265430.main := by
+  refine ⟨closed_form, recurrence, ?_⟩
+  rw [eq_mul_inv_iff_mul_eq (by simp), show ((1 - X) ^ 2 * (1 + X) * (1 + X ^ 2) : ℚ⟦X⟧) = 1 - X ^ 1 - X ^ 4 + X ^ 5 by ring,
+    show (X * (1 + 2 * X + 2 * X ^ 3) : ℚ⟦X⟧) = X ^ 1 + 2 * X ^ 2 + 2 * X ^ 4 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
+    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_C, coeff_mk]
+  rcases lt_or_ge n 5 with hn | hn
+  · interval_cases n <;> norm_num [values]
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
+    have h := recurrence (m + 5) (by omega)
+    simp only [reduceSubDiff, reduceLeDiff, reduceEqDiff, ↓reduceIte] at h ⊢
+    qify at h
+    linear_combination h
