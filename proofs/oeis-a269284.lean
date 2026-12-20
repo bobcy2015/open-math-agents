@@ -62,7 +62,7 @@ lemma cnt_zero (p : St) : cnt 0 p = w0 p := by
     constructor
     · rintro ⟨h, -⟩; funext i; rw [show i = Fin.last 0 from Fin.ext (by omega)]; exact h
     · rintro rfl; exact ⟨rfl, h⟩
-  · rw [card_eq_zero, filter_eq_empty_iff]
+  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro x - ⟨h1, h2⟩
     apply h; rw [pt_zero] at h2; rw [← h1]; exact h2
 
@@ -260,7 +260,7 @@ theorem main_proof :
       simp [show 1 ≤ n by omega, show 2 ≤ n by omega, show n ≠ 1 by omega, show n ≠ 2 by omega]
       rw [hq]; ring
   · intro n hn
-    rw [closed n hn, g, zpow_sub₀ (by norm_num), zpow_natCast]
+    rw [closed n hn, g, zpow_sub₀ (by decide), zpow_natCast]
     ring
 
 end OMA.S_oeis_a269284
