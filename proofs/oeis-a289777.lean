@@ -22,7 +22,7 @@ lemma pair_norm (t : ℝ) (j : ℕ) :
   let e (x : ℝ) := exp ((x : ℂ) * I)
   have add (x y : ℝ) : e (x+y) = e x * e y := by simp [e,add_mul,Complex.exp_add]
   have mid : e (-t) + e t = ((2 * Real.cos t : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp only [e,add_re,add_im,exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,ofReal_re,ofReal_im,cos_neg,sin_neg] <;> ring
+    apply Complex.ext <;> simp only [e,Complex.add_re,Complex.add_im,Complex.exp_ofReal_mul_I_re,Complex.exp_ofReal_mul_I_im,Complex.ofReal_re,Complex.ofReal_im,Real.cos_neg,Real.sin_neg] <;> ring
   change ‖e _ + e _‖ = _
   rw [show (j:ℝ)*t = ((j:ℝ)+1)*t + -t by ring,
     show ((j+2:ℕ):ℝ)*t = ((j:ℝ)+1)*t+t by push_cast; ring,
@@ -69,13 +69,13 @@ lemma nyquist {m : ℕ} (hm : 16 ≤ m) :
   rw [power_eq (2*m) m π (by push_cast; field_simp)]
   let P := indices (2*m)
   have h1 : 1 ∈ P := mem_filter.mpr ⟨mem_range.mpr (by omega),by decide⟩
-  have val (j : ℕ) (hj : j ∈ P.erase 1) : exp (((j:ℝ)*π : ℝ) * I) = 1 := by
+  have val (j : ℕ) (hj : j ∈ P.erase 1) : Complex.exp (((j:ℝ)*π : ℝ) * Complex.I) = 1 := by
     obtain ⟨hne,hmem⟩ := mem_erase.mp hj
     have hprime := (mem_filter.mp hmem).2
     have hpar := hprime.eq_two_or_odd
     have he : Even j := ⟨j/2,by omega⟩
-    apply Complex.ext <;> simp only [exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,cos_nat_mul_pi,sin_nat_mul_pi,he.neg_one_pow,one_re,one_im]
-  change ‖∑ j ∈ P, exp (((j:ℝ)*π : ℝ) * I)‖^2 = _
+    apply Complex.ext <;> simp only [Complex.exp_ofReal_mul_I_re,Complex.exp_ofReal_mul_I_im,Real.cos_nat_mul_pi,Real.sin_nat_mul_pi,he.neg_one_pow,Complex.one_re,Complex.one_im]
+  change ‖∑ j ∈ P, Complex.exp (((j:ℝ)*π : ℝ) * Complex.I)‖^2 = _
   rw [← sum_erase_add _ _ h1,sum_congr rfl val]
   have hp := card_pos.mpr (show P.Nonempty from ⟨1,h1⟩)
   have eqc : (↑((P.erase 1).card) : ℂ) = (P.card : ℂ)-1 := by
@@ -133,7 +133,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a289777.main) := by
     exact ⟨by linarith,bound t htl (by linarith [pi_pos])⟩
   have hd := deficit (n := 2*m) (by omega) t hc
   have hh := hmax (m+1) (by omega) (by omega)
-  rw [add_sub_cancel,nyquist (by omega)] at hh
+  rw [Nat.add_sub_cancel,nyquist (by omega)] at hh
   change _ ≤ power (2*m) k at hh
   rw [power_eq _ _ t (by dsimp [t]; push_cast; ring)] at hh
   nlinarith [norm_nonneg (∑ j ∈ indices (2*m), exp (((j:ℝ)*t : ℝ) * I))]
