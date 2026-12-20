@@ -497,7 +497,7 @@ private lemma g_norm (N : ℕ) : eLpNorm (g N) (ofReal 2) volume ≤ N * gBound 
 
 
 private lemma cube_rpow (x : ℝ≥0∞) : (x ^ (3 : ℕ)) ^ (2/3 : ℝ) = x ^ (2 : ℕ) := by
-  rw [← rpow_natCast x 3, ← rpow_mul,
+  rw [← rpow_natCast x 3, ← ENNReal.rpow_mul,
     show (↑(3 : ℕ) : ℝ) * (2/3) = ↑(2 : ℕ) by norm_num, rpow_natCast]
 
 private noncomputable def contribution : ℝ≥0∞ :=
@@ -558,7 +558,7 @@ private lemma output_integral_lower (N : ℕ) :
 private lemma output_norm_pow (N : ℕ) :
     (eLpNorm (output N) (ofReal (2/3)) volume) ^ (2/3 : ℝ) =
       ∫⁻ x, ‖output N x‖ₑ ^ (2/3 : ℝ) := by
-  rw [lp_formula _ (by norm_num), ← rpow_mul,
+  rw [lp_formula _ (by norm_num), ← ENNReal.rpow_mul,
     show (1 / (2/3 : ℝ)) * (2/3) = 1 by norm_num, rpow_one]
 
 private lemma contradiction_from_bound (C : ℝ)
