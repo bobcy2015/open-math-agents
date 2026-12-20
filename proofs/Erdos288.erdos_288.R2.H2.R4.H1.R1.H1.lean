@@ -12,7 +12,7 @@ namespace E288
 
 theorem sq_not_dvd_lcm {q : ℕ} (hq : q.Prime) (s : Finset ℕ) (h0 : ∀ x ∈ s, x ≠ 0)
     (h : ∀ x ∈ s, ¬ q ^ 2 ∣ x) : ¬ q ^ 2 ∣ s.lcm id := by
-  induction s using induction_on with
+  induction s using Finset.induction_on with
   | empty =>
     intro hd
     rw [lcm_empty] at hd
@@ -131,7 +131,7 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
   obtain ⟨μ, hμ⟩ := hPc
   obtain ⟨r, hr⟩ := hcL'
   have hμ0 : 0 < μ := by
-    rcases eq_zero_or_pos μ with h | h
+    rcases Nat.eq_zero_or_pos μ with h | h
     · rw [h, mul_zero] at hμ; omega
     · exact h
   refine ⟨μ, hμ0, ?_, ?_⟩
