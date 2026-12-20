@@ -5,15 +5,17 @@ namespace P134361
 
 open Filter Topology Set Function Nat Finset Metric Real Complex
 
+abbrev cpi : ℂ := Real.pi
+
 lemma realGamma_der (x : ℝ) (hx : 0 < x) :
-    DifferentiableAt ℝ (log ∘ Gamma) x := by
+    DifferentiableAt ℝ (Real.log ∘ Real.Gamma) x := by
   refine ((differentiableAt_Gamma ?_).log (Gamma_ne_zero ?_)) <;>
     exact fun m ↦ ne_of_gt (by linarith [(cast_nonneg m : (0:ℝ) ≤ m)])
 
 lemma der_rec (x : ℝ) (hx : 0 < x) :
-    deriv (log ∘ Gamma) (x + 1) = deriv (log ∘ Gamma) x + 1 / x := by
-  have h_rec (x : ℝ) (hx : 0 < x) : (log ∘ Gamma) (x + 1) =
-      (log ∘ Gamma) x + log x := by
+    deriv (Real.log ∘ Real.Gamma) (x + 1) = deriv (Real.log ∘ Real.Gamma) x + 1 / x := by
+  have h_rec (x : ℝ) (hx : 0 < x) : (Real.log ∘ Real.Gamma) (x + 1) =
+      (Real.log ∘ Real.Gamma) x + Real.log x := by
     simp only [comp_apply, Gamma_add_one hx.ne',
       log_mul hx.ne' (Gamma_pos_of_pos hx).ne', add_comm]
   rw [← deriv_comp_add_const, one_div, ← deriv_log,
@@ -22,7 +24,7 @@ lemma der_rec (x : ℝ) (hx : 0 < x) :
   filter_upwards [eventually_gt_nhds hx] using h_rec
 
 lemma der_nat (x : ℝ) (hx : 0 < x) (m : ℕ) :
-    deriv (log ∘ Gamma) (x + m) = deriv (log ∘ Gamma) x +
+    deriv (Real.log ∘ Real.Gamma) (x + m) = deriv (Real.log ∘ Real.Gamma) x +
       ∑ j ∈ range m, 1 / (x + j) := by
   induction m with
   | zero => simp
@@ -30,13 +32,13 @@ lemma der_nat (x : ℝ) (hx : 0 < x) (m : ℕ) :
     rw [sum_range_succ, cast_succ, ← add_assoc, der_rec _ (by positivity), ih]
     ring
 
-lemma der_mono : MonotoneOn (deriv (log ∘ Gamma)) (Ioi 0) :=
+lemma der_mono : MonotoneOn (deriv (Real.log ∘ Real.Gamma)) (Ioi 0) :=
   Real.convexOn_log_Gamma.monotoneOn_deriv fun x hx => realGamma_der x hx
 
 lemma der_diff_tendsto (x : ℝ) (hx : 0 < x) :
-    Tendsto (fun N : ℕ => deriv (log ∘ Gamma) (1 + N) -
-      deriv (log ∘ Gamma) (x + N)) atTop (𝓝 0) := by
-  set d := deriv (log ∘ Gamma)
+    Tendsto (fun N : ℕ => deriv (Real.log ∘ Real.Gamma) (1 + N) -
+      deriv (Real.log ∘ Real.Gamma) (x + N)) atTop (𝓝 0) := by
+  set d := deriv (Real.log ∘ Real.Gamma)
   set m := ⌈x⌉₊ + 1
   have hm1 : (1 : ℝ) ≤ m := by simp [m]
   have hxm : x ≤ m := by
@@ -69,8 +71,8 @@ lemma der_diff_tendsto (x : ℝ) (hx : 0 < x) :
 
 lemma partial_eq (x : ℝ) (hx : 0 < x) (N : ℕ) :
     ∑ n ∈ range N, (1 / ((n : ℝ) + 1) - 1 / ((n : ℝ) + x)) =
-      deriv (log ∘ Gamma) x - deriv (log ∘ Gamma) 1 +
-        (deriv (log ∘ Gamma) (1 + N) - deriv (log ∘ Gamma) (x + N)) := by
+      deriv (Real.log ∘ Real.Gamma) x - deriv (Real.log ∘ Real.Gamma) 1 +
+        (deriv (Real.log ∘ Real.Gamma) (1 + N) - deriv (Real.log ∘ Real.Gamma) (x + N)) := by
   rw [der_nat x hx N, der_nat 1 one_pos N, sum_sub_distrib]
   have : ∑ n ∈ range N, 1 / ((n : ℝ) + 1) = ∑ n ∈ range N, 1 / (1 + (n : ℝ)) :=
     sum_congr rfl fun n _ => by rw [add_comm]
@@ -101,7 +103,7 @@ lemma slit_bound (z : ℂ) (hz : z ∈ slitPlane) :
       simpa [b] using this
     have h2 : (n : ℝ) - M ≤ ‖(n : ℂ) + z‖ := by
       have := norm_add_le ((n : ℂ) + z) (-z)
-      simp only [add_neg_cancel_right, norm_natCast, norm_neg] at this
+      simp only [add_neg_cancel_right, Complex.norm_natCast, norm_neg] at this
       linarith
     have hmb : min b 1 ≤ b := min_le_left _ _
     have hm1 : min b 1 ≤ 1 := min_le_right _ _
@@ -194,36 +196,36 @@ lemma not_negnat (z : ℂ) (hz : z ∈ slitPlane) : ∀ m : ℕ, z ≠ -m := by
   · simp at h1
 
 lemma diff_psi : DifferentiableOn ℂ digamma slitPlane := by
-  have hG : DifferentiableOn ℂ Gamma slitPlane := fun z hz =>
+  have hG : DifferentiableOn ℂ Complex.Gamma slitPlane := fun z hz =>
     (differentiableAt_Gamma z (not_negnat z hz)).differentiableWithinAt
   have hdG := hG.deriv isOpen_slitPlane
-  have e : digamma = fun z => deriv Gamma z / Gamma z := by
+  have e : digamma = fun z => deriv Complex.Gamma z / Complex.Gamma z := by
     funext z; rw [digamma_def, logDeriv_apply]
   rw [e]
-  exact hdG.div hG fun z hz => Gamma_ne_zero (not_negnat z hz)
+  exact hdG.div hG fun z hz => Complex.Gamma_ne_zero (not_negnat z hz)
 
 lemma psi_real (x : ℝ) (hx : 0 < x) :
-    digamma x = ((deriv (log ∘ Gamma) x : ℝ) : ℂ) := by
+    digamma x = ((deriv (Real.log ∘ Real.Gamma) x : ℝ) : ℂ) := by
   have hxm : ∀ m : ℕ, (x : ℂ) ≠ -m := by
     intro m h
     have := congrArg re h
     simp at this; linarith [(cast_nonneg m : (0 : ℝ) ≤ m)]
   have hxm' : ∀ m : ℕ, x ≠ -m := by
     intro m h; linarith [(cast_nonneg m : (0 : ℝ) ≤ m)]
-  have h1 := (differentiableAt_Gamma _ hxm).hasDerivAt.comp_ofReal
-  have h2 := (differentiableAt_Gamma hxm').hasDerivAt.ofReal_comp
-  have e : (fun y : ℝ => Gamma (y : ℂ)) = fun y => ((Gamma y : ℝ) : ℂ) := by
+  have h1 := (Complex.differentiableAt_Gamma _ hxm).hasDerivAt.comp_ofReal
+  have h2 := (Real.differentiableAt_Gamma hxm').hasDerivAt.ofReal_comp
+  have e : (fun y : ℝ => Complex.Gamma (y : ℂ)) = fun y => ((Real.Gamma y : ℝ) : ℂ) := by
     funext y; exact Gamma_ofReal y
   rw [e] at h1
   have hu := h1.unique h2
-  rw [digamma_def, logDeriv_apply, hu, Gamma_ofReal]
-  rw [comp_def, deriv.log (differentiableAt_Gamma hxm')
-    (Gamma_pos_of_pos hx).ne']
+  rw [digamma_def, logDeriv_apply, hu, Complex.Gamma_ofReal]
+  rw [comp_def, deriv.log (Real.differentiableAt_Gamma hxm')
+    (Real.Gamma_pos_of_pos hx).ne']
   push_cast; rfl
 
 lemma real_hasSum (x : ℝ) (hx : 0 < x) :
     HasSum (fun n : ℕ => (1 / ((n : ℝ) + 1) - 1 / ((n : ℝ) + x)))
-      (deriv (log ∘ Gamma) x - deriv (log ∘ Gamma) 1) := by
+      (deriv (Real.log ∘ Real.Gamma) x - deriv (Real.log ∘ Real.Gamma) 1) := by
   have hs : Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) - 1 / ((n : ℝ) + x))) := by
     rw [← summable_ofReal]
     have := summ_S (x : ℂ) (Complex.mem_slitPlane_iff.2 (Or.inl (by simpa using hx)))
@@ -231,7 +233,7 @@ lemma real_hasSum (x : ℝ) (hx : 0 < x) :
     push_cast; ring
   rw [hs.hasSum_iff_tendsto_nat]
   have := (der_diff_tendsto x hx).const_add
-    (deriv (log ∘ Gamma) x - deriv (log ∘ Gamma) 1)
+    (deriv (Real.log ∘ Real.Gamma) x - deriv (Real.log ∘ Real.Gamma) 1)
   rw [add_zero] at this
   refine this.congr fun N => ?_
   rw [partial_eq x hx N]
@@ -283,40 +285,40 @@ lemma slit_of_im (w : ℂ) (hw : w.im ≠ 0) : w ∈ slitPlane :=
 
 lemma refl (s : ℂ) (hs : s.im ≠ 0) :
     digamma ((1 + s) / 2) - digamma ((1 - s) / 2) =
-      Complex.pi * tan (Complex.pi * s / 2) := by
+      cpi * tan (cpi * s / 2) := by
   set z := (1 + s) / 2 with hz
   have hz1 : 1 - z = (1 - s) / 2 := by rw [hz]; ring
   have hzi : z.im ≠ 0 := by simp [hz]; exact hs
   have hzi' : (1 - z).im ≠ 0 := by simp; exact hzi
-  have hcos : cos (Complex.pi * s / 2) ≠ 0 := by
+  have hcos : cos (cpi * s / 2) ≠ 0 := by
     rw [Ne, Complex.cos_eq_zero_iff]
     rintro ⟨k, hk⟩
     apply hs
     have : s = 2 * k + 1 := by
-      have hpi : (Complex.pi : ℂ) ≠ 0 := by exact_mod_cast Complex.pi_ne_zero
+      have hpi : cpi ≠ 0 := by exact_mod_cast Real.pi_ne_zero
       field_simp at hk
       exact hk
     rw [this]; simp
-  have hsin : sin (Complex.pi * z) = cos (Complex.pi * s / 2) := by
-    rw [show (Complex.pi : ℂ) * z = Complex.pi * s / 2 + Complex.pi / 2 by rw [hz]; ring,
+  have hsin : sin (cpi * z) = cos (cpi * s / 2) := by
+    rw [show cpi * z = cpi * s / 2 + cpi / 2 by rw [hz]; ring,
       sin_add_pi_div_two]
-  have hcz : cos (Complex.pi * z) = - sin (Complex.pi * s / 2) := by
-    rw [show (Complex.pi : ℂ) * z = Complex.pi * s / 2 + Complex.pi / 2 by rw [hz]; ring,
+  have hcz : cos (cpi * z) = - sin (cpi * s / 2) := by
+    rw [show cpi * z = cpi * s / 2 + cpi / 2 by rw [hz]; ring,
       cos_add_pi_div_two]
-  have hF : (fun w => Gamma w * Gamma (1 - w)) =
-      fun w => (Complex.pi : ℂ) / sin (Complex.pi * w) := by
+  have hF : (fun w => Complex.Gamma w * Complex.Gamma (1 - w)) =
+      fun w => cpi / sin (cpi * w) := by
     funext w; exact Gamma_mul_Gamma_one_sub w
-  have hG1 := differentiableAt_Gamma z (nonreal_ok z hzi)
-  have hG2 := differentiableAt_Gamma (1 - z) (nonreal_ok _ hzi')
-  have hl : logDeriv (fun w => Gamma w * Gamma (1 - w)) z =
+  have hG1 := Complex.differentiableAt_Gamma z (nonreal_ok z hzi)
+  have hG2 := Complex.differentiableAt_Gamma (1 - z) (nonreal_ok _ hzi')
+  have hl : logDeriv (fun w => Complex.Gamma w * Complex.Gamma (1 - w)) z =
       digamma z - digamma (1 - z) := by
-    have hc : DifferentiableAt ℂ (fun w => Gamma (1 - w)) z :=
+    have hc : DifferentiableAt ℂ (fun w => Complex.Gamma (1 - w)) z :=
       hG2.comp z ((differentiableAt_const _).sub differentiableAt_id)
-    rw [logDeriv_mul (f := Gamma) (g := fun w => Gamma (1 - w)) z
-      (Gamma_ne_zero (nonreal_ok z hzi))
-      (Gamma_ne_zero (nonreal_ok _ hzi')) hG1 hc]
-    have : logDeriv (fun w => Gamma (1 - w)) z = - digamma (1 - z) := by
-      have := logDeriv_comp (f := Gamma) (g := fun w => 1 - w) (x := z) hG2
+    rw [logDeriv_mul (f := Complex.Gamma) (g := fun w => Complex.Gamma (1 - w)) z
+      (Complex.Gamma_ne_zero (nonreal_ok z hzi))
+      (Complex.Gamma_ne_zero (nonreal_ok _ hzi')) hG1 hc]
+    have : logDeriv (fun w => Complex.Gamma (1 - w)) z = - digamma (1 - z) := by
+      have := logDeriv_comp (f := Complex.Gamma) (g := fun w => 1 - w) (x := z) hG2
         ((differentiableAt_const _).sub differentiableAt_id)
       simp only [comp_def] at this
       rw [this]
@@ -325,18 +327,18 @@ lemma refl (s : ℂ) (hs : s.im ≠ 0) :
         simpa using this
       rw [hd, digamma_def]; ring
     rw [this, digamma_def]; ring
-  have hr : logDeriv (fun w => (Complex.pi : ℂ) / sin (Complex.pi * w)) z =
-      - Complex.pi * cos (Complex.pi * z) / sin (Complex.pi * z) := by
-    have hs0 : sin (Complex.pi * z) ≠ 0 := by rw [hsin]; exact hcos
-    have hd1 : HasDerivAt (fun w => sin (Complex.pi * w))
-        (cos (Complex.pi * z) * Complex.pi) z := by
-      have := (hasDerivAt_sin (Complex.pi * z)).comp z
-        ((hasDerivAt_id z).const_mul (Complex.pi : ℂ))
+  have hr : logDeriv (fun w => cpi / sin (cpi * w)) z =
+      - cpi * cos (cpi * z) / sin (cpi * z) := by
+    have hs0 : sin (cpi * z) ≠ 0 := by rw [hsin]; exact hcos
+    have hd1 : HasDerivAt (fun w => sin (cpi * w))
+        (cos (cpi * z) * cpi) z := by
+      have := (hasDerivAt_sin (cpi * z)).comp z
+        ((hasDerivAt_id z).const_mul cpi)
       simpa [comp_def] using this
-    have hd2 : HasDerivAt (fun w => (Complex.pi : ℂ) / sin (Complex.pi * w)) _ z :=
-      (hasDerivAt_const z (Complex.pi : ℂ)).div hd1 hs0
+    have hd2 : HasDerivAt (fun w => cpi / sin (cpi * w)) _ z :=
+      (hasDerivAt_const z cpi).div hd1 hs0
     rw [logDeriv_apply, hd2.deriv]
-    have hpi : (Complex.pi : ℂ) ≠ 0 := by exact_mod_cast Complex.pi_ne_zero
+    have hpi : cpi ≠ 0 := by exact_mod_cast Real.pi_ne_zero
     field_simp
     ring
   have := hl.symm.trans ((congrArg (fun f => logDeriv f z) hF).trans hr)
