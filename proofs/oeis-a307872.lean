@@ -29,10 +29,10 @@ theorem g1 (r : ℕ) (hr : r = 1 ∨ r = 2 ∨ r = 3 := by norm_num) : mk (d1 r)
 theorem coeff_triple (f g h : ℕ → ℤ) (m : ℕ) :
     coeff m (mk f * mk g * mk h) = ∑ s ∈ Finset.range (m + 1), ∑ u ∈ Finset.range (s + 1),
       f u * g (s - u) * h (m - s) := by
-  rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
     (fun i j => coeff i (mk f * mk g) * coeff j (mk h)) m]
   refine sum_congr rfl (fun s _ => ?_)
-  rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
     (fun i j => coeff i (mk f) * coeff j (mk g)) s, sum_mul]
   simp only [coeff_mk]
 
