@@ -28,12 +28,12 @@ theorem sum_pair {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
       sum_range_succ, add_assoc]
 
 theorem sum_eq_cot (m : ℕ) :
-    (∑ k ∈ Icc 1 m, 2 * sin (k * pi / (2 * m + 1 : ℕ))) =
-      Real.cos (pi / (2 * (2 * m + 1 : ℕ))) / Real.sin (pi / (2 * (2 * m + 1 : ℕ))) := by
-  set θ : ℝ := pi / (2 * m + 1 : ℕ) with hθ
+    (∑ k ∈ Finset.Icc 1 m, 2 * Real.sin (k * Real.pi / (2 * m + 1 : ℕ))) =
+      Real.cos (Real.pi / (2 * (2 * m + 1 : ℕ))) / Real.sin (Real.pi / (2 * (2 * m + 1 : ℕ))) := by
+  set θ : ℝ := Real.pi / (2 * m + 1 : ℕ) with hθ
   have hpos : (0 : ℝ) < (2 * m + 1 : ℕ) := by positivity
   have hs : 0 < Real.sin (θ / 2) := by
-    apply sin_pos_of_pos_of_lt_pi
+    apply Real.sin_pos_of_pos_of_lt_pi
     · rw [hθ]; positivity
     · rw [hθ, div_div]
       apply div_lt_self pi_pos
@@ -42,9 +42,9 @@ theorem sum_eq_cot (m : ℕ) :
   have ht := tele θ m
   have hc : Real.cos ((2 * m + 1) * θ / 2) = 0 := by
     rw [hθ]
-    have : (2 * (m : ℝ) + 1) * (pi / ((2 * m + 1 : ℕ) : ℝ)) / 2 = pi / 2 := by
+    have : (2 * (m : ℝ) + 1) * (Real.pi / ((2 * m + 1 : ℕ) : ℝ)) / 2 = Real.pi / 2 := by
       push_cast; field_simp
-    rw [this, cos_pi_div_two]
+    rw [this, Real.cos_pi_div_two]
   rw [hc, sub_zero] at ht
   have e : ∀ k : ℕ, (k : ℝ) * pi / ((2 * m + 1 : ℕ) : ℝ) = k * θ := by
     intro k; rw [hθ]; ring
@@ -126,14 +126,14 @@ theorem fZ_natDegree_le (m : ℕ) : (fZ m).natDegree ≤ m := by
   exact (natDegree_C_mul_X_pow_le _ _).trans (by omega)
 
 theorem fZ_monic (m : ℕ) : (fZ m).Monic := by
-  apply monic_of_natDegree_le_of_coeff_eq_one m (fZ_natDegree_le m)
-  rw [fZ_coeff, if_pos (by omega), sub_self, pow_zero, one_mul,
-    show 2 * m + 1 = 2 * m + 1 from rfl, choose_self]
+  apply Polynomial.monic_of_natDegree_le_of_coeff_eq_one m (fZ_natDegree_le m)
+  rw [fZ_coeff, if_pos (by omega), Nat.sub_self, pow_zero, one_mul,
+    show 2 * m + 1 = 2 * m + 1 from rfl, Nat.choose_self]
   simp
 
 theorem fZ_natDegree (m : ℕ) : (fZ m).natDegree = m := by
-  apply natDegree_eq_of_le_of_coeff_ne_zero (fZ_natDegree_le m)
-  rw [fZ_coeff, if_pos (by omega), sub_self, pow_zero, one_mul, choose_self]
+  apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (fZ_natDegree_le m)
+  rw [fZ_coeff, if_pos (by omega), Nat.sub_self, pow_zero, one_mul, Nat.choose_self]
   simp
 
 theorem fZ_irr (m : ℕ) (hm : 1 ≤ m) (hp : (2 * m + 1).Prime) : Irreducible (fZ m) := by
@@ -163,8 +163,8 @@ theorem fZ_irr (m : ℕ) (hm : 1 ≤ m) (hp : (2 * m + 1).Prime) : Irreducible (
 
 theorem mustonen_eq (m : ℕ) : mustonen (2 * m + 1) = (fZ m).map (Int.castRingHom ℚ) := by
   unfold mustonen fZ
-  rw [show (2 * m + 1 - 1) / 2 = m by omega, map_sum]
-  apply sum_congr rfl
+  rw [show (2 * m + 1 - 1) / 2 = m by omega, Polynomial.map_sum]
+  apply Finset.sum_congr rfl
   intro i _
   simp
 
@@ -187,44 +187,44 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a228781.main := by
     apply Real.sin_pos_of_pos_of_lt_pi
     · rw [hh]; positivity
     · rw [hh]
-      apply div_lt_self pi_pos
+      apply div_lt_self Real.pi_pos
       have : (1 : ℝ) ≤ (2 * m + 1 : ℕ) := by exact_mod_cast (by omega : 1 ≤ 2 * m + 1)
       linarith
   have hc : 0 < Real.cos h := by
     apply Real.cos_pos_of_mem_Ioo
     constructor
     · have : 0 < h := by rw [hh]; positivity
-      linarith [pi_pos]
+      linarith [Real.pi_pos]
     · rw [hh]
       have : (2 : ℝ) < 2 * ((2 * m + 1 : ℕ) : ℝ) := by
         have : (3 : ℝ) ≤ (2 * m + 1 : ℕ) := by exact_mod_cast (by omega : 3 ≤ 2 * m + 1)
         linarith
       rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith [pi_pos]
+      nlinarith [Real.pi_pos]
   set y : ℝ := Real.cos h / Real.sin h with hy
   have hy0 : y ≠ 0 := (div_pos hc hs).ne'
   have hS : S2 (2 * m + 1) = y ^ 2 := by
     unfold S2
     rw [show (2 * m + 1 - 1) / 2 = m by omega, OMA.P_oeis_a228781.sum_eq_cot m]
-  have hkey : (((sin h : ℝ) : ℂ) * ((y : ℂ) + I)) ^ (2 * m + 1) = I := by
-    have e1 : ((sin h : ℝ) : ℂ) * ((y : ℂ) + I) =
-        cos (h : ℂ) + sin (h : ℂ) * I := by
-      rw [hy, ← ofReal_cos, ← ofReal_sin]
-      have : sin (h : ℂ) ≠ 0 := by rw [← ofReal_sin]; exact_mod_cast hs.ne'
+  have hkey : (((Real.sin h : ℝ) : ℂ) * ((y : ℂ) + Complex.I)) ^ (2 * m + 1) = Complex.I := by
+    have e1 : ((Real.sin h : ℝ) : ℂ) * ((y : ℂ) + Complex.I) =
+        Complex.cos (h : ℂ) + Complex.sin (h : ℂ) * Complex.I := by
+      rw [hy, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+      have : Complex.sin (h : ℂ) ≠ 0 := by rw [← Complex.ofReal_sin]; exact_mod_cast hs.ne'
       push_cast
       field_simp
-    rw [e1, cos_add_sin_mul_I_pow]
-    have e2 : ((2 * m + 1 : ℕ) : ℂ) * (h : ℂ) = ((pi / 2 : ℝ) : ℂ) := by
+    rw [e1, Complex.cos_add_sin_mul_I_pow]
+    have e2 : ((2 * m + 1 : ℕ) : ℂ) * (h : ℂ) = ((Real.pi / 2 : ℝ) : ℂ) := by
       have : (2 * (m : ℂ) + 1) ≠ 0 := by exact_mod_cast (by omega : 2 * m + 1 ≠ 0)
       rw [hh]; push_cast; field_simp
     rw [e2, ← ofReal_cos, ← ofReal_sin, cos_pi_div_two, sin_pi_div_two]
     simp
-  have hroot := OMA.P_oeis_a228781.root m y (sin h) hs.ne' hy0 hkey
+  have hroot := OMA.P_oeis_a228781.root m y (Real.sin h) hs.ne' hy0 hkey
   have haeval : aeval (S2 (2 * m + 1)) (mustonen (2 * m + 1)) = 0 := by
     rw [hS, ← hroot]
     unfold mustonen
     rw [show (2 * m + 1 - 1) / 2 = m by omega, map_sum]
-    apply sum_congr rfl
+    apply Finset.sum_congr rfl
     intro i _
     simp
   rw [OMA.P_oeis_a228781.mustonen_eq] at haeval ⊢
