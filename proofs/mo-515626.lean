@@ -26,7 +26,7 @@ private lemma delta_geometric : delta * geometric = 1 := by
     simp [geometric, coeff_one]
 
 private lemma coeff_geometric_mul (F : Series) (n : ℕ) :
-    coeff n (geometric * F) = ∑ i ∈ range (n + 1), coeff i F := by
+    coeff n (geometric * F) = ∑ i ∈ Finset.range (n + 1), coeff i F := by
   rw [mul_comm, PowerSeries.coeff_mul,
     sum_antidiagonal_eq_sum_range_succ
       (fun i j => coeff i F * coeff j geometric)]
@@ -39,7 +39,7 @@ private lemma coeff_delta_pow (F : Series) (d k : ℕ) :
   | zero => simp
   | succ d ih =>
     rw [Nat.add_succ, pow_succ', mul_assoc, coeff_delta_succ,
-      iterate_succ_apply', fwdDiff]
+      Function.iterate_succ_apply', fwdDiff]
     rw [show k + d + 1 = k + 1 + d by omega, ih, ih]
 
 private lemma diff_eval (P : Polynomial ℚ) (F : Series) {N : ℕ}
