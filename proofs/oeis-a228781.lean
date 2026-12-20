@@ -46,10 +46,10 @@ theorem sum_eq_cot (m : ℕ) :
       push_cast; field_simp
     rw [this, Real.cos_pi_div_two]
   rw [hc, sub_zero] at ht
-  have e : ∀ k : ℕ, (k : ℝ) * pi / ((2 * m + 1 : ℕ) : ℝ) = k * θ := by
+  have e : ∀ k : ℕ, (k : ℝ) * Real.pi / ((2 * m + 1 : ℕ) : ℝ) = k * θ := by
     intro k; rw [hθ]; ring
   simp_rw [e]
-  have e2 : pi / (2 * ((2 * m + 1 : ℕ) : ℝ)) = θ / 2 := by rw [hθ]; ring
+  have e2 : Real.pi / (2 * ((2 * m + 1 : ℕ) : ℝ)) = θ / 2 := by rw [hθ]; ring
   rw [e2, eq_div_iff hs.ne']
   exact ht
 
