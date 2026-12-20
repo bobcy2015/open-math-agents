@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R8_H2_R2_H2_R1
 import Mathlib
 
+open Function Nat Finset
+
 -- Step Erdos1052.erdos_1052.R2.H2.R8.H2.R2.H2.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H2.R8.H2.R2.H2.R1
 -- Credit: @dotneet
 -- H1 := let peel (s : ℕ × ℕ) : ℕ × ℕ :=     let p := (s.1.primeFactors \ {2,3,139}).sup id     if p = 0 then s else if p < s.2 ∧ p ∉ ({5,19,23,137,151,547,4831,9661} : Finset ℕ)     then (s.1 / p * (p+1), p) else (0,0)   ∀ (x b t v : ℕ), 0 < v → ((peel^[t]) (x,b)).1 = v →     ∃ n : ℕ, Squarefree n ∧ Coprime n (2*3*139*5*19*23*137*151*547*4831*9661) ∧       x * (∑ d ∈ n.divisors, d) = v * n
@@ -39,18 +41,18 @@ lemma iter_zero (t : ℕ) : (peel^[t]) (0, 0) = (0, 0) := by
 
 lemma dvdK (P : ℕ) (hP : P.Prime) (h : P ∣ 2*3*139*5*19*23*137*151*547*4831*9661) :
     P ∈ ({2,3,139} : Finset ℕ) ∨ P ∈ ({5,19,23,137,151,547,4831,9661} : Finset ℕ) := by
-  simp only [Prime.dvd_mul hP,
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 2),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 3),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 139),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 5),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 19),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 23),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 137),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 151),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 547),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 4831),
-    prime_dvd_prime_iff_eq hP (by norm_num : Prime 9661)] at h
+  simp only [Nat.Prime.dvd_mul hP,
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num),
+    Nat.prime_dvd_prime_iff_eq hP (by norm_num)] at h
   simp only [mem_insert, mem_singleton]
   omega
 
@@ -102,9 +104,9 @@ theorem main : ∀ t x b v : ℕ, 0 < v → ((peel^[t]) (x, b)).1 = v →
         intro hd
         have := hlt P (mem_primeFactors.mpr ⟨hPp, hd, hn0⟩)
         omega
-      have hcopP : Coprime P n' := (Prime.coprime_iff_not_dvd hPp).mpr hPn
+      have hcopP : Coprime P n' := (Nat.Prime.coprime_iff_not_dvd hPp).mpr hPn
       have hPK : Coprime P (2*3*139*5*19*23*137*151*547*4831*9661) := by
-        rw [Prime.coprime_iff_not_dvd hPp]
+        rw [Nat.Prime.coprime_iff_not_dvd hPp]
         intro hd
         rcases dvdK P hPp hd with h1 | h1
         · exact hP'.2 h1
@@ -120,7 +122,7 @@ theorem main : ∀ t x b v : ℕ, 0 < v → ((peel^[t]) (x, b)).1 = v →
           omega
         · have := hlt q (mem_primeFactors.mpr ⟨hqp, hd, hn0⟩)
           omega
-      · rw [Coprime.sum_divisors_mul hcopP, Prime.sum_divisors hPp]
+      · rw [Coprime.sum_divisors_mul hcopP, Nat.Prime.sum_divisors hPp]
         have hx : x / P * P = x := div_mul_cancel hPx
         calc x * ((P + 1) * ∑ d ∈ n'.divisors, d)
             = (x / P * P) * ((P + 1) * ∑ d ∈ n'.divisors, d) := by rw [hx]
@@ -133,7 +135,7 @@ theorem main : ∀ t x b v : ℕ, 0 < v → ((peel^[t]) (x, b)).1 = v →
 
 end DNStep_Erdos1052_erdos_1052_R2_H2_R8_H2_R2_H2_R1_H1
 
-open DNStep_Erdos1052_erdos_1052_R2_H2_R8_H2_R2_H2_R1_H1 Function Nat Finset
+open DNStep_Erdos1052_erdos_1052_R2_H2_R8_H2_R2_H2_R1_H1
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R8_H2_R2_H2_R1.H1 := by
   intro x b t v hv h
