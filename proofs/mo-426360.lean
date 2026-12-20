@@ -24,7 +24,6 @@ private theorem radialDerivative_step (n : ℕ) {y : ℝ} (hy : 0 < y) :
     cast_mul, cast_ofNat, cast_one, add_sub_cancel]
   rw [show 2*(n+1)+1 = (2*n)+3 by omega, pow_add, pow_succ _ (2*n)]
   field_simp [hs]
-  rw [show 1 + n * 2 - 1 = n * 2 by omega]
   ring
 
 private theorem radialDerivative_iterated (n : ℕ) {y : ℝ} (hy : 0 < y) :
