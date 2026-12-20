@@ -7,11 +7,11 @@ open scoped ENNReal
 private lemma aff (a b l u l' u' : ℝ) (ha : a ≠ 0)
     (hi : (fun x => a * x + b) '' Icc l u = Icc l' u') :
     (volume.restrict (Icc l u)).map (fun x => a * x + b) =
-      ofReal |a⁻¹| • volume.restrict (Icc l' u') := by
+      ENNReal.ofReal |a⁻¹| • volume.restrict (Icc l' u') := by
   let f (x : ℝ) := a * x + b
   have hf : Measurable f := (measurable_const.mul measurable_id).add measurable_const
-  have hinj : Function.Injective f := fun _ _ h => mul_left_cancel₀ ha (add_right_cancel h)
-  have hv : (volume : Measure ℝ).map f = ofReal |a⁻¹| • volume := by
+  have hi : Function.Injective f := fun _ _ h => mul_left_cancel₀ ha (add_right_cancel h)
+  have hv : (volume : Measure ℝ).map f = ENNReal.ofReal |a⁻¹| • volume := by
     have hfg : f = (fun x => a * x) ∘ (fun x => x + b / a) := by
       funext x; dsimp [f]; field_simp
     have hmul : Measurable fun x : ℝ => a * x := measurable_const.mul measurable_id
@@ -20,7 +20,7 @@ private lemma aff (a b l u l' u' : ℝ) (ha : a ≠ 0)
   ext s hs
   rw [map_apply hf hs, restrict_apply (hf hs), smul_apply,
     restrict_apply hs, ← smul_apply, ← hv,
-    map_apply hf (hs.inter measurableSet_Icc), preimage_inter, ← hi, preimage_image_eq _ hinj]
+    map_apply hf (hs.inter measurableSet_Icc), preimage_inter, ← hi, preimage_image_eq _ hi]
 
 theorem OMA.solution : type_of% @OMA.S_mo_481234.main := by
   let f (x : ℝ) : ℝ × ℝ × ℝ := (x, x + 1 / 2, -2 * x + 1)
@@ -37,7 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_481234.main := by
       ext y; refine ⟨?_, fun ⟨h1, h2⟩ => ⟨y - 1 / 2, ⟨by linarith, by linarith⟩, by ring⟩⟩
       rintro ⟨x, ⟨h1, h2⟩, rfl⟩; exact ⟨by linarith, by linarith⟩
     simpa [μ] using h
-  have href : μ.map (fun x => -2 * x + 1) = ofReal (1 / 2) • U := by
+  have href : μ.map (fun x => -2 * x + 1) = ENNReal.ofReal (1 / 2) • U := by
     convert aff (-2) 1 0 (1 / 2) 0 1 (by norm_num) (by
       ext y; refine ⟨?_, fun ⟨h1, h2⟩ => ⟨(1 - y) / 2, ⟨by linarith, by linarith⟩, by ring⟩⟩
       rintro ⟨x, ⟨h1, h2⟩, rfl⟩; exact ⟨by linarith, by linarith⟩) using 2
