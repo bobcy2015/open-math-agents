@@ -22,10 +22,10 @@ The source review found no published proof of this exact Fibonacci-product
 identity. These standard ingredients are not claimed as new results.
 -/
 
-open OMA.S_oeis_a372015
+open OMA.S_oeis_a372015 Nat Finset List
 namespace A372015Proof
 
-def w (r k : ℕ) : ℕ := ((completions r k).map List.prod).sum
+def w (r k : ℕ) : ℕ := ((completions r k).map prod).sum
 
 def uv : ℕ → ℕ × ℕ
   | 0 => (1,0)
@@ -36,7 +36,7 @@ lemma w_eq (r k : ℕ) : w r k = (uv r).1 * k + (uv r).2 := by
   | zero => simp [w, completions, uv]
   | succ r ih =>
     have h : w (r+1) k = w r (k+1) + k * w r 1 := by
-      simp [w, completions, List.map_map, Function.comp_def, List.sum_map_mul_left]
+      simp [w, completions, map_map, Function.comp_def, sum_map_mul_left]
     rw [h, ih, ih]
     simp only [uv]
     ring
@@ -49,30 +49,30 @@ lemma count_rec (n : ℕ) :
   simp only [show n+3=(n+2)+1 by omega, show n+2=(n+1)+1 by omega, count_uv, uv]
   ring
 
-lemma pair_range (n : ℕ) : pairChoices n = ∑ k ∈ Finset.range (n+1), min k (n-k) := by
-  simp [pairChoices, Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
+lemma pair_range (n : ℕ) : pairChoices n = ∑ k ∈ range (n+1), min k (n-k) := by
+  simp [pairChoices, sum_antidiagonal_eq_sum_range_succ]
 
 lemma pair_rec (n : ℕ) : pairChoices (n+2) = pairChoices n + n+1 := by
-  rw [pair_range, pair_range, show n+2+1=(n+2)+1 by omega, Finset.sum_range_succ]
-  simp only [Nat.sub_self, Nat.min_zero, add_zero]
-  rw [show n+2=(n+1)+1 by omega, Finset.sum_range_succ']
-  simp only [Nat.zero_min]
-  have h : ∀ k ∈ Finset.range (n+1), min (k+1) (n+2-(k+1)) = min k (n-k)+1 := by
+  rw [pair_range, pair_range, show n+2+1=(n+2)+1 by omega, sum_range_succ]
+  simp only [sub_self, min_zero, add_zero]
+  rw [show n+2=(n+1)+1 by omega, sum_range_succ']
+  simp only [zero_min]
+  have h : ∀ k ∈ range (n+1), min (k+1) (n+2-(k+1)) = min k (n-k)+1 := by
     intro k hk
     have hk' := Finset.mem_range.mp hk
-    rw [show n+2-(k+1)=(n-k)+1 by omega, Nat.add_min_add_right]
-  simp_rw [Finset.sum_congr rfl h]
-  simp [Finset.sum_add_distrib, Nat.add_assoc]
+    rw [show n+2-(k+1)=(n-k)+1 by omega, add_min_add_right]
+  simp_rw [sum_congr rfl h]
+  simp [sum_add_distrib, add_assoc]
 
 lemma conv_step (n : ℕ) : fibConvolution (n+1) =
-    ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, Nat.fib (p.1+1) * Nat.fib p.2 := by
-  simp [fibConvolution, Finset.Nat.sum_antidiagonal_succ]
+    ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, fib (p.1+1) * fib p.2 := by
+  simp [fibConvolution, sum_antidiagonal_succ]
 
 lemma conv_rec (n : ℕ) : fibConvolution (n+2) =
-    fibConvolution (n+1) + fibConvolution n + Nat.fib (n+1) := by
-  rw [show n+2=(n+1)+1 by omega, conv_step, Finset.Nat.sum_antidiagonal_succ]
-  simp only [Nat.zero_add, Nat.fib_one, one_mul, Nat.add_assoc, Nat.fib_add_two,
-    add_mul, Finset.sum_add_distrib]
+    fibConvolution (n+1) + fibConvolution n + fib (n+1) := by
+  rw [show n+2=(n+1)+1 by omega, conv_step, sum_antidiagonal_succ]
+  simp only [zero_add, fib_one, one_mul, add_assoc, fib_add_two,
+    add_mul, sum_add_distrib]
   rw [← conv_step]
   unfold fibConvolution
   omega
@@ -81,7 +81,7 @@ open PowerSeries
 
 def G : PowerSeries ℤ := mk fun n => (coloredCount n : ℤ)
 def M : PowerSeries ℤ := mk fun n => (pairChoices n : ℤ)
-def H : PowerSeries ℤ := mk fun n => (Nat.fib n * fibConvolution n : ℤ)
+def H : PowerSeries ℤ := mk fun n => (fib n * fibConvolution n : ℤ)
 noncomputable def Q : PowerSeries ℤ := 1 - 3*X + X^2
 
 lemma G_eq : Q * G = (1-X)^2 := by
@@ -122,17 +122,17 @@ lemma M_eq : (1-X)^2 * (1-X^2) * M = X^2 := by
     rw [e1] at h1
     rw [e2] at h2
     omega
-  · interval_cases n <;> norm_num [pairChoices, Finset.Nat.antidiagonal_zero,
-      Finset.Nat.antidiagonal_succ]
+  · interval_cases n <;> norm_num [pairChoices, antidiagonal_zero,
+      antidiagonal_succ]
 
 lemma h_rec (n : ℕ) :
-    (Nat.fib (n+5):ℤ) * fibConvolution (n+5)
-      - 5 * (Nat.fib (n+4):ℤ) * fibConvolution (n+4)
-      + 5 * (Nat.fib (n+3):ℤ) * fibConvolution (n+3)
-      + 5 * (Nat.fib (n+2):ℤ) * fibConvolution (n+2)
-      - 5 * (Nat.fib (n+1):ℤ) * fibConvolution (n+1)
-      + (Nat.fib n:ℤ) * fibConvolution n = 0 := by
-  simp only [Nat.fib_add_two, conv_rec, Nat.cast_add]
+    (fib (n+5):ℤ) * fibConvolution (n+5)
+      - 5 * (fib (n+4):ℤ) * fibConvolution (n+4)
+      + 5 * (fib (n+3):ℤ) * fibConvolution (n+3)
+      + 5 * (fib (n+2):ℤ) * fibConvolution (n+2)
+      - 5 * (fib (n+1):ℤ) * fibConvolution (n+1)
+      + (fib n:ℤ) * fibConvolution n = 0 := by
+  simp only [fib_add_two, conv_rec, cast_add]
   ring
 
 lemma H_eq : (1+X)*Q^2*H = X^2*(1-X) := by
@@ -153,8 +153,8 @@ lemma H_eq : (1+X)*Q^2*H = X^2*(1-X) := by
     have e1 : n-5+1=n-4 := by omega
     rw [e5,e4,e3,e2,e1] at h
     linarith
-  · interval_cases n <;> norm_num [fibConvolution, Finset.Nat.antidiagonal_zero,
-      Finset.Nat.antidiagonal_succ, Nat.fib_add_two]
+  · interval_cases n <;> norm_num [fibConvolution, antidiagonal_zero,
+      antidiagonal_succ, fib_add_two]
 
 lemma series_eq : G * (M*G) = H := by
   have h : (1+X)*Q^2*(G*(M*G)) = X^2*(1-X) := by
@@ -166,10 +166,10 @@ lemma series_eq : G * (M*G) = H := by
   have hn : (1+X)*Q^2 ≠ 0 := by
     intro hz
     have h0 := congrArg (coeff 0) hz
-    norm_num [Q, coeff_mul, Finset.Nat.antidiagonal_zero] at h0
+    norm_num [Q, coeff_mul, antidiagonal_zero] at h0
   exact mul_left_cancel₀ hn (h.trans H_eq.symm)
 
-lemma total_eq (n : ℕ) : totalPairs n = Nat.fib n * fibConvolution n := by
+lemma total_eq (n : ℕ) : totalPairs n = fib n * fibConvolution n := by
   have h := congrArg (coeff n) series_eq
   simp only [coeff_mul, G, M, H, coeff_mk] at h
   exact_mod_cast h
