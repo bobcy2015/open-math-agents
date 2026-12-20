@@ -24,7 +24,7 @@ private theorem parts_bound (rest : List ℕ) (first : ℕ) :
     let top := first + (run - 1 + (rest.map (· - 1)).sum)
     change first + _ ≤ (rest.length + 1 + 1) * top
     rw [add_mul (rest.length + 1) 1 top, one_mul, add_comm _ top]
-    exact add_le_add (by dsimp [top]; omega) (by simpa only [top, add_assoc] using bound)
+    exact Nat.add_le_add (by dsimp [top]; omega) (by simpa only [top, add_assoc] using bound)
 
 private theorem increments_sum (runs : List ℕ) (h : ∀ x ∈ runs, 0 < x) :
     (runs.map (· - 1)).sum + runs.length = runs.sum := by
@@ -264,14 +264,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a227368.main := by
   classical
   obtain ⟨code, hcode, hlen⟩ := A000267for227368.witness n
   have hex : ∃ k, OMA.S_oeis_a227368.partitionWeight k = n + 1 := ⟨code, hcode⟩
-  refine ⟨find hex, find_spec hex, fun k hk => find_min hex hk, ?_⟩
-  have hupper : (find hex).log2 ≤ code.log2 := by
-    have hle := find_min' hex hcode
+  refine ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk, ?_⟩
+  have hupper : (Nat.find hex).log2 ≤ code.log2 := by
+    have hle := Nat.find_min' hex hcode
     by_cases hz : find hex = 0
     · simp [hz]
     · exact (le_log2 (by omega)).2 (le_trans (log2_self_le hz) hle)
-  have hweight := A000267for227368.weight_bound (find hex)
-  rw [find_spec hex] at hweight
+  have hweight := A000267for227368.weight_bound (Nat.find hex)
+  rw [Nat.find_spec hex] at hweight
   have hlower : sqrt (4 * n + 1) ≤ (find hex).log2 + 1 := by
     by_contra! h
     have hsq : ((find hex).log2 + 2)^2 ≤ (sqrt (4 * n + 1))^2 :=
