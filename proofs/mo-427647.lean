@@ -1,11 +1,11 @@
 import OMAStatements.S_mo_427647
 
-open OMA.S_mo_427647 MeasureTheory ProbabilityTheory Matrix Finset Real ENNReal
+open OMA.S_mo_427647 MeasureTheory ProbabilityTheory Finset Real ENNReal
 
 
 lemma biased_probability : IsProbabilityMeasure biased := by
   have hm : MemLp (id : ℝ → ℝ) 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
-  have hi : (∫ x : ℝ, x ^ 2 ∂gaussianReal 0 1) = 1 := by
+  have i : (∫ x : ℝ, x ^ 2 ∂gaussianReal 0 1) = 1 := by
     simpa [variance_of_integral_eq_zero measurable_id.aemeasurable
       (by simp [integral_id_gaussianReal] : (∫ x : ℝ, id x ∂gaussianReal 0 1) = 0)]
       using (variance_id_gaussianReal (μ := 0) (v := 1))
@@ -13,7 +13,7 @@ lemma biased_probability : IsProbabilityMeasure biased := by
   constructor
   rw [biased, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal hm₂ (ae_of_all _ fun x => sq_nonneg x),
-    hi, ofReal_one]
+    i, ofReal_one]
 
 lemma accept_bounds (x : ℝ) : 0 ≤ accept x ∧ accept x ≤ 1 := by
   constructor
@@ -31,7 +31,7 @@ lemma accept_bounds (x : ℝ) : 0 ≤ accept x ∧ accept x ≤ 1 := by
 lemma accept_law :
     (gaussianReal 0 2).withDensity (fun x => ENNReal.ofReal (accept x)) =
         acceptanceRate • biased := by
-  rw [gaussianReal_of_var_ne_zero _ (by norm_num : (2 : ℝ≥0) ≠ 0), biased,
+  rw [gaussianReal_of_var_ne_zero _ (by norm_num : (2 : NNReal) ≠ 0), biased,
     gaussianReal_of_var_ne_zero _ one_ne_zero,
     ← withDensity_mul _ (measurable_gaussianPDF _ _) (by unfold accept; fun_prop),
     ← withDensity_mul _ (measurable_gaussianPDF _ _) (by fun_prop),
@@ -62,11 +62,11 @@ lemma accept_law :
         show Real.sqrt 2 ≠ 0 by positivity]
 
 lemma map_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    (μ : Measure X) {f : X → Y} (hf : Measurable f) {d : Y → ℝ≥0∞} (hd : Measurable d) :
+    (μ : Measure X) {f : X → Y} (hf : Measurable f) {d : Y → ENNReal} (hd : Measurable d) :
     (μ.withDensity (d ∘ f)).map f = (μ.map f).withDensity d := by
   ext s hs
   rw [Measure.map_apply hf hs, withDensity_apply _ (hf hs), withDensity_apply _ hs,
-    restrict_map hf hs, lintegral_map hd hf]
+    Measure.restrict_map hf hs, lintegral_map hd hf]
   rfl
 
 lemma axes_eq (n : ℕ) (i : Fin (n + 1)) :
@@ -75,11 +75,11 @@ lemma axes_eq (n : ℕ) (i : Fin (n + 1)) :
   let μ : Measure (Fin (n + 1) → ℝ) := Measure.pi fun _ => gaussianReal 0 1
   let ν : Measure (Fin n → ℝ) := Measure.pi fun _ => gaussianReal 0 1
   let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) i
-  let d : ℝ × (Fin n → ℝ) → ℝ≥0∞ := fun z => ENNReal.ofReal (z.1^2)
+  let d : ℝ × (Fin n → ℝ) → ENNReal := fun z => ENNReal.ofReal (z.1^2)
   have hd : Measurable d := by unfold d; fun_prop
-  have hμ : μ.map e = (gaussianReal 0 1).prod ν :=
+  have hu : μ.map e = (gaussianReal 0 1).prod ν :=
     (measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => gaussianReal 0 1) i).map_eq
-  have hν : (axes n i).map e = biased.prod ν := by
+  have hv : (axes n i).map e = biased.prod ν := by
     have : IsProbabilityMeasure biased := biased_probability
     let (j : Fin (n + 1)) : IsProbabilityMeasure
         (if j = i then biased else gaussianReal 0 1) := by
@@ -89,10 +89,10 @@ lemma axes_eq (n : ℕ) (i : Fin (n + 1)) :
     simpa [axes, e, ν, Fin.succAbove_ne] using hm
   have he : (fun z : Fin (n + 1) → ℝ => ENNReal.ofReal ((z i)^2)) = d ∘ e := rfl
   rw [he]
-  have hmaps : (axes n i).map e = (μ.withDensity (d ∘ e)).map e := by
-    rw [hν, map_density μ e.measurable hd, hμ, biased,
+  have hm : (axes n i).map e = (μ.withDensity (d ∘ e)).map e := by
+    rw [hv, map_density μ e.measurable hd, hu, biased,
       prod_withDensity_left (by fun_prop : Measurable (fun x : ℝ => ENNReal.ofReal (x^2)))]
-  exact e.map_measurableEquiv_injective hmaps
+  exact e.map_measurableEquiv_injective hm
 
 lemma quadratic {n : ℕ} (A : Mat n) (hA : A.IsHermitian) (z : Fin (n + 1) → ℝ) :
     inner ℝ (rotate hA.eigenvectorBasis z) (A.toEuclideanLin (rotate hA.eigenvectorBasis z)) =
@@ -105,10 +105,10 @@ lemma quadratic {n : ℕ} (A : Mat n) (hA : A.IsHermitian) (z : Fin (n + 1) → 
   have ha (i : Fin (n + 1)) : A.toEuclideanLin (b i) = hA.eigenvalues i • b i := by
     apply WithLp.ofLp_injective
     exact hA.mulVec_eigenvectorBasis i
-  have hrot : A.toEuclideanLin (rotate b z) = rotate b (fun i => hA.eigenvalues i * z i) := by
+  have hro : A.toEuclideanLin (rotate b z) = rotate b (fun i => hA.eigenvalues i * z i) := by
     simp only [rotate, map_sum, map_smul, ha, smul_smul, mul_comm (z _)]
   change inner ℝ (rotate b z) (A.toEuclideanLin (rotate b z)) = _
-  rw [hrot, ← b.repr.inner_map_map, hr, hr, EuclideanSpace.inner_eq_star_dotProduct]
+  rw [hro, ← b.repr.inner_map_map, hr, hr, EuclideanSpace.inner_eq_star_dotProduct]
   apply sum_congr rfl
   intro i _
   change (hA.eigenvalues i * z i) * star (z i) = _
@@ -116,28 +116,28 @@ lemma quadratic {n : ℕ} (A : Mat n) (hA : A.IsHermitian) (z : Fin (n + 1) → 
   ring
 
 lemma mixture (n : ℕ) (A : Mat n) (hA : A.PosSemidef) (htr : 0 < A.trace) :
-    ∃ (b : OrthonormalBasis (Fin (n + 1)) ℝ (Vec n)) (w : Fin (n + 1) → ℝ≥0∞),
+    ∃ (b : OrthonormalBasis (Fin (n + 1)) ℝ (Vec n)) (w : Fin (n + 1) → ENNReal),
       (∑ i, w i) = 1 ∧ target A = ∑ i, w i • (axes n i).map (rotate b) := by
   let b := hA.isHermitian.eigenvectorBasis
   let w (i : Fin (n + 1)) := ENNReal.ofReal (hA.isHermitian.eigenvalues i / A.trace)
-  have hw (i : Fin (n + 1)) : 0 ≤ hA.isHermitian.eigenvalues i / A.trace :=
+  have h (i : Fin (n + 1)) : 0 ≤ hA.isHermitian.eigenvalues i / A.trace :=
     div_nonneg (hA.eigenvalues_nonneg i) htr.le
-  have htrace : A.trace = ∑ i, hA.isHermitian.eigenvalues i := by
+  have ht : A.trace = ∑ i, hA.isHermitian.eigenvalues i := by
     simpa using hA.isHermitian.trace_eq_sum_eigenvalues
   refine ⟨b, w, ?_, ?_⟩
-  · simp only [w, ← ofReal_sum_of_nonneg (fun i _ => hw i), ← sum_div,
-      ← htrace, div_self htr.ne', ofReal_one]
+  · simp only [w, ← ofReal_sum_of_nonneg (fun i _ => h i), ← sum_div,
+      ← ht, div_self htr.ne', ofReal_one]
   · have hm : Measurable (rotate b) := by unfold rotate; fun_prop
     let d (x : Vec n) := ENNReal.ofReal (inner ℝ x (A.toEuclideanLin x) / A.trace)
     have hd : Measurable d := by
       unfold d
-      have hmA : Continuous A.toEuclideanLin := A.toEuclideanLin.continuous_of_finiteDimensional
+      have hM : Continuous A.toEuclideanLin := A.toEuclideanLin.continuous_of_finiteDimensional
       fun_prop
     let μ : Measure (Fin (n + 1) → ℝ) := Measure.pi fun _ => gaussianReal 0 1
-    have hstd : stdGaussian (Vec n) = μ.map (rotate b) := stdGaussian_eq_map_pi_orthonormalBasis b
+    have hs : stdGaussian (Vec n) = μ.map (rotate b) := stdGaussian_eq_map_pi_orthonormalBasis b
     have he (z : Fin (n + 1) → ℝ) :
         (d ∘ rotate b) z = ∑ i, w i * ENNReal.ofReal ((z i)^2) := by
-      simp only [d, comp_apply, b, quadratic, sum_div]
+      simp only [d, Function.comp_apply, b, quadratic, sum_div]
       rw [ofReal_sum_of_nonneg (fun i _ =>
         div_nonneg (mul_nonneg (hA.eigenvalues_nonneg i) (sq_nonneg _)) htr.le)]
       apply sum_congr rfl
@@ -146,9 +146,9 @@ lemma mixture (n : ℕ) (A : Mat n) (hA : A.PosSemidef) (htr : 0 < A.trace) :
         hA.isHermitian.eigenvalues i / A.trace * (z i)^2 by ring,
         ofReal_mul' (sq_nonneg _)]
     change (stdGaussian (Vec n)).withDensity d = _
-    rw [hstd, ← map_density μ hm hd]
+    rw [hs, ← map_density μ hm hd]
     ext s hs
-    rw [Measure.map_apply hm hs, withDensity_apply _ (hm hs), finsetSum_apply]
+    rw [Measure.map_apply hm hs, withDensity_apply _ (hm hs), Measure.finsetSum_apply]
     simp_rw [he, axes_eq, smul_apply, Measure.map_apply hm hs, withDensity_apply _ (hm hs)]
     rw [lintegral_finsetSum]
     · apply sum_congr rfl
@@ -158,8 +158,8 @@ lemma mixture (n : ℕ) (A : Mat n) (hA : A.PosSemidef) (htr : 0 < A.trace) :
       fun_prop
 
 theorem OMA.solution : type_of% @OMA.S_mo_427647.main := by
-  have hp : 0 < acceptanceRate := by
+  have p : 0 < acceptanceRate := by
     unfold acceptanceRate
     rw [ofReal_pos]
     positivity
-  exact ⟨biased_probability, accept_bounds, hp, accept_law, mixture⟩
+  exact ⟨biased_probability, accept_bounds, p, accept_law, mixture⟩
