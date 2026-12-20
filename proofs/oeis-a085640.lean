@@ -13,25 +13,25 @@ import OMAStatements.S_oeis_a085640
 
 namespace P1A085640
 
-open OMA.S_oeis_a085640
+open OMA.S_oeis_a085640 Finset Real PowerSeries Complex Int
 
 /-- A series times a finite sum of monomials, coefficient by coefficient. -/
 theorem gf_poly (f c e : ℕ → ℚ) (d D : ℕ)
-    (h : ∀ m, (∑ j ∈ Finset.range d, if j ≤ m then c j * f (m - j) else 0) =
+    (h : ∀ m, (∑ j ∈ range d, if j ≤ m then c j * f (m - j) else 0) =
       if m < D then e m else 0) :
-    PowerSeries.mk f * (∑ j ∈ Finset.range d, PowerSeries.C (c j) * PowerSeries.X ^ j) =
-      ∑ j ∈ Finset.range D, PowerSeries.C (e j) * PowerSeries.X ^ j := by
+    mk f * (∑ j ∈ range d, C (c j) * X ^ j) =
+      ∑ j ∈ range D, C (e j) * X ^ j := by
   ext m
-  have hl : ∀ j, PowerSeries.coeff m (PowerSeries.mk f * (PowerSeries.C (c j) * PowerSeries.X ^ j)) =
+  have hl : ∀ j, coeff m (mk f * (C (c j) * X ^ j)) =
       if j ≤ m then c j * f (m - j) else 0 := by
     intro j
-    rw [mul_left_comm, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow']
+    rw [mul_left_comm, coeff_C_mul, coeff_mul_X_pow']
     split_ifs <;> simp
-  have hr : ∀ j, PowerSeries.coeff m (PowerSeries.C (e j) * PowerSeries.X ^ j) =
-      if m = j then e j else 0 := fun j => PowerSeries.coeff_C_mul_X_pow (e j) j m
-  rw [Finset.mul_sum, map_sum, map_sum, Finset.sum_congr rfl (fun j _ => hl j),
-    Finset.sum_congr rfl (fun j _ => hr j), h m, Finset.sum_ite_eq]
-  simp only [Finset.mem_range]
+  have hr : ∀ j, coeff m (C (e j) * X ^ j) =
+      if m = j then e j else 0 := fun j => coeff_C_mul_X_pow (e j) j m
+  rw [mul_sum, map_sum, map_sum, sum_congr rfl (fun j _ => hl j),
+    sum_congr rfl (fun j _ => hr j), h m, sum_ite_eq]
+  simp only [mem_range]
 
 /-- Coefficients of 1 - 4x - 6x^2 - 4x^3 + x^4. -/
 def cd : ℕ → ℚ
@@ -51,26 +51,26 @@ def cn : ℕ → ℚ
   | _ => 0
 
 
-theorem hden : (1 - 4 * PowerSeries.X - 6 * PowerSeries.X ^ 2 - 4 * PowerSeries.X ^ 3 +
-      PowerSeries.X ^ 4 : PowerSeries ℚ) =
-    ∑ j ∈ Finset.range 5, PowerSeries.C (cd j) * PowerSeries.X ^ j := by
-  simp [Finset.sum_range_succ, cd, map_ofNat]
+theorem hden : (1 - 4 * X - 6 * X ^ 2 - 4 * X ^ 3 +
+      X ^ 4 : PowerSeries ℚ) =
+    ∑ j ∈ range 5, C (cd j) * X ^ j := by
+  simp [sum_range_succ, cd, map_ofNat]
   ring
 
-theorem hnum : (1 + 3 * PowerSeries.X + 3 * PowerSeries.X ^ 2 - PowerSeries.X ^ 3 : PowerSeries ℚ) =
-    ∑ j ∈ Finset.range 4, PowerSeries.C (cn j) * PowerSeries.X ^ j := by
-  simp [Finset.sum_range_succ, cn, map_ofNat]
+theorem hnum : (1 + 3 * X + 3 * X ^ 2 - X ^ 3 : PowerSeries ℚ) =
+    ∑ j ∈ range 4, C (cn j) * X ^ j := by
+  simp [sum_range_succ, cn, map_ofNat]
   ring
 
 open Polynomial
 
 /-- A primitive cube root of unity exists: w = (-1 + i sqrt 3)/2. -/
 theorem cube_root : ∃ w : ℂ, w ^ 2 + w + 1 = 0 := by
-  refine ⟨(-1 + Complex.I * (Real.sqrt 3 : ℂ)) / 2, ?_⟩
-  have hI : Complex.I ^ 2 = -1 := Complex.I_sq
-  have h3' : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have h3 : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by exact_mod_cast h3'
-  linear_combination ((Real.sqrt 3 : ℂ) ^ 2 / 4) * hI - (1 / 4 : ℂ) * h3
+  refine ⟨(-1 + I * (sqrt 3 : ℂ)) / 2, ?_⟩
+  have hI : I ^ 2 = -1 := I_sq
+  have h3' : sqrt 3 ^ 2 = 3 := sq_sqrt (by norm_num)
+  have h3 : (sqrt 3 : ℂ) ^ 2 = 3 := by exact_mod_cast h3'
+  linear_combination ((sqrt 3 : ℂ) ^ 2 / 4) * hI - (1 / 4 : ℂ) * h3
 
 theorem fac (w : ℂ) (hw : w ^ 2 + w + 1 = 0) :
     (X ^ 3 - 1 : ℂ[X]) = (X - C 1) * (X - C w) * (X - C (-1 - w)) := by
@@ -95,9 +95,9 @@ theorem splits3 (w : ℂ) (hw : w ^ 2 + w + 1 = 0) : (X ^ 3 - 1 : ℂ[X]).Splits
 theorem a_eq (w : ℂ) (hw : w ^ 2 + w + 1 = 0) (n : ℕ) : ((a n : ℤ) : ℂ) =
     (Chebyshev.T ℂ (n : ℤ)).eval w * (Chebyshev.T ℂ (n : ℤ)).eval (-1 - w) := by
   have hm := resultant_map_map (X ^ 3 - 1 : ℤ[X]) (Chebyshev.T ℤ (n : ℤ))
-    (X ^ 3 - 1 : ℤ[X]).natDegree (Chebyshev.T ℤ (n : ℤ)).natDegree (Int.castRingHom ℂ)
-  have hf : (X ^ 3 - 1 : ℤ[X]).map (Int.castRingHom ℂ) = (X ^ 3 - 1 : ℂ[X]) := by simp
-  have hg : (Chebyshev.T ℤ (n : ℤ)).map (Int.castRingHom ℂ) = Chebyshev.T ℂ (n : ℤ) :=
+    (X ^ 3 - 1 : ℤ[X]).natDegree (Chebyshev.T ℤ (n : ℤ)).natDegree (castRingHom ℂ)
+  have hf : (X ^ 3 - 1 : ℤ[X]).map (castRingHom ℂ) = (X ^ 3 - 1 : ℂ[X]) := by simp
+  have hg : (Chebyshev.T ℤ (n : ℤ)).map (castRingHom ℂ) = Chebyshev.T ℂ (n : ℤ) :=
     Chebyshev.map_T _ _
   have e1 : ((a n : ℤ) : ℂ) = resultant (X ^ 3 - 1 : ℂ[X]) (Chebyshev.T ℂ (n : ℤ))
       (X ^ 3 - 1 : ℤ[X]).natDegree (Chebyshev.T ℤ (n : ℤ)).natDegree := by
@@ -154,7 +154,7 @@ theorem arec (n : ℕ) : a (n + 4) = 4 * a (n + 3) + 6 * a (n + 2) + 4 * a (n + 
     have h4 := Trec w ((n : ℤ) + 2)
     have g3 := Trec (-1 - w) ((n : ℤ) + 1)
     have g4 := Trec (-1 - w) ((n : ℤ) + 2)
-    simp only [add_assoc, Int.reduceAdd] at h3 g3 h4 g4
+    simp only [add_assoc, reduceAdd] at h3 g3 h4 g4
     linear_combination alg w _ _ _ _ _ _ _ _ _ _ hw (Trec w n) h3 h4 (Trec (-1 - w) n) g3 g4
   exact_mod_cast hc
 
@@ -162,7 +162,7 @@ theorem avals : a 0 = 1 ∧ a 1 = 1 ∧ a 2 = 7 ∧ a 3 = 37 := by
   obtain ⟨w, hw⟩ := cube_root
   obtain ⟨e0, e1, e2, e3⟩ := Tvals w
   obtain ⟨f0, f1, f2, f3⟩ := Tvals (-1 - w)
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> apply Int.cast_injective (α := ℂ) <;> rw [a_eq w hw] <;> push_cast <;>
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> apply cast_injective (α := ℂ) <;> rw [a_eq w hw] <;> push_cast <;>
     simp only [e0, e1, e2, e3, f0, f1, f2, f3]
   · ring
   · linear_combination (-1 : ℂ) * hw
@@ -176,10 +176,10 @@ theorem a4 : a 4 = 193 := by
 
 /-- The coefficients of x^(k+4) vanish. -/
 theorem high (k : ℕ) :
-    (∑ j ∈ Finset.range 5, if j ≤ k + 4 then cd j * (a (k + 4 - j + 1) : ℚ) else 0) = 0 := by
+    (∑ j ∈ range 5, if j ≤ k + 4 then cd j * (a (k + 4 - j + 1) : ℚ) else 0) = 0 := by
   have h : (a (k + 5) : ℚ) = 4 * a (k + 4) + 6 * a (k + 3) + 4 * a (k + 2) - a (k + 1) := by
     exact_mod_cast arec (k + 1)
-  simp [Finset.sum_range_succ, cd]
+  simp [sum_range_succ, cd]
   linarith
 
 end P1A085640
@@ -191,7 +191,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a085640.main := by
   intro m
   rcases Nat.lt_or_ge m 4 with hm | hm
   · interval_cases m <;>
-      norm_num [Finset.sum_range_succ, cd, cn, avals, a4]
+      norm_num [sum_range_succ, cd, cn, avals, a4]
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 4 := ⟨m - 4, by omega⟩
     rw [if_neg (show ¬ (k + 4 < 4) by omega)]
     exact high k
