@@ -19,7 +19,7 @@ lemma zSeq_norm_le_one (n : ℕ) : ‖zSeq n‖ ≤ 1 := by
   rw [zSeq, norm_inv]
   have h1 : (1 : ℝ) ≤ ‖(n : ℂ) + 1‖ := by
     have : (n : ℂ) + 1 = ((n + 1 : ℕ) : ℂ) := by push_cast; ring
-    rw [this, norm_natCast]
+    rw [this, Complex.norm_natCast]
     exact_mod_cast succ_pos n
   exact inv_le_one_of_one_le₀ h1
 
@@ -49,7 +49,7 @@ lemma poly_ne_zero_self (m : ℕ) : poly m (zSeq m) ≠ 0 := by
   rw [mem_range] at hj
   exact sub_ne_zero.mpr fun h => (ne_of_gt hj) (zSeq_injective h)
 
-lemma norm_poly_le {k : ℕ} {z : ℂ} (hz : z ∈ ball (0 : ℂ) 2) :
+lemma norm_poly_le {k : ℕ} {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 2) :
     ‖poly k z‖ ≤ (3 : ℝ) ^ k := by
   have hz' : ‖z‖ < 2 := by simpa [mem_ball, dist_zero_right] using hz
   unfold poly
@@ -62,7 +62,7 @@ lemma norm_poly_le {k : ℕ} {z : ℂ} (hz : z ∈ ball (0 : ℂ) 2) :
           _ ≤ 3 := by linarith
     _ = (3 : ℝ) ^ k := by simp
 
-lemma norm_polyDeriv_le {k : ℕ} {z : ℂ} (hz : z ∈ ball (0 : ℂ) 2) :
+lemma norm_polyDeriv_le {k : ℕ} {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 2) :
     ‖polyDeriv k z‖ ≤ (6 : ℝ) ^ k := by
   have hz' : ‖z‖ < 2 := by simpa [mem_ball, dist_zero_right] using hz
   unfold polyDeriv
@@ -89,7 +89,7 @@ lemma norm_polyDeriv_le {k : ℕ} {z : ℂ} (hz : z ∈ ball (0 : ℂ) 2) :
       _ ≤ ∑ _i ∈ range k, (3 : ℝ) ^ k := sum_le_sum hterm
       _ = (k : ℝ) * (3 : ℝ) ^ k := by simp
   have hk2 : (k : ℝ) ≤ (2 : ℝ) ^ k := by
-    exact_mod_cast (lt_two_pow_self (n := k)).le
+    exact_mod_cast (Nat.lt_two_pow_self (n := k)).le
   calc ‖∑ i ∈ range k, ∏ j ∈ (range k).erase i, (z - zSeq j)‖
       ≤ (k : ℝ) * (3 : ℝ) ^ k := hsum
     _ ≤ (2 : ℝ) ^ k * (3 : ℝ) ^ k := mul_le_mul_of_nonneg_right hk2 (by positivity)
@@ -166,7 +166,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_512628.main := by
   open OMA.MO512628Proof in
   obtain ⟨v, hv, hvT⟩ := exists_v_seq T hT
   let f : ℂ → B := fun z => ∑' k : ℕ, poly k z • v k
-  refine ⟨ball 0 2, isOpen_ball, f, ?_, ?_⟩
+  refine ⟨Metric.ball 0 2, Metric.isOpen_ball, f, ?_, ?_⟩
   · intro z hz
     have hderiv : HasDerivAt (fun w => ∑' k : ℕ, poly k w • v k)
         (∑' k : ℕ, polyDeriv k z • v k) z := by
@@ -174,28 +174,28 @@ theorem OMA.solution : type_of% @OMA.S_mo_512628.main := by
         (g := fun k w => poly k w • v k)
         (g' := fun k w => polyDeriv k w • v k)
         (u := fun k => (6 : ℝ) ^ k / (k.factorial : ℝ))
-        (summable_pow_div_factorial 6) isOpen_ball
+        (Real.summable_pow_div_factorial 6) Metric.isOpen_ball
         (convex_ball (0 : ℂ) 2).isPreconnected
         (fun k w _ => (hasDerivAt_poly k w).smul_const (v k)) ?_
-        (mem_ball_self (by norm_num : (0 : ℝ) < 2)) ?_ hz
+        (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 2)) ?_ hz
       · intro k w hw
         rw [norm_smul]
         calc ‖polyDeriv k w‖ * ‖v k‖
             ≤ (6 : ℝ) ^ k * (1 / (k.factorial : ℝ)) :=
               mul_le_mul (norm_polyDeriv_le hw) (hv k) (norm_nonneg _) (by positivity)
           _ = (6 : ℝ) ^ k / (k.factorial : ℝ) := by ring
-      · refine Summable.of_norm_bounded (summable_pow_div_factorial 3) fun k => ?_
+      · refine Summable.of_norm_bounded (Real.summable_pow_div_factorial 3) fun k => ?_
         rw [norm_smul]
         calc ‖poly k 0‖ * ‖v k‖
             ≤ (3 : ℝ) ^ k * (1 / (k.factorial : ℝ)) :=
-              mul_le_mul (norm_poly_le (mem_ball_self (by norm_num : (0 : ℝ) < 2)))
+              mul_le_mul (norm_poly_le (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 2)))
                 (hv k) (norm_nonneg _) (by positivity)
           _ = (3 : ℝ) ^ k / (k.factorial : ℝ) := by ring
     exact hderiv.differentiableAt.differentiableWithinAt
   · intro hcont
-    have h0mem : (0 : ℂ) ∈ ball (0 : ℂ) 2 := mem_ball_self (by norm_num)
+    have h0mem : (0 : ℂ) ∈ Metric.ball (0 : ℂ) 2 := Metric.mem_ball_self (by norm_num)
     have hcat : ContinuousAt (fun z => T (f z)) 0 :=
-      hcont.continuousAt (Metric.isOpen_ball.mem_nhds h0mem)
+      hcont.continuousAt (Metric.Metric.isOpen_ball.mem_nhds h0mem)
     have hlim : Filter.Tendsto (fun m => ‖T (f (zSeq m))‖) Filter.atTop (nhds ‖T (f 0)‖) :=
       (continuous_norm.continuousAt.comp hcat).tendsto.comp tendsto_zSeq
     have hlt : ∀ᶠ m in Filter.atTop, ‖T (f (zSeq m))‖ < ‖T (f 0)‖ + 1 :=
