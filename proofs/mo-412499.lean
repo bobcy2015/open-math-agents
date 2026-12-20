@@ -32,7 +32,7 @@ lemma checks_le {n : ℕ} (rs : List (Finset (Fin n))) :
     have hA' : A.card = rs.length + 1 := by simpa using hA.symm
     have hr : r.card ≤ n := by simpa using card_le_univ r
     have hsum : ∑ c ∈ r ∩ A, checks rs (A.erase c) ≤ (r ∩ A).card • (n * g rs.length) := by
-      apply sum_le_card_nsmul
+      apply Finset.sum_le_card_nsmul
       intro c hc
       have hcA : c ∈ A := (Finset.mem_inter.mp hc).2
       have hcard : (A.erase c).card = rs.length := by
@@ -60,7 +60,7 @@ lemma checks_ge {n : ℕ} (k : ℕ) :
     intro A hA
     have hsum : A.card • (n * (k+1).factorial) ≤
         ∑ c ∈ A, checks (replicate (k+1) (univ : Finset (Fin n))) (A.erase c) := by
-      apply card_nsmul_le_sum
+      apply Finset.card_nsmul_le_sum
       intro c hc
       apply ih
       rw [card_erase_of_mem hc]; omega
@@ -69,7 +69,7 @@ lemma checks_ge {n : ℕ} (k : ℕ) :
         univ :: replicate (k+1) univ := rfl
     have hf : (k+1+1).factorial = (k+1+1) * (k+1).factorial := factorial_succ (k+1)
     rw [hrep, hf]
-    simp only [checks, univ_inter, card_univ, Fintype.card_fin]
+    simp only [checks, univ_inter, Finset.card_univ, Fintype.card_fin]
     nlinarith [hsum]
 
 lemma checks_single {n : ℕ} (l : List (Fin n)) :
@@ -84,7 +84,7 @@ lemma checks_single {n : ℕ} (l : List (Fin n)) :
     rw [nodup_cons] at hnd
     have h := ih (A.erase i) hnd.2
       (fun j hj => Finset.mem_erase.mpr ⟨fun h => hnd.1 (h ▸ hj), hA j (by simp [hj])⟩)
-    simp only [map_cons, checks, hint, sum_singleton, card_singleton,
+    simp only [List.map_cons, checks, hint, Finset.sum_singleton, card_singleton,
       length_cons]
     rw [h]
     omega
@@ -95,7 +95,7 @@ set_option maxRecDepth 100000 in
 theorem OMA.solution : type_of% @OMA.S_mo_412499.main := by
   refine ⟨fun n hn => ⟨fun rows hrows => ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
   · have h := OMA.P_mo_412499.checks_le rows univ (by simpa using hrows)
-    simp only [card_univ, Fintype.card_fin] at h
+    simp only [Finset.card_univ, Fintype.card_fin] at h
     have h2 := OMA.P_mo_412499.g_le' n
     unfold run
     calc checks rows univ ≤ n * OMA.P_mo_412499.g n := h
