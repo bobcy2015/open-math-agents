@@ -3,6 +3,9 @@ import Mathlib
 
 open Finset Polynomial Filter Topology Nat Real Complex
 
+abbrev ex := ex
+abbrev sr := sr
+
 namespace MOX121954
 
 noncomputable section
@@ -315,9 +318,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
   let F : ℂ → ℂ := fun z => E (z ^ 2) - z
   let G : ℂ → ℂ := fun z => E (z ^ 2) + z
   let H : ℂ → ℂ := fun z => K (z ^ 2)
-  have hFE : ∀ z, ‖E (z ^ 2)‖ ≤ 3 * exp (1 * ‖z‖ ^ 2) := fun z => by
+  have hFE : ∀ z, ‖E (z ^ 2)‖ ≤ 3 * ex (1 * ‖z‖ ^ 2) := fun z => by
     have := hEb (z ^ 2); rwa [norm_pow] at this
-  have hz : ∀ z : ℂ, ‖z‖ ≤ exp (1 * ‖z‖ ^ 2) := fun z => by
+  have hz : ∀ z : ℂ, ‖z‖ ≤ ex (1 * ‖z‖ ^ 2) := fun z => by
     have := add_one_le_exp (1 * ‖z‖ ^ 2); nlinarith [norm_nonneg z, sq_nonneg (‖z‖ - 1)]
   have hFR : F ∈ OMA.S_mo_121954.R 3 := by
     show OMA.S_mo_121954.RatPowerSeriesEverywhere F ∧ OMA.S_mo_121954.OrderAtMost F 3
@@ -329,8 +332,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
       rw [← hf] at h2; exact h2
     · refine ord F 4 1 (by norm_num) le_rfl fun z => ?_
       calc ‖F z‖ ≤ ‖E (z ^ 2)‖ + ‖z‖ := norm_sub_le _ _
-        _ ≤ 3 * exp (1 * ‖z‖ ^ 2) + exp (1 * ‖z‖ ^ 2) := add_le_add (hFE z) (hz z)
-        _ = 4 * exp (1 * ‖z‖ ^ 2) := by ring
+        _ ≤ 3 * ex (1 * ‖z‖ ^ 2) + ex (1 * ‖z‖ ^ 2) := add_le_add (hFE z) (hz z)
+        _ = 4 * ex (1 * ‖z‖ ^ 2) := by ring
   have hGR : G ∈ OMA.S_mo_121954.R 3 := by
     show OMA.S_mo_121954.RatPowerSeriesEverywhere G ∧ OMA.S_mo_121954.OrderAtMost G 3
     refine ⟨⟨fun m => (if Even m then e (m / 2) else 0) + (if m = 1 then 1 else 0), fun z => ?_⟩, ?_⟩
@@ -341,44 +344,44 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
       rw [← hf] at h2; exact h2
     · refine ord G 4 1 (by norm_num) le_rfl fun z => ?_
       calc ‖G z‖ ≤ ‖E (z ^ 2)‖ + ‖z‖ := norm_add_le _ _
-        _ ≤ 3 * exp (1 * ‖z‖ ^ 2) + exp (1 * ‖z‖ ^ 2) := add_le_add (hFE z) (hz z)
-        _ = 4 * exp (1 * ‖z‖ ^ 2) := by ring
+        _ ≤ 3 * ex (1 * ‖z‖ ^ 2) + ex (1 * ‖z‖ ^ 2) := add_le_add (hFE z) (hz z)
+        _ = 4 * ex (1 * ‖z‖ ^ 2) := by ring
   have hHR : H ∈ OMA.S_mo_121954.R 3 := by
     show OMA.S_mo_121954.RatPowerSeriesEverywhere H ∧ OMA.S_mo_121954.OrderAtMost H 3
     refine ⟨⟨fun m => if Even m then kk q (m / 2) else 0, fun z => emb (kk q) z _ (hK (z ^ 2))⟩, ?_⟩
-    refine ord H (40 * exp 8) 4 (by positivity) (by norm_num) fun z => ?_
+    refine ord H (40 * ex 8) 4 (by positivity) (by norm_num) fun z => ?_
     have := (hKs (z ^ 2)).2
     rwa [norm_pow] at this
   have irr : Irreducible (X ^ 2 - C 2 : ℚ[X]) := by
     apply X_pow_sub_C_irreducible_of_prime prime_two
     intro b hb
-    have h1 : sqrt 2 = |(b : ℝ)| := by
+    have h1 : sr 2 = |(b : ℝ)| := by
       rw [← sqrt_sq_eq_abs]; congr 1; exact_mod_cast hb.symm
     exact irrational_sqrt_two.ne_rat |b| (by rw [h1, Rat.cast_abs])
   have hp : ∀ z : ℂ, aeval z (X ^ 2 - C 2 : ℚ[X]) = z ^ 2 - 2 := fun z => by simp
   have hg := hmain 3 (by norm_num) _ irr
   unfold OMA.S_mo_121954.GeneratesPrime at hg
   obtain ⟨_, h2⟩ := hg
-  have s2 : ((sqrt 2 : ℂ)) ^ 2 = 2 := by
+  have s2 : ((sr 2 : ℂ)) ^ 2 = 2 := by
     rw [← ofReal_pow, sq_sqrt (by norm_num)]; norm_num
-  have s2' : (-(sqrt 2 : ℂ)) ^ 2 = 2 := by rw [neg_sq, s2]
-  have sne : (sqrt 2 : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2)).ne'
+  have s2' : (-(sr 2 : ℂ)) ^ 2 = 2 := by rw [neg_sq, s2]
+  have sne : (sr 2 : ℂ) ≠ 0 := by
+    exact_mod_cast (sr_pos.mpr (by norm_num : (0:ℝ) < 2)).ne'
   have hFG : F * G = (fun z => aeval z (X ^ 2 - C 2 : ℚ[X])) * H := by
     funext z
     simp only [Pi.mul_apply, hp]
     show (E (z ^ 2) - z) * (E (z ^ 2) + z) = (z ^ 2 - 2) * K (z ^ 2)
     rw [hKid (z ^ 2)]; ring
   rcases h2 F hFR G hGR ⟨H, hHR, hFG⟩ with ⟨H', _, hH'⟩ | ⟨H', _, hH'⟩
-  · have := congrFun hH' (-(sqrt 2 : ℂ))
+  · have := congrFun hH' (-(sr 2 : ℂ))
     simp only [Pi.mul_apply, hp] at this
-    have h3 : E ((-(sqrt 2 : ℂ)) ^ 2) - -(sqrt 2 : ℂ) =
-        ((-(sqrt 2 : ℂ)) ^ 2 - 2) * H' (-(sqrt 2 : ℂ)) := this
+    have h3 : E ((-(sr 2 : ℂ)) ^ 2) - -(sr 2 : ℂ) =
+        ((-(sr 2 : ℂ)) ^ 2 - 2) * H' (-(sr 2 : ℂ)) := this
     rw [s2', E2, sub_self, zero_mul] at h3
     exact sne (by linear_combination h3 / 2)
-  · have := congrFun hH' (sqrt 2 : ℂ)
+  · have := congrFun hH' (sr 2 : ℂ)
     simp only [Pi.mul_apply, hp] at this
-    have h3 : E ((sqrt 2 : ℂ) ^ 2) + (sqrt 2 : ℂ) =
-        ((sqrt 2 : ℂ) ^ 2 - 2) * H' (sqrt 2 : ℂ) := this
+    have h3 : E ((sr 2 : ℂ) ^ 2) + (sr 2 : ℂ) =
+        ((sr 2 : ℂ) ^ 2 - 2) * H' (sr 2 : ℂ) := this
     rw [s2, E2, sub_self, zero_mul] at h3
     exact sne (by linear_combination h3 / 2)
