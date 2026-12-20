@@ -12,13 +12,13 @@ private lemma subtraction_lt {n : ℕ} (hn : 0 < n) : f n < n := by
   unfold f
   split
   · exact hn
-  · have hp : (findGreatest Prime n).Prime :=
+  · have hp : (findGreatest Nat.Prime n).Prime :=
       findGreatest_spec (by omega) prime_two
     have := hp.pos
     omega
 
 private lemma reaches_zero (n : ℕ) : ∃ k ≤ n, f^[k] n = 0 := by
-  induction n using strong_induction_on with
+  induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hn : n = 0
     · subst n
@@ -61,7 +61,7 @@ private lemma eventual_gap_bound (h : Cramer) :
   obtain ⟨C, N, hC⟩ := h
   obtain ⟨P, hNP, hP⟩ := exists_infinite_primes N
   refine ⟨max C 0, eventually_atTop.2 ⟨P, fun n hn => ?_⟩⟩
-  let p := findGreatest Prime n
+  let p := findGreatest Nat.Prime n
   have hpn : p ≤ n := findGreatest_le _
   have hPp : P ≤ p := le_findGreatest hn hP
   have hp : p.Prime := findGreatest_spec hn hP
@@ -152,7 +152,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a072491.main := by
   obtain ⟨K, hK⟩ := eventually_atTop.1 (eventual_two_steps_le_log h)
   let M := max 2 K
   have hM : 2 ≤ M := le_max_left _ _
-  have hstep (n : ℕ) (hn : M ≤ n) : (f (f n) : ℝ) ≤ log (n : ℝ) :=
+  have hstep (n : ℕ) (hn : M ≤ n) : (f (f n) : ℝ) ≤ Real.log (n : ℝ) :=
     hK n ((le_max_right _ _).trans hn)
   refine Asymptotics.IsBigO.of_bound ((M + 2 : ℕ) : ℝ) ?_
   filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
@@ -160,14 +160,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a072491.main := by
   have hpositive : 1 ≤ logStar (n : ℝ) := by
     by_contra! hzero
     have hz : logStar (n : ℝ) = 0 := by omega
-    rw [hz, iterate_zero_apply] at hhit
+    rw [hz, Function.iterate_zero_apply] at hhit
     have : n ≤ 1 := by exact_mod_cast hhit
     omega
   have hcount := count_le_of_log_iterate hM hstep _ le_rfl hhit
   have hbound : a n ≤ (M + 2) * logStar (n : ℝ) := calc
     _ ≤ 2 * logStar (n : ℝ) + M := hcount
     _ ≤ 2 * logStar (n : ℝ) + M * logStar (n : ℝ) :=
-      add_le_add_left (le_mul_of_pos_right M hpositive) _
+      add_le_add_left (Nat.le_mul_of_pos_right M hpositive) _
     _ = _ := by ring
   simp only [norm_natCast]
   exact_mod_cast hbound
