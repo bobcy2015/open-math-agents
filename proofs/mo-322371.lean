@@ -17,7 +17,7 @@ lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : Stric
     Nat.lt_succ_iff.mp (natDegree_trunc_lt g (e k))
   have hdvd : ∀ k, (X : K⟦X⟧)^(e (k+1)) ∣ g - (T k : K⟦X⟧) := by
     intro k
-    rw [X_pow_dvd_iff]
+    rw [PowerSeries.X_pow_dvd_iff]
     intro m hm
     rw [map_sub, coeff_coe, coeff_trunc]
     split_ifs with h
@@ -53,7 +53,7 @@ lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : Stric
     intro k hk
     by_contra hq
     have h1 := hev k
-    rw [X_pow_dvd_iff] at h1
+    rw [PowerSeries.X_pow_dvd_iff] at h1
     have h2 := h1 (p.eval (T k)).natDegree (lt_of_le_of_lt (hbd k) (hk0 k hk))
     rw [coeff_coe] at h2
     exact hq (Polynomial.leadingCoeff_eq_zero.mp h2)
@@ -133,16 +133,16 @@ lemma summ : Summable (fun n => if dig n then (2:ℤ_[2])^n else 0) := by
 end Aux322371
 
 theorem OMA.solution : type_of% @OMA.S_mo_322371.main := by
-  refine ⟨fun n _ => Aux322371.dig n, mk (fun _ => ∑' n, if Aux322371.dig n then (2:ℤ_[2])^n else 0),
+  refine ⟨fun n _ => Aux322371.dig n, PowerSeries.mk (fun _ => ∑' n, if Aux322371.dig n then (2:ℤ_[2])^n else 0),
     ∑' n, if Aux322371.dig n then (2:ℤ_[2])^n else 0, ?_, ?_, ?_⟩
   · intro m
-    rw [coeff_mk]
+    rw [PowerSeries.coeff_mk]
     exact Aux322371.summ.hasSum
   · ext m
     rw [sub_mul, one_mul, map_sub]
     cases m with
     | zero => simp
-    | succ m => simp [coeff_succ_X_mul]
+    | succ m => simp [PowerSeries.coeff_succ_X_mul]
   · apply Aux322371.transc _ (fun k => (k+1).factorial)
     · intro a b hab
       exact (Nat.factorial_lt (by omega)).mpr (by omega)
