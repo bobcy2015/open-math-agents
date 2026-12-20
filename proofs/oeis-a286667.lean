@@ -13,7 +13,7 @@ Since |1 - sqrt 2| < 1/2, induction gives |E(m)| ≤ 2, so Z(n)/n tends to 1/sqr
 
 namespace OMA.P286667
 
-open OMA.S_oeis_a286667
+open OMA.S_oeis_a286667 Nat List Real
 
 lemma len_flatMap_pell (l : List ℕ) :
     (l.flatMap pellMorph).length = l.length + 2 * l.count 0 := by
@@ -21,8 +21,8 @@ lemma len_flatMap_pell (l : List ℕ) :
   | nil => simp
   | cons b t ih =>
     cases b with
-    | zero => simp [List.flatMap_cons, pellMorph, ih]; ring
-    | succ n => simp [List.flatMap_cons, pellMorph, ih]; ring
+    | zero => simp [flatMap_cons, pellMorph, ih]; ring
+    | succ n => simp [flatMap_cons, pellMorph, ih]; ring
 
 lemma count0_flatMap_pell (l : List ℕ) :
     (l.flatMap pellMorph).count 0 = l.length + l.count 0 := by
@@ -30,8 +30,8 @@ lemma count0_flatMap_pell (l : List ℕ) :
   | nil => simp
   | cons b t ih =>
     cases b with
-    | zero => simp [List.flatMap_cons, pellMorph, ih]; ring
-    | succ n => simp [List.flatMap_cons, pellMorph, ih]; ring
+    | zero => simp [flatMap_cons, pellMorph, ih]; ring
+    | succ n => simp [flatMap_cons, pellMorph, ih]; ring
 
 lemma len_flatMap_psi (l : List ℕ) :
     (l.flatMap psi).length = l.length + l.count 0 := by
@@ -39,8 +39,8 @@ lemma len_flatMap_psi (l : List ℕ) :
   | nil => simp
   | cons b t ih =>
     cases b with
-    | zero => simp [List.flatMap_cons, psi, ih]; ring
-    | succ n => simp [List.flatMap_cons, psi, ih]; ring
+    | zero => simp [flatMap_cons, psi, ih]; ring
+    | succ n => simp [flatMap_cons, psi, ih]; ring
 
 lemma count1_flatMap_psi (l : List ℕ) :
     (l.flatMap psi).count 1 = l.length := by
@@ -48,20 +48,20 @@ lemma count1_flatMap_psi (l : List ℕ) :
   | nil => simp
   | cons b t ih =>
     cases b with
-    | zero => simp [List.flatMap_cons, psi, ih]
-    | succ n => simp [List.flatMap_cons, psi, ih]
+    | zero => simp [flatMap_cons, psi, ih]
+    | succ n => simp [flatMap_cons, psi, ih]
 
 lemma flatMap_psi_concat (l : List ℕ) (hl : l ≠ []) :
     ∃ X : List ℕ, l.flatMap psi = X ++ [1] := by
-  obtain ⟨t, b, rfl⟩ := List.eq_nil_or_concat l |>.resolve_left hl
+  obtain ⟨t, b, rfl⟩ := eq_nil_or_concat l |>.resolve_left hl
   cases b with
-  | zero => exact ⟨t.flatMap psi ++ [0], by simp [List.flatMap_append, psi]⟩
-  | succ n => exact ⟨t.flatMap psi, by simp [List.flatMap_append, psi]⟩
+  | zero => exact ⟨t.flatMap psi ++ [0], by simp [flatMap_append, psi]⟩
+  | succ n => exact ⟨t.flatMap psi, by simp [flatMap_append, psi]⟩
 
 lemma prefix_flatMap {l₁ l₂ : List ℕ} (f : ℕ → List ℕ) (h : l₁ <+: l₂) :
     l₁.flatMap f <+: l₂.flatMap f := by
   obtain ⟨t, rfl⟩ := h
-  exact ⟨t.flatMap f, by rw [List.flatMap_append]⟩
+  exact ⟨t.flatMap f, by rw [flatMap_append]⟩
 
 lemma pellIter_prefix_succ (k : ℕ) : pellIter k <+: pellIter (k + 1) := by
   induction k with
@@ -71,8 +71,8 @@ lemma pellIter_prefix_succ (k : ℕ) : pellIter k <+: pellIter (k + 1) := by
     exact prefix_flatMap pellMorph ih
 
 lemma pellIter_prefix {j k : ℕ} (h : j ≤ k) : pellIter j <+: pellIter k := by
-  induction k, h using Nat.le_induction with
-  | base => exact List.prefix_refl _
+  induction k, h using le_induction with
+  | base => exact prefix_refl _
   | succ k _ ih => exact ih.trans (pellIter_prefix_succ k)
 
 lemma count0_pellIter_pos (k : ℕ) : 1 ≤ (pellIter k).count 0 := by
@@ -103,7 +103,7 @@ lemma wIter_length (k : ℕ) : k + 1 ≤ (wIter k).length := by
 lemma getD_of_prefix {l₁ l₂ : List ℕ} (h : l₁ <+: l₂) {i : ℕ} (hi : i < l₁.length) :
     l₁.getD i 0 = l₂.getD i 0 := by
   have hi2 : i < l₂.length := lt_of_lt_of_le hi h.length_le
-  rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hi2]
+  rw [getD_eq_getElem _ _ hi, getD_eq_getElem _ _ hi2]
   exact h.getElem hi
 
 lemma w_eq (k i : ℕ) (hi : i < (wIter k).length) : w i = (wIter k).getD i 0 := by
@@ -113,13 +113,13 @@ lemma w_eq (k i : ℕ) (hi : i < (wIter k).length) : w i = (wIter k).getD i 0 :=
   · exact (getD_of_prefix (wIter_prefix h) hi).symm
 
 lemma take_pellMorph (b m : ℕ) (hm : m < (pellMorph b).length) :
-    (pellMorph b).take m = List.replicate m 0 := by
+    (pellMorph b).take m = replicate m 0 := by
   cases b with
   | zero =>
-    simp only [pellMorph, List.length_cons, List.length_nil] at hm
+    simp only [pellMorph, length_cons, length_nil] at hm
     interval_cases m <;> rfl
   | succ n =>
-    simp only [pellMorph, List.length_cons, List.length_nil] at hm
+    simp only [pellMorph, length_cons, length_nil] at hm
     interval_cases m
     rfl
 
@@ -129,7 +129,7 @@ lemma pellMorph_length_le (b : ℕ) : (pellMorph b).length ≤ 3 := by
 /-- A prefix of the image of `l` is the image of a prefix of `l` followed by at most two zeros. -/
 lemma decomp (l : List ℕ) : ∀ m, m ≤ (l.flatMap pellMorph).length →
     ∃ j ≤ l.length, ∃ r ≤ 2,
-      (l.flatMap pellMorph).take m = (l.take j).flatMap pellMorph ++ List.replicate r 0 := by
+      (l.flatMap pellMorph).take m = (l.take j).flatMap pellMorph ++ replicate r 0 := by
   induction l with
   | nil =>
     intro m hm
@@ -138,35 +138,35 @@ lemma decomp (l : List ℕ) : ∀ m, m ≤ (l.flatMap pellMorph).length →
     exact ⟨0, le_refl _, 0, by norm_num, by simp⟩
   | cons b t ih =>
     intro m hm
-    rw [List.flatMap_cons] at hm ⊢
+    rw [flatMap_cons] at hm ⊢
     by_cases hlt : m < (pellMorph b).length
-    · refine ⟨0, Nat.zero_le _, m, ?_, ?_⟩
+    · refine ⟨0, zero_le _, m, ?_, ?_⟩
       · have := pellMorph_length_le b
         omega
-      · rw [List.take_append_of_le_length (le_of_lt hlt), take_pellMorph b m hlt]
+      · rw [take_append_of_le_length (le_of_lt hlt), take_pellMorph b m hlt]
         simp
     · rw [not_lt] at hlt
       obtain ⟨k, rfl⟩ : ∃ k, m = (pellMorph b).length + k := ⟨m - (pellMorph b).length, by omega⟩
-      rw [List.length_append] at hm
+      rw [length_append] at hm
       obtain ⟨j, hj, r, hr, h⟩ := ih k (by omega)
       refine ⟨j + 1, by simp; omega, r, hr, ?_⟩
-      rw [List.take_append, List.take_of_length_le (by omega), Nat.add_sub_cancel_left, h,
-        List.take_succ_cons, List.flatMap_cons, List.append_assoc]
+      rw [take_append, take_of_length_le (by omega), add_sub_cancel_left, h,
+        take_succ_cons, flatMap_cons, append_assoc]
 
 /-- Zeros among the first m letters: |m - sqrt 2 * count| ≤ 2 on every prefix of every S(K). -/
 lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
-    |(m : ℝ) - Real.sqrt 2 * (((pellIter K).take m).count 0 : ℝ)| ≤ 2 := by
-  have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hs0 : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  have hs1 : 1 < Real.sqrt 2 := by nlinarith
-  have hs2 : Real.sqrt 2 < 3 / 2 := by nlinarith
+    |(m : ℝ) - sqrt 2 * (((pellIter K).take m).count 0 : ℝ)| ≤ 2 := by
+  have hs : sqrt 2 * sqrt 2 = 2 := mul_self_sqrt (by norm_num)
+  have hs0 : 0 ≤ sqrt 2 := sqrt_nonneg 2
+  have hs1 : 1 < sqrt 2 := by nlinarith
+  have hs2 : sqrt 2 < 3 / 2 := by nlinarith
   induction K with
   | zero =>
     intro m hm
-    simp only [pellIter, List.length_cons, List.length_nil] at hm
+    simp only [pellIter, length_cons, length_nil] at hm
     interval_cases m
     · simp
-    · simp only [pellIter, List.take_succ_cons, List.take_zero, List.count_singleton_self]
+    · simp only [pellIter, take_succ_cons, take_zero, count_singleton_self]
       rw [abs_le]
       constructor <;> push_cast <;> linarith
   | succ K ih =>
@@ -176,12 +176,12 @@ lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
     have hcount : ((pellIter (K + 1)).take m).count 0 =
         j + ((pellIter K).take j).count 0 + r := by
       show (((pellIter K).flatMap pellMorph).take m).count 0 = _
-      rw [h, List.count_append, count0_flatMap_pell, List.count_replicate_self, List.length_take,
+      rw [h, count_append, count0_flatMap_pell, count_replicate_self, length_take,
         min_eq_left hj]
     have hlen : m = j + 2 * ((pellIter K).take j).count 0 + r := by
-      have := congrArg List.length h
-      rw [List.length_take, min_eq_left hm', List.length_append, len_flatMap_pell,
-        List.length_replicate, List.length_take, min_eq_left hj] at this
+      have := congrArg length h
+      rw [length_take, min_eq_left hm', length_append, len_flatMap_pell,
+        length_replicate, length_take, min_eq_left hj] at this
       omega
     have hj' := ih j hj
     rw [hcount]
@@ -189,41 +189,41 @@ lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
     have hm_real : (m : ℝ) = j + 2 * c + r := by rw [hlen]; push_cast; ring
     rw [hm_real]
     push_cast
-    have key : (j : ℝ) + 2 * c + r - Real.sqrt 2 * (j + c + r) =
-        (1 - Real.sqrt 2) * (((j : ℝ) - Real.sqrt 2 * c) + r) := by
+    have key : (j : ℝ) + 2 * c + r - sqrt 2 * (j + c + r) =
+        (1 - sqrt 2) * (((j : ℝ) - sqrt 2 * c) + r) := by
       linear_combination (-(c : ℝ)) * hs
-    rw [key, abs_mul, abs_of_neg (by linarith : 1 - Real.sqrt 2 < 0)]
+    rw [key, abs_mul, abs_of_neg (by linarith : 1 - sqrt 2 < 0)]
     have hr' : (r : ℝ) ≤ 2 := by exact_mod_cast hr
     have hr0 : (0 : ℝ) ≤ r := by positivity
-    have h1 : |((j : ℝ) - Real.sqrt 2 * c) + r| ≤ 4 := by
-      calc |((j : ℝ) - Real.sqrt 2 * c) + r| ≤ |(j : ℝ) - Real.sqrt 2 * c| + |(r : ℝ)| :=
+    have h1 : |((j : ℝ) - sqrt 2 * c) + r| ≤ 4 := by
+      calc |((j : ℝ) - sqrt 2 * c) + r| ≤ |(j : ℝ) - sqrt 2 * c| + |(r : ℝ)| :=
             abs_add_le _ _
         _ ≤ 2 + 2 := by
             rw [abs_of_nonneg hr0]
             linarith
         _ = 4 := by norm_num
-    nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ Real.sqrt 2 - 1)]
+    nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ sqrt 2 - 1)]
 
 lemma count_eq (U : List ℕ) (hU : ∀ i < U.length, w i = U.getD i 0) :
-    ∀ m ≤ U.length, Nat.count (fun i => w i = 1) m = (U.take m).count 1 := by
+    ∀ m ≤ U.length, count (fun i => w i = 1) m = (U.take m).count 1 := by
   intro m
   induction m with
   | zero => intro _; simp
   | succ m ih =>
     intro hm
-    rw [Nat.count_succ, ih (by omega), List.take_add_one, List.count_append, hU m (by omega),
-      List.getElem?_eq_getElem (by omega), List.getD_eq_getElem _ _ (by omega)]
-    simp [List.count_singleton]
+    rw [count_succ, ih (by omega), take_add_one, count_append, hU m (by omega),
+      getElem?_eq_getElem (by omega), getD_eq_getElem _ _ (by omega)]
+    simp [count_singleton]
 
 /-- The n-th 1 of A286665 is at position n + Z(n), with Z(n) the zeros among the first n letters
 of the Pell word. -/
 lemma a_eq (n : ℕ) (hn : 1 ≤ n) : a n = n + ((pellIter n).take n).count 0 := by
   set u := (pellIter n).take n with hu
   have hulen : u.length = n := by
-    rw [hu, List.length_take]
+    rw [hu, length_take]
     have := pellIter_length n
     omega
-  have hpre : u.flatMap psi <+: wIter n := prefix_flatMap psi (List.take_prefix n (pellIter n))
+  have hpre : u.flatMap psi <+: wIter n := prefix_flatMap psi (take_prefix n (pellIter n))
   have hU : ∀ i < (u.flatMap psi).length, w i = (u.flatMap psi).getD i 0 := by
     intro i hi
     rw [w_eq n i (lt_of_lt_of_le hi hpre.length_le)]
@@ -236,58 +236,58 @@ lemma a_eq (n : ℕ) (hn : 1 ≤ n) : a n = n + ((pellIter n).take n).count 0 :=
   obtain ⟨X, hX⟩ := flatMap_psi_concat u hne
   have hXlen : X.length + 1 = n + u.count 0 := by
     have := len_flatMap_psi u
-    rw [hX, List.length_append, hulen] at this
+    rw [hX, length_append, hulen] at this
     simpa using this
   have hXc : X.count 1 + 1 = n := by
     have := count1_flatMap_psi u
-    rw [hX, List.count_append, hulen] at this
+    rw [hX, count_append, hulen] at this
     simpa using this
   have hwX : w X.length = 1 := by
     rw [hU X.length (by rw [hX]; simp), hX]
     simp
-  have hcnt : Nat.count (fun i => w i = 1) X.length = n - 1 := by
+  have hcnt : count (fun i => w i = 1) X.length = n - 1 := by
     rw [count_eq (u.flatMap psi) hU X.length (by rw [hX]; simp), hX]
     simp
     omega
   unfold a
-  rw [← hcnt, Nat.nth_count (p := fun i => w i = 1) hwX]
+  rw [← hcnt, nth_count (p := fun i => w i = 1) hwX]
   omega
 
 theorem sol : type_of% @OMA.S_oeis_a286667.main := by
-  have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hs0 : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  have hs2 : Real.sqrt 2 < 2 := by nlinarith
-  have hL : Real.sqrt (1 / 2) = Real.sqrt 2 / 2 := by
-    rw [show (1 : ℝ) / 2 = (Real.sqrt 2 / 2) ^ 2 by
-      rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num]
-    exact Real.sqrt_sq (by positivity)
-  have key : ∀ n : ℕ, 1 ≤ n → |(a n : ℝ) / n - (1 + Real.sqrt (1 / 2))| ≤ 2 / n := by
+  have hs : sqrt 2 * sqrt 2 = 2 := mul_self_sqrt (by norm_num)
+  have hs0 : 0 ≤ sqrt 2 := sqrt_nonneg 2
+  have hs2 : sqrt 2 < 2 := by nlinarith
+  have hL : sqrt (1 / 2) = sqrt 2 / 2 := by
+    rw [show (1 : ℝ) / 2 = (sqrt 2 / 2) ^ 2 by
+      rw [div_pow, sq_sqrt (by norm_num)]; norm_num]
+    exact sqrt_sq (by positivity)
+  have key : ∀ n : ℕ, 1 ≤ n → |(a n : ℝ) / n - (1 + sqrt (1 / 2))| ≤ 2 / n := by
     intro n hn
     have hb := bound n n (by have := pellIter_length n; omega)
     rw [a_eq n hn, hL]
     set Z := ((pellIter n).take n).count 0 with hZ
     have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
-    have e1 : ((n + Z : ℕ) : ℝ) / n - (1 + Real.sqrt 2 / 2) =
-        ((Z : ℝ) - Real.sqrt 2 * n / 2) / n := by
+    have e1 : ((n + Z : ℕ) : ℝ) / n - (1 + sqrt 2 / 2) =
+        ((Z : ℝ) - sqrt 2 * n / 2) / n := by
       push_cast
       field_simp
       ring
-    have e2 : (Z : ℝ) - Real.sqrt 2 * n / 2 = Real.sqrt 2 / 2 * (Real.sqrt 2 * Z - n) := by
+    have e2 : (Z : ℝ) - sqrt 2 * n / 2 = sqrt 2 / 2 * (sqrt 2 * Z - n) := by
       linear_combination (-(Z : ℝ) / 2) * hs
     rw [e1, abs_div, abs_of_pos hnpos]
     gcongr
-    rw [e2, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ Real.sqrt 2 / 2)]
-    have h3 : |Real.sqrt 2 * (Z : ℝ) - n| ≤ 2 := by
+    rw [e2, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ sqrt 2 / 2)]
+    have h3 : |sqrt 2 * (Z : ℝ) - n| ≤ 2 := by
       rw [abs_sub_comm]
       exact hb
-    nlinarith [abs_nonneg (Real.sqrt 2 * (Z : ℝ) - n)]
-  have h0 : Filter.Tendsto (fun n : ℕ => (a n : ℝ) / n - (1 + Real.sqrt (1 / 2)))
+    nlinarith [abs_nonneg (sqrt 2 * (Z : ℝ) - n)]
+  have h0 : Filter.Tendsto (fun n : ℕ => (a n : ℝ) / n - (1 + sqrt (1 / 2)))
       Filter.atTop (nhds 0) := by
     apply squeeze_zero_norm' _ (tendsto_const_div_atTop_nhds_zero_nat 2)
     filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    rw [Real.norm_eq_abs]
+    rw [norm_eq_abs]
     exact key n hn
-  have h1 := h0.add_const (1 + Real.sqrt (1 / 2))
+  have h1 := h0.add_const (1 + sqrt (1 / 2))
   simpa using h1
 
 end OMA.P286667
