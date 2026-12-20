@@ -82,7 +82,7 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
     apply Finset.card_le_card
     intro p hp
     rw [Finset.mem_filter, Finset.mem_Ico] at hp
-    rw [mem_filter, mem_primesLE]
+    rw [Finset.mem_filter, Nat.mem_primesLE]
     exact ⟨⟨by omega, hp.2⟩, by omega⟩
   refine lt_of_lt_of_le ?_ hsub
   by_contra hcon
@@ -90,7 +90,7 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   have h4K : 4 * ℓ * K ≤ n := le_trans (Nat.mul_le_mul_left _ hcon) (Nat.mul_div_le n (4 * ℓ))
   have hm2 : 2 < m := by omega
   have hcb := A7E317.cb_bound m hm2
-  have h4 := four_pow_lt_mul_centralBinom m (by omega)
+  have h4 := Nat.four_pow_lt_mul_centralBinom m (by omega)
   have h2m : 2 * m ≤ 2 ^ (ℓ + 1) := le_trans hmn hn2.le
   have hmm : m ≤ 2 ^ (ℓ + 1) := le_trans (by omega) h2m
   have hexp : 2 * m < (ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K := by
