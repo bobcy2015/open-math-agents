@@ -56,7 +56,7 @@ lemma c_eq : ∀ m d, c m d = (-1) ^ m * I (X ^ m * Q d)
     ring
 
 lemma I_derivative (p : ℚ[X]) : I (derivative p) = eval 1 p - eval 0 p := by
-  refine induction_on' p ?_ ?_
+  refine Polynomial.induction_on' p ?_ ?_
   · intro p q hp hq
     rw [map_add, map_add, hp, hq, eval_add, eval_add]
     ring
@@ -133,7 +133,7 @@ lemma B_form (n : ℕ) : B 0 n = (1 - W (n + 1)) / ((n : ℚ) + 1) := by
       map_neg, I_derivative, Lu_eval_zero, W]
     ring
   have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
-  rw [B, sub_zero, c_eq, pow_zero, one_mul, pow_zero, one_mul, eq_div_iff hn, mul_comm, hI]
+  rw [B, Nat.sub_zero, c_eq, pow_zero, one_mul, pow_zero, one_mul, eq_div_iff hn, mul_comm, hI]
 
 lemma den_inv (k : ℕ) (hk : k ≠ 0) : ((k : ℚ)⁻¹).den = k := by
   rw [Rat.inv_natCast_den, if_neg hk]
@@ -214,8 +214,8 @@ end OMA.P_oeis_a267068
 open OMA.P_oeis_a267068 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267068.main := by
   refine ⟨recur, ?_⟩
-  set A := mk OMA.S_oeis_a267068.a with hAdef
-  have hD : A * ((1 - X) ^ 2 * (1 + X) ^ 2 *
+  set A := PowerSeries.mk OMA.S_oeis_a267068.a with hAdef
+  have hD : A * ((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 2 *
         (1 - X + X ^ 2) ^ 2 * (1 + X + X ^ 2) ^ 2) =
       (A + A * X ^ 12) - 2 • (A * X ^ 6) := by
     ring
