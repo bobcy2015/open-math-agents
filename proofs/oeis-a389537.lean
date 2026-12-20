@@ -14,7 +14,7 @@ reduces to `2 (L + L(X^2)) = 2 X^3`, i.e. to `L + L(X^2) = X^3` over `F_2`, whic
 
 namespace OMA.P389537
 
-open PowerSeries
+open PowerSeries Nat Finset
 
 section general
 
@@ -38,22 +38,22 @@ lemma hasSubst_X2 (H : S⟦X⟧) : HasSubst (X ^ 2 * H) :=
   HasSubst.of_constantCoeff_zero' (by simp)
 
 lemma coeff_subst_X2 (H F : S⟦X⟧) (n : ℕ) :
-    coeff n (PowerSeries.subst (X ^ 2 * H) F) =
-      ∑ d ∈ Finset.range (n + 1), coeff d F * (if 2 * d ≤ n then coeff (n - 2 * d) (H ^ d) else 0) := by
+    coeff n (subst (X ^ 2 * H) F) =
+      ∑ d ∈ range (n + 1), coeff d F * (if 2 * d ≤ n then coeff (n - 2 * d) (H ^ d) else 0) := by
   have hp : ∀ d, coeff n ((X ^ 2 * H) ^ d) =
       if 2 * d ≤ n then coeff (n - 2 * d) (H ^ d) else 0 := by
     intro d; rw [mul_pow, ← pow_mul, coeff_X_pow_mul']
-  rw [coeff_subst' (hasSubst_X2 H), finsum_eq_sum_of_support_subset (s := Finset.range (n + 1))]
-  · exact Finset.sum_congr rfl fun d _ => by rw [smul_eq_mul, hp]
+  rw [coeff_subst' (hasSubst_X2 H), finsum_eq_sum_of_support_subset (s := range (n + 1))]
+  · exact sum_congr rfl fun d _ => by rw [smul_eq_mul, hp]
   · intro d hd
     simp only [Function.mem_support, ne_eq] at hd
-    simp only [Finset.coe_range, Set.mem_Iio]
+    simp only [coe_range, Set.mem_Iio]
     by_contra h
     apply hd
     rw [hp, if_neg (by omega), smul_zero]
 
 /-- The tail `H` with `W - X = X^2 H`. -/
-noncomputable def tail (W : S⟦X⟧) : S⟦X⟧ := PowerSeries.mk fun j => coeff (j + 2) W
+noncomputable def tail (W : S⟦X⟧) : S⟦X⟧ := mk fun j => coeff (j + 2) W
 
 lemma sub_X_eq {W : S⟦X⟧} (h0 : coeff 0 W = 0) (h1 : coeff 1 W = 1) :
     W - X = X ^ 2 * tail W := by
@@ -66,13 +66,13 @@ lemma sub_X_eq {W : S⟦X⟧} (h0 : coeff 0 W = 0) (h1 : coeff 1 W = 1) :
 
 /-- The equation `W(W - X) = W^2` with `w(0) = 0`, `w(1) = 1`. -/
 def Sol (W : S⟦X⟧) : Prop :=
-  coeff 0 W = 0 ∧ coeff 1 W = 1 ∧ PowerSeries.subst (W - X) W = W ^ 2
+  coeff 0 W = 0 ∧ coeff 1 W = 1 ∧ subst (W - X) W = W ^ 2
 
 lemma uniq {W W' : S⟦X⟧} (hW : Sol W) (hW' : Sol W') : W = W' := by
   obtain ⟨h0, h1, he⟩ := hW
   obtain ⟨h0', h1', he'⟩ := hW'
   ext n
-  induction n using Nat.strong_induction_on with
+  induction n using strong_induction_on with
   | _ n ih =>
   rcases n with _ | _ | m
   · rw [h0, h0']
@@ -96,12 +96,12 @@ lemma uniq {W W' : S⟦X⟧} (hW : Sol W) (hW' : Sol W') : W = W' := by
       rw [hV, hV', mul_pow, mul_pow, coeff_X_pow_mul', coeff_X_pow_mul', if_pos (by omega),
         if_pos (by omega), show m + 2 - 2 = m by omega]
       exact coeff_pow_congr hVV 2 m (by omega)
-    have hterm : ∀ d ∈ Finset.range (m + 2 + 1),
+    have hterm : ∀ d ∈ range (m + 2 + 1),
         coeff d W * (if 2 * d ≤ m + 2 then coeff (m + 2 - 2 * d) (tail W ^ d) else 0) -
         coeff d W' * (if 2 * d ≤ m + 2 then coeff (m + 2 - 2 * d) (tail W' ^ d) else 0) =
         if d = 1 then coeff (m + 2) W - coeff (m + 2) W' else 0 := by
       intro d hd
-      rcases Nat.lt_or_ge d 2 with hd2 | hd2
+      rcases lt_or_ge d 2 with hd2 | hd2
       · interval_cases d
         · simp [h0, h0']
         · simp [h1, h1', tail, coeff_mk]
@@ -109,18 +109,18 @@ lemma uniq {W W' : S⟦X⟧} (hW : Sol W) (hW' : Sol W') : W = W' := by
         split_ifs with hle
         · rw [ih d (by omega), coeff_pow_congr ht d _ (by omega), sub_self]
         · simp
-    have hsum := Finset.sum_congr rfl hterm
-    rw [Finset.sum_sub_distrib, e, e', hsq, sub_self, Finset.sum_ite_eq', if_pos (by simp)] at hsum
+    have hsum := sum_congr rfl hterm
+    rw [sum_sub_distrib, e, e', hsq, sub_self, sum_ite_eq', if_pos (by simp)] at hsum
     exact sub_eq_zero.mp hsum.symm
 
 lemma Sol.map {T : Type*} [CommRing T] (f : S →+* T) {W : S⟦X⟧} (h : Sol W) :
-    Sol (PowerSeries.map f W) := by
+    Sol (map f W) := by
   obtain ⟨h0, h1, he⟩ := h
   refine ⟨by rw [coeff_map, h0, map_zero], by rw [coeff_map, h1, map_one], ?_⟩
   have hs : HasSubst (W - X) := HasSubst.of_constantCoeff_zero' (by
     rw [map_sub, ← coeff_zero_eq_constantCoeff_apply, h0, constantCoeff_X, sub_zero])
-  have h2 : PowerSeries.map f (PowerSeries.subst (W - X) W) =
-      PowerSeries.subst (PowerSeries.map f (W - X)) (PowerSeries.map f W) := map_subst hs W
+  have h2 : map f (subst (W - X) W) =
+      subst (map f (W - X)) (map f W) := map_subst hs W
   rw [← map_pow, ← he, h2, map_sub, map_X]
 
 end general
@@ -134,10 +134,10 @@ lemma r_zero : r 0 = 0 := by decide +kernel
 lemma r_one : r 1 = 1 := by decide +kernel
 
 lemma log2_two_mul (m : ℕ) (hm : 1 ≤ m) : (2 * m).log2 = m.log2 + 1 := by
-  rw [Nat.log2_def, if_pos (by omega), Nat.mul_div_cancel_left m (by norm_num)]
+  rw [log2_def, if_pos (by omega), mul_div_cancel_left m (by norm_num)]
 
 lemma log2_two_mul_add_one (m : ℕ) (hm : 1 ≤ m) : (2 * m + 1).log2 = m.log2 + 1 := by
-  rw [Nat.log2_def, if_pos (by omega), show (2 * m + 1) / 2 = m by omega]
+  rw [log2_def, if_pos (by omega), show (2 * m + 1) / 2 = m by omega]
 
 lemma r_two_mul (m : ℕ) (hm : 1 ≤ m) : r (2 * m) = - r m := by
   unfold r
@@ -153,12 +153,12 @@ lemma r_odd (m : ℕ) (hm : 1 ≤ m) : r (2 * m + 1) = 0 := by
 lemma R_eq : R = X - expand 2 two_ne_zero R := by
   ext n
   rw [map_sub, coeff_X, coeff_expand, R, coeff_mk, coeff_mk]
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rcases Nat.eq_zero_or_pos m with h | h
+  obtain ⟨m, rfl | rfl⟩ := even_or_odd' n
+  · rcases eq_zero_or_pos m with h | h
     · subst h; simp [r_zero]
-    · rw [if_neg (by omega), if_pos (dvd_mul_right 2 m), Nat.mul_div_cancel_left m (by norm_num),
+    · rw [if_neg (by omega), if_pos (dvd_mul_right 2 m), mul_div_cancel_left m (by norm_num),
         r_two_mul m h, zero_sub]
-  · rcases Nat.eq_zero_or_pos m with h | h
+  · rcases eq_zero_or_pos m with h | h
     · subst h; simp [r_one]
     · rw [if_neg (by omega), if_neg (by omega), r_odd m h, sub_zero]
 
@@ -173,9 +173,9 @@ lemma A_def : A = R.substInvOfIsUnit R1 := rfl
 lemma eqn_A : Sol A := by
   have hA : HasSubst A := by rw [A_def]; exact HasSubst.substInvOfIsUnit R R1
   have hR : HasSubst R := HasSubst.of_constantCoeff_zero' R0
-  have hright : PowerSeries.subst A R = X := by
+  have hright : subst A R = X := by
     rw [A_def]; exact subst_substInvOfIsUnit_right R R0 R1
-  have hleft : PowerSeries.subst R A = X := by
+  have hleft : subst R A = X := by
     rw [A_def]; exact subst_substInvOfIsUnit_left R R0 R1
   have hA0 : constantCoeff A = 0 := by rw [A_def]; exact constantCoeff_substInvOfIsUnit R R1
   have hA1 : coeff 1 A = 1 := by
@@ -183,9 +183,9 @@ lemma eqn_A : Sol A := by
     rw [A_def, coeff_one_substInvOfIsUnit, hu, inv_one, Units.val_one]
   have hA2 : HasSubst (A ^ 2) := HasSubst.of_constantCoeff_zero' (by rw [map_pow, hA0]; simp)
   have hX2 : HasSubst (X ^ 2 : ℤ⟦X⟧) := HasSubst.of_constantCoeff_zero' (by simp)
-  have hsub : A - X = PowerSeries.subst (A ^ 2) R := by
-    have e1 : PowerSeries.subst A R =
-        A - PowerSeries.subst A (PowerSeries.subst (X ^ 2 : ℤ⟦X⟧) R) := by
+  have hsub : A - X = subst (A ^ 2) R := by
+    have e1 : subst A R =
+        A - subst A (subst (X ^ 2 : ℤ⟦X⟧) R) := by
       conv_lhs => rw [R_eq]
       rw [subst_sub hA, subst_X hA, expand_apply]
     rw [subst_comp_subst_apply hX2 hA, subst_pow hA, subst_X hA, hright] at e1
@@ -208,7 +208,7 @@ lemma two_eq_zero2 : (2 : (ZMod 2)⟦X⟧) = 0 := by
   rw [show (2 : (ZMod 2)⟦X⟧) = C (2 : ZMod 2) from (map_ofNat C 2).symm,
     show (2 : ZMod 2) = 0 by decide, map_zero]
 
-lemma two_mul_eq (F G : (ZMod 4)⟦X⟧) (h : PowerSeries.map red F = PowerSeries.map red G) :
+lemma two_mul_eq (F G : (ZMod 4)⟦X⟧) (h : map red F = map red G) :
     2 * F = 2 * G := by
   ext n
   rw [coeff_ofNat_mul, coeff_ofNat_mul]
@@ -227,18 +227,18 @@ lemma Q_iff (n : ℕ) : Q n ↔ n = 3 ∨ (2 ∣ n ∧ Q (n / 2)) := by
     · left; rfl
     · right
       refine ⟨⟨3 * 2 ^ k, by ring⟩, k, ?_⟩
-      rw [show 3 * 2 ^ (k + 1) = 2 * (3 * 2 ^ k) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
+      rw [show 3 * 2 ^ (k + 1) = 2 * (3 * 2 ^ k) by ring, mul_div_cancel_left _ (by norm_num)]
   · rintro (rfl | ⟨⟨j, rfl⟩, k, hk⟩)
     · exact ⟨0, rfl⟩
-    · rw [Nat.mul_div_cancel_left j (by norm_num)] at hk
+    · rw [mul_div_cancel_left j (by norm_num)] at hk
       exact ⟨k + 1, by rw [hk]; ring⟩
 
 open Classical in
 /-- `∑_k X^(3·2^k)` over `ZMod 4`. -/
-noncomputable def L : (ZMod 4)⟦X⟧ := PowerSeries.mk fun n => if Q n then 1 else 0
+noncomputable def L : (ZMod 4)⟦X⟧ := mk fun n => if Q n then 1 else 0
 
 open Classical in
-lemma map_L_eq : PowerSeries.map red (L + expand 2 two_ne_zero L) = PowerSeries.map red (X ^ 3) := by
+lemma map_L_eq : map red (L + expand 2 two_ne_zero L) = map red (X ^ 3) := by
   ext n
   rw [map_add, map_add, coeff_map, coeff_map, coeff_map, coeff_expand, coeff_X_pow, L, coeff_mk]
   by_cases h3 : n = 3
@@ -265,7 +265,7 @@ lemma L0 : constantCoeff L = 0 := by
   classical
   rw [← coeff_zero_eq_constantCoeff_apply, L, coeff_mk, if_neg]
   rintro ⟨k, hk⟩
-  have := Nat.one_le_two_pow (n := k); omega
+  have := one_le_two_pow (n := k); omega
 
 /-- The solution modulo 4. -/
 noncomputable def E : (ZMod 4)⟦X⟧ := X + X ^ 2 + 2 * L
@@ -275,7 +275,7 @@ lemma eqn_E : Sol E := by
   have hL0 := L0
   have hc0 : coeff 0 L = 0 := by rw [coeff_zero_eq_constantCoeff_apply, hL0]
   have hc1 : coeff 1 L = 0 := by
-    rw [L, coeff_mk, if_neg]; rintro ⟨k, hk⟩; have := Nat.one_le_two_pow (n := k); omega
+    rw [L, coeff_mk, if_neg]; rintro ⟨k, hk⟩; have := one_le_two_pow (n := k); omega
   refine ⟨?_, ?_, ?_⟩
   · simp [E, hL0]
   · rw [E, map_add, map_add, coeff_X, coeff_X_pow, coeff_ofNat_mul, hc1]; simp
@@ -284,18 +284,18 @@ lemma eqn_E : Sol E := by
     have hGs : HasSubst G := HasSubst.of_constantCoeff_zero' (by
       rw [hG, map_add, map_mul, hL0]; simp)
     have hX2 : HasSubst (X ^ 2 : (ZMod 4)⟦X⟧) := HasSubst.of_constantCoeff_zero' (by simp)
-    have hmap : PowerSeries.map red G = X ^ 2 := by
+    have hmap : map red G = X ^ 2 := by
       rw [hG, map_add, map_mul, map_pow, map_X, map_ofNat, two_eq_zero2, zero_mul, add_zero]
-    have h2 : 2 * PowerSeries.subst G L = 2 * expand 2 two_ne_zero L := by
+    have h2 : 2 * subst G L = 2 * expand 2 two_ne_zero L := by
       apply two_mul_eq
-      have e1 : PowerSeries.map red (PowerSeries.subst G L) =
-          PowerSeries.subst (PowerSeries.map red G) (PowerSeries.map red L) := map_subst hGs L
-      have e2 : PowerSeries.map red (PowerSeries.subst (X ^ 2 : (ZMod 4)⟦X⟧) L) =
-          PowerSeries.subst (PowerSeries.map red (X ^ 2 : (ZMod 4)⟦X⟧)) (PowerSeries.map red L) :=
+      have e1 : map red (subst G L) =
+          subst (map red G) (map red L) := map_subst hGs L
+      have e2 : map red (subst (X ^ 2 : (ZMod 4)⟦X⟧) L) =
+          subst (map red (X ^ 2 : (ZMod 4)⟦X⟧)) (map red L) :=
         map_subst hX2 L
       rw [expand_apply, e1, e2, hmap, map_pow, map_X]
     have h3 : 2 * (L + expand 2 two_ne_zero L) = 2 * X ^ 3 := two_mul_eq _ _ map_L_eq
-    have hs : PowerSeries.subst G E = G + G ^ 2 + 2 * PowerSeries.subst G L := by
+    have hs : subst G E = G + G ^ 2 + 2 * subst G L := by
       rw [E, ← coe_substAlgHom hGs]
       simp only [map_add, map_mul, map_pow, map_ofNat, substAlgHom_X]
     rw [hEX, hs, E]
@@ -310,7 +310,7 @@ open OMA.S_oeis_a389537 OMA.P389537 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a389537.main := by
   classical
   intro n hn
-  have hW : PowerSeries.map (Int.castRingHom (ZMod 4)) A = E := uniq (eqn_A.map _) eqn_E
+  have hW : map (Int.castRingHom (ZMod 4)) A = E := uniq (eqn_A.map _) eqn_E
   have hc := congrArg (coeff n) hW
   rw [coeff_map, E, map_add, map_add, coeff_X, coeff_X_pow, if_neg (by omega), if_neg (by omega),
     coeff_ofNat_mul, L, coeff_mk] at hc
