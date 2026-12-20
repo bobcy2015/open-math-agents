@@ -8,7 +8,7 @@ import Mathlib
 
 namespace OMA.P_oeis_a251269
 
-open OMA.S_oeis_a251269 PowerSeries
+open OMA.S_oeis_a251269 PowerSeries Set Finset
 
 abbrev R := Fin 2 × Fin 2 × Fin 2
 
@@ -58,10 +58,10 @@ lemma good_cons (m : ℕ) (s : R) (C : Fin (m + 1) → R) :
 
 lemma cnt_zero (s : R) : cnt 0 s = 1 := by
   unfold cnt
-  rw [Finset.card_eq_one]
+  rw [card_eq_one]
   refine ⟨fun _ => s, ?_⟩
   ext B
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+  simp only [mem_filter, mem_univ, true_and, mem_singleton]
   constructor
   · rintro ⟨-, h0⟩
     funext i
@@ -75,37 +75,37 @@ lemma cnt_succ (m : ℕ) (s : R) : cnt (m + 1) s = ∑ t, if T s t then cnt m t 
   have e : cnt (m + 1) s = (Finset.univ.filter (fun C : Fin (m + 1) → R =>
       Good (m + 1) C ∧ T s (C 0))).card := by
     unfold cnt
-    apply Finset.card_nbij' (fun B => Fin.tail B) (fun C => (Fin.cons s C : Fin (m + 2) → R))
+    apply card_nbij' (fun B => Fin.tail B) (fun C => (Fin.cons s C : Fin (m + 2) → R))
     · intro B hB
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hB ⊢
+      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hB ⊢
       obtain ⟨hg, h0⟩ := hB
       have hc := Fin.cons_self_tail B
       rw [← hc, good_cons] at hg
       rw [h0] at hg
       exact ⟨hg.2, hg.1⟩
     · intro C hC
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hC ⊢
+      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hC ⊢
       exact ⟨(good_cons m s C).2 ⟨hC.2, hC.1⟩, Fin.cons_zero ..⟩
     · intro B hB
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hB
+      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hB
       rw [← hB.2]
       exact Fin.cons_self_tail B
     · intro C _
       exact Fin.tail_cons ..
-  rw [e, Finset.card_eq_sum_card_fiberwise (f := fun C : Fin (m + 1) → R => C 0)
-    (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
-  apply Finset.sum_congr rfl
+  rw [e, card_eq_sum_card_fiberwise (f := fun C : Fin (m + 1) → R => C 0)
+    (t := univ) (fun _ _ => mem_univ _)]
+  apply sum_congr rfl
   intro t _
-  rw [Finset.filter_filter]
+  rw [filter_filter]
   split_ifs with h
   · unfold cnt
     congr 1
-    apply Finset.filter_congr
+    apply filter_congr
     intro C _
     constructor
     · rintro ⟨⟨hg, -⟩, h0⟩; exact ⟨hg, h0⟩
     · rintro ⟨hg, h0⟩; exact ⟨⟨hg, h0 ▸ h⟩, h0⟩
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [card_eq_zero, filter_eq_empty_iff]
     rintro C - ⟨⟨-, hq⟩, h0⟩
     exact h (h0 ▸ hq)
 
@@ -121,11 +121,11 @@ lemma card_good (m : ℕ) : (Finset.univ.filter (Good (m + 1))).card = S m := by
   unfold S
   simp only [← cnt_eq_U]
   unfold cnt
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun B : Fin (m + 1) → R => B 0)
-    (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
-  apply Finset.sum_congr rfl
+  rw [card_eq_sum_card_fiberwise (f := fun B : Fin (m + 1) → R => B 0)
+    (t := univ) (fun _ _ => mem_univ _)]
+  apply sum_congr rfl
   intro s _
-  rw [Finset.filter_filter]
+  rw [filter_filter]
 
 def tr {n : ℕ} (x : Fin 3 → Fin n → Fin 2) : Fin n → R := fun j => (x 0 j, x 1 j, x 2 j)
 
@@ -163,12 +163,12 @@ lemma a_eq (n : ℕ) : a n = S n := by
   classical
   rw [← card_good]
   unfold a
-  apply Finset.card_nbij' (fun x => tr x) (fun B => fun i j => ![(B j).1, (B j).2.1, (B j).2.2] i)
+  apply card_nbij' (fun x => tr x) (fun B => fun i j => ![(B j).1, (B j).2.1, (B j).2.2] i)
   · intro x hx
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hx ⊢
+    simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hx ⊢
     exact (cond_iff n x).1 hx
   · intro B hB
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hB ⊢
+    simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hB ⊢
     rw [cond_iff]
     exact hB
   · intro x _
@@ -191,8 +191,8 @@ lemma rel (j : ℕ) : ∀ s : R, U (j + 5) s + 14 * U (j + 3) s + 9 * U (j + 1) 
       show j + 1 + 1 = (j + 1) + 1 by omega, show j + 1 + 4 = (j + 4) + 1 by omega,
       show j + 1 + 2 = (j + 2) + 1 by omega]
     simp only [Ustep (j + 5), Ustep (j + 3), Ustep (j + 1), Ustep (j + 4), Ustep (j + 2), Ustep j,
-      Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+      mul_sum, ← sum_add_distrib]
+    apply sum_congr rfl
     intro t _
     split_ifs
     · exact ih t
@@ -200,8 +200,8 @@ lemma rel (j : ℕ) : ∀ s : R, U (j + 5) s + 14 * U (j + 3) s + 9 * U (j + 1) 
 
 lemma Srec (m : ℕ) : S (m + 5) + 14 * S (m + 3) + 9 * S (m + 1) =
     6 * S (m + 4) + 16 * S (m + 2) + 2 * S m := by
-  simp only [S, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl (fun s _ => rel m s)
+  simp only [S, mul_sum, ← sum_add_distrib]
+  exact sum_congr rfl (fun s _ => rel m s)
 
 lemma S0 : S 0 = 8 := by decide +kernel
 lemma S1 : S 1 = 35 := by decide +kernel
@@ -224,11 +224,11 @@ lemma closed (m : ℕ) : (S m : ℚ) =
       linear_combination r'
 
 lemma ps (f : ℕ → ℚ) (n k : ℕ) :
-    PowerSeries.coeff n (PowerSeries.mk f * PowerSeries.X ^ k) = if k ≤ n then f (n-k) else 0 := by
-  rw [PowerSeries.coeff_mul_X_pow']; simp
+    coeff n (mk f * X ^ k) = if k ≤ n then f (n-k) else 0 := by
+  rw [coeff_mul_X_pow']; simp
 
 lemma ps1 (f : ℕ → ℚ) (n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.mk f * PowerSeries.X) = if 1 ≤ n then f (n-1) else 0 := by
+    coeff n (mk f * X) = if 1 ≤ n then f (n-1) else 0 := by
   rw [← ps, pow_one]
 
 end OMA.P_oeis_a251269
@@ -260,9 +260,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a251269.main := by
       C (35:ℚ) * X - C (96:ℚ) * X ^ 2 + C (119:ℚ) * X ^ 3 - C (70:ℚ) * X ^ 4 + C (16:ℚ) * X ^ 5 by
       simp only [map_ofNat]; ring]
   ext n
-  simp only [mul_add, mul_sub, mul_one, map_add, map_sub, mul_left_comm _ (PowerSeries.C _),
-    PowerSeries.coeff_C_mul, ps, ps1, PowerSeries.coeff_X, PowerSeries.coeff_mk,
-    PowerSeries.coeff_X_pow]
+  simp only [mul_add, mul_sub, mul_one, map_add, map_sub, mul_left_comm _ (C _),
+    coeff_C_mul, ps, ps1, coeff_X, coeff_mk,
+    coeff_X_pow]
   rcases (show n ≤ 5 ∨ 6 ≤ n by omega) with h | h
   · interval_cases n <;> simp only [hcl] <;> norm_num
   · have hq := hrec n h
