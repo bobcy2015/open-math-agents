@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a317587
 import Mathlib
 
+open Nat Finset
+
 /-!
 # OEIS A317587: disproof of the next-prime conjecture
 
@@ -42,7 +44,7 @@ theorem pm_eq (d k : ℕ) : ∀ f e : ℕ, e < 2 ^ f → pm d k f e = k ^ e % d
         congr 1
         omega
       rw [pm, pm_eq d k f _ h2, h3]
-      exact ((Nat.mod_modEq _ d).pow 2).mul_right _
+      exact ((mod_modEq _ d).pow 2).mul_right _
 
 /-- Sum of `pm d i 18 e` over `i` in `[lo, lo + 2 ^ f)` with `i < n`. -/
 def sumB (d e n : ℕ) : ℕ → ℕ → ℕ
@@ -50,30 +52,30 @@ def sumB (d e n : ℕ) : ℕ → ℕ → ℕ
   | f + 1, lo => sumB d e n f lo + sumB d e n f (lo + 2 ^ f)
 
 theorem sumB_eq (d e n : ℕ) : ∀ f lo : ℕ, sumB d e n f lo =
-    ∑ i ∈ Finset.range (2 ^ f), (if lo + i < n then pm d (lo + i) 18 e else 0)
+    ∑ i ∈ range (2 ^ f), (if lo + i < n then pm d (lo + i) 18 e else 0)
   | 0, lo => by simp [sumB]
   | f + 1, lo => by
       rw [sumB, sumB_eq d e n f lo, sumB_eq d e n f (lo + 2 ^ f), pow_succ, mul_two,
-        Finset.sum_range_add]
+        sum_range_add]
       simp only [add_assoc]
 
 theorem sumB_range (d e n F : ℕ) (hn : n ≤ 2 ^ F) :
-    sumB d e n F 0 = ∑ i ∈ Finset.range n, pm d i 18 e := by
+    sumB d e n F 0 = ∑ i ∈ range n, pm d i 18 e := by
   rw [sumB_eq]
   simp only [zero_add]
-  rw [← Finset.sum_filter]
+  rw [← sum_filter]
   congr 1
   ext i
-  simp only [Finset.mem_filter, Finset.mem_range]
+  simp only [mem_filter, mem_range]
   omega
 
 theorem sum_periodic (g : ℕ → ℕ) (d : ℕ) : ∀ q r : ℕ,
-    ∑ k ∈ Finset.range (q * d + r), g (k % d) =
-      q * ∑ k ∈ Finset.range d, g (k % d) + ∑ k ∈ Finset.range r, g (k % d)
+    ∑ k ∈ range (q * d + r), g (k % d) =
+      q * ∑ k ∈ range d, g (k % d) + ∑ k ∈ range r, g (k % d)
   | 0, r => by simp
   | q + 1, r => by
-      rw [show (q + 1) * d + r = d + (q * d + r) by ring, Finset.sum_range_add]
-      simp only [Nat.add_mod_left]
+      rw [show (q + 1) * d + r = d + (q * d + r) by ring, sum_range_add]
+      simp only [add_mod_left]
       rw [sum_periodic g d q r]
       ring
 
@@ -82,63 +84,63 @@ def chk (F d e N : ℕ) : ℕ :=
   ((N + 1) / d * sumB d e d F 0 + sumB d e ((N + 1) % d) F 0) % d
 
 theorem key (F d e N : ℕ) (hd : 0 < d) (hF : d ≤ 2 ^ F) (he0 : e ≠ 0) (he : e < 2 ^ 18) :
-    (∑ k ∈ Finset.Icc 1 N, k ^ e) % d = chk F d e N := by
-  have hI : Finset.Icc 1 N = Finset.Ico 1 (N + 1) := by
+    (∑ k ∈ Icc 1 N, k ^ e) % d = chk F d e N := by
+  have hI : Icc 1 N = Ico 1 (N + 1) := by
     ext x
-    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    simp only [mem_Icc, mem_Ico]
     omega
-  have h1 : ∑ k ∈ Finset.Icc 1 N, k ^ e = ∑ k ∈ Finset.range (N + 1), k ^ e := by
-    rw [hI, Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ', zero_pow he0, add_zero,
-      Nat.add_sub_cancel]
-    exact Finset.sum_congr rfl (fun k _ => by rw [add_comm])
+  have h1 : ∑ k ∈ Icc 1 N, k ^ e = ∑ k ∈ range (N + 1), k ^ e := by
+    rw [hI, sum_Ico_eq_sum_range, sum_range_succ', zero_pow he0, add_zero,
+      add_sub_cancel]
+    exact sum_congr rfl (fun k _ => by rw [add_comm])
   have h2 : ∀ k : ℕ, k ^ e % d = pm d (k % d) 18 e := fun k =>
-    (Nat.pow_mod k e d).trans (pm_eq d (k % d) 18 e he).symm
+    (pow_mod k e d).trans (pm_eq d (k % d) 18 e he).symm
   have h3 := sum_periodic (fun r => pm d r 18 e) d ((N + 1) / d) ((N + 1) % d)
-  rw [Nat.div_add_mod'] at h3
+  rw [div_add_mod'] at h3
   have h4 : ∀ n : ℕ, n ≤ d →
-      ∑ k ∈ Finset.range n, pm d (k % d) 18 e = sumB d e n F 0 := fun n hn => by
+      ∑ k ∈ range n, pm d (k % d) 18 e = sumB d e n F 0 := fun n hn => by
     rw [sumB_range d e n F (hn.trans hF)]
-    exact Finset.sum_congr rfl (fun k hk => by
-      rw [Nat.mod_eq_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hk) hn)])
-  simp only [h4 d le_rfl, h4 _ (Nat.mod_lt _ hd).le] at h3
-  rw [h1, Finset.sum_nat_mod]
+    exact sum_congr rfl (fun k hk => by
+      rw [mod_eq_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hk) hn)])
+  simp only [h4 d le_rfl, h4 _ (mod_lt _ hd).le] at h3
+  rw [h1, sum_nat_mod]
   simp only [h2]
   rw [h3]
   rfl
 
 theorem not_cong (F d n m : ℕ)
-    (h : (∑ k ∈ Finset.Icc 1 (n - 1), k ^ (m - 1)) ≡ n - 1 [MOD m])
+    (h : (∑ k ∈ Icc 1 (n - 1), k ^ (m - 1)) ≡ n - 1 [MOD m])
     (hdm : d ∣ m := by norm_num) (hd : 0 < d := by norm_num) (hF : d ≤ 2 ^ F := by norm_num)
     (hm0 : m - 1 ≠ 0 := by norm_num) (hm : m - 1 < 2 ^ 18 := by norm_num)
     (hne : chk F d (m - 1) (n - 1) ≠ (n - 1) % d := by decide +kernel) : False := by
   have h' := Nat.ModEq.of_dvd hdm h
-  unfold Nat.ModEq at h'
+  unfold ModEq at h'
   rw [key F d (m - 1) (n - 1) hd hF hm0 hm] at h'
   exact hne h'
 
 theorem cong_dvd (F d n m : ℕ) (hd : 0 < d := by norm_num) (hF : d ≤ 2 ^ F := by norm_num)
     (hm0 : m - 1 ≠ 0 := by norm_num) (hm : m - 1 < 2 ^ 18 := by norm_num)
     (heq : chk F d (m - 1) (n - 1) = (n - 1) % d := by decide +kernel) :
-    (∑ k ∈ Finset.Icc 1 (n - 1), k ^ (m - 1)) ≡ n - 1 [MOD d] := by
-  unfold Nat.ModEq
+    (∑ k ∈ Icc 1 (n - 1), k ^ (m - 1)) ≡ n - 1 [MOD d] := by
+  unfold ModEq
   rw [key F d (m - 1) (n - 1) hd hF hm0 hm]
   exact heq
 
 /-- The set whose infimum is `a 198139`. -/
 def S : Set ℕ :=
-  {m : ℕ | 198139 < m ∧ (∑ k ∈ Finset.Icc 1 (198139 - 1), k ^ (m - 1)) ≡ 198139 - 1 [MOD m]}
+  {m : ℕ | 198139 < m ∧ (∑ k ∈ Icc 1 (198139 - 1), k ^ (m - 1)) ≡ 198139 - 1 [MOD m]}
 
 theorem mem_S : (198151 : ℕ) ∈ S := by
   refine ⟨by norm_num, ?_⟩
   have h19 := cong_dvd 5 19 198139 198151
   have h10429 := cong_dvd 14 10429 198139 198151
-  have hc : Nat.Coprime 19 10429 := by norm_num
-  exact (Nat.modEq_and_modEq_iff_modEq_mul hc).mp ⟨h19, h10429⟩
+  have hc : Coprime 19 10429 := by norm_num
+  exact (modEq_and_modEq_iff_modEq_mul hc).mp ⟨h19, h10429⟩
 
 theorem S_lower : ∀ m : ℕ, m ∈ S → 198151 ≤ m := by
   rintro m ⟨hlt, hc⟩
   by_contra hcon
-  have hm : m < 198151 := Nat.lt_of_not_le hcon
+  have hm : m < 198151 := lt_of_not_le hcon
   interval_cases m
   · exact not_cong 2 4 198139 198140 hc
   · exact not_cong 2 3 198139 198141 hc
@@ -155,17 +157,17 @@ theorem S_lower : ∀ m : ℕ, m ∈ S → 198151 ≤ m := by
 theorem a_eq : OMA.S_oeis_a317587.a 198139 = 198151 := by
   have hS : OMA.S_oeis_a317587.a 198139 = sInf S := rfl
   rw [hS]
-  exact le_antisymm (Nat.sInf_le mem_S) (S_lower _ (Nat.sInf_mem ⟨_, mem_S⟩))
+  exact le_antisymm (sInf_le mem_S) (S_lower _ (sInf_mem ⟨_, mem_S⟩))
 
 end OMA.P317587
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a317587.main) := by
   intro h
-  have hp : Nat.Prime 198139 := by norm_num
+  have hp : Prime 198139 := by norm_num
   have hodd : Odd (OMA.S_oeis_a317587.a 198139) := by
     rw [OMA.P317587.a_eq]
     exact ⟨99075, by norm_num⟩
   have h1 := (h 198139 hp hodd).1
   rw [OMA.P317587.a_eq] at h1
-  have h2 : ¬ Nat.Prime 198151 := by norm_num
+  have h2 : ¬ Prime 198151 := by norm_num
   exact h2 h1
