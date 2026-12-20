@@ -67,7 +67,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
       · intro h
         omega
     rw [e, card_product, card_erase_of_mem (hS n x (by omega)),
-      card_erase_of_mem (hS n y hy), card_range, add_sub_cancel]
+      card_erase_of_mem (hS n y hy), card_range, Nat.add_sub_cancel]
   have hflt : ∀ n x y, x < y → y ≤ n → fib n x y + 1 = (n + 1) * (n + 1) := by
     intro n x y hxy hy
     rw [hfib]
@@ -86,7 +86,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
       Finset.mem_product.mpr ⟨hS n x (by omega), hS n y hy⟩
     have hp : 1 ≤ (n + 1) * (n + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
     rw [e, card_erase_of_mem hmem, card_product, card_range,
-      sub_add_cancel hp]
+      Nat.sub_add_cancel hp]
   have hfgt : ∀ n x y, y < x → fib n x y = (n + 1) * (n + 1) := by
     intro n x y hxy
     rw [hfib]
@@ -139,7 +139,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
     rw [sum_add_distrib, sum_add_distrib, sum_const, sum_const,
       card_range, smul_eq_mul, smul_eq_mul, ← hsum n] at hs
     have hg := sum_range_id_mul_two (n + 1)
-    rw [add_sub_cancel] at hg
+    rw [Nat.add_sub_cancel] at hg
     linarith
   have hcfz : ∀ n : ℕ, (2 : ℤ) * (a n : ℤ) + 2 * (((n : ℤ) + 1) * (2 * (n : ℤ) + 1)) +
       ((n : ℤ) + 1) * (n : ℤ) =
