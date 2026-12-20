@@ -12,7 +12,7 @@ def Ln : ℕ → ℕ
   | k + 2 => Ln (k + 1) + Ln k
 
 lemma Ln_cast (k : ℕ) : (Ln k : ℝ) = goldenRatio ^ k + goldenConj ^ k := by
-  induction k using strong_induction_on with
+  induction k using Nat.strong_induction_on with
   | _ k ih =>
     rcases k with _ | _ | k
     · norm_num [Ln]
@@ -23,11 +23,11 @@ lemma Ln_cast (k : ℕ) : (Ln k : ℝ) = goldenRatio ^ k + goldenConj ^ k := by
         pow_add goldenConj k 2, goldenRatio_sq, goldenConj_sq]
       ring
 
-lemma r_eq : (1 + sqrt 5) / 2 = goldenRatio := rfl
+lemma r_eq : (1 + Real.sqrt 5) / 2 = goldenRatio := rfl
 
 /-- The defining set, as two inequalities. -/
 lemma mem_iff (n k : ℕ) :
-    ⌊(k : ℝ) / ((1 + sqrt 5) / 2) ^ n⌋ = n ↔
+    ⌊(k : ℝ) / ((1 + Real.sqrt 5) / 2) ^ n⌋ = n ↔
       (n : ℝ) * goldenRatio ^ n ≤ k ∧ (k : ℝ) < (n + 1) * goldenRatio ^ n := by
   have hr : 0 < goldenRatio ^ n := pow_pos goldenRatio_pos n
   rw [r_eq, Int.floor_eq_iff, le_div_iff₀ hr, div_lt_iff₀ hr]
@@ -49,10 +49,10 @@ lemma a_eq_of (n m : ℕ) (h1 : (n : ℝ) * goldenRatio ^ n ≤ m)
 lemma t_pos : 0 < -goldenConj := by linarith [goldenConj_neg]
 
 lemma t_lt : -goldenConj < 5 / 8 := by
-  have h5 : sqrt 5 < 9 / 4 := by
+  have h5 : Real.sqrt 5 < 9 / 4 := by
     rw [sqrt_lt' (by norm_num)]
     norm_num
-  show -((1 - sqrt 5) / 2) < 5 / 8
+  show -((1 - Real.sqrt 5) / 2) < 5 / 8
   linarith
 
 /-- (n + 1) |psi|^n < 1 for n >= 3. -/
@@ -141,18 +141,18 @@ lemma closed (n : ℕ) (hn : 3 ≤ n) :
     · rw [hcast, hL]; nlinarith
 
 lemma a_one : a 1 = 3 := by
-  have h5 : 2 < sqrt 5 := by
+  have h5 : 2 < Real.sqrt 5 := by
     rw [lt_sqrt (by norm_num)]; norm_num
-  have h5' : sqrt 5 < 3 := by
+  have h5' : Real.sqrt 5 < 3 := by
     rw [sqrt_lt' (by norm_num)]; norm_num
   apply a_eq_of <;> simp only [pow_one, goldenRatio] <;> push_cast <;> linarith
 
 lemma a_two : a 2 = 7 := by
-  have h5 : 2 < sqrt 5 := by
+  have h5 : 2 < Real.sqrt 5 := by
     rw [lt_sqrt (by norm_num)]; norm_num
-  have h5' : sqrt 5 < 9 / 4 := by
+  have h5' : Real.sqrt 5 < 9 / 4 := by
     rw [sqrt_lt' (by norm_num)]; norm_num
-  have hsq : goldenRatio ^ 2 = (3 + sqrt 5) / 2 := by
+  have hsq : goldenRatio ^ 2 = (3 + Real.sqrt 5) / 2 := by
     rw [goldenRatio_sq]; simp only [goldenRatio]; ring
   apply a_eq_of <;> rw [hsq] <;> push_cast <;> linarith
 
