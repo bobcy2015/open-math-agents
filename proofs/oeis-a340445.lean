@@ -117,7 +117,7 @@ theorem coeff_id (m : ℕ) :
       exact_mod_cast rec k
     simp (disch := omega) only [c, add_sub_assoc, reduceSub, add_zero]
     simp (disch := omega) only [if_pos, if_neg]
-    linarith
+    omega
 
 theorem gf : mk c = bkGF := by
   unfold bkGF
