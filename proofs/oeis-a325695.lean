@@ -47,19 +47,19 @@ private theorem layers_eq (d : ℕ) (f : ℕ → ℚ) (hd : 0 < d) (n : ℕ) :
   have h : (range (n+1)).filter (fun u => d*u ≤ n) = range (n/d+1) := by
     ext u
     simp only [mem_filter, mem_range, lt_succ_iff,
-      mul_comm d u, ← le_div_iff_mul_le hd]
-    exact and_iff_right_of_imp (fun hu => hu.trans (div_le_self n d))
-  rw [layers, ← sum_filter, h]
+      Nat.mul_comm d u, ← Nat.le_div_iff_mul_le hd]
+    exact and_iff_right_of_imp (fun hu => hu.trans (Nat.div_le_self n d))
+  rw [layers, ← Finset.sum_filter, h]
 
 theorem layers_add (d : ℕ) (f : ℕ → ℚ) (hd : 0 < d) (n : ℕ) :
     layers d f (n+d) = f (n+d) + layers d f n := by
-  rw [layers_eq d f hd, layers_eq d f hd, add_div_right n hd, sum_range_succ']
-  simp only [mul_zero, sub_zero, mul_succ, add_sub_add_right]
+  rw [layers_eq d f hd, layers_eq d f hd, Nat.add_div_right n hd, Finset.sum_range_succ']
+  simp only [Nat.mul_zero, Nat.sub_zero, Nat.mul_succ, Nat.add_sub_add_right]
   exact add_comm _ _
 
 theorem layers_series (d : ℕ) (f : ℕ → ℚ) (hd : 0 < d) :
-    (1 - X^d) * mk (layers d f) = mk f := by
-  apply ext
+    (1 - PowerSeries.X^d) * mk (layers d f) = mk f := by
+  apply PowerSeries.ext
   intro n
   rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul']
   simp only [coeff_mk]
@@ -116,10 +116,10 @@ lemma sorted_series :
   let A := mk (layers 3 fa)
   let B := mk (layers 4 fb)
   have ha : ((1-X)*(1-X^2)*(1-X^3)) * A = X^6 := by
-    rw [mul_assoc, show (1-X^3)*A = mk fa from layers_series 3 fa (by decide),
+    rw [mul_assoc, show (1-X^3)*A = PowerSeries.mk fa from layers_series 3 fa (by decide),
       fa_series]
   have hb : ((1-X^2)*(1-X^4)) * B = X^6 := by
-    rw [mul_assoc, show (1-X^4)*B = mk fb from layers_series 4 fb (by decide),
+    rw [mul_assoc, show (1-X^4)*B = PowerSeries.mk fb from layers_series 4 fb (by decide),
       fb_series]
   rw [sorted_layers]
   change _ * (A - B) = _
