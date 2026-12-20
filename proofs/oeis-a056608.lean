@@ -38,9 +38,9 @@ theorem solve : ∀ n : ℕ, 1 ≤ n → ∃ N : ℕ, 1 ≤ N ∧ a N = prime (n
     ((Finset.Ico 1 N).filter (fun i => a i = prime n)).card = A247509 n := by
   intro n hn
   classical
-  have hp : prime n = nth Nat.Prime (n - 1) := rfl
-  have hq : prime (n + 1) = nth Prime n := rfl
-  have hpprime : (prime n).Prime := by rw [hp]; exact prime_nth_prime _
+  have hp : prime n = Nat.nth Nat.Prime (n - 1) := rfl
+  have hq : prime (n + 1) = Nat.nth Nat.Prime n := rfl
+  have hpprime : (prime n).Prime := by rw [hp]; exact Nat.prime_nth_prime _
   have hqprime : (prime (n + 1)).Prime := by rw [hq]; exact prime_nth_prime _
   have hmono := nth_strictMono infinite_setOfPred_prime
   have hpq : prime n < prime (n + 1) := by
