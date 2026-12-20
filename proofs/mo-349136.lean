@@ -70,7 +70,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_349136.main := by
     simp only [Pi.zero_apply, smul_eq_mul, mul_zero, zero_add]
     dsimp [b]
     calc
-      _ ≤ ofReal δ * 1 :=
+      _ ≤ ENNReal.ofReal δ * 1 :=
         by gcongr; exact prob_le_one (μ := dirac p)
       _ = _ := mul_one _
   · intro μ ν _ _
