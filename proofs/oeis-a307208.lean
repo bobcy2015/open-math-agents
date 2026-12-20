@@ -11,7 +11,7 @@ import OMAStatements.S_oeis_a307208
 
 namespace OMA.P307208
 
-open OMA.S_oeis_a307208
+open OMA.S_oeis_a307208 Nat Finset PowerSeries
 
 lemma mem_V {m : ℕ} (v : Fin m → Bool) :
     v ∈ V m ↔ ∀ i j : Fin m, j.1 = i.1 + 1 → ¬ (v i = true ∧ v j = true) := by
@@ -60,35 +60,35 @@ lemma cons_true_mem {n : ℕ} (w : Fin (n+1) → Bool) :
 
 lemma sum_V {M : Type*} [AddCommMonoid M] (m : ℕ) (g : (Fin m → Bool) → M) :
     ∑ v ∈ V m, g v = ∑ v, if v ∈ V m then g v else 0 := by
-  rw [Finset.sum_ite_mem, Finset.univ_inter]
+  rw [sum_ite_mem, univ_inter]
 
 lemma sum_cons {M : Type*} [AddCommMonoid M] (m : ℕ) (g : (Fin (m+1) → Bool) → M) :
     ∑ v, g v = ∑ w : Fin m → Bool, (g (Fin.cons false w) + g (Fin.cons true w)) := by
   rw [← (Fin.consEquiv fun _ => Bool).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool,
-    ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun x _ => add_comm _ _
+    ← sum_add_distrib]
+  exact sum_congr rfl fun x _ => add_comm _ _
 
 lemma sum_split {M : Type*} [AddCommMonoid M] (n : ℕ) (g : (Fin (n+2) → Bool) → M) :
     ∑ v ∈ V (n+2), g v = ∑ w ∈ V (n+1), g (Fin.cons false w) +
       ∑ u ∈ V n, g (Fin.cons true (Fin.cons false u)) := by
-  rw [sum_V, sum_cons, Finset.sum_add_distrib, sum_V (n+1), sum_V n]
+  rw [sum_V, sum_cons, sum_add_distrib, sum_V (n+1), sum_V n]
   congr 1
-  · refine Finset.sum_congr rfl fun w _ => ?_
+  · refine sum_congr rfl fun w _ => ?_
     simp only [cons_false_mem]
   · rw [sum_cons]
-    refine Finset.sum_congr rfl fun u _ => ?_
+    refine sum_congr rfl fun u _ => ?_
     simp [cons_true_mem, cons_false_mem]
 
 lemma hd_cons {m : ℕ} (a b : Bool) (x y : Fin m → Bool) :
     hammingDist (Fin.cons a x : Fin (m+1) → Bool) (Fin.cons b y) =
       (if a = b then 0 else 1) + hammingDist x y := by
   unfold hammingDist
-  rw [Finset.card_filter, Finset.card_filter, Fin.sum_univ_succ]
+  rw [card_filter, card_filter, Fin.sum_univ_succ]
   simp [Fin.cons_succ]
 
 lemma deg_eq (m : ℕ) (v : Fin m → Bool) :
     deg m v = ∑ u ∈ V m, if hammingDist u v = 1 then 1 else 0 := by
-  rw [deg, Finset.card_filter]
+  rw [deg, card_filter]
 
 lemma deg_cons_false (n : ℕ) (c : Bool) (x : Fin n → Bool)
     (hw : (Fin.cons c x : Fin (n+1) → Bool) ∈ V (n+1)) :
@@ -97,14 +97,14 @@ lemma deg_cons_false (n : ℕ) (c : Bool) (x : Fin n → Bool)
   rw [deg_eq, sum_split, deg_eq (n+1)]
   simp only [hd_cons]
   have hx := tail_mem c x hw
-  cases c <;> simp [hammingDist_eq_zero, Finset.sum_ite_eq', hx]
+  cases c <;> simp [hammingDist_eq_zero, sum_ite_eq', hx]
 
 lemma deg_cons_true (n : ℕ) (u : Fin n → Bool) (hu : u ∈ V n) :
     deg (n+2) (Fin.cons true (Fin.cons false u)) = deg n u + 1 := by
   rw [deg_eq, sum_split, deg_eq n]
   simp only [hd_cons]
   have hu' : (Fin.cons false u : Fin (n+1) → Bool) ∈ V (n+1) := (cons_false_mem u).2 hu
-  simp [hammingDist_eq_zero, Finset.sum_ite_eq', hu', add_comm]
+  simp [hammingDist_eq_zero, sum_ite_eq', hu', add_comm]
 
 lemma rec_main (n : ℕ) (f : ℕ → Bool → ℚ) :
     ∑ v ∈ V (n+2), f (deg (n+2) v) (v 0) =
@@ -112,13 +112,13 @@ lemma rec_main (n : ℕ) (f : ℕ → Bool → ℚ) :
       ∑ u ∈ V n, f (deg n u + 1) true := by
   rw [sum_split]
   congr 1
-  · refine Finset.sum_congr rfl fun w hw => ?_
+  · refine sum_congr rfl fun w hw => ?_
     have hw' : (Fin.cons (w 0) (Fin.tail w) : Fin (n+1) → Bool) ∈ V (n+1) := by
       rwa [Fin.cons_self_tail]
     have := deg_cons_false n (w 0) (Fin.tail w) hw'
     rw [Fin.cons_self_tail] at this
     simp [this]
-  · refine Finset.sum_congr rfl fun u hu => ?_
+  · refine sum_congr rfl fun u hu => ?_
     simp [deg_cons_true n u hu]
 
 noncomputable def S (k n : ℕ) : ℚ := ∑ v ∈ V n, (deg n v : ℚ) ^ k
@@ -127,15 +127,15 @@ noncomputable def E (k n : ℕ) : ℚ :=
   ∑ w ∈ V (n+1), ((deg (n+1) w : ℚ) + if w 0 = true then 0 else 1) ^ k
 
 lemma binom_sum {α : Type*} (s : Finset α) (x : α → ℚ) (k : ℕ) :
-    ∑ a ∈ s, (x a + 1) ^ k = ∑ j ∈ Finset.range (k+1), (k.choose j : ℚ) * ∑ a ∈ s, x a ^ j := by
+    ∑ a ∈ s, (x a + 1) ^ k = ∑ j ∈ range (k+1), (k.choose j : ℚ) * ∑ a ∈ s, x a ^ j := by
   simp_rw [add_pow, one_pow, mul_one]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun a _ => mul_comm _ _
+  rw [sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  rw [mul_sum]
+  exact sum_congr rfl fun a _ => mul_comm _ _
 
 lemma recS (k n : ℕ) :
-    S k (n+2) = E k n + ∑ j ∈ Finset.range (k+1), (k.choose j : ℚ) * S j n := by
+    S k (n+2) = E k n + ∑ j ∈ range (k+1), (k.choose j : ℚ) * S j n := by
   have := rec_main n (fun d _ => (d : ℚ) ^ k)
   rw [show S k (n+2) = ∑ v ∈ V (n+2), (deg (n+2) v : ℚ) ^ k from rfl, this]
   simp only [S, E]
@@ -144,12 +144,12 @@ lemma recS (k n : ℕ) :
   rfl
 
 lemma recE (k n : ℕ) :
-    E k (n+1) = ∑ j ∈ Finset.range (k+1), (k.choose j : ℚ) * (E j n + S j n) := by
+    E k (n+1) = ∑ j ∈ range (k+1), (k.choose j : ℚ) * (E j n + S j n) := by
   have := rec_main n (fun d b => ((d : ℚ) + if b = true then 0 else 1) ^ k)
   have h2 : E k (n+1) =
       ∑ v ∈ V (n+2), ((deg (n+2) v : ℚ) + if v 0 = true then 0 else 1) ^ k := rfl
   rw [h2, this]
-  simp_rw [mul_add, Finset.sum_add_distrib, E, S]
+  simp_rw [mul_add, sum_add_distrib, E, S]
   rw [← binom_sum, ← binom_sum]
   push_cast
   simp
@@ -157,7 +157,7 @@ lemma recE (k n : ℕ) :
 lemma deg_zero (v : Fin 0 → Bool) : deg 0 v = 0 := by
   rw [deg_eq]; simp [hammingDist]
 
-lemma V_one : V 1 = Finset.univ := by decide
+lemma V_one : V 1 = univ := by decide
 
 lemma deg_one : ∀ v : Fin 1 → Bool, deg 1 v = 1 := by decide
 
@@ -174,53 +174,53 @@ lemma E_zero (k : ℕ) : E k 0 = 2 ^ k + 1 := by
   norm_num
 
 lemma closed (n : ℕ) :
-    S 0 n = ((1:ℚ))*(Nat.fib n:ℚ) + ((1:ℚ))*(Nat.fib (n+1):ℚ) ∧
-    S 0 (n+1) = ((1:ℚ))*(Nat.fib (n+1):ℚ) + ((1:ℚ))*(Nat.fib (n+2):ℚ) ∧
-    E 0 n = ((1:ℚ))*(Nat.fib n:ℚ) + ((2:ℚ))*(Nat.fib (n+1):ℚ) ∧
-    S 1 n = ((4/5:ℚ) + (4/5:ℚ)*(n:ℚ)^1)*(Nat.fib n:ℚ) + ((2/5:ℚ)*(n:ℚ)^1)*(Nat.fib (n+1):ℚ) ∧
-    S 1 (n+1) = ((4/5:ℚ) + (4/5:ℚ)*((n:ℚ)+1)^1)*(Nat.fib (n+1):ℚ) + ((2/5:ℚ)*((n:ℚ)+1)^1)*(Nat.fib (n+2):ℚ) ∧
-    E 1 n = ((7/5:ℚ) + (2/5:ℚ)*(n:ℚ)^1)*(Nat.fib n:ℚ) + ((3:ℚ) + (6/5:ℚ)*(n:ℚ)^1)*(Nat.fib (n+1):ℚ) ∧
-    S 2 n = ((2/25:ℚ) + (22/25:ℚ)*(n:ℚ)^1 + (4/5:ℚ)*(n:ℚ)^2)*(Nat.fib n:ℚ) + ((6/25:ℚ)*(n:ℚ)^1)*(Nat.fib (n+1):ℚ) ∧
-    S 2 (n+1) = ((2/25:ℚ) + (22/25:ℚ)*((n:ℚ)+1)^1 + (4/5:ℚ)*((n:ℚ)+1)^2)*(Nat.fib (n+1):ℚ) + ((6/25:ℚ)*((n:ℚ)+1)^1)*(Nat.fib (n+2):ℚ) ∧
-    E 2 n = ((71/25:ℚ) + (46/25:ℚ)*(n:ℚ)^1)*(Nat.fib n:ℚ) + ((5:ℚ) + (88/25:ℚ)*(n:ℚ)^1 + (4/5:ℚ)*(n:ℚ)^2)*(Nat.fib (n+1):ℚ) ∧
-    S 3 n = ((-22/25:ℚ) + (16/5:ℚ)*(n:ℚ)^1 + (-24/25:ℚ)*(n:ℚ)^2 + (24/25:ℚ)*(n:ℚ)^3)*(Nat.fib n:ℚ) + ((-36/25:ℚ)*(n:ℚ)^1 + (36/25:ℚ)*(n:ℚ)^2 + (-8/25:ℚ)*(n:ℚ)^3)*(Nat.fib (n+1):ℚ) ∧
-    S 3 (n+1) = ((-22/25:ℚ) + (16/5:ℚ)*((n:ℚ)+1)^1 + (-24/25:ℚ)*((n:ℚ)+1)^2 + (24/25:ℚ)*((n:ℚ)+1)^3)*(Nat.fib (n+1):ℚ) + ((-36/25:ℚ)*((n:ℚ)+1)^1 + (36/25:ℚ)*((n:ℚ)+1)^2 + (-8/25:ℚ)*((n:ℚ)+1)^3)*(Nat.fib (n+2):ℚ) ∧
-    E 3 n = ((173/25:ℚ) + (78/25:ℚ)*(n:ℚ)^1 + (72/25:ℚ)*(n:ℚ)^2 + (-8/25:ℚ)*(n:ℚ)^3)*(Nat.fib n:ℚ) + ((9:ℚ) + (284/25:ℚ)*(n:ℚ)^1 + (12/5:ℚ)*(n:ℚ)^2 + (16/25:ℚ)*(n:ℚ)^3)*(Nat.fib (n+1):ℚ) := by
+    S 0 n = ((1:ℚ))*(fib n:ℚ) + ((1:ℚ))*(fib (n+1):ℚ) ∧
+    S 0 (n+1) = ((1:ℚ))*(fib (n+1):ℚ) + ((1:ℚ))*(fib (n+2):ℚ) ∧
+    E 0 n = ((1:ℚ))*(fib n:ℚ) + ((2:ℚ))*(fib (n+1):ℚ) ∧
+    S 1 n = ((4/5:ℚ) + (4/5:ℚ)*(n:ℚ)^1)*(fib n:ℚ) + ((2/5:ℚ)*(n:ℚ)^1)*(fib (n+1):ℚ) ∧
+    S 1 (n+1) = ((4/5:ℚ) + (4/5:ℚ)*((n:ℚ)+1)^1)*(fib (n+1):ℚ) + ((2/5:ℚ)*((n:ℚ)+1)^1)*(fib (n+2):ℚ) ∧
+    E 1 n = ((7/5:ℚ) + (2/5:ℚ)*(n:ℚ)^1)*(fib n:ℚ) + ((3:ℚ) + (6/5:ℚ)*(n:ℚ)^1)*(fib (n+1):ℚ) ∧
+    S 2 n = ((2/25:ℚ) + (22/25:ℚ)*(n:ℚ)^1 + (4/5:ℚ)*(n:ℚ)^2)*(fib n:ℚ) + ((6/25:ℚ)*(n:ℚ)^1)*(fib (n+1):ℚ) ∧
+    S 2 (n+1) = ((2/25:ℚ) + (22/25:ℚ)*((n:ℚ)+1)^1 + (4/5:ℚ)*((n:ℚ)+1)^2)*(fib (n+1):ℚ) + ((6/25:ℚ)*((n:ℚ)+1)^1)*(fib (n+2):ℚ) ∧
+    E 2 n = ((71/25:ℚ) + (46/25:ℚ)*(n:ℚ)^1)*(fib n:ℚ) + ((5:ℚ) + (88/25:ℚ)*(n:ℚ)^1 + (4/5:ℚ)*(n:ℚ)^2)*(fib (n+1):ℚ) ∧
+    S 3 n = ((-22/25:ℚ) + (16/5:ℚ)*(n:ℚ)^1 + (-24/25:ℚ)*(n:ℚ)^2 + (24/25:ℚ)*(n:ℚ)^3)*(fib n:ℚ) + ((-36/25:ℚ)*(n:ℚ)^1 + (36/25:ℚ)*(n:ℚ)^2 + (-8/25:ℚ)*(n:ℚ)^3)*(fib (n+1):ℚ) ∧
+    S 3 (n+1) = ((-22/25:ℚ) + (16/5:ℚ)*((n:ℚ)+1)^1 + (-24/25:ℚ)*((n:ℚ)+1)^2 + (24/25:ℚ)*((n:ℚ)+1)^3)*(fib (n+1):ℚ) + ((-36/25:ℚ)*((n:ℚ)+1)^1 + (36/25:ℚ)*((n:ℚ)+1)^2 + (-8/25:ℚ)*((n:ℚ)+1)^3)*(fib (n+2):ℚ) ∧
+    E 3 n = ((173/25:ℚ) + (78/25:ℚ)*(n:ℚ)^1 + (72/25:ℚ)*(n:ℚ)^2 + (-8/25:ℚ)*(n:ℚ)^3)*(fib n:ℚ) + ((9:ℚ) + (284/25:ℚ)*(n:ℚ)^1 + (12/5:ℚ)*(n:ℚ)^2 + (16/25:ℚ)*(n:ℚ)^3)*(fib (n+1):ℚ) := by
   induction n with
   | zero =>
     simp only [zero_add, S_zero, S_one, E_zero]
-    norm_num [Nat.fib_add_two]
+    norm_num [fib_add_two]
   | succ n ih =>
     obtain ⟨a0, b0, c0, a1, b1, c1, a2, b2, c2, a3, b3, c3⟩ := ih
-    have h21 : Nat.choose 2 1 = 2 := rfl
-    have h31 : Nat.choose 3 1 = 3 := rfl
-    have h32 : Nat.choose 3 2 = 3 := rfl
+    have h21 : choose 2 1 = 2 := rfl
+    have h31 : choose 3 1 = 3 := rfl
+    have h32 : choose 3 2 = 3 := rfl
     refine ⟨by rw [b0], ?_, ?_, by rw [b1]; push_cast; try rfl, ?_, ?_,
       by rw [b2]; push_cast; try rfl, ?_, ?_, by rw [b3]; push_cast; try rfl, ?_, ?_⟩
     all_goals
       first | rw [recS] | rw [recE]
-      simp only [Finset.sum_range_succ, Finset.sum_range_zero, a0, a1, a2, a3, c0, c1, c2, c3,
-        Nat.choose_zero_right, Nat.choose_self, h21, h31, h32, Nat.fib_add_two]
+      simp only [sum_range_succ, sum_range_zero, a0, a1, a2, a3, c0, c1, c2, c3,
+        choose_zero_right, choose_self, h21, h31, h32, fib_add_two]
       push_cast
       ring
 
 lemma aq (n : ℕ) : (a n : ℚ) = S 3 n := by simp [a, S]
 
 lemma acl (n : ℕ) : (a n : ℚ) =
-    ((-22/25:ℚ) + (16/5:ℚ)*(n:ℚ)^1 + (-24/25:ℚ)*(n:ℚ)^2 + (24/25:ℚ)*(n:ℚ)^3)*(Nat.fib n:ℚ) +
-      ((-36/25:ℚ)*(n:ℚ)^1 + (36/25:ℚ)*(n:ℚ)^2 + (-8/25:ℚ)*(n:ℚ)^3)*(Nat.fib (n+1):ℚ) := by
+    ((-22/25:ℚ) + (16/5:ℚ)*(n:ℚ)^1 + (-24/25:ℚ)*(n:ℚ)^2 + (24/25:ℚ)*(n:ℚ)^3)*(fib n:ℚ) +
+      ((-36/25:ℚ)*(n:ℚ)^1 + (36/25:ℚ)*(n:ℚ)^2 + (-8/25:ℚ)*(n:ℚ)^3)*(fib (n+1):ℚ) := by
   rw [aq]; exact (closed n).2.2.2.2.2.2.2.2.2.1
 
 lemma key (m : ℕ) : (a (m+8) : ℚ) - 4 * a (m+7) + 2 * a (m+6) + 8 * a (m+5) - 5 * a (m+4)
     - 8 * a (m+3) + 2 * a (m+2) + 4 * a (m+1) + a m = 0 := by
   simp only [acl]
   push_cast
-  simp only [Nat.fib_add_two, Nat.cast_add]
+  simp only [fib_add_two, cast_add]
   ring
 
-theorem test_main : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - PowerSeries.X - PowerSeries.X ^ 2) ^ 4 =
-      2 * PowerSeries.X * (1 + PowerSeries.X + 8 * PowerSeries.X ^ 2 - 7 * PowerSeries.X ^ 3 +
-        4 * PowerSeries.X ^ 4 - 3 * PowerSeries.X ^ 5 + 3 * PowerSeries.X ^ 6) ∧
+theorem test_main : mk (fun n => (a n : ℚ)) * (1 - X - X ^ 2) ^ 4 =
+      2 * X * (1 + X + 8 * X ^ 2 - 7 * X ^ 3 +
+        4 * X ^ 4 - 3 * X ^ 5 + 3 * X ^ 6) ∧
     ∀ n : ℕ, 9 ≤ n → (a n : ℤ) = 4 * a (n - 1) - 2 * a (n - 2) - 8 * a (n - 3) + 5 * a (n - 4) +
       8 * a (n - 5) - 2 * a (n - 6) - 4 * a (n - 7) - a (n - 8) := by
   refine ⟨?_, ?_⟩
@@ -239,10 +239,10 @@ theorem test_main : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - PowerSeries.X -
       simp only [map_ofNat]; ring
     rw [hL, hR]
     ext n
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_C_mul_X_pow, PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-    rcases Nat.lt_or_ge n 8 with hn | hn
-    · interval_cases n <;> simp [acl, Nat.fib_add_two] <;> norm_num
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_C_mul_X_pow, coeff_X_pow, coeff_mk]
+    rcases lt_or_ge n 8 with hn | hn
+    · interval_cases n <;> simp [acl, fib_add_two] <;> norm_num
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
       have := key m
       simp only [show m + 8 - 1 = m + 7 by omega, show m + 8 - 2 = m + 6 by omega,
@@ -255,7 +255,7 @@ theorem test_main : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - PowerSeries.X -
         show (m + 8 ≠ 1) by omega, show (m + 8 ≠ 2) by omega, show (m + 8 ≠ 3) by omega,
         show (m + 8 ≠ 4) by omega, show (m + 8 ≠ 5) by omega, show (m + 8 ≠ 6) by omega,
         show (m + 8 ≠ 7) by omega, if_true, if_false]
-      simp only [PowerSeries.coeff_C, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, one_ne_zero, and_false, if_false]
+      simp only [coeff_C, add_eq_zero_iff, OfNat.ofNat_ne_zero, one_ne_zero, and_false, if_false]
       linarith
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
