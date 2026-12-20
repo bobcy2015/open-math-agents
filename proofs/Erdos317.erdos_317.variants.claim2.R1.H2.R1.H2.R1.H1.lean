@@ -20,7 +20,7 @@ theorem small_part (n : ℕ) (n_pos : 0 < n) :
   · refine (prod_le_prod' fun p _ => (?_ : f p ≤ 2 * n)).trans ?_
     · exact pow_factorization_choose_le (mul_pos two_pos n_pos)
     have : (Icc 1 (sqrt (2 * n))).card = sqrt (2 * n) := by
-      rw [card_Icc, add_sub_cancel]
+      rw [Nat.card_Icc, Nat.add_sub_cancel]
     rw [prod_const]
     refine pow_right_mono₀ n2_pos ((card_le_card fun x hx => ?_).trans this.le)
     obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hx
@@ -35,7 +35,7 @@ theorem small_part (n : ℕ) (n_pos : 0 < n) :
 
 theorem cb_bound (m : ℕ) (hm : 2 < m) :
     m.centralBinom ≤ (2 * m) ^ sqrt (2 * m) * 4 ^ (2 * m / 3) *
-      (2 * m) ^ ((Ico (m + 1) (2 * m + 1)).filter Prime).card := by
+      (2 * m) ^ ((Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime).card := by
   have hm0 : 0 < m := by omega
   rw [← prod_pow_factorization_centralBinom m]
   rw [← prod_range_mul_prod_Ico _ (show m + 1 ≤ 2 * m + 1 by omega)]
@@ -68,12 +68,12 @@ end A7E317
 theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H1 := by
   rw [OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H1, Filter.eventually_atTop]
   refine ⟨2 ^ 24, fun n hn => ?_⟩
-  have hℓ : 24 ≤ log 2 n := le_log_of_pow_le (by norm_num) hn
+  have hℓ : 24 ≤ Nat.log 2 n := Nat.le_log_of_pow_le (by norm_num) hn
   have h224 : (2:ℕ) ^ 24 = 16777216 := by norm_num
   rw [h224] at hn
-  have hn2 : n < 2 ^ (log 2 n + 1) := lt_pow_succ_log_self (by norm_num) n
-  have hn1 : 2 ^ log 2 n ≤ n := pow_log_le_self 2 (by omega)
-  set ℓ := log 2 n with hℓdef
+  have hn2 : n < 2 ^ (Nat.log 2 n + 1) := Nat.lt_pow_succ_log_self (by norm_num) n
+  have hn1 : 2 ^ Nat.log 2 n ≤ n := Nat.pow_log_le_self 2 (by omega)
+  set ℓ := Nat.log 2 n with hℓdef
   set m := n / 2 with hmdef
   have hnm : n ≤ 2 * m + 1 := by omega
   have hmn : 2 * m ≤ n := by omega
