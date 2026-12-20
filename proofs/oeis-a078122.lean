@@ -98,7 +98,7 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
       have hshift : ∑ r ∈ Finset.range (d + 1), c (d + 1 - (r + 1)) (w * 3 ^ (r + 1) - 1) =
           ∑ r ∈ Finset.range (d + 1), c (d - r) ((3 * w) * 3 ^ r - 1) * c r (1 - 1) := by
         refine Finset.sum_congr rfl fun r _ => ?_
-        simp only [sub_self, c_zero_right, mul_one, succ_sub_succ_eq_sub]
+        simp [c_zero_right]
         congr 2; rw [pow_succ']; ring
       rw [hshift, ihd (3 * w) 1 (by omega) (by omega)]
       have hstep := c_step d (w - 1)
@@ -106,7 +106,7 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
       rw [hw1] at hstep
       have h3w : 3 * w + 1 - 1 = 3 * w := by omega
       rw [h3w]
-      linarith
+      omega
     -- Now induct on v >= 1!
     obtain ⟨v', rfl⟩ : ∃ v', v = v' + 1 := ⟨v - 1, by omega⟩
     induction v' with
