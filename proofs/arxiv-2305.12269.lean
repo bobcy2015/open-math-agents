@@ -1,6 +1,6 @@
 import OMAStatements.S_arxiv_2305_12269
 
-open MeasureTheory Set Metric
+open MeasureTheory Set Metric Function Nat Finset Measure Real ENNReal Complex
 open scoped ENNReal NNReal ContDiff
 
 namespace Proof_S_arxiv_2305_12269
@@ -63,7 +63,7 @@ private lemma domain_finite : volume domain < ⊤ := by
   apply lt_of_le_of_lt (measure_mono _) ((isCompact_closedBall (0 : P) 1).measure_lt_top (μ := volume))
   intro w hw
   have hw' : combinedRadius w ≤ 1 := hw
-  simpa [Metric.mem_closedBall, dist_zero_right, Prod.norm_def] using
+  simpa [mem_closedBall, dist_zero_right, Prod.norm_def] using
     max_le (le_trans (radius_fst w) hw') (le_trans (radius_snd w) hw')
 
 private noncomputable def V : ℝ≥0∞ := volume (ball (0 : E) 1)
@@ -73,8 +73,8 @@ private lemma V_pos : 0 < V := measure_ball_pos volume _ (by norm_num)
 private lemma V_finite : V < ⊤ := measure_ball_lt_top
 
 private lemma volume_ball_sq (x : E) {r : ℝ} (hr : 0 < r) :
-    volume (ball x r) = ENNReal.ofReal (r ^ 2) * V := by
-  rw [Measure.addHaar_ball_of_pos volume x hr, finrank_euclideanSpace_fin]
+    volume (ball x r) = ofReal (r ^ 2) * V := by
+  rw [addHaar_ball_of_pos volume x hr, finrank_euclideanSpace_fin]
   rfl
 
 private noncomputable def cutoff (r : ℝ) (hr : 0 < r) : ContDiffBump (0 : E) :=
@@ -92,21 +92,21 @@ private noncomputable def shell (k : ℕ) : Set E :=
 private lemma shell_bounds {k : ℕ} {x : E} (hx : x ∈ shell k) :
     3 * scale k / 16 < ‖x‖ ∧ ‖x‖ < 5 * scale k / 16 := by
   have hd : ‖x - (scale k / 4) • e‖ < scale k / 16 := by
-    simpa only [shell, Metric.mem_ball, dist_eq_norm] using hx
+    simpa only [shell, mem_ball, dist_eq_norm] using hx
   have hc : ‖(scale k / 4) • e‖ = scale k / 4 := by
     simp [norm_smul, norm_e, abs_of_pos (scale_pos k)]
   have hh := (abs_le.mp (abs_norm_sub_norm_le x ((scale k / 4) • e)))
   rw [hc] at hh
   constructor <;> linarith [hh.1, hh.2]
 
-private lemma shell_disjoint : Pairwise (Function.onFun Disjoint shell) := by
+private lemma shell_disjoint : Pairwise (onFun Disjoint shell) := by
   have hsmall : ∀ {i j : ℕ}, i < j → Disjoint (shell i) (shell j) := by
     intro i j hij
     apply Set.disjoint_left.mpr
     intro x hi hj
     have hs : 2 * scale i ≤ scale j := by
       have hm : (2 : ℝ) ^ (i + 1) ≤ 2 ^ j :=
-        pow_le_pow_right₀ (by norm_num) (Nat.succ_le_of_lt hij)
+        pow_le_pow_right₀ (by norm_num) (succ_le_of_lt hij)
       simpa [scale, pow_succ, mul_comm] using hm
     linarith [(shell_bounds hi).2, (shell_bounds hj).1, scale_pos i]
   intro i j hij
@@ -118,7 +118,7 @@ private noncomputable def zBall : Set E := ball ((1 / 4 : ℝ) • e) (1/8)
 
 private lemma z_bounds {z : E} (hz : z ∈ zBall) : 1/8 < ‖z‖ ∧ ‖z‖ < 3/8 := by
   have hd : ‖z - (1 / 4 : ℝ) • e‖ < 1/8 := by
-    simpa only [zBall, Metric.mem_ball, dist_eq_norm] using hz
+    simpa only [zBall, mem_ball, dist_eq_norm] using hz
   have hc : ‖(1 / 4 : ℝ) • e‖ = 1/4 := by norm_num [norm_smul, norm_e]
   have hh := abs_le.mp (abs_norm_sub_norm_le z ((1 / 4 : ℝ) • e))
   rw [hc] at hh
@@ -127,7 +127,7 @@ private lemma z_bounds {z : E} (hz : z ∈ zBall) : 1/8 < ‖z‖ ∧ ‖z‖ < 
 /-- At the center of the first-coordinate section, radial projection sends
     the first coordinate to x / t. -/
 private noncomputable def center (t : ℝ) (x z : E) : E :=
-  (‖z‖ / Real.sqrt (1 - ‖t⁻¹ • x‖ ^ 2)) • (t⁻¹ • x)
+  (‖z‖ / sqrt (1 - ‖t⁻¹ • x‖ ^ 2)) • (t⁻¹ • x)
 
 private lemma geometry {t : ℝ} (ht : 1 ≤ t) {x y z : E} (hx : ‖x‖ ≤ t/2)
     (hz : z ∈ zBall) (hy : y ∈ ball (center t x z) (1/(64*t))) :
@@ -136,7 +136,7 @@ private lemma geometry {t : ℝ} (ht : 1 ≤ t) {x y z : E} (hx : ‖x‖ ≤ t/
     ‖x - (t / combinedRadius (y,z)) • z‖ ≤ 2*t := by
   have ht0 : 0 < t := by linarith
   let u : E := t⁻¹ • x
-  let a : ℝ := Real.sqrt (1 - ‖u‖ ^ 2)
+  let a : ℝ := sqrt (1 - ‖u‖ ^ 2)
   let s : ℝ := ‖z‖ / a
   let c : E := s • u
   let R : ℝ := combinedRadius (y,z)
@@ -145,9 +145,9 @@ private lemma geometry {t : ℝ} (ht : 1 ≤ t) {x y z : E} (hx : ‖x‖ ≤ t/
     rw [show ‖u‖ = ‖x‖ / t by
       simp [u, norm_smul, abs_of_pos ht0, div_eq_inv_mul]]
     exact (div_le_iff₀ ht0).mpr (by linarith)
-  have ha2 : a ^ 2 = 1 - ‖u‖ ^ 2 := Real.sq_sqrt (by nlinarith [norm_nonneg u])
+  have ha2 : a ^ 2 = 1 - ‖u‖ ^ 2 := sq_sqrt (by nlinarith [norm_nonneg u])
   have ha : 1/2 ≤ a := by
-    have hn : 0 ≤ a := Real.sqrt_nonneg _
+    have hn : 0 ≤ a := sqrt_nonneg _
     nlinarith [norm_nonneg u]
   have ha0 : 0 < a := by linarith
   have hz' := z_bounds hz
@@ -163,7 +163,7 @@ private lemma geometry {t : ℝ} (ht : 1 ≤ t) {x y z : E} (hx : ‖x‖ ≤ t/
       _ ≤ _ := by linarith
   have hcR : combinedRadius (c,z) = s := by
     unfold combinedRadius
-    rw [Prod.fst, Prod.snd, hcn, Real.sqrt_eq_iff_eq_sq (by positivity) hs0]
+    rw [Prod.fst, Prod.snd, hcn, sqrt_eq_iff_eq_sq (by positivity) hs0]
     have hzsq : ‖z‖ ^ 2 = s ^ 2 * (1 - ‖u‖ ^ 2) := by
       rw [← ha2, ← mul_pow]
       simp [s, div_mul_cancel₀ _ ha0.ne']
@@ -183,13 +183,13 @@ private lemma geometry {t : ℝ} (ht : 1 ≤ t) {x y z : E} (hx : ‖x‖ ≤ t/
     rw [smul_smul, div_mul_cancel₀ _ hR0.ne']
     simp [u, smul_smul, ht0.ne']
   have hshift : ‖x - (t/R) • y‖ = (t/R) * ‖R • u - y‖ := by
-    conv_lhs => rw [← hk, ← smul_sub, norm_smul, Real.norm_eq_abs,
+    conv_lhs => rw [← hk, ← smul_sub, norm_smul, norm_eq_abs,
       abs_of_pos (div_pos ht0 hR0)]
   have hdiff : ‖R • u - y‖ ≤ 2 * δ := by
     calc
       _ ≤ ‖R • u - c‖ + ‖c - y‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ = |R-s| * ‖u‖ + ‖y-c‖ := by
-        rw [show R • u - c = (R-s) • u by rw [sub_smul], norm_smul, Real.norm_eq_abs,
+        rw [show R • u - c = (R-s) • u by rw [sub_smul], norm_smul, norm_eq_abs,
           norm_sub_rev]
       _ ≤ ‖y-c‖ * (1/2) + ‖y-c‖ := by gcongr
       _ ≤ _ := by linarith [norm_nonneg (y-c)]
@@ -201,7 +201,7 @@ private lemma geometry {t : ℝ} (ht : 1 ≤ t) {x y z : E} (hx : ‖x‖ ≤ t/
     linarith
   · calc
       _ ≤ ‖x‖ + ‖(t/R) • z‖ := norm_sub_le _ _
-      _ = ‖x‖ + (t/R) * ‖z‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos ht0 hR0)]
+      _ = ‖x‖ + (t/R) * ‖z‖ := by rw [norm_smul, norm_eq_abs, abs_of_pos (div_pos ht0 hR0)]
       _ ≤ t/2 + (t/R) * R := by gcongr; exact radius_snd (y,z)
       _ ≤ 2*t := by rw [div_mul_cancel₀ _ hR0.ne']; linarith
 
@@ -210,7 +210,7 @@ private noncomputable def f : E → ℝ := cutoff 1 zero_lt_one
 private noncomputable def term (k : ℕ) : E → ℝ :=
   fun x => (scale k)⁻¹ * cutoff (2 * scale k) (by positivity [scale_pos k]) x
 
-private noncomputable def g (N : ℕ) : E → ℝ := ∑ k ∈ Finset.range N, term k
+private noncomputable def g (N : ℕ) : E → ℝ := ∑ k ∈ range N, term k
 
 private lemma f_nonneg (x : E) : 0 ≤ f x := ContDiffBump.nonneg _
 
@@ -224,13 +224,13 @@ private lemma term_le (k : ℕ) (x : E) : term k x ≤ (scale k)⁻¹ := by
   exact mul_le_of_le_one_right (inv_nonneg.mpr (scale_pos k).le) (ContDiffBump.le_one _)
 
 private lemma g_nonneg (N : ℕ) (x : E) : 0 ≤ g N x := by
-  simp only [g, Finset.sum_apply]
-  exact Finset.sum_nonneg (fun k _ => term_nonneg k x)
+  simp only [g, sum_apply]
+  exact sum_nonneg (fun k _ => term_nonneg k x)
 
 private lemma g_le (N : ℕ) (x : E) : g N x ≤ (N : ℝ) := by
-  simp only [g, Finset.sum_apply]
+  simp only [g, sum_apply]
   calc
-    _ ≤ ∑ _k ∈ Finset.range N, (1 : ℝ) := Finset.sum_le_sum (fun k _ =>
+    _ ≤ ∑ _k ∈ range N, (1 : ℝ) := sum_le_sum (fun k _ =>
       (term_le k x).trans (inv_le_one_of_one_le₀ (scale_one k)))
     _ = _ := by simp
 
@@ -238,9 +238,9 @@ private lemma g_lower {N k : ℕ} (hk : k < N) {x : E} (hx : ‖x‖ ≤ 2 * sca
     (scale k)⁻¹ ≤ g N x := by
   have h1 : cutoff (2 * scale k) (by positivity [scale_pos k]) x = 1 := by
     apply ContDiffBump.one_of_mem_closedBall
-    simpa [cutoff, Metric.mem_closedBall, dist_zero_right] using hx
-  simp only [g, Finset.sum_apply]
-  have hs := Finset.single_le_sum (f := fun i => term i x)
+    simpa [cutoff, mem_closedBall, dist_zero_right] using hx
+  simp only [g, sum_apply]
+  have hs := single_le_sum (f := fun i => term i x)
     (fun i _ => term_nonneg i x) (Finset.mem_range.mpr hk)
   simpa [term, h1] using hs
 
@@ -251,10 +251,10 @@ private lemma term_smooth (k : ℕ) : ContDiff ℝ ∞ (term k) :=
 
 private lemma g_smooth (N : ℕ) : ContDiff ℝ ∞ (g N) := by
   unfold g
-  have hfun : (∑ k ∈ Finset.range N, term k) =
-      (fun x => ∑ k ∈ Finset.range N, term k x) := by
+  have hfun : (∑ k ∈ range N, term k) =
+      (fun x => ∑ k ∈ range N, term k x) := by
     funext x
-    simp only [Finset.sum_apply]
+    simp only [sum_apply]
   rw [hfun]
   exact ContDiff.sum (fun k _ => term_smooth k)
 
@@ -265,9 +265,9 @@ private lemma term_compact (k : ℕ) : HasCompactSupport (term k) := by
 
 private lemma g_compact (N : ℕ) : HasCompactSupport (g N) := by
   unfold g
-  induction Finset.range N using Finset.induction_on with
+  induction range N using induction_on with
   | empty => simp [HasCompactSupport, tsupport]
-  | insert k s hk ih => rw [Finset.sum_insert hk]; exact (term_compact k).add ih
+  | insert k s hk ih => rw [sum_insert hk]; exact (term_compact k).add ih
 
 private noncomputable def asComplex (F : E → ℝ) : E → ℂ := fun x => F x
 
@@ -277,11 +277,11 @@ private lemma complex_smooth {F : E → ℝ} (hF : ContDiff ℝ ∞ F) :
 
 private lemma complex_compact {F : E → ℝ} (hF : HasCompactSupport F) :
     HasCompactSupport (asComplex F) :=
-  hF.comp_left Complex.ofReal_zero
+  hF.comp_left ofReal_zero
 
 private lemma complex_norm (F : E → ℝ) (p : ℝ≥0∞) :
     eLpNorm (asComplex F) p volume = eLpNorm F p volume :=
-  eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x => Complex.norm_real (F x))
+  eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x => norm_real (F x))
 
 private noncomputable def integrand (N : ℕ) (t : ℝ) (x : E) (w : P) : ℝ :=
   f (x - (t / combinedRadius w) • w.1) * g N (x - (t / combinedRadius w) • w.2)
@@ -312,10 +312,10 @@ private lemma average_eq (N : ℕ) (t : ℝ) (x : E) :
   change ‖(volume domain).toReal⁻¹ •
     ∫ w in domain, (f (x - (t / combinedRadius w) • w.1) : ℂ) *
       (g N (x - (t / combinedRadius w) • w.2) : ℂ)‖ = _
-  simp_rw [← Complex.ofReal_mul]
+  simp_rw [← ofReal_mul]
   change ‖(volume domain).toReal⁻¹ • (∫ w in domain, (integrand N t x w : ℂ))‖ = _
-  rw [integral_complex_ofReal (f := integrand N t x), norm_smul, Complex.norm_real, Real.norm_of_nonneg
-    (inv_nonneg.mpr ENNReal.toReal_nonneg), Real.norm_of_nonneg hnn]
+  rw [integral_complex_ofReal (f := integrand N t x), norm_smul, norm_real, norm_of_nonneg
+    (inv_nonneg.mpr toReal_nonneg), norm_of_nonneg hnn]
 
 private lemma average_upper (N : ℕ) (t : ℝ) (x : E) :
     ‖bilinearAverage (asComplex f) (asComplex (g N)) t x‖ ≤ N := by
@@ -323,27 +323,27 @@ private lemma average_upper (N : ℕ) (t : ℝ) (x : E) :
     ⟨by simpa using domain_finite⟩
   have hb := norm_integral_le_of_norm_le_const
     (μ := (volume : Measure P).restrict domain)
-    (Filter.Eventually.of_forall fun w => (Real.norm_of_nonneg
+    (Filter.Eventually.of_forall fun w => (norm_of_nonneg
       (integrand_nonneg N t x w)).trans_le (integrand_le N t x w))
-  rw [Real.norm_of_nonneg (integral_nonneg (integrand_nonneg N t x)),
-    measureReal_restrict_apply MeasurableSet.univ, Set.univ_inter] at hb
-  have hp := ENNReal.toReal_pos domain_pos.ne' domain_finite.ne
+  rw [norm_of_nonneg (integral_nonneg (integrand_nonneg N t x)),
+    measureReal_restrict_apply MeasurableSet.univ, univ_inter] at hb
+  have hp := toReal_pos domain_pos.ne' domain_finite.ne
   rw [average_eq]
   exact (mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr hp.le)).trans
     (by simp [measureReal_def, mul_comm, hp.ne'])
 
 private lemma average_lintegral (N : ℕ) (t : ℝ) (x : E) :
-    ENNReal.ofReal ‖bilinearAverage (asComplex f) (asComplex (g N)) t x‖ =
-      (volume domain)⁻¹ * ∫⁻ w in domain, ENNReal.ofReal (integrand N t x w) := by
+    ofReal ‖bilinearAverage (asComplex f) (asComplex (g N)) t x‖ =
+      (volume domain)⁻¹ * ∫⁻ w in domain, ofReal (integrand N t x w) := by
   have : IsFiniteMeasure ((volume : Measure P).restrict domain) :=
     ⟨by simpa using domain_finite⟩
   have hi : Integrable (integrand N t x) ((volume : Measure P).restrict domain) :=
     (integrable_const (N : ℝ)).mono' (integrand_measurable N t x).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun w => (Real.norm_of_nonneg
+      (Filter.Eventually.of_forall fun w => (norm_of_nonneg
         (integrand_nonneg N t x w)).trans_le (integrand_le N t x w))
-  rw [average_eq, ENNReal.ofReal_mul (inv_nonneg.mpr ENNReal.toReal_nonneg),
-    ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos domain_pos.ne' domain_finite.ne),
-    ENNReal.ofReal_toReal domain_finite.ne,
+  rw [average_eq, ofReal_mul (inv_nonneg.mpr toReal_nonneg),
+    ofReal_inv_of_pos (toReal_pos domain_pos.ne' domain_finite.ne),
+    ofReal_toReal domain_finite.ne,
     ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall (integrand_nonneg N t x))]
 
 private lemma constant_lower {X : Type*} [MeasureSpace X] (s : Set X)
@@ -359,31 +359,31 @@ private lemma constant_lower {X : Type*} [MeasureSpace X] (s : Set X)
   · simp [hx]
 
 private noncomputable def b : ℝ≥0∞ :=
-  (volume domain)⁻¹ * volume zBall * V * ENNReal.ofReal ((1/64 : ℝ)^2)
+  (volume domain)⁻¹ * volume zBall * V * ofReal ((1/64 : ℝ)^2)
 
 private lemma b_pos : 0 < b := by
   have hz : 0 < volume zBall := measure_ball_pos volume _ (by norm_num)
   have hd : 0 < (volume domain)⁻¹ := ENNReal.inv_pos.mpr domain_finite.ne
-  simp only [b, ENNReal.mul_pos_iff]
+  simp only [b, mul_pos_iff]
   exact ⟨⟨⟨hd, hz⟩, V_pos⟩, by norm_num⟩
 
 private lemma inverse_small_ball {t : ℝ} (ht : 0 < t) (c : E) :
     volume (ball c (1/(64*t))) =
-      ENNReal.ofReal ((1/64 : ℝ)^2) * (ENNReal.ofReal t)⁻¹ ^ (2 : ℕ) * V := by
+      ofReal ((1/64 : ℝ)^2) * (ofReal t)⁻¹ ^ (2 : ℕ) * V := by
   rw [volume_ball_sq _ (by positivity : 0 < 1/(64*t))]
   rw [show (1 / (64 * t) : ℝ) = (1/64) * t⁻¹ by simp [div_eq_inv_mul, mul_comm],
-    mul_pow, ENNReal.ofReal_mul (by positivity),
-    ENNReal.ofReal_pow (p := t⁻¹) (by positivity), ENNReal.ofReal_inv_of_pos ht]
+    mul_pow, ofReal_mul (by positivity),
+    ofReal_pow (p := t⁻¹) (by positivity), ofReal_inv_of_pos ht]
 
 /-- Integrating over the sections from the geometry lemma gives a lower
     bound proportional to t⁻³ at each selected scale. -/
 private lemma average_lower {N k : ℕ} (hk : k < N) {x : E} (hx : x ∈ shell k) :
-    b * (ENNReal.ofReal (scale k))⁻¹ ^ (3 : ℕ) ≤
-      ENNReal.ofReal ‖bilinearAverage (asComplex f) (asComplex (g N)) (scale k) x‖ := by
+    b * (ofReal (scale k))⁻¹ ^ (3 : ℕ) ≤
+      ofReal ‖bilinearAverage (asComplex f) (asComplex (g N)) (scale k) x‖ := by
   classical
   let t := scale k
-  let T := ENNReal.ofReal t
-  let F := domain.indicator (fun w => ENNReal.ofReal (integrand N t x w))
+  let T := ofReal t
+  let F := domain.indicator (fun w => ofReal (integrand N t x w))
   have hF : Measurable F := (ENNReal.measurable_ofReal.comp
     (integrand_measurable N t x)).indicator measurable_domain
   have hx' : ‖x‖ ≤ t/2 := by
@@ -392,7 +392,7 @@ private lemma average_lower {N k : ℕ} (hk : k < N) {x : E} (hx : x ∈ shell k
     dsimp [t]
     linarith
   have hInner (z : E) (hz : z ∈ zBall) :
-      T⁻¹ * (ENNReal.ofReal ((1/64 : ℝ)^2) * T⁻¹ ^ (2 : ℕ) * V) ≤
+      T⁻¹ * (ofReal ((1/64 : ℝ)^2) * T⁻¹ ^ (2 : ℕ) * V) ≤
         ∫⁻ y, F (y,z) := by
     rw [← inverse_small_ball (scale_pos k) (center t x z)]
     apply constant_lower _ measurableSet_ball
@@ -400,17 +400,17 @@ private lemma average_lower {N k : ℕ} (hk : k < N) {x : E} (hx : x ∈ shell k
     obtain ⟨hD, hY, hZ⟩ := geometry (scale_one k) hx' hz hy
     have hf : f (x - (t / combinedRadius (y,z)) • y) = 1 := by
       apply ContDiffBump.one_of_mem_closedBall
-      simpa [cutoff, Metric.mem_closedBall, dist_zero_right] using hY
+      simpa [cutoff, mem_closedBall, dist_zero_right] using hY
     have hg := g_lower hk hZ
-    have hT : T⁻¹ = ENNReal.ofReal t⁻¹ := (ENNReal.ofReal_inv_of_pos (scale_pos k)).symm
-    simpa [F, hD, integrand, hf, hT] using ENNReal.ofReal_le_ofReal hg
-  rw [average_lintegral, ← lintegral_indicator measurable_domain, Measure.volume_eq_prod]
+    have hT : T⁻¹ = ofReal t⁻¹ := (ofReal_inv_of_pos (scale_pos k)).symm
+    simpa [F, hD, integrand, hf, hT] using ofReal_le_ofReal hg
+  rw [average_lintegral, ← lintegral_indicator measurable_domain, volume_eq_prod]
   change b * T⁻¹ ^ (3 : ℕ) ≤ (volume domain)⁻¹ * ∫⁻ w, F w ∂volume.prod volume
   rw [lintegral_prod_symm' F hF]
   have hOuter := constant_lower zBall measurableSet_ball _ (fun z => ∫⁻ y, F (y,z)) hInner
   calc
     _ = (volume domain)⁻¹ *
-        ((T⁻¹ * (ENNReal.ofReal ((1/64 : ℝ)^2) * T⁻¹ ^ (2 : ℕ) * V)) *
+        ((T⁻¹ * (ofReal ((1/64 : ℝ)^2) * T⁻¹ ^ (2 : ℕ) * V)) *
           volume zBall) := by unfold b; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hOuter zero_le
 
@@ -418,43 +418,43 @@ private noncomputable def output (N : ℕ) : E → ℝ :=
   lacunaryMaximal (asComplex f) (asComplex (g N))
 
 private lemma output_lower {N k : ℕ} (hk : k < N) {x : E} (hx : x ∈ shell k) :
-    b * (ENNReal.ofReal (scale k))⁻¹ ^ (3 : ℕ) ≤ ‖output N x‖ₑ := by
-  have hb : BddAbove (Set.range fun l : ℤ =>
+    b * (ofReal (scale k))⁻¹ ^ (3 : ℕ) ≤ ‖output N x‖ₑ := by
+  have hb : BddAbove (range fun l : ℤ =>
       ‖bilinearAverage (asComplex f) (asComplex (g N)) ((2 : ℝ) ^ (-l)) x‖) :=
     ⟨N, by rintro _ ⟨l, rfl⟩; exact average_upper N _ x⟩
   have hs : ‖bilinearAverage (asComplex f) (asComplex (g N)) (scale k) x‖ ≤ output N x := by
     apply le_csSup hb
     refine ⟨-(k : ℤ), ?_⟩
     simp [scale]
-  exact (average_lower hk hx).trans ((ENNReal.ofReal_le_ofReal hs).trans (by
-    rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)))
+  exact (average_lower hk hx).trans ((ofReal_le_ofReal hs).trans (by
+    rw [enorm_eq_ofReal_abs]; exact ofReal_le_ofReal (le_abs_self _)))
 
 private lemma lp_formula (F : E → ℝ) {p : ℝ} (hp : 0 < p) :
-    eLpNorm F (ENNReal.ofReal p) volume =
+    eLpNorm F (ofReal p) volume =
       (∫⁻ x, ‖F x‖ₑ ^ p) ^ (1/p) := by
-  rw [eLpNorm_eq_eLpNorm' (by simp [hp]) ENNReal.ofReal_ne_top,
-    eLpNorm'_eq_lintegral_enorm, ENNReal.toReal_ofReal hp.le]
+  rw [eLpNorm_eq_eLpNorm' (by simp [hp]) ofReal_ne_top,
+    eLpNorm'_eq_lintegral_enorm, toReal_ofReal hp.le]
 
 private lemma cutoff_norm {r : ℝ} (hr : 0 < r) {p : ℝ} (hp : 0 < p) :
-    eLpNorm (cutoff r hr : E → ℝ) (ENNReal.ofReal p) volume ≤
+    eLpNorm (cutoff r hr : E → ℝ) (ofReal p) volume ≤
       volume (ball (0 : E) (2*r)) ^ (1/p) := by
   classical
   rw [lp_formula _ hp]
-  apply ENNReal.rpow_le_rpow _ (by positivity)
+  apply rpow_le_rpow _ (by positivity)
   rw [← one_mul (volume (ball (0 : E) (2*r))), ← lintegral_indicator_const measurableSet_ball]
   apply lintegral_mono
   intro x
   by_cases hx : x ∈ ball (0 : E) (2*r)
-  · rw [Set.indicator_of_mem hx]
+  · rw [indicator_of_mem hx]
     have hn : ‖cutoff r hr x‖ₑ ≤ 1 := by
-      rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (cutoff r hr).nonneg, ← ENNReal.ofReal_one]
-      exact ENNReal.ofReal_le_ofReal (cutoff r hr).le_one
-    simpa using ENNReal.rpow_le_rpow hn hp.le
+      rw [enorm_eq_ofReal_abs, abs_of_nonneg (cutoff r hr).nonneg, ← ofReal_one]
+      exact ofReal_le_ofReal (cutoff r hr).le_one
+    simpa using rpow_le_rpow hn hp.le
   · have hzero : cutoff r hr x = 0 := by
       apply Function.notMem_support.mp
       rw [ContDiffBump.support_eq]
       exact hx
-    simp [hx, hzero, ENNReal.zero_rpow_of_pos hp]
+    simp [hx, hzero, zero_rpow_of_pos hp]
 
 private noncomputable def fBound : ℝ≥0∞ := volume (ball (0 : E) 2)
 
@@ -464,130 +464,130 @@ private lemma f_norm : eLpNorm f 1 volume ≤ fBound := by
   simpa [f, fBound] using cutoff_norm (r := 1) zero_lt_one (p := 1) zero_lt_one
 
 private lemma term_norm (k : ℕ) :
-    eLpNorm (term k) (ENNReal.ofReal 2) volume ≤ gBound := by
+    eLpNorm (term k) (ofReal 2) volume ≤ gBound := by
   let t := scale k
-  let T := ENNReal.ofReal t
+  let T := ofReal t
   have ht : 0 < t := scale_pos k
   have hT0 : T ≠ 0 := (ENNReal.ofReal_pos.mpr ht).ne'
-  have hTt : T ≠ ⊤ := ENNReal.ofReal_ne_top
-  change eLpNorm (t⁻¹ • (cutoff (2*t) (by positivity) : E → ℝ)) (ENNReal.ofReal 2) volume ≤ _
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal_abs, abs_of_nonneg (inv_nonneg.mpr ht.le),
-    ENNReal.ofReal_inv_of_pos ht]
+  have hTt : T ≠ ⊤ := ofReal_ne_top
+  change eLpNorm (t⁻¹ • (cutoff (2*t) (by positivity) : E → ℝ)) (ofReal 2) volume ≤ _
+  rw [eLpNorm_const_smul, enorm_eq_ofReal_abs, abs_of_nonneg (inv_nonneg.mpr ht.le),
+    ofReal_inv_of_pos ht]
   refine (mul_le_mul_of_nonneg_left (cutoff_norm (r := 2*t) (by positivity) (by norm_num : 0 < (2:ℝ))) zero_le).trans ?_
   rw [volume_ball_sq _ (by positivity), show 2*(2*t) = 4*t by ring,
-    mul_pow, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow ht.le]
-  change T⁻¹ * (ENNReal.ofReal ((4 : ℝ)^2) * T ^ (2:ℕ) * V) ^ (1/2:ℝ) ≤ gBound
-  rw [ENNReal.mul_rpow_of_nonneg _ V (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
-    ← ENNReal.rpow_natCast T, ← ENNReal.rpow_mul,
-    show (↑(2 : ℕ) : ℝ) * (1/2) = 1 by norm_num, ENNReal.rpow_one]
-  have hfour : ENNReal.ofReal ((4 : ℝ)^2) ^ (1/2:ℝ) = 4 := by
-    rw [ENNReal.ofReal_pow (by norm_num), ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    mul_pow, ofReal_mul (by positivity), ofReal_pow ht.le]
+  change T⁻¹ * (ofReal ((4 : ℝ)^2) * T ^ (2:ℕ) * V) ^ (1/2:ℝ) ≤ gBound
+  rw [mul_rpow_of_nonneg _ V (by norm_num), mul_rpow_of_nonneg _ _ (by norm_num),
+    ← rpow_natCast T, ← rpow_mul,
+    show (↑(2 : ℕ) : ℝ) * (1/2) = 1 by norm_num, rpow_one]
+  have hfour : ofReal ((4 : ℝ)^2) ^ (1/2:ℝ) = 4 := by
+    rw [ofReal_pow (by norm_num), ← rpow_natCast, ← rpow_mul]
     norm_num
   rw [hfour, show T⁻¹ * (4 * T * V ^ (1/2:ℝ)) =
-    T * T⁻¹ * (4 * V ^ (1/2:ℝ)) by ring, ENNReal.mul_inv_cancel hT0 hTt, one_mul]
+    T * T⁻¹ * (4 * V ^ (1/2:ℝ)) by ring, mul_inv_cancel hT0 hTt, one_mul]
   rfl
 
-private lemma g_norm (N : ℕ) : eLpNorm (g N) (ENNReal.ofReal 2) volume ≤ N * gBound := by
+private lemma g_norm (N : ℕ) : eLpNorm (g N) (ofReal 2) volume ≤ N * gBound := by
   unfold g
   refine (eLpNorm_sum_le (fun k _ => (term_smooth k).continuous.aestronglyMeasurable)
     (by norm_num)).trans ?_
   calc
-    _ ≤ ∑ _k ∈ Finset.range N, gBound := Finset.sum_le_sum (fun k _ => term_norm k)
+    _ ≤ ∑ _k ∈ range N, gBound := sum_le_sum (fun k _ => term_norm k)
     _ = _ := by simp [nsmul_eq_mul]
 
 
 private lemma cube_rpow (x : ℝ≥0∞) : (x ^ (3 : ℕ)) ^ (2/3 : ℝ) = x ^ (2 : ℕ) := by
-  rw [← ENNReal.rpow_natCast x 3, ← ENNReal.rpow_mul,
-    show (↑(3 : ℕ) : ℝ) * (2/3) = ↑(2 : ℕ) by norm_num, ENNReal.rpow_natCast]
+  rw [← rpow_natCast x 3, ← rpow_mul,
+    show (↑(3 : ℕ) : ℝ) * (2/3) = ↑(2 : ℕ) by norm_num, rpow_natCast]
 
 private noncomputable def contribution : ℝ≥0∞ :=
-  b ^ (2/3 : ℝ) * ENNReal.ofReal ((1/16 : ℝ)^2) * V
+  b ^ (2/3 : ℝ) * ofReal ((1/16 : ℝ)^2) * V
 
 private lemma contribution_pos : 0 < contribution :=
   by
-    simp only [contribution, ENNReal.mul_pos_iff]
-    exact ⟨⟨ENNReal.rpow_pos_of_nonneg b_pos (by norm_num), by norm_num⟩, V_pos⟩
+    simp only [contribution, mul_pos_iff]
+    exact ⟨⟨rpow_pos_of_nonneg b_pos (by norm_num), by norm_num⟩, V_pos⟩
 
 /-- Raising the lower bound to the power 2/3 cancels the scale factor
     from the area of the output ball. -/
 private lemma shell_contribution {N k : ℕ} (hk : k < N) :
     contribution ≤ ∫⁻ x in shell k, ‖output N x‖ₑ ^ (2/3 : ℝ) := by
   let t := scale k
-  let T := ENNReal.ofReal t
+  let T := ofReal t
   have ht : 0 < t := scale_pos k
   have hT0 : T ≠ 0 := (ENNReal.ofReal_pos.mpr ht).ne'
-  have hTt : T ≠ ⊤ := ENNReal.ofReal_ne_top
-  have hs : volume (shell k) = ENNReal.ofReal ((1/16 : ℝ)^2) * T^2 * V := by
+  have hTt : T ≠ ⊤ := ofReal_ne_top
+  have hs : volume (shell k) = ofReal ((1/16 : ℝ)^2) * T^2 * V := by
     unfold shell
     rw [volume_ball_sq _ (div_pos ht (by norm_num)),
       show scale k / 16 = (1/16) * t by simp [t, div_eq_mul_inv, mul_comm],
-      mul_pow, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow ht.le]
+      mul_pow, ofReal_mul (by positivity), ofReal_pow ht.le]
   calc
     contribution = (b * T⁻¹ ^ (3 : ℕ)) ^ (2/3 : ℝ) * volume (shell k) := by
-      rw [hs, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), cube_rpow, ← ENNReal.inv_pow]
+      rw [hs, mul_rpow_of_nonneg _ _ (by norm_num), cube_rpow, ← inv_pow]
       unfold contribution
       calc
-        _ = (b ^ (2/3 : ℝ) * ENNReal.ofReal ((1/16 : ℝ)^2) * V) * 1 := (mul_one _).symm
-        _ = (b ^ (2/3 : ℝ) * ENNReal.ofReal ((1/16 : ℝ)^2) * V) *
+        _ = (b ^ (2/3 : ℝ) * ofReal ((1/16 : ℝ)^2) * V) * 1 := (mul_one _).symm
+        _ = (b ^ (2/3 : ℝ) * ofReal ((1/16 : ℝ)^2) * V) *
             (T^2 * (T^2)⁻¹) := by
-          rw [ENNReal.mul_inv_cancel (pow_ne_zero _ hT0) (ENNReal.pow_ne_top hTt)]
+          rw [mul_inv_cancel (pow_ne_zero _ hT0) (pow_ne_top hTt)]
         _ = _ := by ring
     _ = ∫⁻ _x in shell k, (b * T⁻¹ ^ (3 : ℕ)) ^ (2/3 : ℝ) := by simp
     _ ≤ _ := setLIntegral_mono' measurableSet_ball (fun _ hx =>
-      ENNReal.rpow_le_rpow (output_lower hk hx) (by norm_num))
+      rpow_le_rpow (output_lower hk hx) (by norm_num))
 
 private lemma output_integral_lower (N : ℕ) :
     (N : ℝ≥0∞) * contribution ≤ ∫⁻ x, ‖output N x‖ₑ ^ (2/3 : ℝ) := by
   classical
   let D : Fin N → Set E := fun k => shell k
   have hmeas : ∀ k, MeasurableSet (D k) := fun _ => measurableSet_ball
-  have hdis : Pairwise (Function.onFun Disjoint D) := by
+  have hdis : Pairwise (onFun Disjoint D) := by
     intro i j hij
     exact shell_disjoint (fun h => hij (Fin.ext h))
   calc
     _ = ∑ _k : Fin N, contribution := by simp [nsmul_eq_mul]
     _ ≤ ∑ k : Fin N, ∫⁻ x in D k, ‖output N x‖ₑ ^ (2/3 : ℝ) :=
-      Finset.sum_le_sum (fun k _ => shell_contribution k.isLt)
+      sum_le_sum (fun k _ => shell_contribution k.isLt)
     _ = ∫⁻ x in ⋃ k, D k, ‖output N x‖ₑ ^ (2/3 : ℝ) := by
       rw [lintegral_iUnion hmeas hdis, tsum_fintype]
     _ ≤ _ := by
-      simpa only [Measure.restrict_univ] using
+      simpa only [restrict_univ] using
         (lintegral_mono_set (μ := (volume : Measure E))
           (f := fun x => ‖output N x‖ₑ ^ (2/3 : ℝ)) (subset_univ (⋃ k, D k)))
 
 private lemma output_norm_pow (N : ℕ) :
-    (eLpNorm (output N) (ENNReal.ofReal (2/3)) volume) ^ (2/3 : ℝ) =
+    (eLpNorm (output N) (ofReal (2/3)) volume) ^ (2/3 : ℝ) =
       ∫⁻ x, ‖output N x‖ₑ ^ (2/3 : ℝ) := by
-  rw [lp_formula _ (by norm_num), ← ENNReal.rpow_mul,
-    show (1 / (2/3 : ℝ)) * (2/3) = 1 by norm_num, ENNReal.rpow_one]
+  rw [lp_formula _ (by norm_num), ← rpow_mul,
+    show (1 / (2/3 : ℝ)) * (2/3) = 1 by norm_num, rpow_one]
 
 private lemma contradiction_from_bound (C : ℝ)
-    (h : ∀ N : ℕ, eLpNorm (output N) (ENNReal.ofReal (2/3)) volume ≤
-      ENNReal.ofReal C * eLpNorm (asComplex f) 1 volume *
-        eLpNorm (asComplex (g N)) (ENNReal.ofReal 2) volume) : False := by
-  let D := ENNReal.ofReal C * fBound * gBound
-  have hD : D ≠ ⊤ := ENNReal.mul_ne_top
-    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)
-    (ENNReal.mul_ne_top (by norm_num)
-      (ENNReal.rpow_lt_top_of_nonneg (by norm_num) V_finite.ne).ne)
-  have bound (N : ℕ) : eLpNorm (output N) (ENNReal.ofReal (2/3)) volume ≤ D * N := by
+    (h : ∀ N : ℕ, eLpNorm (output N) (ofReal (2/3)) volume ≤
+      ofReal C * eLpNorm (asComplex f) 1 volume *
+        eLpNorm (asComplex (g N)) (ofReal 2) volume) : False := by
+  let D := ofReal C * fBound * gBound
+  have hD : D ≠ ⊤ := mul_ne_top
+    (mul_ne_top ofReal_ne_top measure_ball_lt_top.ne)
+    (mul_ne_top (by norm_num)
+      (rpow_lt_top_of_nonneg (by norm_num) V_finite.ne).ne)
+  have bound (N : ℕ) : eLpNorm (output N) (ofReal (2/3)) volume ≤ D * N := by
     refine (h N).trans ?_
     simp only [complex_norm]
     calc
-      _ ≤ ENNReal.ofReal C * fBound * ((N : ℝ≥0∞) * gBound) :=
+      _ ≤ ofReal C * fBound * ((N : ℝ≥0∞) * gBound) :=
         by gcongr; exacts [f_norm, g_norm N]
       _ = _ := by unfold D; ring
   have power_bound (N : ℕ) :
       (N : ℝ≥0∞) * contribution ≤ D ^ (2/3 : ℝ) * (N : ℝ≥0∞) ^ (2/3 : ℝ) := by
-    have hp := ENNReal.rpow_le_rpow (bound N) (by norm_num : 0 ≤ (2/3 : ℝ))
-    rw [output_norm_pow, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)] at hp
+    have hp := rpow_le_rpow (bound N) (by norm_num : 0 ≤ (2/3 : ℝ))
+    rw [output_norm_pow, mul_rpow_of_nonneg _ _ (by norm_num)] at hp
     exact (output_integral_lower N).trans hp
-  obtain ⟨m, hm0, hm⟩ := ENNReal.exists_nat_pos_mul_gt contribution_pos.ne'
-    (ENNReal.rpow_lt_top_of_nonneg (by norm_num : 0 ≤ (2/3 : ℝ)) hD).ne
+  obtain ⟨m, hm0, hm⟩ := exists_nat_pos_mul_gt contribution_pos.ne'
+    (rpow_lt_top_of_nonneg (by norm_num : 0 ≤ (2/3 : ℝ)) hD).ne
   have hpow := power_bound (m ^ 3)
-  rw [Nat.cast_pow, cube_rpow] at hpow
-  have hlt := ENNReal.mul_lt_mul_right (a := (m : ℝ≥0∞) ^ (2 : ℕ))
-    (pow_ne_zero _ (Nat.cast_pos.mpr hm0).ne') (ENNReal.pow_ne_top (ENNReal.natCast_ne_top m)) hm
+  rw [cast_pow, cube_rpow] at hpow
+  have hlt := mul_lt_mul_right (a := (m : ℝ≥0∞) ^ (2 : ℕ))
+    (pow_ne_zero _ (Nat.cast_pos.mpr hm0).ne') (pow_ne_top (natCast_ne_top m)) hm
   exact hpow.not_gt (by
     calc
       _ = (m : ℝ≥0∞)^2 * D ^ (2/3 : ℝ) := mul_comm _ _
