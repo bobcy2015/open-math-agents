@@ -1,10 +1,10 @@
 import OMAReductions.R_Erdos838_erdos_838_parts_ii_R1
 
 -- Credit: @Oceanswave
-/-! Parabola non-trilinear witness, dyadic exponential Cauchy pinching, and `Nat.log 2 / logb 2 → 1`
+/-! Parabola non-trilinear witness, dyadic exponential Cauchy pinching, and `log 2 / logb 2 → 1`
 transfer for `Erdos838.erdos_838.parts.ii.R1.H1`. -/
 
-open Filter EuclideanGeometry
+open Filter EuclideanGeometry Nat Finset Real
 open scoped Topology Classical
 
 private lemma exists_nonTrilinear_parabola (n : ℕ) :
@@ -16,18 +16,18 @@ private lemma exists_nonTrilinear_parabola (n : ℕ) :
     simp only [pt, Matrix.cons_val_zero] at h0
     have : i.1 + 1 = j.1 + 1 := by exact_mod_cast h0
     exact Fin.ext (by omega)
-  let P : Finset ℝ² := Finset.univ.image pt
-  refine ⟨P, by rw [Finset.card_image_of_injective _ hpt_inj, Finset.card_fin], ?_⟩
+  let P : Finset ℝ² := univ.image pt
+  refine ⟨P, by rw [card_image_of_injective _ hpt_inj, card_fin], ?_⟩
   intro p hp q hq r hr hpq hqr hpr hcol
-  rcases Finset.mem_image.mp (Finset.mem_coe.mp hp) with ⟨i, -, rfl⟩
-  rcases Finset.mem_image.mp (Finset.mem_coe.mp hq) with ⟨j, -, rfl⟩
-  rcases Finset.mem_image.mp (Finset.mem_coe.mp hr) with ⟨k, -, rfl⟩
+  rcases mem_image.mp (mem_coe.mp hp) with ⟨i, -, rfl⟩
+  rcases mem_image.mp (mem_coe.mp hq) with ⟨j, -, rfl⟩
+  rcases mem_image.mp (mem_coe.mp hr) with ⟨k, -, rfl⟩
   have hij : ((i.1 + 1 : ℕ) : ℝ) ≠ ((j.1 + 1 : ℕ) : ℝ) :=
-    fun h => hpq (congrArg pt (Fin.ext (Nat.add_right_cancel (Nat.cast_injective h))))
+    fun h => hpq (congrArg pt (Fin.ext (add_right_cancel (cast_injective h))))
   have hik : ((i.1 + 1 : ℕ) : ℝ) ≠ ((k.1 + 1 : ℕ) : ℝ) :=
-    fun h => hpr (congrArg pt (Fin.ext (Nat.add_right_cancel (Nat.cast_injective h))))
+    fun h => hpr (congrArg pt (Fin.ext (add_right_cancel (cast_injective h))))
   have hjk : ((j.1 + 1 : ℕ) : ℝ) ≠ ((k.1 + 1 : ℕ) : ℝ) :=
-    fun h => hqr (congrArg pt (Fin.ext (Nat.add_right_cancel (Nat.cast_injective h))))
+    fun h => hqr (congrArg pt (Fin.ext (add_right_cancel (cast_injective h))))
   rw [collinear_iff_exists_forall_eq_smul_vadd] at hcol
   rcases hcol with ⟨p₀, v, hv⟩
   obtain ⟨c₁, hc₁⟩ := hv (pt i) (by simp)
@@ -55,51 +55,51 @@ private lemma exists_nonTrilinear_parabola (n : ℕ) :
 private lemma numConvexSubsets_pos (P : Finset ℝ²) : 1 ≤ Erdos838.numConvexSubsets P := by
   unfold Erdos838.numConvexSubsets
   have hfin : {S : Finset ℝ² | S ⊆ P ∧ ConvexIndep (S : Set ℝ²)}.Finite :=
-    P.powerset.finite_toSet.subset fun S hS => Finset.mem_coe.mpr (Finset.mem_powerset.mpr hS.1)
-  refine (Set.ncard_pos hfin).mpr ⟨∅, Finset.empty_subset P, ?_⟩
+    P.powerset.finite_toSet.subset fun S hS => mem_coe.mpr (mem_powerset.mpr hS.1)
+  refine (Set.ncard_pos hfin).mpr ⟨∅, empty_subset P, ?_⟩
   intro x hx
   simp at hx
 
 private lemma tendsto_natLog_div_logb_sq :
-    Tendsto (fun n : ℕ => ((Nat.log 2 n : ℝ) / Real.logb 2 (n : ℝ)) ^ 2) atTop (𝓝 1) := by
-  have h1 : Tendsto (fun n : ℕ => Real.logb 2 (n : ℝ) / (Nat.log 2 n : ℝ)) atTop (𝓝 1) := by
-    have hlog_inf : Tendsto (fun n : ℕ => (Nat.log 2 n : ℝ)) atTop atTop := by
+    Tendsto (fun n : ℕ => ((log 2 n : ℝ) / logb 2 (n : ℝ)) ^ 2) atTop (𝓝 1) := by
+  have h1 : Tendsto (fun n : ℕ => logb 2 (n : ℝ) / (log 2 n : ℝ)) atTop (𝓝 1) := by
+    have hlog_inf : Tendsto (fun n : ℕ => (log 2 n : ℝ)) atTop atTop := by
       rw [tendsto_atTop_atTop]
       intro b
       obtain ⟨k, hk⟩ := exists_nat_gt b
       refine ⟨2 ^ k, fun n hn => ?_⟩
-      have hle : k ≤ Nat.log 2 n := by
-        rw [← Nat.log_pow (by omega : 1 < 2) k]
-        exact Nat.log_mono_right hn
-      have hkr : (k : ℝ) ≤ (Nat.log 2 n : ℝ) := by exact_mod_cast hle
+      have hle : k ≤ log 2 n := by
+        rw [← log_pow (by omega : 1 < 2) k]
+        exact log_mono_right hn
+      have hkr : (k : ℝ) ≤ (log 2 n : ℝ) := by exact_mod_cast hle
       linarith
-    have hinv0 : Tendsto (fun n : ℕ => (1 : ℝ) + 1 / (Nat.log 2 n : ℝ)) atTop (𝓝 1) := by
-      have h0 : Tendsto (fun n : ℕ => (1 : ℝ) / (Nat.log 2 n : ℝ)) atTop (𝓝 0) :=
+    have hinv0 : Tendsto (fun n : ℕ => (1 : ℝ) + 1 / (log 2 n : ℝ)) atTop (𝓝 1) := by
+      have h0 : Tendsto (fun n : ℕ => (1 : ℝ) / (log 2 n : ℝ)) atTop (𝓝 0) :=
         tendsto_const_nhds.div_atTop hlog_inf
       simpa using tendsto_const_nhds.add h0
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hinv0 ?_ ?_
     · rw [eventually_atTop]
       refine ⟨4, fun n hn => ?_⟩
-      have hlog_pos : (0 : ℝ) < (Nat.log 2 n : ℝ) := by
-        have : 1 ≤ Nat.log 2 n := (Nat.le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
-        exact_mod_cast (by omega : 0 < Nat.log 2 n)
+      have hlog_pos : (0 : ℝ) < (log 2 n : ℝ) := by
+        have : 1 ≤ log 2 n := (le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
+        exact_mod_cast (by omega : 0 < log 2 n)
       rw [le_div_iff₀ hlog_pos, one_mul]
-      have hpow : (2 : ℝ) ^ (Nat.log 2 n) ≤ (n : ℝ) := by
-        exact_mod_cast Nat.pow_log_le_self 2 (by omega)
-      have hlb := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hpow
-      rwa [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one] at hlb
+      have hpow : (2 : ℝ) ^ (log 2 n) ≤ (n : ℝ) := by
+        exact_mod_cast pow_log_le_self 2 (by omega)
+      have hlb := logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hpow
+      rwa [logb_pow, logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one] at hlb
     · rw [eventually_atTop]
       refine ⟨4, fun n hn => ?_⟩
-      have hlog_pos : (0 : ℝ) < (Nat.log 2 n : ℝ) := by
-        have : 1 ≤ Nat.log 2 n := (Nat.le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
-        exact_mod_cast (by omega : 0 < Nat.log 2 n)
+      have hlog_pos : (0 : ℝ) < (log 2 n : ℝ) := by
+        have : 1 ≤ log 2 n := (le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
+        exact_mod_cast (by omega : 0 < log 2 n)
       rw [div_le_iff₀ hlog_pos]
-      have hpow : (n : ℝ) ≤ (2 : ℝ) ^ (Nat.log 2 n + 1) := by
-        exact_mod_cast (Nat.lt_pow_succ_log_self (by omega : 1 < 2) n).le
-      have hlb := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
+      have hpow : (n : ℝ) ≤ (2 : ℝ) ^ (log 2 n + 1) := by
+        exact_mod_cast (lt_pow_succ_log_self (by omega : 1 < 2) n).le
+      have hlb := logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
         (by exact_mod_cast (by omega : 0 < n)) hpow
-      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one] at hlb
-      have hsplit : (1 + 1 / (Nat.log 2 n : ℝ)) * (Nat.log 2 n : ℝ) = (Nat.log 2 n : ℝ) + 1 := by
+      rw [logb_pow, logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one] at hlb
+      have hsplit : (1 + 1 / (log 2 n : ℝ)) * (log 2 n : ℝ) = (log 2 n : ℝ) + 1 := by
         field_simp
       rw [hsplit]
       push_cast at hlb
@@ -113,45 +113,45 @@ private lemma tendsto_natLog_div_logb_sq :
 
 theorem OMA.solution : OMA.R_Erdos838_erdos_838_parts_ii_R1.H1 := by
   intro h2
-  let v : ℕ → ℝ := fun n => Real.logb 2 (Erdos838.f n : ℝ) / (Nat.log 2 n : ℝ) ^ 2
+  let v : ℕ → ℝ := fun n => logb 2 (Erdos838.f n : ℝ) / (log 2 n : ℝ) ^ 2
   have hv_trap : ∀ k : ℕ, 1 ≤ k → ∃ p q N : ℕ, 1 ≤ q ∧ 4 ≤ N ∧ ∀ n ≥ N,
       (p : ℝ) / (q : ℝ) ≤ v n ∧ v n ≤ (p : ℝ) / (q : ℝ) + 1 / (k : ℝ) := by
     intro k hk
     obtain ⟨p, q, N, hq, hN4, hstep⟩ := h2 k hk
     refine ⟨p, q, N, hq, hN4, fun n hn => ?_⟩
     have hn4 : 4 ≤ n := hN4.trans hn
-    have hlog_ge2 : 2 ≤ Nat.log 2 n := (Nat.le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
-    have hlog_pos : (0 : ℝ) < (Nat.log 2 n : ℝ) := by exact_mod_cast (by omega : 0 < Nat.log 2 n)
+    have hlog_ge2 : 2 ≤ log 2 n := (le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
+    have hlog_pos : (0 : ℝ) < (log 2 n : ℝ) := by exact_mod_cast (by omega : 0 < log 2 n)
     have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
     have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
     have hne : {m : ℕ | ∃ P : Finset ℝ², P.card = n ∧ NonTrilinear (P : Set ℝ²) ∧
         Erdos838.numConvexSubsets P = m}.Nonempty := by
       obtain ⟨P, hPc, hPnt⟩ := exists_nonTrilinear_parabola n
       exact ⟨Erdos838.numConvexSubsets P, P, hPc, hPnt, rfl⟩
-    obtain ⟨Pmin, hPmin_card, hPmin_nt, hPmin_eq⟩ := Nat.sInf_mem hne
+    obtain ⟨Pmin, hPmin_card, hPmin_nt, hPmin_eq⟩ := sInf_mem hne
     have hf_eq : Erdos838.f n = Erdos838.numConvexSubsets Pmin := hPmin_eq.symm
     have hf_pos : 1 ≤ Erdos838.f n := hf_eq ▸ numConvexSubsets_pos Pmin
     have hf_rpos : (0 : ℝ) < (Erdos838.f n : ℝ) := by exact_mod_cast (by omega : 0 < Erdos838.f n)
     obtain ⟨hlow, Pmax, hPmax_card, hPmax_nt, hup⟩ := hstep n hn
     constructor
-    · have hnat : 2 ^ (p * (Nat.log 2 n) ^ 2) ≤ (Erdos838.f n) ^ q :=
+    · have hnat : 2 ^ (p * (log 2 n) ^ 2) ≤ (Erdos838.f n) ^ q :=
         hf_eq ▸ hlow Pmin hPmin_card hPmin_nt
-      have hreal : (2 : ℝ) ^ (p * (Nat.log 2 n) ^ 2) ≤ (Erdos838.f n : ℝ) ^ q := by exact_mod_cast hnat
-      have hlb := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hreal
-      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one,
-        Real.logb_pow] at hlb
+      have hreal : (2 : ℝ) ^ (p * (log 2 n) ^ 2) ≤ (Erdos838.f n : ℝ) ^ q := by exact_mod_cast hnat
+      have hlb := logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hreal
+      rw [logb_pow, logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one,
+        logb_pow] at hlb
       push_cast at hlb
       dsimp only [v]
       rw [div_le_div_iff₀ hq_pos (by positivity)]
       linarith
     · have hf_le : Erdos838.f n ≤ Erdos838.numConvexSubsets Pmax :=
         Erdos838.f_le hPmax_card hPmax_nt
-      have hnat : (Erdos838.f n) ^ (k * q) ≤ 2 ^ ((k * p + q) * (Nat.log 2 n) ^ 2) :=
-        (Nat.pow_le_pow_left hf_le (k * q)).trans hup
-      have hreal : (Erdos838.f n : ℝ) ^ (k * q) ≤ (2 : ℝ) ^ ((k * p + q) * (Nat.log 2 n) ^ 2) := by
+      have hnat : (Erdos838.f n) ^ (k * q) ≤ 2 ^ ((k * p + q) * (log 2 n) ^ 2) :=
+        (pow_le_pow_left hf_le (k * q)).trans hup
+      have hreal : (Erdos838.f n : ℝ) ^ (k * q) ≤ (2 : ℝ) ^ ((k * p + q) * (log 2 n) ^ 2) := by
         exact_mod_cast hnat
-      have hlb := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (pow_pos hf_rpos _) hreal
-      rw [Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one] at hlb
+      have hlb := logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (pow_pos hf_rpos _) hreal
+      rw [logb_pow, logb_pow, logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one] at hlb
       push_cast at hlb
       dsimp only [v]
       have hcomb : (p : ℝ) / (q : ℝ) + 1 / (k : ℝ) = ((k : ℝ) * (p : ℝ) + (q : ℝ)) / ((k : ℝ) * (q : ℝ)) := by
@@ -175,24 +175,24 @@ theorem OMA.solution : OMA.R_Erdos838_erdos_838_parts_ii_R1.H1 := by
       rw [div_lt_iff₀ hk_pos]
       have := (div_lt_iff₀ hε).mp hk
       linarith
-    rw [Real.dist_eq]
+    rw [dist_eq]
     have habs : |v n - v m| ≤ 1 / (k : ℝ) := abs_le.mpr ⟨by linarith, by linarith⟩
     exact lt_of_le_of_lt habs h1k
   obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hv_cauchy
-  have hlog2_pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨L / Real.log 2, ?_⟩
-  have hprod : Tendsto (fun n : ℕ => (v n / Real.log 2) * ((Nat.log 2 n : ℝ) / Real.logb 2 (n : ℝ)) ^ 2)
-      atTop (𝓝 ((L / Real.log 2) * 1)) :=
-    (hL.div_const (Real.log 2)).mul tendsto_natLog_div_logb_sq
+  have hlog2_pos : (0 : ℝ) < log 2 := log_pos (by norm_num)
+  refine ⟨L / log 2, ?_⟩
+  have hprod : Tendsto (fun n : ℕ => (v n / log 2) * ((log 2 n : ℝ) / logb 2 (n : ℝ)) ^ 2)
+      atTop (𝓝 ((L / log 2) * 1)) :=
+    (hL.div_const (log 2)).mul tendsto_natLog_div_logb_sq
   rw [mul_one] at hprod
   refine hprod.congr' ?_
   rw [EventuallyEq, eventually_atTop]
   refine ⟨4, fun n hn => ?_⟩
-  have hlog_ne : (Nat.log 2 n : ℝ) ≠ 0 := by
-    have : 1 ≤ Nat.log 2 n := (Nat.le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
-    exact_mod_cast (by omega : Nat.log 2 n ≠ 0)
-  have hlogn_ne : Real.log (n : ℝ) ≠ 0 :=
-    (Real.log_pos (by exact_mod_cast (by omega : 1 < n))).ne'
+  have hlog_ne : (log 2 n : ℝ) ≠ 0 := by
+    have : 1 ≤ log 2 n := (le_log_iff_pow_le (by omega) (by omega)).mpr (by omega)
+    exact_mod_cast (by omega : log 2 n ≠ 0)
+  have hlogn_ne : log (n : ℝ) ≠ 0 :=
+    (log_pos (by exact_mod_cast (by omega : 1 < n))).ne'
   dsimp only [v]
-  rw [Real.logb, Real.logb]
+  rw [logb, logb]
   field_simp [hlog_ne, hlogn_ne, hlog2_pos.ne']
