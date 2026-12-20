@@ -64,9 +64,9 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
       rw [show C * √(h : ℝ) / δ = C / δ * √(h : ℝ) by ring]
       exact mul_le_mul_of_nonneg_right hCB hsqh.le
     have hC0 : 0 ≤ C * √(h : ℝ) / δ := by positivity
-    have hlogh : log h ≤ LL := Real.log_le_log hhpos (by linarith)
-    have hlogBh : log (B * √(h : ℝ)) ≤ log B + LL / 2 := by
-      rw [log_mul hBpos.ne' hsqh.ne', log_sqrt hhpos.le]
+    have hlogh : Real.log h ≤ LL := Real.log_le_log hhpos (by linarith)
+    have hlogBh : Real.log (B * √(h : ℝ)) ≤ Real.log B + LL / 2 := by
+      rw [Real.log_mul hBpos.ne' hsqh.ne', Real.log_sqrt hhpos.le]
       linarith
     have htLL : LL * t = L := by rw [ht_def]; field_simp
     have hkey : Real.log (B * √(h : ℝ)) * h ≤ L - Real.log 2 := by
@@ -90,8 +90,8 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
     have hsh : 2 / 3 * s ≤ √(h : ℝ) := by
       have : (2 / 3 * s) ^ 2 ≤ (h : ℝ) := by nlinarith
       calc 2 / 3 * s = √((2 / 3 * s) ^ 2) := (sqrt_sq (by positivity)).symm
-        _ ≤ √(h : ℝ) := sqrt_le_sqrt this
-    have hlog4 : 0 < log 4 := Real.log_pos (by norm_num)
+        _ ≤ √(h : ℝ) := Real.sqrt_le_sqrt this
+    have hlog4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
     have hη : 0 < δ / 12 := by positivity
     have hsl : Real.log 4 / (δ / 12) ≤ s := by
       have : (Real.log 4 / (δ / 12)) ^ 2 ≤ t := by nlinarith
@@ -173,7 +173,7 @@ theorem OMA.solution : OMA.R_Erdos615_erdos_615_variants_fox_loh_zhao_R1.H3 := b
   have e3 : ∀ᶠ n : ℕ in atTop, 1 / (12 * δ) + 1 ≤ (n : ℝ) :=
     tendsto_natCast_atTop_atTop.eventually_ge_atTop _
   filter_upwards [e1, e2, e3] with n h1 h2 h3
-  set L := log n with hL_def
+  set L := Real.log n with hL_def
   have hL4 : 4 ≤ L := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) h1
   have hLexp : exp (max 1 (4 * log B)) ≤ L :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) h1
