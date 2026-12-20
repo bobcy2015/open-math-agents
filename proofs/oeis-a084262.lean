@@ -7,26 +7,26 @@ so the candidate tail products are E(d) = (1-x)*sum_N A(N,d)*x^N with A(N,d) = s
 c(n,d) = C(2n+d, d)*(2n-1)!!. They satisfy the same three-term relations as the products of the given
 tails, which determine them coefficient by coefficient; at d = 0 this gives T(0) = (1-x)*sum a(N)*x^N. -/
 
-open PowerSeries
+open PowerSeries Nat Finset
 
 namespace A084262Aux
 
 open OMA.S_oeis_a084262
 
 theorem df_succ (n : ℕ) :
-    ((Nat.doubleFactorial (2 * (n + 1) - 1) : ℕ) : ℚ) = (2 * (n : ℚ) + 1) * (Nat.doubleFactorial (2 * n - 1) : ℕ) := by
+    ((doubleFactorial (2 * (n + 1) - 1) : ℕ) : ℚ) = (2 * (n : ℚ) + 1) * (doubleFactorial (2 * n - 1) : ℕ) := by
   rcases n with _ | m
   · simp
-  · rw [show 2 * (m + 1 + 1) - 1 = (2 * m + 1) + 2 by omega, Nat.doubleFactorial_add_two,
+  · rw [show 2 * (m + 1 + 1) - 1 = (2 * m + 1) + 2 by omega, doubleFactorial_add_two,
       show 2 * (m + 1) - 1 = 2 * m + 1 by omega]
     push_cast
     ring
 
-noncomputable def cc (n d : ℕ) : ℚ := ((2 * n + d).choose d : ℚ) * (Nat.doubleFactorial (2 * n - 1) : ℕ)
+noncomputable def cc (n d : ℕ) : ℚ := ((2 * n + d).choose d : ℚ) * (doubleFactorial (2 * n - 1) : ℕ)
 
 theorem Y0 (n : ℕ) : cc (n + 1) 0 = cc n 1 := by
   unfold cc
-  rw [df_succ, Nat.choose_zero_right, show 2 * n + 1 = (2 * n) + 1 from rfl, Nat.choose_one_right]
+  rw [df_succ, choose_zero_right, show 2 * n + 1 = (2 * n) + 1 from rfl, choose_one_right]
   push_cast
   ring
 
@@ -34,50 +34,50 @@ theorem Y1 (n e : ℕ) : cc (n + 1) (e + 1) - cc (n + 1) e = ((e : ℚ) + 2) * c
   unfold cc
   rw [df_succ, show 2 * (n + 1) + (e + 1) = (2 * n + e + 2) + 1 by ring,
     show 2 * (n + 1) + e = 2 * n + e + 2 by ring, show 2 * n + (e + 2) = 2 * n + e + 2 by ring,
-    Nat.choose_succ_succ (2 * n + e + 2) e]
-  have h := Nat.choose_succ_right_eq (2 * n + e + 2) (e + 1)
+    choose_succ_succ (2 * n + e + 2) e]
+  have h := choose_succ_right_eq (2 * n + e + 2) (e + 1)
   rw [show 2 * n + e + 2 - (e + 1) = 2 * n + 1 by omega] at h
   have h' : (((2 * n + e + 2).choose (e + 1 + 1) : ℕ) : ℚ) * ((e : ℚ) + 2) =
       (((2 * n + e + 2).choose (e + 1) : ℕ) : ℚ) * (2 * (n : ℚ) + 1) := by
-    have := congrArg (Nat.cast : ℕ → ℚ) h
+    have := congrArg (cast : ℕ → ℚ) h
     push_cast at this
     linarith
   push_cast
-  simp only [Nat.succ_eq_add_one] at *
+  simp only [succ_eq_add_one] at *
   rw [show e + 2 = e + 1 + 1 by ring]
-  linear_combination (-((Nat.doubleFactorial (2 * n - 1) : ℕ) : ℚ)) * h'
+  linear_combination (-((doubleFactorial (2 * n - 1) : ℕ) : ℚ)) * h'
 
-noncomputable def AA (N d : ℕ) : ℚ := ∑ n ∈ Finset.range (N + 1), (N.choose n : ℚ) * cc n d
+noncomputable def AA (N d : ℕ) : ℚ := ∑ n ∈ range (N + 1), (N.choose n : ℚ) * cc n d
 
-noncomputable def Aser (d : ℕ) : ℚ⟦X⟧ := PowerSeries.mk (fun N => AA N d)
+noncomputable def Aser (d : ℕ) : ℚ⟦X⟧ := mk (fun N => AA N d)
 
 theorem BT (f : ℕ → ℚ) (M : ℕ) :
-    ∑ n ∈ Finset.range (M + 1 + 1), ((M + 1).choose n : ℚ) * f n =
-      ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * f n +
-        ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * f (n + 1) := by
-  have h1 : ∑ n ∈ Finset.range (M + 1 + 1), ((M + 1).choose n : ℚ) * f n =
-      ∑ n ∈ Finset.range (M + 1), ((M + 1).choose (n + 1) : ℚ) * f (n + 1) + f 0 := by
-    rw [Finset.sum_range_succ']
+    ∑ n ∈ range (M + 1 + 1), ((M + 1).choose n : ℚ) * f n =
+      ∑ n ∈ range (M + 1), (M.choose n : ℚ) * f n +
+        ∑ n ∈ range (M + 1), (M.choose n : ℚ) * f (n + 1) := by
+  have h1 : ∑ n ∈ range (M + 1 + 1), ((M + 1).choose n : ℚ) * f n =
+      ∑ n ∈ range (M + 1), ((M + 1).choose (n + 1) : ℚ) * f (n + 1) + f 0 := by
+    rw [sum_range_succ']
     simp
   have h2 : ∀ n, ((M + 1).choose (n + 1) : ℚ) = M.choose n + M.choose (n + 1) := fun n => by
-    rw [Nat.choose_succ_succ]
+    rw [choose_succ_succ]
     push_cast
     ring
-  have h3 : ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * f n =
-      ∑ n ∈ Finset.range M, (M.choose (n + 1) : ℚ) * f (n + 1) + f 0 := by
-    rw [Finset.sum_range_succ']
+  have h3 : ∑ n ∈ range (M + 1), (M.choose n : ℚ) * f n =
+      ∑ n ∈ range M, (M.choose (n + 1) : ℚ) * f (n + 1) + f 0 := by
+    rw [sum_range_succ']
     simp
-  have h4 : ∑ n ∈ Finset.range (M + 1), (M.choose (n + 1) : ℚ) * f (n + 1) =
-      ∑ n ∈ Finset.range M, (M.choose (n + 1) : ℚ) * f (n + 1) := by
-    rw [Finset.sum_range_succ]
-    simp [Nat.choose_succ_self]
+  have h4 : ∑ n ∈ range (M + 1), (M.choose (n + 1) : ℚ) * f (n + 1) =
+      ∑ n ∈ range M, (M.choose (n + 1) : ℚ) * f (n + 1) := by
+    rw [sum_range_succ]
+    simp [choose_succ_self]
   rw [h1, h3]
-  simp only [h2, add_mul, Finset.sum_add_distrib]
+  simp only [h2, add_mul, sum_add_distrib]
   rw [h4]
   ring
 
 theorem AA_succ (M d : ℕ) :
-    AA (M + 1) d = AA M d + ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * cc (n + 1) d := by
+    AA (M + 1) d = AA M d + ∑ n ∈ range (M + 1), (M.choose n : ℚ) * cc (n + 1) d := by
   unfold AA
   exact BT (fun n => cc n d) M
 
@@ -107,18 +107,18 @@ theorem Arels (e : ℕ) :
       map_sub (coeff M), coeff_C_mul]
     simp only [Aser, coeff_mk]
     rw [AA_succ, AA_succ]
-    have hs : ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * cc (n + 1) (e + 1) -
-        ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * cc (n + 1) e =
+    have hs : ∑ n ∈ range (M + 1), (M.choose n : ℚ) * cc (n + 1) (e + 1) -
+        ∑ n ∈ range (M + 1), (M.choose n : ℚ) * cc (n + 1) e =
         ((e : ℚ) + 2) * AA M (e + 2) := by
       unfold AA
-      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [← sum_sub_distrib, mul_sum]
+      refine sum_congr rfl fun n _ => ?_
       rw [← mul_sub, Y1]
       ring
     linear_combination hs
 
 theorem dvd_cancel1 {m : ℕ} {F : ℚ⟦X⟧} (h : X ^ m ∣ F * (1 - X)) : X ^ m ∣ F := by
-  have hu : (1 - X : ℚ⟦X⟧) * (1 - X)⁻¹ = 1 := PowerSeries.mul_inv_cancel _ (by simp)
+  have hu : (1 - X : ℚ⟦X⟧) * (1 - X)⁻¹ = 1 := mul_inv_cancel _ (by simp)
   have e : F = F * (1 - X) * (1 - X)⁻¹ := by rw [mul_assoc, hu, mul_one]
   rw [e]
   exact dvd_mul_of_dvd_left h _
@@ -135,10 +135,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a084262.main := by
   have hrel : ∀ k, T k * ((1 - X) - C ((k : ℚ) + 1) * X * T (k + 1)) = 1 - X := fun k => by
     linear_combination ((1 - X) - C ((k : ℚ) + 1) * X * T (k + 1)) * hT k + T (k + 1) * hZ k +
       Z k * hW k
-  let P : ℕ → ℚ⟦X⟧ := fun d => ∏ i ∈ Finset.range (d + 1), T i
+  let P : ℕ → ℚ⟦X⟧ := fun d => ∏ i ∈ range (d + 1), T i
   let E : ℕ → ℚ⟦X⟧ := fun d => (1 - X) * Aser d
   have P0 : P 0 = T 0 := by simp [P]
-  have Ps : ∀ d, P (d + 1) = P d * T (d + 1) := fun d => Finset.prod_range_succ _ _
+  have Ps : ∀ d, P (d + 1) = P d * T (d + 1) := fun d => prod_range_succ _ _
   have hc : ∀ d : ℕ, C (((d + 1 : ℕ) : ℚ) + 1) = C ((d : ℚ) + 2) := fun d => by
     congr 1
     push_cast
@@ -181,17 +181,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a084262.main := by
   have hD0 : D 0 = 0 := by
     ext n
     have h := hdvd (n + 1) 0
-    rw [PowerSeries.X_pow_dvd_iff] at h
+    rw [X_pow_dvd_iff] at h
     simpa using h n (by omega)
   have hT0 : T 0 = (1 - X) * Aser 0 := by
     have h : P 0 - E 0 = 0 := hD0
     rw [P0] at h
     simp only [E] at h
     linear_combination h
-  have hA : PowerSeries.mk (fun n => (a n : ℚ)) = Aser 0 := by
+  have hA : mk (fun n => (a n : ℚ)) = Aser 0 := by
     ext N
     simp only [coeff_mk, Aser, AA, cc, a]
     push_cast
-    refine Finset.sum_congr rfl fun n _ => ?_
+    refine sum_congr rfl fun n _ => ?_
     simp
   rw [hT0, hA]
