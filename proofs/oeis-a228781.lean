@@ -15,7 +15,7 @@ theorem tele (θ : ℝ) (n : ℕ) :
     push_cast at h ⊢
     have e1 : ((2 * (n : ℝ) + 1) * θ / 2 + (2 * ((n : ℝ) + 1) + 1) * θ / 2) / 2 = ((n : ℝ) + 1) * θ := by ring
     have e2 : ((2 * (n : ℝ) + 1) * θ / 2 - (2 * ((n : ℝ) + 1) + 1) * θ / 2) / 2 = -(θ / 2) := by ring
-    rw [e1, e2, sin_neg] at h
+    rw [e1, e2, Real.sin_neg] at h
     linarith
 
 /-- pairing even and odd indices -/
@@ -29,10 +29,10 @@ theorem sum_pair {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
 
 theorem sum_eq_cot (m : ℕ) :
     (∑ k ∈ Icc 1 m, 2 * sin (k * pi / (2 * m + 1 : ℕ))) =
-      cos (pi / (2 * (2 * m + 1 : ℕ))) / sin (pi / (2 * (2 * m + 1 : ℕ))) := by
+      Real.cos (pi / (2 * (2 * m + 1 : ℕ))) / Real.sin (pi / (2 * (2 * m + 1 : ℕ))) := by
   set θ : ℝ := pi / (2 * m + 1 : ℕ) with hθ
   have hpos : (0 : ℝ) < (2 * m + 1 : ℕ) := by positivity
-  have hs : 0 < sin (θ / 2) := by
+  have hs : 0 < Real.sin (θ / 2) := by
     apply sin_pos_of_pos_of_lt_pi
     · rw [hθ]; positivity
     · rw [hθ, div_div]
@@ -40,7 +40,7 @@ theorem sum_eq_cot (m : ℕ) :
       have : (1 : ℝ) ≤ (2 * m + 1 : ℕ) := by exact_mod_cast (by omega : 1 ≤ 2 * m + 1)
       linarith
   have ht := tele θ m
-  have hc : cos ((2 * m + 1) * θ / 2) = 0 := by
+  have hc : Real.cos ((2 * m + 1) * θ / 2) = 0 := by
     rw [hθ]
     have : (2 * (m : ℝ) + 1) * (pi / ((2 * m + 1 : ℕ) : ℝ)) / 2 = pi / 2 := by
       push_cast; field_simp
@@ -78,7 +78,7 @@ theorem root (m : ℕ) (y s : ℝ) (hs : s ≠ 0) (hy : y ≠ 0)
   have hre : (((y : ℂ) + I) ^ (2 * m + 1)).re = 0 := by
     rw [h1, mul_re, I_re, I_im, ofReal_im]; ring
   rw [add_comm, add_pow, re_sum] at hre
-  have hterm : ∀ k ∈ range (2 * m + 1 + 1),
+  have hterm : ∀ k ∈ Finset.range (2 * m + 1 + 1),
       (I ^ k * (y : ℂ) ^ (2 * m + 1 - k) * ((2 * m + 1).choose k : ℂ)).re =
         (I ^ k).re * (y ^ (2 * m + 1 - k) * ((2 * m + 1).choose k : ℝ)) := by
     intro k _
@@ -161,7 +161,7 @@ theorem fZ_irr (m : ℕ) (hm : 1 ≤ m) (hp : (2 * m + 1).Prime) : Irreducible (
       nlinarith
   exact hE.irreducible hprime (fZ_monic m).isPrimitive (by rw [fZ_natDegree]; omega)
 
-theorem mustonen_eq (m : ℕ) : mustonen (2 * m + 1) = (fZ m).map (castRingHom ℚ) := by
+theorem mustonen_eq (m : ℕ) : mustonen (2 * m + 1) = (fZ m).map (Int.castRingHom ℚ) := by
   unfold mustonen fZ
   rw [show (2 * m + 1 - 1) / 2 = m by omega, map_sum]
   apply sum_congr rfl
@@ -181,17 +181,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a228781.main := by
     rcases eq_zero_or_pos m with h | h
     · subst h; exact absurd hp (by norm_num)
     · exact h
-  set h : ℝ := pi / (2 * (2 * m + 1 : ℕ)) with hh
+  set h : ℝ := Real.pi / (2 * (2 * m + 1 : ℕ)) with hh
   have hpos : (0 : ℝ) < (2 * m + 1 : ℕ) := by positivity
-  have hs : 0 < sin h := by
-    apply sin_pos_of_pos_of_lt_pi
+  have hs : 0 < Real.sin h := by
+    apply Real.sin_pos_of_pos_of_lt_pi
     · rw [hh]; positivity
     · rw [hh]
       apply div_lt_self pi_pos
       have : (1 : ℝ) ≤ (2 * m + 1 : ℕ) := by exact_mod_cast (by omega : 1 ≤ 2 * m + 1)
       linarith
-  have hc : 0 < cos h := by
-    apply cos_pos_of_mem_Ioo
+  have hc : 0 < Real.cos h := by
+    apply Real.cos_pos_of_mem_Ioo
     constructor
     · have : 0 < h := by rw [hh]; positivity
       linarith [pi_pos]
@@ -201,7 +201,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a228781.main := by
         linarith
       rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
       nlinarith [pi_pos]
-  set y : ℝ := cos h / sin h with hy
+  set y : ℝ := Real.cos h / Real.sin h with hy
   have hy0 : y ≠ 0 := (div_pos hc hs).ne'
   have hS : S2 (2 * m + 1) = y ^ 2 := by
     unfold S2
