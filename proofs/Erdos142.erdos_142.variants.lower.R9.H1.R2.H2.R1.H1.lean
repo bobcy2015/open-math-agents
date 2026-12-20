@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos142_erdos_142_variants_lower_R9_H1_R2_H2_R1
 
 namespace OMA.H1aux
 
-open Erdos142 Filter
+open Erdos142 Filter Set Nat Finset
 
 theorem free_of_shift {A B : Set ℕ} {k : ℕ} (hB : B.IsAPOfLengthFree k) (u v : ℕ)
     (f : ℕ → ℕ) (hf : ∀ x ∈ A, f x + u = x + v) (hfB : ∀ x ∈ A, f x ∈ B) :
@@ -12,12 +12,12 @@ theorem free_of_shift {A B : Set ℕ} {k : ℕ} (hB : B.IsAPOfLengthFree k) (u v
   · exact hk
   obtain ⟨a, d, hcard, heq⟩ := htap
   have hk0 : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with h | h
+    rcases eq_zero_or_pos k with h | h
     · subst h; simp at hk
     · exact h
   have ha : a ∈ t := by
     rw [heq]; exact ⟨0, by exact_mod_cast hk0, by simp⟩
-  have hinj : Set.InjOn f t := by
+  have hinj : InjOn f t := by
     intro x hx y hy hxy
     have h1 := hf x (ht hx); have h2 := hf y (ht hy); omega
   apply hB (f '' t)
@@ -39,17 +39,17 @@ theorem free_of_shift {A B : Set ℕ} {k : ℕ} (hB : B.IsAPOfLengthFree k) (u v
         have h1 := hf _ (ht hx); have h2 := hf a (ht ha)
         simp only [smul_eq_mul] at h1 ⊢; omega
 
-theorem block (i : ℕ) : (1 : ℝ) / 2 ≤ ∑ x ∈ Finset.Ico ((2:ℕ) ^ i) (2 ^ (i + 1)), (x : ℝ)⁻¹ := by
-  have h := Finset.card_nsmul_le_sum (Finset.Ico ((2:ℕ) ^ i) (2 ^ (i + 1))) (fun x : ℕ => (x : ℝ)⁻¹)
+theorem block (i : ℕ) : (1 : ℝ) / 2 ≤ ∑ x ∈ Ico ((2:ℕ) ^ i) (2 ^ (i + 1)), (x : ℝ)⁻¹ := by
+  have h := card_nsmul_le_sum (Ico ((2:ℕ) ^ i) (2 ^ (i + 1))) (fun x : ℕ => (x : ℝ)⁻¹)
     ((2 : ℝ) ^ (i + 1))⁻¹ (by
       intro x hx
-      rw [Finset.mem_Ico] at hx
+      rw [mem_Ico] at hx
       have hxpos : (0 : ℝ) < x := by
         have : 0 < 2 ^ i := by positivity
         exact_mod_cast (by omega : 0 < x)
       apply inv_anti₀ hxpos
       exact_mod_cast hx.2.le)
-  rw [Nat.card_Ico, show 2 ^ (i + 1) - 2 ^ i = 2 ^ i by rw [pow_succ]; omega,
+  rw [card_Ico, show 2 ^ (i + 1) - 2 ^ i = 2 ^ i by rw [pow_succ]; omega,
     nsmul_eq_mul] at h
   refine le_trans (le_of_eq ?_) h
   push_cast
@@ -57,13 +57,13 @@ theorem block (i : ℕ) : (1 : ℝ) / 2 ≤ ∑ x ∈ Finset.Ico ((2:ℕ) ^ i) (
   field_simp
 
 theorem dyadic (a m : ℕ) :
-    (m : ℝ) / 2 ≤ ∑ x ∈ Finset.Ico ((2:ℕ) ^ a) (2 ^ (a + m)), (x : ℝ)⁻¹ := by
+    (m : ℝ) / 2 ≤ ∑ x ∈ Ico ((2:ℕ) ^ a) (2 ^ (a + m)), (x : ℝ)⁻¹ := by
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [← Finset.sum_Ico_consecutive _ (Nat.pow_le_pow_right (by norm_num) (by omega) :
+    rw [← sum_Ico_consecutive _ (pow_le_pow_right (by norm_num) (by omega) :
         2 ^ a ≤ 2 ^ (a + m))
-      (Nat.pow_le_pow_right (by norm_num) (by omega) : 2 ^ (a + m) ≤ 2 ^ (a + (m + 1)))]
+      (pow_le_pow_right (by norm_num) (by omega) : 2 ^ (a + m) ≤ 2 ^ (a + (m + 1)))]
     have := block (a + m)
     rw [show a + m + 1 = a + (m + 1) by omega] at this
     push_cast
@@ -79,67 +79,67 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R9_H1_R2_H2_R1.H1
   set M := 2 ^ (j / 2) with hMdef
   have hN4 : 4 ≤ N := by
     calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) hj
-  have hMN : M ≤ N := Nat.pow_le_pow_right (by norm_num) (Nat.div_le_self _ _)
-  have hM1 : 1 ≤ M := Nat.one_le_two_pow
+      _ ≤ 2 ^ j := pow_le_pow_right (by norm_num) hj
+  have hMN : M ≤ N := pow_le_pow_right (by norm_num) (div_le_self _ _)
+  have hM1 : 1 ≤ M := one_le_two_pow
   -- extremizer
-  have hmem : r k N ∈ {x | ∃ (S : Finset ℕ) (_ : S ⊆ Finset.Icc 1 N)
+  have hmem : r k N ∈ {x | ∃ (S : Finset ℕ) (_ : S ⊆ Icc 1 N)
       (_ : (S : Set ℕ).IsAPOfLengthFree k), S.card = x} := by
-    apply Nat.sSup_mem
+    apply sSup_mem
     · refine ⟨0, ∅, by simp, ?_, rfl⟩
       intro t ht hap
-      rw [Finset.coe_empty, Set.subset_empty_iff] at ht
+      rw [coe_empty, subset_empty_iff] at ht
       subst ht
-      exact absurd hap (Set.not_isAPOfLength_empty (by exact_mod_cast (by omega : 0 < k)))
+      exact absurd hap (not_isAPOfLength_empty (by exact_mod_cast (by omega : 0 < k)))
     · refine ⟨N, ?_⟩
       rintro _ ⟨S, hS, _, rfl⟩
-      simpa using Finset.card_le_card hS
+      simpa using card_le_card hS
   obtain ⟨B, hBsub, hBfree, hBcard⟩ := hmem
   rw [← hBcard]
   let P : ℕ → ℕ → Prop := fun s x => s ≤ x + N ∧ x + N - s ∈ B
-  let As : ℕ → Finset ℕ := fun s => (Finset.Icc M N).filter (fun x => P s x)
+  let As : ℕ → Finset ℕ := fun s => (Icc M N).filter (fun x => P s x)
   let w : ℕ → ℝ := fun s => ∑ x ∈ As s, (x : ℝ)⁻¹
-  set H := ∑ x ∈ Finset.Icc M N, (x : ℝ)⁻¹ with hH
-  have hsum : (B.card : ℝ) * H ≤ ∑ s ∈ Finset.range (2 * N + 1), w s := by
-    have : ∑ s ∈ Finset.range (2 * N + 1), w s =
-        ∑ x ∈ Finset.Icc M N, (((Finset.range (2 * N + 1)).filter (fun s => P s x)).card : ℝ)
+  set H := ∑ x ∈ Icc M N, (x : ℝ)⁻¹ with hH
+  have hsum : (B.card : ℝ) * H ≤ ∑ s ∈ range (2 * N + 1), w s := by
+    have : ∑ s ∈ range (2 * N + 1), w s =
+        ∑ x ∈ Icc M N, (((range (2 * N + 1)).filter (fun s => P s x)).card : ℝ)
           * (x : ℝ)⁻¹ := by
-      simp only [w, As, Finset.sum_filter]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun x _ => ?_)
-      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-    rw [this, hH, Finset.mul_sum]
-    refine Finset.sum_le_sum (fun x hx => ?_)
-    rw [Finset.mem_Icc] at hx
+      simp only [w, As, sum_filter]
+      rw [sum_comm]
+      refine sum_congr rfl (fun x _ => ?_)
+      rw [← sum_filter, sum_const, nsmul_eq_mul]
+    rw [this, hH, mul_sum]
+    refine sum_le_sum (fun x hx => ?_)
+    rw [mem_Icc] at hx
     apply mul_le_mul_of_nonneg_right _ (by positivity)
-    exact_mod_cast Finset.card_le_card_of_injOn (fun b => x + N - b) (by
+    exact_mod_cast card_le_card_of_injOn (fun b => x + N - b) (by
         intro b hb
-        have hb' := Finset.mem_Icc.1 (hBsub hb)
-        simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range, P]
+        have hb' := mem_Icc.1 (hBsub hb)
+        simp only [coe_filter, mem_ofPred_eq, mem_range, P]
         refine ⟨by omega, by omega, ?_⟩
         rw [show x + N - (x + N - b) = b by omega]; exact hb)
       (by
         intro b hb c hc hbc
-        have hb' := Finset.mem_Icc.1 (hBsub hb)
-        have hc' := Finset.mem_Icc.1 (hBsub hc)
+        have hb' := mem_Icc.1 (hBsub hb)
+        have hc' := mem_Icc.1 (hBsub hc)
         simp only at hbc; omega)
-  obtain ⟨s, hs, hws⟩ := Finset.exists_le_of_sum_le (s := Finset.range (2 * N + 1)) ⟨0, by simp⟩
+  obtain ⟨s, hs, hws⟩ := exists_le_of_sum_le (s := range (2 * N + 1)) ⟨0, by simp⟩
     (f := fun _ => (B.card : ℝ) * H / (2 * N + 1)) (g := w) (by
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      rw [sum_const, card_range, nsmul_eq_mul]
       have : ((2 * N + 1 : ℕ) : ℝ) * ((B.card : ℝ) * H / (2 * N + 1)) = B.card * H := by
         push_cast; field_simp
       rw [this]
       exact hsum)
-  refine ⟨As s, Finset.filter_subset _ _, ?_, ?_⟩
-  · rw [Finset.coe_filter]
-    exact free_of_shift (A := {x | x ∈ Finset.Icc M N ∧ P s x}) hBfree s N (fun x => x + N - s)
+  refine ⟨As s, filter_subset _ _, ?_, ?_⟩
+  · rw [coe_filter]
+    exact free_of_shift (A := {x | x ∈ Icc M N ∧ P s x}) hBfree s N (fun x => x + N - s)
       (fun x hx => by have := hx.2.1; show x + N - s + s = x + N; omega) (fun x hx => hx.2.2)
   · -- harmonic lower bound
     have hHj : (j : ℝ) / 4 ≤ H := by
       have h1 := dyadic (j / 2) (j - j / 2)
       rw [show j / 2 + (j - j / 2) = j by omega] at h1
-      have h2 : ∑ x ∈ Finset.Ico ((2:ℕ) ^ (j / 2)) (2 ^ j), (x : ℝ)⁻¹ ≤ H :=
-        Finset.sum_le_sum_of_subset_of_nonneg Finset.Ico_subset_Icc_self
+      have h2 : ∑ x ∈ Ico ((2:ℕ) ^ (j / 2)) (2 ^ j), (x : ℝ)⁻¹ ≤ H :=
+        sum_le_sum_of_subset_of_nonneg Ico_subset_Icc_self
           (fun _ _ _ => by positivity)
       have h3 : (j : ℝ) ≤ 2 * ((j - j / 2 : ℕ) : ℝ) := by
         exact_mod_cast (by omega : j ≤ 2 * (j - j / 2))
