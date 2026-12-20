@@ -15,7 +15,7 @@ The minor criterion is the one used in the MathOverflow answer citing
 Sullivant, Corollary 5.7 and Theorem 5.8. -/
 
 open scoped BigOperators
-open OMA.S_mo_285259
+open OMA.S_mo_285259 Nat Finset Matrix Polynomial
 open Matrix MvPolynomial
 
 namespace Mo285259
@@ -29,42 +29,42 @@ private theorem exponent_bound {n d r : ℕ} (hr : r ≤ n)
   let s := d % n
   have hd : q * n + s = d := by
     dsimp [q, s]
-    rw [Nat.mul_comm, Nat.add_comm, Nat.mod_add_div]
+    rw [mul_comm, add_comm, mod_add_div]
   let T : Finset (Fin n) := Finset.univ.filter fun i => q < a i
   by_cases hT : r ≤ T.card
-  · obtain ⟨S, hST, hS⟩ := Finset.exists_subset_card_eq hT
+  · obtain ⟨S, hST, hS⟩ := exists_subset_card_eq hT
     refine ⟨S, hS, ?_⟩
     have hsum : r * (q + 1) ≤ ∑ i ∈ S, a i := by
-      rw [← hS, ← Nat.nsmul_eq_mul, ← Finset.sum_const]
-      exact Finset.sum_le_sum fun i hi => (Finset.mem_filter.mp (hST hi)).2
-    have hpart := Finset.sum_add_sum_compl S a
+      rw [← hS, ← nsmul_eq_mul, ← sum_const]
+      exact sum_le_sum fun i hi => (Finset.mem_filter.mp (hST hi)).2
+    have hpart := sum_add_sum_compl S a
     rw [ha] at hpart
     change ∑ i ∈ Sᶜ, a i ≤ q * (n - r) + (s - r)
-    have hqr : q * (n - r) + q * r = q * n := by rw [← Nat.mul_add, Nat.sub_add_cancel hr]
-    rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm r q] at hsum
+    have hqr : q * (n - r) + q * r = q * n := by rw [← mul_add, sub_add_cancel hr]
+    rw [mul_add, mul_one, mul_comm r q] at hsum
     omega
   · have hcard : n - r ≤ Tᶜ.card := by
-      rw [Finset.card_compl, Fintype.card_fin]
+      rw [card_compl, Fintype.card_fin]
       omega
-    obtain ⟨U, hUT, hU⟩ := Finset.exists_subset_card_eq hcard
+    obtain ⟨U, hUT, hU⟩ := exists_subset_card_eq hcard
     refine ⟨Uᶜ, ?_, ?_⟩
-    · rw [Finset.card_compl, Fintype.card_fin, hU]
+    · rw [card_compl, Fintype.card_fin, hU]
       omega
     rw [compl_compl]
     have hsum : (∑ i ∈ U, a i) ≤ (n - r) * q := by
-      rw [← hU, ← Nat.nsmul_eq_mul, ← Finset.sum_const]
-      apply Finset.sum_le_sum
+      rw [← hU, ← nsmul_eq_mul, ← sum_const]
+      apply sum_le_sum
       intro i hi
       have hnot : i ∉ T := Finset.mem_compl.mp (hUT hi)
       simpa [T] using hnot
     change ∑ i ∈ U, a i ≤ q * (n - r) + (s - r)
-    rw [Nat.mul_comm (n - r) q] at hsum
+    rw [mul_comm (n - r) q] at hsum
     omega
 
 private noncomputable def congruenceEntries {n : ℕ} {R : Type*} [CommSemiring R]
     (P : Matrix (Fin n) (Fin n) R) (z : Fin n → R) : Sym2 (Fin n) → R :=
   Sym2.lift ⟨fun i j => ∑ a, P i a * z a * P j a, fun i j => by
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro a _
     ac_rfl⟩
 
@@ -76,10 +76,10 @@ private theorem congruenceEntries_matrix {n : ℕ}
     (P : Matrix (Fin n) (Fin n) ℂ) (z : Fin n → ℂ) :
     symmetricMatrixOfEntries (congruenceEntries P z) = P * diagonal z * Pᵀ := by
   ext i j
-  simp [symmetricMatrixOfEntries, congruenceEntries_mk, Matrix.mul_apply,
-    ← Matrix.mul_apply, Matrix.mul_diagonal]
-  rw [Matrix.mul_apply]
-  simp only [Matrix.mul_diagonal, Matrix.transpose_apply]
+  simp [symmetricMatrixOfEntries, congruenceEntries_mk, mul_apply,
+    ← mul_apply, mul_diagonal]
+  rw [mul_apply]
+  simp only [mul_diagonal, transpose_apply]
 
 private theorem symmetric_diagonal {n : ℕ} (x : Sym2 (Fin n) → ℂ) :
     ∃ (P : Matrix (Fin n) (Fin n) ℂ) (z : Fin n → ℂ),
@@ -103,13 +103,13 @@ private theorem symmetric_diagonal {n : ℕ} (x : Sym2 (Fin n) → ℂ) :
     by_cases h : i = j
     · subst j
       simp [z, LinearMap.BilinForm.toMatrix_apply]
-    · simp [LinearMap.BilinForm.toMatrix_apply, Matrix.diagonal_apply_ne _ h, hv h]
+    · simp [LinearMap.BilinForm.toMatrix_apply, diagonal_apply_ne _ h, hv h]
   have hmat : P * diagonal z * Pᵀ = A := by
     rw [← hdiag, show Pᵀ = v.toMatrix b by simp [P],
       LinearMap.BilinForm.toMatrix_mul_basis_toMatrix]
     simp [B, b, LinearMap.BilinForm.toMatrix_basisFun]
   have hdet : (v.toMatrix b).det ≠ 0 :=
-    (Matrix.isUnit_det_of_right_inverse (Module.Basis.toMatrix_mul_toMatrix_flip v b)).ne_zero
+    (isUnit_det_of_right_inverse (Module.Basis.toMatrix_mul_toMatrix_flip v b)).ne_zero
   have hP : P.det ≠ 0 := by simpa [P] using hdet
   refine ⟨P, z, ?_, ?_⟩
   · funext p
@@ -119,8 +119,8 @@ private theorem symmetric_diagonal {n : ℕ} (x : Sym2 (Fin n) → ℂ) :
         ((congruenceEntries_matrix P z).trans hmat)
       exact hh.symm
   change A.rank = _
-  rw [← hmat, Matrix.rank_mul_eq_left_of_det_ne_zero _ _ (by simpa using hP),
-    Matrix.rank_mul_eq_right_of_det_ne_zero _ _ hP]
+  rw [← hmat, rank_mul_eq_left_of_det_ne_zero _ _ (by simpa using hP),
+    rank_mul_eq_right_of_det_ne_zero _ _ hP]
 
 private theorem symmetric_diagonal_on {n : ℕ} (x : Sym2 (Fin n) → ℂ)
     (S : Finset (Fin n)) (hr : (symmetricMatrixOfEntries x).rank ≤ S.card) :
@@ -128,17 +128,17 @@ private theorem symmetric_diagonal_on {n : ℕ} (x : Sym2 (Fin n) → ℂ)
       x = congruenceEntries P z ∧ ∀ i ∉ S, z i = 0 := by
   classical
   obtain ⟨P, z, hx, hz⟩ := symmetric_diagonal x
-  rw [hz, Matrix.rank_diagonal] at hr
-  obtain ⟨U, hUS, hU⟩ := Finset.exists_subset_card_eq hr
+  rw [hz, rank_diagonal] at hr
+  obtain ⟨U, hUS, hU⟩ := exists_subset_card_eq hr
   let e : {i // i ∈ U} ≃ {i // z i ≠ 0} :=
     Fintype.equivOfCardEq (by simpa using hU)
   let p := e.extendSubtype
-  refine ⟨Matrix.of fun i j => P i (p j), z ∘ p, ?_, ?_⟩
+  refine ⟨of fun i j => P i (p j), z ∘ p, ?_, ?_⟩
   · rw [hx]
     funext a
     induction a using Sym2.inductionOn with
     | _ i j =>
-      simp only [congruenceEntries_mk, Matrix.of_apply, Function.comp_apply]
+      simp only [congruenceEntries_mk, of_apply, Function.comp_apply]
       exact (Equiv.sum_comp p (fun j' => P i j' * z j' * P j j')).symm
   · intro i hi
     exact not_ne_iff.mp (e.extendSubtype_not_mem i (fun h => hi (hUS h)))
@@ -148,8 +148,8 @@ private theorem congruenceEntries_rank_le {n : ℕ} (P : Matrix (Fin n) (Fin n) 
     (symmetricMatrixOfEntries (congruenceEntries P z)).rank ≤ S.card := by
   classical
   rw [congruenceEntries_matrix]
-  refine (Matrix.rank_mul_le_left _ _).trans ((Matrix.rank_mul_le_right _ _).trans ?_)
-  rw [Matrix.rank_diagonal, ← Fintype.card_coe S]
+  refine (rank_mul_le_left _ _).trans ((rank_mul_le_right _ _).trans ?_)
+  rw [rank_diagonal, ← Fintype.card_coe S]
   exact Fintype.card_le_of_injective
     (fun i : {i // z i ≠ 0} => (⟨i, by by_contra h; exact i.property (hz i h)⟩ : S))
     (fun i j h => Subtype.ext (congrArg (fun j : S => j.val) h))
@@ -160,7 +160,7 @@ private abbrev DiagPoly (n : ℕ) := MvPolynomial (Fin n) (EntryPoly n)
 private noncomputable def diagParam (n : ℕ) :
     MvPolynomial (Sym2 (Fin n)) ℂ →+* DiagPoly n :=
   MvPolynomial.eval₂Hom (MvPolynomial.C.comp MvPolynomial.C)
-    (congruenceEntries (Matrix.of fun i j => MvPolynomial.C (MvPolynomial.X (i, j)))
+    (congruenceEntries (of fun i j => MvPolynomial.C (MvPolynomial.X (i, j)))
       MvPolynomial.X)
 
 private noncomputable def specialize {n : ℕ} (P : Matrix (Fin n) (Fin n) ℂ)
@@ -198,13 +198,13 @@ private theorem specialize_detects_zero {n : ℕ} (p : DiagPoly n)
     apply complex_eval_zero
     intro z
     rw [MvPolynomial.eval_map]
-    exact h (Matrix.of fun i j => x (i, j)) z
+    exact h (of fun i j => x (i, j)) z
   simpa [MvPolynomial.coeff_map] using congrArg (MvPolynomial.coeff a) hmap
 
 private noncomputable def scale {n : ℕ} (S : Finset (Fin n)) :
     DiagPoly n →+* Polynomial (DiagPoly n) :=
   MvPolynomial.eval₂Hom (Polynomial.C.comp MvPolynomial.C)
-    fun i => Polynomial.C (MvPolynomial.X i) * (if i ∈ S then 1 else Polynomial.X)
+    fun i => C (MvPolynomial.X i) * (if i ∈ S then 1 else X)
 
 private def cut {n : ℕ} (S : Finset (Fin n)) (z : Fin n → ℂ) : Fin n → ℂ :=
   fun i => if i ∈ S then z i else 0
@@ -212,8 +212,8 @@ private def cut {n : ℕ} (S : Finset (Fin n)) (z : Fin n → ℂ) : Fin n → �
 private theorem specialize_scale_zero {n : ℕ} (S : Finset (Fin n))
     (P : Matrix (Fin n) (Fin n) ℂ) (z : Fin n → ℂ) (p : DiagPoly n) :
     specialize P z ((scale S p).coeff 0) = specialize P (cut S z) p := by
-  rw [Polynomial.coeff_zero_eq_eval_zero]
-  change specialize P z ((Polynomial.evalRingHom 0) (scale S p)) = _
+  rw [coeff_zero_eq_eval_zero]
+  change specialize P z ((evalRingHom 0) (scale S p)) = _
   rw [scale, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_comp_left,
     MvPolynomial.eval₂_comp_left]
   rw [specialize, MvPolynomial.coe_eval₂Hom]
@@ -225,19 +225,19 @@ private theorem specialize_scale_zero {n : ℕ} (S : Finset (Fin n))
 private theorem scale_monomial {n : ℕ} (S : Finset (Fin n)) (a : Fin n →₀ ℕ)
     (c : EntryPoly n) :
     scale S (MvPolynomial.monomial a c) =
-      Polynomial.monomial (∑ i ∈ Sᶜ, a i) (MvPolynomial.monomial a c) := by
+      monomial (∑ i ∈ Sᶜ, a i) (MvPolynomial.monomial a c) := by
   have hp : (∏ i : Fin n, (if i ∈ S then 1 else
-      (Polynomial.X : Polynomial (DiagPoly n))) ^ a i) =
-      Polynomial.X ^ ∑ i ∈ Sᶜ, a i := by
-    rw [← Finset.prod_pow_eq_pow_sum]
+      (X : Polynomial (DiagPoly n))) ^ a i) =
+      X ^ ∑ i ∈ Sᶜ, a i := by
+    rw [← prod_pow_eq_pow_sum]
     symm
-    refine (Finset.prod_congr rfl fun i hi => ?_).trans
-      (Finset.prod_subset (Finset.subset_univ _) fun i _ hi => ?_)
+    refine (prod_congr rfl fun i hi => ?_).trans
+      (prod_subset (subset_univ _) fun i _ hi => ?_)
     · rw [if_neg (Finset.mem_compl.mp hi)]
     · simp [show i ∈ S by simpa using hi]
   rw [scale, MvPolynomial.eval₂Hom_monomial, Finsupp.prod_pow,
-    ← Polynomial.C_mul_X_pow_eq_monomial, MvPolynomial.monomial_eq, Finsupp.prod_pow]
-  simp only [RingHom.comp_apply, mul_pow, Finset.prod_mul_distrib, ← map_pow,
+    ← C_mul_X_pow_eq_monomial, MvPolynomial.monomial_eq, Finsupp.prod_pow]
+  simp only [RingHom.comp_apply, mul_pow, prod_mul_distrib, ← map_pow,
     ← map_prod, hp, ← mul_assoc, ← map_mul]
 
 private theorem coeff_scale {n : ℕ} (S : Finset (Fin n)) (p : DiagPoly n)
@@ -250,11 +250,11 @@ private theorem coeff_scale {n : ℕ} (S : Finset (Fin n)) (p : DiagPoly n)
     rw [scale_monomial]
     by_cases hab : a = b
     · subst b
-      by_cases hj : j = ∑ i ∈ Sᶜ, a i <;> simp [Polynomial.coeff_monomial, eq_comm, hj]
-    · simp [Polynomial.coeff_monomial, MvPolynomial.coeff_monomial, hab, Ne.symm hab,
+      by_cases hj : j = ∑ i ∈ Sᶜ, a i <;> simp [coeff_monomial, eq_comm, hj]
+    · simp [coeff_monomial, MvPolynomial.coeff_monomial, hab, Ne.symm hab,
         apply_ite]
   | add p q hp hq =>
-    simp only [map_add, Polynomial.coeff_add, MvPolynomial.coeff_add, hp, hq]
+    simp only [map_add, coeff_add, MvPolynomial.coeff_add, hp, hq]
     split <;> simp
 
 private theorem symmetric_order_bound {n d r k : ℕ} (hn : 0 < n) (hr : r ≤ n)
@@ -292,13 +292,13 @@ private theorem symmetric_order_bound {n d r k : ℕ} (hn : 0 < n) (hr : r ≤ n
   obtain ⟨S, hS, hbound⟩ := exponent_bound hr a had
   let Φ := (scale S).comp (diagParam n)
   let I := rankIdeal (@symmetricMatrixOfEntries n) r
-  let J : Ideal (Polynomial (DiagPoly n)) := Ideal.span {Polynomial.X}
+  let J : Ideal (Polynomial (DiagPoly n)) := Ideal.span {X}
   have hincl : Ideal.map Φ I ≤ J := by
     apply Ideal.map_le_iff_le_comap.mpr
     intro p hp
     change Φ p ∈ J
     apply Ideal.mem_span_singleton.mpr
-    rw [← pow_one (Polynomial.X : Polynomial (DiagPoly n)), Polynomial.X_pow_dvd_iff]
+    rw [← pow_one (X : Polynomial (DiagPoly n)), X_pow_dvd_iff]
     intro j hj
     have : j = 0 := by omega
     subst j
@@ -329,8 +329,8 @@ private theorem symmetric_order_bound {n d r k : ℕ} (hn : 0 < n) (hr : r ≤ n
     apply (pow_le_pow_left' hincl k)
     rw [← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ hgf
-  change Φ (g * f) ∈ Ideal.span ({Polynomial.X} : Set (Polynomial (DiagPoly n))) ^ k at hprod
-  rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton, Polynomial.X_pow_dvd_iff,
+  change Φ (g * f) ∈ Ideal.span ({X} : Set (Polynomial (DiagPoly n))) ^ k at hprod
+  rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton, X_pow_dvd_iff,
     map_mul] at hprod
   have hfcoeff : (Φ f).coeff (∑ i ∈ Sᶜ, a i) ≠ 0 := by
     intro hzero
@@ -338,28 +338,28 @@ private theorem symmetric_order_bound {n d r k : ℕ} (hn : 0 < n) (hr : r ≤ n
     change (scale S F).coeff _ = 0 at hzero
     rw [hzero, MvPolynomial.coeff_zero, if_pos rfl] at hcoeff
     exact ha hcoeff.symm
-  have hf0 : Φ f ≠ 0 := fun hzero => hfcoeff (by rw [hzero, Polynomial.coeff_zero])
+  have hf0 : Φ f ≠ 0 := fun hzero => hfcoeff (by rw [hzero, coeff_zero])
   have hm : k ≤ (Φ g * Φ f).natTrailingDegree :=
-    Polynomial.le_natTrailingDegree (mul_ne_zero
-      (fun hzero => hg0 (by rw [hzero, Polynomial.coeff_zero])) hf0) hprod
-  rw [Polynomial.natTrailingDegree_mul
-    (fun hzero => hg0 (by rw [hzero, Polynomial.coeff_zero])) hf0,
+    le_natTrailingDegree (mul_ne_zero
+      (fun hzero => hg0 (by rw [hzero, coeff_zero])) hf0) hprod
+  rw [natTrailingDegree_mul
+    (fun hzero => hg0 (by rw [hzero, coeff_zero])) hf0,
     Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hg0), zero_add] at hm
-  exact hm.trans ((Polynomial.natTrailingDegree_le_of_ne_zero hfcoeff).trans hbound)
+  exact hm.trans ((natTrailingDegree_le_of_ne_zero hfcoeff).trans hbound)
 
 private noncomputable def principalMinor (n k : ℕ) (hk : k ≤ n) : EntryPoly n :=
-  (Matrix.of fun i j : Fin k => MvPolynomial.X (Fin.castLE hk i, Fin.castLE hk j)).det
+  (of fun i j : Fin k => MvPolynomial.X (Fin.castLE hk i, Fin.castLE hk j)).det
 
 private theorem principalMinor_homogeneous {n k : ℕ} (hk : k ≤ n) :
     (principalMinor n k hk).IsHomogeneous k := by
   classical
   unfold principalMinor
-  rw [Matrix.det_apply']
+  rw [det_apply']
   apply MvPolynomial.IsHomogeneous.sum
   intro e he
   have hprod : (∏ i : Fin k, (MvPolynomial.X (Fin.castLE hk (e i), Fin.castLE hk i) :
       EntryPoly n)).IsHomogeneous k := by
-    convert (MvPolynomial.IsHomogeneous.prod Finset.univ
+    convert (MvPolynomial.IsHomogeneous.prod univ
       (fun i : Fin k => (MvPolynomial.X (Fin.castLE hk (e i), Fin.castLE hk i) : EntryPoly n))
       (fun _ => (1 : ℕ)) (fun i _ => MvPolynomial.isHomogeneous_X _ _)) using 1
     simp
@@ -382,11 +382,11 @@ private theorem principalMinor_one {n k : ℕ} (hk : k ≤ n) :
       (1 : Matrix (Fin n) (Fin n) ℂ) p.1 p.2)).submatrix (Fin.castLE hk)
       (Fin.castLE hk) = 1 := by
     ext i j
-    simp [matrixOfEntries, Matrix.one_apply, Fin.castLE_inj]
-  rw [heq, Matrix.det_one]
+    simp [matrixOfEntries, one_apply, Fin.castLE_inj]
+  rw [heq, det_one]
 
 private noncomputable def genericMatrix (n : ℕ) : Matrix (Fin n) (Fin n) (EntryPoly n) :=
-  Matrix.of fun i j => MvPolynomial.X (i, j)
+  of fun i j => MvPolynomial.X (i, j)
 
 private theorem larger_minor_mem {n r : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hr : r < Fintype.card ι) (row col : ι → Fin n) :
@@ -402,45 +402,45 @@ private theorem larger_minor_mem {n r : ℕ} {ι : Type*} [Fintype ι] [Decidabl
   change (((genericMatrix n).submatrix row col).map (MvPolynomial.eval x)).det = 0
   rw [he]
   by_contra h
-  have hsize := Matrix.rank_of_det_ne_zero h
-  have hle := Matrix.rank_submatrix_le (matrixOfEntries x) row col
+  have hsize := rank_of_det_ne_zero h
+  have hle := rank_submatrix_le (matrixOfEntries x) row col
   omega
 
 private theorem block_det_mul {R ι κ : Type*} [CommRing R]
     [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (A : Matrix ι ι R) (B : Matrix ι κ R) (C : Matrix κ ι R) (D : Matrix κ κ R) :
-    A.det ^ Fintype.card κ * (Matrix.fromBlocks A B C D).det =
+    A.det ^ Fintype.card κ * (fromBlocks A B C D).det =
       A.det * (A.det • D - C * A.adjugate * B).det := by
   let L : Matrix (ι ⊕ κ) (ι ⊕ κ) R :=
-    Matrix.fromBlocks 1 0 (-(C * A.adjugate)) (A.det • 1)
-  have h : L * Matrix.fromBlocks A B C D =
-      Matrix.fromBlocks A B 0 (A.det • D - C * A.adjugate * B) := by
-    simp [L, Matrix.fromBlocks_multiply, Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_assoc,
-      Matrix.adjugate_mul, Matrix.mul_smul, sub_eq_add_neg, add_comm]
-  have hh := congrArg Matrix.det h
-  simpa [L, Matrix.det_mul, Matrix.det_fromBlocks_zero₁₂, Matrix.det_fromBlocks_zero₂₁,
-    Matrix.det_smul] using hh
+    fromBlocks 1 0 (-(C * A.adjugate)) (A.det • 1)
+  have h : L * fromBlocks A B C D =
+      fromBlocks A B 0 (A.det • D - C * A.adjugate * B) := by
+    simp [L, fromBlocks_multiply, neg_mul, smul_mul, mul_assoc,
+      adjugate_mul, mul_smul, sub_eq_add_neg, add_comm]
+  have hh := congrArg det h
+  simpa [L, det_mul, det_fromBlocks_zero₁₂, det_fromBlocks_zero₂₁,
+    det_smul] using hh
 
 private theorem det_mem_ideal_pow {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     (I : Ideal R) (M : Matrix ι ι R) (hM : ∀ i j, M i j ∈ I) :
     M.det ∈ I ^ Fintype.card ι := by
   classical
-  rw [Matrix.det_apply']
+  rw [det_apply']
   apply Submodule.sum_mem
   intro e _
   apply Ideal.mul_mem_left
-  have hh := Ideal.prod_mem_prod (s := (Finset.univ : Finset ι)) (I := fun _ => I)
+  have hh := Ideal.prod_mem_prod (s := (univ : Finset ι)) (I := fun _ => I)
     (x := fun i => M (e i) i)
   simpa using hh (fun i _ => hM (e i) i)
 
 private noncomputable def rankPoint {n : ℕ} (r : ℕ) : Fin n × Fin n → ℂ :=
-  fun ij => Matrix.diagonal (fun i : Fin n => if i.val < r then (1 : ℂ) else 0) ij.1 ij.2
+  fun ij => diagonal (fun i : Fin n => if i.val < r then (1 : ℂ) else 0) ij.1 ij.2
 
 private theorem rankPoint_rank {n r : ℕ} (hr : r ≤ n) :
     (matrixOfEntries (@rankPoint n r)).rank = r := by
   classical
-  change (Matrix.diagonal (fun i : Fin n => if i.val < r then (1 : ℂ) else 0)).rank = r
-  rw [Matrix.rank_diagonal]
+  change (diagonal (fun i : Fin n => if i.val < r then (1 : ℂ) else 0)).rank = r
+  rw [rank_diagonal]
   let e : Fin r ≃ {i : Fin n // (if i.val < r then (1 : ℂ) else 0) ≠ 0} :=
     { toFun := fun i => ⟨Fin.castLE hr i, by simp [i.isLt]⟩
       invFun := fun i => ⟨i.val.val, by simpa using i.property⟩
@@ -453,17 +453,17 @@ private theorem principalMinor_rankPoint {n r : ℕ} (hr : r ≤ n) :
   rw [principalMinor_eval]
   have heq : (matrixOfEntries (rankPoint r)).submatrix (Fin.castLE hr) (Fin.castLE hr) = 1 := by
     ext i j
-    simp [matrixOfEntries, rankPoint, Matrix.diagonal_apply, Matrix.one_apply,
+    simp [matrixOfEntries, rankPoint, diagonal_apply, one_apply,
       Fin.castLE_inj, i.isLt]
-  rw [heq, Matrix.det_one]
+  rw [heq, det_one]
 
 private theorem principalMinor_mem_pow {n k r : ℕ} (hk : k ≤ n) (hr : r ≤ n) :
     principalMinor n r hr ^ (k - r) * principalMinor n k hk ∈
       rankIdeal (@matrixOfEntries n) r ^ (k - r) := by
   classical
   by_cases hrk : r ≤ k
-  · obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le hrk
-    rw [Nat.add_sub_cancel_left]
+  · obtain ⟨l, rfl⟩ := exists_eq_add_of_le hrk
+    rw [add_sub_cancel_left]
     let p : Fin r → Fin n := Fin.castLE hr
     let q : Fin l → Fin n := fun i => Fin.castLE hk (Fin.natAdd r i)
     let A := (genericMatrix n).submatrix p p
@@ -477,38 +477,38 @@ private theorem principalMinor_mem_pow {n k r : ℕ} (hk : k ≤ n) (hr : r ≤ 
       intro h
       have he := principalMinor_one hr
       simp [h] at he
-    have hfull : (Matrix.fromBlocks A B C D).det = principalMinor n (r + l) hk := by
+    have hfull : (fromBlocks A B C D).det = principalMinor n (r + l) hk := by
       let M := (genericMatrix n).submatrix (Fin.castLE hk) (Fin.castLE hk)
-      have hM : Matrix.fromBlocks A B C D = M.submatrix finSumFinEquiv finSumFinEquiv := by
+      have hM : fromBlocks A B C D = M.submatrix finSumFinEquiv finSumFinEquiv := by
         ext i j
         cases i <;> cases j <;> rfl
-      rw [hM, Matrix.det_submatrix_equiv_self]
+      rw [hM, det_submatrix_equiv_self]
       rfl
     have hE : ∀ i j, E i j ∈ rankIdeal (@matrixOfEntries n) r := by
       intro i j
       let B' := B.submatrix id (fun _ : Fin 1 => j)
       let C' := C.submatrix (fun _ : Fin 1 => i) id
       let D' := D.submatrix (fun _ : Fin 1 => i) (fun _ : Fin 1 => j)
-      have hborder : Matrix.fromBlocks A B' C' D' =
+      have hborder : fromBlocks A B' C' D' =
           (genericMatrix n).submatrix (Sum.elim p (fun _ : Fin 1 => q i))
             (Sum.elim p (fun _ : Fin 1 => q j)) := by
         ext u v
         cases u <;> cases v <;> rfl
-      have hmem : (Matrix.fromBlocks A B' C' D').det ∈
+      have hmem : (fromBlocks A B' C' D').det ∈
           rankIdeal (@matrixOfEntries n) r := by
         rw [hborder]
         exact larger_minor_mem (by simp) _ _
       have hentry : (A.det • D' - C' * A.adjugate * B') 0 0 = E i j := by
-        simp [E, B', C', D', Matrix.mul_apply]
+        simp [E, B', C', D', mul_apply]
       have hid := block_det_mul A B' C' D'
-      rw [Fintype.card_fin, pow_one, Matrix.det_fin_one, hentry] at hid
+      rw [Fintype.card_fin, pow_one, det_fin_one, hentry] at hid
       exact (mul_left_cancel₀ hAnz hid) ▸ hmem
     have hid := block_det_mul A B C D
     rw [Fintype.card_fin, hfull, hA] at hid
     rw [hid]
     apply Ideal.mul_mem_left
     simpa [E, hA] using det_mem_ideal_pow _ E hE
-  · simp [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge hrk)]
+  · simp [sub_eq_zero_of_le (le_of_not_ge hrk)]
 
 private theorem unrestricted_witness {n d : ℕ} (hn : 0 < n) :
     ∃ f : EntryPoly n, f ≠ 0 ∧ f.IsHomogeneous d ∧
@@ -517,7 +517,7 @@ private theorem unrestricted_witness {n d : ℕ} (hn : 0 < n) :
           ((d / n) * (n - r) + (d % n - r)) f := by
   let q := d / n
   let s := d % n
-  have hs : s ≤ n := (Nat.mod_lt d hn).le
+  have hs : s ≤ n := (mod_lt d hn).le
   let A := principalMinor n n le_rfl
   let B := principalMinor n s hs
   let F := A ^ q * B
@@ -531,7 +531,7 @@ private theorem unrestricted_witness {n d : ℕ} (hn : 0 < n) :
     change F.IsHomogeneous (n * q + s) at h
     have heq : n * q + s = d := by
       dsimp [q, s]
-      rw [Nat.add_comm, Nat.mod_add_div]
+      rw [add_comm, mod_add_div]
     rwa [heq] at h
   · intro r hr
     let I := rankIdeal (@matrixOfEntries n) r
@@ -546,7 +546,7 @@ private theorem unrestricted_witness {n d : ℕ} (hn : 0 < n) :
       have hB : G ^ (s - r) * B ∈ I ^ (s - r) :=
         principalMinor_mem_pow hs hr
       have hpow := Ideal.pow_mem_pow hA q
-      rw [← pow_mul, Nat.mul_comm (n - r) q] at hpow
+      rw [← pow_mul, mul_comm (n - r) q] at hpow
       have hmul := Ideal.mul_mem_mul hpow hB
       rw [← pow_add] at hmul
       change ((G ^ (n - r)) ^ q * G ^ (s - r)) * F ∈ I ^ (q * (n - r) + (s - r))
