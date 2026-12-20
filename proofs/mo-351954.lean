@@ -20,22 +20,22 @@ def m351954_flat : Metric where
     norm_num
 
 noncomputable def m351954_wave (p : P) : ℝ :=
-  2 + sin (2 * pi * p.1)
+  2 + sin (2 * Real.pi * p.1)
 
 lemma m351954_wave_reg : TorusCoeff m351954_wave := by
   refine ⟨?_, ?_, ?_⟩
   · unfold m351954_wave
     fun_prop
   · intro x y
-    change 2 + sin (2 * pi * (x + 1)) =
-      2 + sin (2 * pi * x)
-    rw [show 2 * pi * (x + 1) = 2 * pi * x + 2 * pi by ring,
+    change 2 + sin (2 * Real.pi * (x + 1)) =
+      2 + sin (2 * Real.pi * x)
+    rw [show 2 * Real.pi * (x + 1) = 2 * Real.pi * x + 2 * Real.pi by ring,
       sin_add_two_pi]
   · intro x y
     rfl
 
 lemma m351954_wave_pos (p : P) : 0 < m351954_wave p := by
-  have h := neg_one_le_sin (2 * pi * p.1)
+  have h := Real.neg_one_le_sin (2 * Real.pi * p.1)
   dsimp [m351954_wave]
   linarith
 
@@ -60,13 +60,13 @@ lemma m351954_dy_const (c : ℝ) (p : P) :
   simp [dy]
 
 lemma m351954_wave_dx (p : P) :
-    dx m351954_wave p = 2 * pi * cos (2 * pi * p.1) := by
+    dx m351954_wave p = 2 * Real.pi * cos (2 * Real.pi * p.1) := by
   unfold dx m351954_wave
-  change deriv (fun x : ℝ => 2 + sin (2 * pi * x)) p.1 = _
-  have h : HasDerivAt (fun x : ℝ => 2 + sin (2 * pi * x))
-      (cos (2 * pi * p.1) * (2 * pi)) p.1 := by
+  change deriv (fun x : ℝ => 2 + sin (2 * Real.pi * x)) p.1 = _
+  have h : HasDerivAt (fun x : ℝ => 2 + sin (2 * Real.pi * x))
+      (cos (2 * Real.pi * p.1) * (2 * Real.pi)) p.1 := by
     simpa only [id_eq, mul_one] using
-      (((hasDerivAt_id p.1).const_mul (2 * pi)).sin).const_add 2
+      (((hasDerivAt_id p.1).const_mul (2 * Real.pi)).sin).const_add 2
   rw [h.deriv]
   ring
 
@@ -79,7 +79,7 @@ lemma m351954_flat_number : m351954_flat.number = 0 := by
 
 lemma m351954_wave_density (p : P) :
     m351954_wave_metric.density p =
-      -2 * pi ^ 2 * (cos (2 * pi * p.1)) ^ 2 := by
+      -2 * Real.pi ^ 2 * (cos (2 * Real.pi * p.1)) ^ 2 := by
   simp [density, XX, YY, XY, sharp, pair,
     m351954_wave_metric, m351954_wave_dx, m351954_wave_dy,
     m351954_dx_const, m351954_dy_const,
@@ -88,43 +88,43 @@ lemma m351954_wave_density (p : P) :
   ring
 
 lemma m351954_integral_cos_sq :
-    (∫ x in (0 : ℝ)..1, (cos (2 * pi * x)) ^ 2) = (1 : ℝ) / 2 := by
+    (∫ x in (0 : ℝ)..1, (cos (2 * Real.pi * x)) ^ 2) = (1 : ℝ) / 2 := by
   let F : ℝ → ℝ := fun x =>
-    x / 2 + sin (4 * pi * x) / (8 * pi)
+    x / 2 + sin (4 * Real.pi * x) / (8 * Real.pi)
   have hF : ∀ x ∈ Set.uIcc (0 : ℝ) 1,
-      HasDerivAt F ((cos (2 * pi * x)) ^ 2) x := by
+      HasDerivAt F ((cos (2 * Real.pi * x)) ^ 2) x := by
     intro x _
-    have hlin : HasDerivAt (fun t : ℝ => 4 * pi * t) (4 * pi) x := by
-      simpa only [id_eq, mul_one] using (hasDerivAt_id x).const_mul (4 * pi)
+    have hlin : HasDerivAt (fun t : ℝ => 4 * Real.pi * t) (4 * Real.pi) x := by
+      simpa only [id_eq, mul_one] using (hasDerivAt_id x).const_mul (4 * Real.pi)
     have hmain := ((hasDerivAt_id x).div_const 2).add
-      (hlin.sin.div_const (8 * pi))
+      (hlin.sin.div_const (8 * Real.pi))
     have hcoef :
-        1 / 2 + cos (4 * pi * x) * (4 * pi) / (8 * pi) =
-          (cos (2 * pi * x)) ^ 2 := by
-      rw [show 4 * pi * x = 2 * (2 * pi * x) by ring,
+        1 / 2 + cos (4 * Real.pi * x) * (4 * Real.pi) / (8 * Real.pi) =
+          (cos (2 * Real.pi * x)) ^ 2 := by
+      rw [show 4 * Real.pi * x = 2 * (2 * Real.pi * x) by ring,
         cos_two_mul]
-      field_simp [ne_of_gt pi_pos]
+      field_simp [ne_of_gt Real.pi_pos]
       ring
     rw [hcoef] at hmain
     have hfun :
         (fun t : ℝ => id t / 2) +
-            (fun t : ℝ => sin (4 * pi * t) / (8 * pi)) = F := by
+            (fun t : ℝ => sin (4 * Real.pi * t) / (8 * Real.pi)) = F := by
       funext t
       rfl
     rw [hfun] at hmain
     exact hmain
-  have hInt : IntervalIntegrable (fun x => (cos (2 * pi * x)) ^ 2)
+  have hInt : IntervalIntegrable (fun x => (cos (2 * Real.pi * x)) ^ 2)
       MeasureTheory.volume 0 1 := by
     apply Continuous.intervalIntegrable
     fun_prop
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hF hInt
   rw [h]
-  have hs : sin (4 * pi) = 0 := by
-    rw [show 4 * pi = 2 * pi + 2 * pi by ring,
+  have hs : sin (4 * Real.pi) = 0 := by
+    rw [show 4 * Real.pi = 2 * Real.pi + 2 * Real.pi by ring,
       sin_add_two_pi, sin_two_pi]
   simp [F, hs]
 
-lemma m351954_wave_number : m351954_wave_metric.number = -pi ^ 2 := by
+lemma m351954_wave_number : m351954_wave_metric.number = -Real.pi ^ 2 := by
   rw [number]
   simp_rw [m351954_wave_density]
   simp only [intervalIntegral.integral_const, sub_zero, one_smul]
@@ -134,4 +134,4 @@ lemma m351954_wave_number : m351954_wave_metric.number = -pi ^ 2 := by
 theorem OMA.solution : type_of% @OMA.S_mo_351954.main := by
   refine ⟨m351954_flat, m351954_wave_metric, m351954_flat_number, ?_⟩
   rw [m351954_wave_number]
-  exact neg_lt_zero.mpr (sq_pos_of_pos pi_pos)
+  exact neg_lt_zero.mpr (sq_pos_of_pos Real.pi_pos)
