@@ -4,32 +4,32 @@ import OMAStatements.S_oeis_a009744
 
 namespace OMA.S_oeis_a009744
 
-open PowerSeries Nat
+open PowerSeries Nat Finset Complex
 
 open Finset
 
-theorem inv_lin (a : ℚ) : (1 + C a * X : PowerSeries ℚ)⁻¹ = PowerSeries.mk fun j => (-a) ^ j := by
+theorem inv_lin (a : ℚ) : (1 + C a * X : PowerSeries ℚ)⁻¹ = mk fun j => (-a) ^ j := by
   symm
-  rw [PowerSeries.eq_inv_iff_mul_eq_one (by simp)]
+  rw [eq_inv_iff_mul_eq_one (by simp)]
   ext n
-  rw [mul_add, mul_one, map_add, show (PowerSeries.mk fun j => (-a) ^ j) * (C a * X) =
-    C a * (X * PowerSeries.mk fun j => (-a) ^ j) by ring, coeff_C_mul]
+  rw [mul_add, mul_one, map_add, show (mk fun j => (-a) ^ j) * (C a * X) =
+    C a * (X * mk fun j => (-a) ^ j) by ring, coeff_C_mul]
   rcases n with _ | n
   · simp [coeff_zero_X_mul]
   · rw [coeff_succ_X_mul, coeff_mk, coeff_mk, coeff_one, if_neg (by omega)]; ring
 
 theorem inv_two (a b : ℚ) : ((1 + C a * X) * (1 + C b * X) : PowerSeries ℚ)⁻¹ =
-    (PowerSeries.mk fun j => (-a) ^ j) * (PowerSeries.mk fun j => (-b) ^ j) := by
-  rw [PowerSeries.mul_inv_rev, inv_lin, inv_lin, mul_comm]
+    (mk fun j => (-a) ^ j) * (mk fun j => (-b) ^ j) := by
+  rw [mul_inv_rev, inv_lin, inv_lin, mul_comm]
 
 theorem coeff_inv_two (a b : ℚ) (j : ℕ) :
     (b - a) * coeff j (((1 + C a * X) * (1 + C b * X) : PowerSeries ℚ)⁻¹) =
       (-a) ^ (j + 1) - (-b) ^ (j + 1) := by
-  rw [inv_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  rw [inv_two, coeff_mul, sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [coeff_mk]
   have h := geom_sum₂_mul (-a) (-b) (j + 1)
   rw [← h]
-  simp only [Nat.add_sub_cancel]
+  simp only [add_sub_cancel]
   ring
 
 theorem coeff_term_zero (n : ℕ) : coeff 0 (term n) = 0 := by
@@ -82,59 +82,59 @@ theorem cc_E (c : ℂ) : constantCoeff (E c) = 1 := by
 theorem binom_sum (n m : ℕ) :
     ∑ k ∈ range (n + 1), (-1 : ℂ) ^ k * (n.choose k : ℂ) *
       ((-1) ^ m * (((2 * k + 1 : ℕ) : ℂ) ^ (2 * m) - ((2 * k + 3 : ℕ) : ℂ) ^ (2 * m))) =
-      ((2 * m) ! : ℂ) * coeff (2 * m) (E Complex.I * (1 - E (2 * Complex.I)) ^ (n + 1)) := by
-  have hexp : E Complex.I * (1 - E (2 * Complex.I)) ^ (n + 1) =
+      ((2 * m) ! : ℂ) * coeff (2 * m) (E I * (1 - E (2 * I)) ^ (n + 1)) := by
+  have hexp : E I * (1 - E (2 * I)) ^ (n + 1) =
       ∑ k ∈ range (n + 1), C ((-1 : ℂ) ^ k * (n.choose k : ℂ)) *
-        (E (Complex.I * (2 * k + 1)) - E (Complex.I * (2 * k + 3))) := by
+        (E (I * (2 * k + 1)) - E (I * (2 * k + 3))) := by
     rw [pow_succ, sub_eq_neg_add (1 : PowerSeries ℂ), add_pow]
     rw [sum_mul, mul_sum]
     refine sum_congr rfl fun k _ => ?_
     rw [one_pow, mul_one, neg_pow, E_pow]
-    have h1 : E Complex.I * ((-1) ^ k * E (k * (2 * Complex.I)) * (n.choose k : PowerSeries ℂ) *
-        (-E (2 * Complex.I) + 1)) = C ((-1 : ℂ) ^ k * (n.choose k : ℂ)) *
-        (E Complex.I * E (k * (2 * Complex.I)) - E Complex.I * E (k * (2 * Complex.I)) *
-          E (2 * Complex.I)) := by
+    have h1 : E I * ((-1) ^ k * E (k * (2 * I)) * (n.choose k : PowerSeries ℂ) *
+        (-E (2 * I) + 1)) = C ((-1 : ℂ) ^ k * (n.choose k : ℂ)) *
+        (E I * E (k * (2 * I)) - E I * E (k * (2 * I)) *
+          E (2 * I)) := by
       simp only [map_mul, map_pow, map_neg, map_one, map_natCast]; ring
     rw [h1, E_mul, E_mul]
     congr 3 <;> ring
   rw [hexp, map_sum, mul_sum]
   refine sum_congr rfl fun k _ => ?_
   rw [coeff_C_mul, map_sub, coeffE, coeffE]
-  have hI : ∀ x : ℂ, (Complex.I * x) ^ (2 * m) = (-1) ^ m * x ^ (2 * m) := by
-    intro x; rw [mul_pow, pow_mul, Complex.I_sq]
+  have hI : ∀ x : ℂ, (I * x) ^ (2 * m) = (-1) ^ m * x ^ (2 * m) := by
+    intro x; rw [mul_pow, pow_mul, I_sq]
   rw [hI, hI]
-  have hf : ((2 * m) ! : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+  have hf : ((2 * m) ! : ℂ) ≠ 0 := by exact_mod_cast factorial_ne_zero _
   push_cast
   field_simp
 theorem d_sin : d⁄dX ℚ (sin ℚ) = cos ℚ := by
   ext n
   rw [coeff_derivative]
   simp only [sin, cos, coeff_mk]
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · have h1 : ¬ Even (k + k + 1) := by rw [Nat.not_even_iff_odd]; exact ⟨k, by ring⟩
+  rcases even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · have h1 : ¬ Even (k + k + 1) := by rw [not_even_iff_odd]; exact ⟨k, by ring⟩
     have h2 : Even (k + k) := ⟨k, rfl⟩
     rw [if_neg h1, if_pos h2, show (k + k + 1) / 2 = (k + k) / 2 by omega]
     simp only [eq_ratCast, Rat.cast_id]
-    rw [Nat.factorial_succ]; push_cast
+    rw [factorial_succ]; push_cast
     field_simp
   · have h1 : Even (2 * k + 1 + 1) := ⟨k + 1, by ring⟩
-    have h2 : ¬ Even (2 * k + 1) := by rw [Nat.not_even_iff_odd]; exact ⟨k, rfl⟩
+    have h2 : ¬ Even (2 * k + 1) := by rw [not_even_iff_odd]; exact ⟨k, rfl⟩
     rw [if_pos h1, if_neg h2, zero_mul]
 
 theorem d_cos : d⁄dX ℚ (cos ℚ) = -sin ℚ := by
   ext n
   rw [coeff_derivative, map_neg]
   simp only [sin, cos, coeff_mk]
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · have h1 : ¬ Even (k + k + 1) := by rw [Nat.not_even_iff_odd]; exact ⟨k, by ring⟩
+  rcases even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · have h1 : ¬ Even (k + k + 1) := by rw [not_even_iff_odd]; exact ⟨k, by ring⟩
     have h2 : Even (k + k) := ⟨k, rfl⟩
     rw [if_neg h1, if_pos h2]; simp
   · have h1 : Even (2 * k + 1 + 1) := ⟨k + 1, by ring⟩
-    have h2 : ¬ Even (2 * k + 1) := by rw [Nat.not_even_iff_odd]; exact ⟨k, rfl⟩
+    have h2 : ¬ Even (2 * k + 1) := by rw [not_even_iff_odd]; exact ⟨k, rfl⟩
     rw [if_pos h1, if_neg h2, show (2 * k + 1 + 1) / 2 = k + 1 by omega,
       show (2 * k + 1) / 2 = k by omega]
     simp only [eq_ratCast, Rat.cast_id]
-    rw [Nat.factorial_succ (2 * k + 1)]; push_cast
+    rw [factorial_succ (2 * k + 1)]; push_cast
     field_simp
     ring
 
@@ -152,21 +152,21 @@ theorem sin_sq_add_cos_sq : sin ℚ ^ 2 + cos ℚ ^ 2 = 1 := by
 
 /-! ### Trigonometric series over `ℂ` -/
 
-theorem E_I : E Complex.I = cos ℂ + C Complex.I * sin ℂ := by
+theorem E_I : E I = cos ℂ + C I * sin ℂ := by
   ext n
   rw [coeffE, map_add, coeff_C_mul]
   simp only [cos, sin, coeff_mk]
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  rcases even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · have h2 : Even (k + k) := ⟨k, rfl⟩
-    rw [if_pos h2, if_pos h2, show (k + k) / 2 = k by omega, ← two_mul, pow_mul, Complex.I_sq]
+    rw [if_pos h2, if_pos h2, show (k + k) / 2 = k by omega, ← two_mul, pow_mul, I_sq]
     simp [div_eq_mul_inv]
-  · have h2 : ¬ Even (2 * k + 1) := by rw [Nat.not_even_iff_odd]; exact ⟨k, rfl⟩
-    rw [if_neg h2, if_neg h2, show (2 * k + 1) / 2 = k by omega, pow_succ, pow_mul, Complex.I_sq]
+  · have h2 : ¬ Even (2 * k + 1) := by rw [not_even_iff_odd]; exact ⟨k, rfl⟩
+    rw [if_neg h2, if_neg h2, show (2 * k + 1) / 2 = k by omega, pow_succ, pow_mul, I_sq]
     simp; ring
 
 theorem map_cosQ : map (algebraMap ℚ ℂ) (cos ℚ)⁻¹ = (cos ℂ)⁻¹ := by
-  rw [PowerSeries.eq_inv_iff_mul_eq_one]
-  · rw [← map_cos (algebraMap ℚ ℂ), ← map_mul, PowerSeries.inv_mul_cancel _ (by rw [cc_cos]; norm_num),
+  rw [eq_inv_iff_mul_eq_one]
+  · rw [← map_cos (algebraMap ℚ ℂ), ← map_mul, inv_mul_cancel _ (by rw [cc_cos]; norm_num),
       map_one]
   · rw [← coeff_zero_eq_constantCoeff_apply]; simp [cos]
 
@@ -179,13 +179,13 @@ theorem cc_cosC : constantCoeff (cos ℂ) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply]; simp [cos]
 
 theorem cos_mul_invC : cos ℂ * (cos ℂ)⁻¹ = 1 :=
-  PowerSeries.mul_inv_cancel _ (by rw [cc_cosC]; norm_num)
+  mul_inv_cancel _ (by rw [cc_cosC]; norm_num)
 
 /-- the half -/
-noncomputable def v : PowerSeries ℂ := C (1 / 2 : ℂ) * (1 - E (2 * Complex.I))
+noncomputable def v : PowerSeries ℂ := C (1 / 2 : ℂ) * (1 - E (2 * I))
 
 /-- the limit -/
-noncomputable def G : PowerSeries ℂ := sin ℂ * (cos ℂ)⁻¹ * sin ℂ - C Complex.I * sin ℂ
+noncomputable def G : PowerSeries ℂ := sin ℂ * (cos ℂ)⁻¹ * sin ℂ - C I * sin ℂ
 
 theorem two_ne : (2 : PowerSeries ℂ) ≠ 0 := by
   intro h
@@ -193,11 +193,11 @@ theorem two_ne : (2 : PowerSeries ℂ) ≠ 0 := by
   rw [map_ofNat, map_zero] at this
   norm_num at this
 
-theorem G_eq : G * (1 - v) = E Complex.I * v := by
-  have hE2 : E (2 * Complex.I) = E Complex.I ^ 2 := by rw [two_mul, ← E_mul, sq]
+theorem G_eq : G * (1 - v) = E I * v := by
+  have hE2 : E (2 * I) = E I ^ 2 := by rw [two_mul, ← E_mul, sq]
   have h2 : 2 * C (1 / 2 : ℂ) = 1 := by
     rw [show (2 : PowerSeries ℂ) = C 2 from (map_ofNat C 2).symm, ← map_mul]; norm_num
-  have hJ : C Complex.I ^ 2 = -1 := by rw [← map_pow, Complex.I_sq, map_neg, map_one]
+  have hJ : C I ^ 2 = -1 := by rw [← map_pow, I_sq, map_neg, map_one]
   have hcc := cos_mul_invC
   have hsc := sc_C
   apply mul_left_cancel₀ two_ne
@@ -205,7 +205,7 @@ theorem G_eq : G * (1 - v) = E Complex.I * v := by
   set c := cos ℂ
   set s := sin ℂ
   set ci := (cos ℂ)⁻¹
-  set J := C Complex.I
+  set J := C I
   set h := C (1 / 2 : ℂ)
   linear_combination (J ^ 2 * c * s ^ 2 + J ^ 2 * ci * s ^ 4 + 2 * J * c ^ 2 * s +
       2 * J * c * ci * s ^ 3 + c ^ 3 + c ^ 2 * ci * s ^ 2 - c - ci * s ^ 2) * h2 +
@@ -224,7 +224,7 @@ theorem one_sub_v_ne : (1 - v) ≠ 0 := by
   have := congrArg constantCoeff h
   simp [cc_v] at this
 
-theorem e_sum (N : ℕ) : E Complex.I * ∑ n ∈ range (N + 1), v ^ (n + 1) = G - G * v ^ (N + 1) := by
+theorem e_sum (N : ℕ) : E I * ∑ n ∈ range (N + 1), v ^ (n + 1) = G - G * v ^ (N + 1) := by
   apply mul_right_cancel₀ one_sub_v_ne
   rw [mul_assoc, geom, sub_mul, mul_assoc G, mul_comm (v ^ (N + 1)), ← mul_assoc G, G_eq]
   ring
@@ -238,7 +238,7 @@ theorem coeff_sin_even (m : ℕ) : coeff (2 * m) (sin ℂ) = 0 := by
   simp [sin, coeff_mk]
 
 theorem solution_main : ∀ m N : ℕ, 2 * m ≤ N →
-    coeff m (∑ n ∈ Finset.range (N + 1), term n) = a m := by
+    coeff m (∑ n ∈ range (N + 1), term n) = a m := by
   intro m N hN
   rcases m with _ | j
   · rw [map_sum]
@@ -246,15 +246,15 @@ theorem solution_main : ∀ m N : ℕ, 2 * m ≤ N →
     simp [coeff_zero_eq_constantCoeff_apply, cc_sin]
   · apply (Rat.cast_injective (α := ℂ))
     have step : ∀ n, ((coeff (j + 1) (term n) : ℚ) : ℂ) = (1 / 2 : ℂ) ^ (n + 1) *
-        (((2 * (j + 1)) ! : ℂ) * coeff (2 * (j + 1)) (E Complex.I * (1 - E (2 * Complex.I)) ^ (n + 1))) := by
+        (((2 * (j + 1)) ! : ℂ) * coeff (2 * (j + 1)) (E I * (1 - E (2 * I)) ^ (n + 1))) := by
       intro n
       rw [coeff_term_succ, ← binom_sum]
       push_cast
       rw [one_div_pow]
     rw [map_sum, Rat.cast_sum]
     simp_rw [step, mul_left_comm _ ((2 * (j + 1)) ! : ℂ)]
-    have hS : E Complex.I * ∑ n ∈ range (N + 1), v ^ (n + 1) = ∑ n ∈ range (N + 1),
-        C ((1 / 2 : ℂ) ^ (n + 1)) * (E Complex.I * (1 - E (2 * Complex.I)) ^ (n + 1)) := by
+    have hS : E I * ∑ n ∈ range (N + 1), v ^ (n + 1) = ∑ n ∈ range (N + 1),
+        C ((1 / 2 : ℂ) ^ (n + 1)) * (E I * (1 - E (2 * I)) ^ (n + 1)) := by
       rw [mul_sum]
       refine sum_congr rfl fun n _ => ?_
       rw [v, mul_pow, map_pow]; ring
