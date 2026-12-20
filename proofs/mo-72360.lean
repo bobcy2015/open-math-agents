@@ -11,7 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_72360.main := by
  rw [fromCols_mul_fromRows,mul_fromCols] at h1
  have sb : S*B=B := congrArg (fun M => M.submatrix id Sum.inl) h1
  have sa : S*a=a := congrArg (fun M => M.submatrix id Sum.inr) h1
- rw [mul_assoc,fromCols_mul_fromRows,fromRows_mul] at h2
+ rw [Matrix.mul_assoc,fromCols_mul_fromRows,fromRows_mul] at h2
  have cs : C*S=C := congrArg (fun M => M.submatrix Sum.inl id) h2
  have rs : r*S=r := congrArg (fun M => M.submatrix Sum.inr id) h2
  rw [fromRows_mul,mul_fromCols,mul_fromCols] at h4
