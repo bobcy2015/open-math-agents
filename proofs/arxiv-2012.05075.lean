@@ -303,7 +303,7 @@ lemma step :
     · rw [hgen]; omega
   · have : small S' = (small S).erase m := by
       ext x
-      simp only [small, hgen, mem_filter, mem_Icc, mem_erase]
+      simp only [small, hgen, mem_filter, Finset.mem_Icc, mem_erase]
       constructor
       · rintro ⟨hx, hxS⟩
         rw [hmemS' x (by omega)] at hxS
@@ -313,10 +313,10 @@ lemma step :
         exact ⟨hx, hxS, hxm⟩
     rw [this, card_erase_of_mem]
     · have : m ∈ small S := by
-        simp only [small, mem_filter, mem_Icc]; exact ⟨⟨by omega, by omega⟩, hmS⟩
+        simp only [small, mem_filter, Finset.mem_Icc]; exact ⟨⟨by omega, by omega⟩, hmS⟩
       have := Finset.card_pos.mpr ⟨m, this⟩
       omega
-    · simp only [small, mem_filter, mem_Icc]; exact ⟨⟨by omega, by omega⟩, hmS⟩
+    · simp only [small, mem_filter, Finset.mem_Icc]; exact ⟨⟨by omega, by omega⟩, hmS⟩
 
 end step
 
@@ -355,7 +355,7 @@ lemma qnum_eq {S : Set ℕ} (hS : IsNumericalSemigroup S) (hno : ¬ IsOrdinary S
 
 lemma small_le {S : Set ℕ} (hS : IsNumericalSemigroup S) :
     (small S).card ≤ (genus S - 1) / 2 := by
-  rcases eq_zero_or_pos (small S).card with h0 | hpos
+  rcases Nat.eq_zero_or_pos (small S).card with h0 | hpos
   · omega
   have hne : (small S).Nonempty := Finset.card_pos.mp hpos
   have hg : 1 ≤ genus S := by
@@ -417,18 +417,18 @@ lemma hyp_num (g : ℕ) : IsNumericalSemigroup (hyp g) := by
   · apply (finite_Iio (2 * g)).subset
     intro x hx
     simp only [hyp, mem_compl_iff, mem_setOf_eq, not_or] at hx
-    simp only [mem_Iio]; omega
+    simp only [Set.mem_Iio]; omega
 
 lemma hyp_genus (g : ℕ) : genus (hyp g) = g := by
   have : (hyp g)ᶜ = ↑((range g).image (fun k => 2 * k + 1)) := by
     ext x
     simp only [hyp, mem_compl_iff, mem_setOf_eq, not_or, coe_image,
-      coe_range, mem_image, mem_Iio, not_even_iff_odd]
+      coe_range, mem_image, Set.mem_Iio, not_even_iff_odd]
     constructor
     · rintro ⟨⟨k, rfl⟩, h⟩; exact ⟨k, by omega, rfl⟩
     · rintro ⟨k, hk, rfl⟩; exact ⟨⟨k, rfl⟩, by omega⟩
   unfold genus
-  rw [this, ncard_coe_finset, card_image_of_injective _ (fun a b h => by
+  rw [this, ncard_coe_finset, Finset.card_image_of_injective _ (fun a b h => by
     omega), card_range]
 
 lemma hyp_small (g : ℕ) : (small (hyp g)).card = (g - 1) / 2 := by
@@ -443,7 +443,7 @@ lemma hyp_small (g : ℕ) : (small (hyp g)).card = (g - 1) / 2 := by
       · omega
     · rintro ⟨k, hk, rfl⟩
       exact ⟨⟨by omega, by omega⟩, Or.inl ⟨k + 1, by ring⟩⟩
-  rw [this, card_image_of_injective _ (fun a b h => by omega),
+  rw [this, Finset.card_image_of_injective _ (fun a b h => by omega),
     card_range]
 
 theorem main_proof : type_of% @OMA.S_arxiv_2012_05075.main := by
