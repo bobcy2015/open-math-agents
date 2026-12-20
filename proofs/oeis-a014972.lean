@@ -8,17 +8,17 @@ import Mathlib
 
 namespace A014972
 
-open OMA.S_oeis_a014972 Finset PowerSeries
+open OMA.S_oeis_a014972 Finset PowerSeries Nat Real Complex
 noncomputable section
 
-abbrev q : ℝ := Real.exp (-Real.pi)
+abbrev q : ℝ := exp (-pi)
 def term (a : PowerSeries ℤ) (k : ℕ) : ℝ := (coeff k a : ℤ) * q ^ k
 def Evaluates (a : PowerSeries ℤ) (x : ℝ) := HasSum (term a) x
 
 lemma q_small : 3 * q < 1 := by
-  rw [show q = (Real.exp Real.pi)⁻¹ by exact Real.exp_neg _]
-  rw [← div_eq_mul_inv, div_lt_one (Real.exp_pos _)]
-  linarith [Real.add_one_le_exp Real.pi, Real.pi_gt_three]
+  rw [show q = (exp pi)⁻¹ by exact exp_neg _]
+  rw [← div_eq_mul_inv, div_lt_one (exp_pos _)]
+  linarith [add_one_le_exp pi, pi_gt_three]
 
 lemma eval_one : Evaluates 1 1 := by
   apply (hasSum_ite_eq (0:ℕ) (1:ℝ)).congr_fun
@@ -32,12 +32,12 @@ lemma eval_mul {a b : PowerSeries ℤ} {x y : ℝ} (ha : Evaluates a x) (hb : Ev
   apply H.congr_fun
   intro n
   unfold term
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i a * coeff j b)]
+  rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i a * coeff j b)]
   push_cast
   rw [sum_mul]
   apply sum_congr rfl
   intro i hi
-  have e : i + (n-i) = n := Nat.add_sub_of_le (mem_range_succ_iff.mp hi)
+  have e : i + (n-i) = n := add_sub_of_le (mem_range_succ_iff.mp hi)
   rw [mul_mul_mul_comm (↑((coeff i) a) : ℝ) (q^i), ← pow_add, e]
 
 lemma eval_pow {a : PowerSeries ℤ} {x : ℝ} (ha : Evaluates a x) (m : ℕ) :
@@ -58,11 +58,11 @@ lemma theta4_bound (n : ℕ) : |coeff n theta4| ≤ 2 := by
   split_ifs <;> simp [abs_mul, abs_pow]
 
 lemma recip_bound (n : ℕ) : |coeff n recip| ≤ (3:ℤ)^n := by
-  induction n using Nat.strong_induction_on with
+  induction n using strong_induction_on with
   | h n ih =>
     have eqn := congrArg (coeff n) recip_spec
-    rw [mul_comm, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => coeff i recip * coeff j theta4), sum_range_succ, Nat.sub_self,
+    rw [mul_comm, coeff_mul, sum_antidiagonal_eq_sum_range_succ
+        (fun i j => coeff i recip * coeff j theta4), sum_range_succ, sub_self,
         show coeff 0 theta4 = 1 by simp [theta4], mul_one, coeff_one] at eqn
     by_cases hz : n = 0
     · subst n
@@ -71,7 +71,7 @@ lemma recip_bound (n : ℕ) : |coeff n recip| ≤ (3:ℤ)^n := by
     rw [show coeff n recip = -(∑ i ∈ range n, coeff i recip * coeff (n-i) theta4) by linarith,
       abs_neg]
     calc
-      _ ≤ ∑ i ∈ range n, |coeff i recip * coeff (n-i) theta4| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i ∈ range n, |coeff i recip * coeff (n-i) theta4| := abs_sum_le_sum_abs _ _
       _ ≤ ∑ i ∈ range n, (3:ℤ)^i * 2 := by
         apply sum_le_sum
         intro i hi
@@ -84,11 +84,11 @@ lemma recip_bound (n : ℕ) : |coeff n recip| ≤ (3:ℤ)^n := by
         linarith
 
 lemma recip_sum : Summable (term recip) := by
-  have hp : 0 ≤ q := (Real.exp_pos _).le
+  have hp : 0 ≤ q := (exp_pos _).le
   apply Summable.of_norm_bounded (g := fun k : ℕ => (3*q)^k)
     (summable_geometric_of_lt_one (by positivity) q_small)
   intro k
-  simp only [term, Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hp, mul_pow]
+  simp only [term, norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hp, mul_pow]
   gcongr
   exact_mod_cast recip_bound k
 
@@ -114,23 +114,23 @@ end A014972
 namespace A014972
 
 noncomputable def tg (t s : ℝ) (n : ℤ) : ℝ :=
-  Real.exp (-Real.pi * t * ((n : ℝ) + s)^2)
+  exp (-pi * t * ((n : ℝ) + s)^2)
 
 lemma tg_sum (t s : ℝ) (ht : 0 < t) : Summable (tg t s) := by
-  let z : ℂ := (t * s : ℝ) * Complex.I
-  let u : ℂ := (t : ℂ) * Complex.I
+  let z : ℂ := (t * s : ℝ) * I
+  let u : ℂ := (t : ℂ) * I
   have hu : 0 < u.im := by simpa [u] using ht
-  have h := ((summable_jacobiTheta₂_term_iff z u).2 hu).norm.mul_left (Real.exp (-Real.pi*t*s^2))
+  have h := ((summable_jacobiTheta₂_term_iff z u).2 hu).norm.mul_left (exp (-pi*t*s^2))
   refine h.congr (fun n => ?_)
-  simp only [norm_jacobiTheta₂_term, z, u, Complex.mul_I_im, Complex.ofReal_re,
-    ← Real.exp_add, tg]
+  simp only [norm_jacobiTheta₂_term, z, u, mul_I_im, ofReal_re,
+    ← exp_add, tg]
   congr 1; ring
 
 noncomputable def tsign (n : ℤ) : ℝ := (-1 : ℝ)^n * tg 1 0 n
 
 lemma tsign_sum : Summable tsign := by
   refine (tg_sum 1 0 (by norm_num)).of_norm_bounded (fun n => ?_)
-  simp [tsign, Real.norm_eq_abs, tg]
+  simp [tsign, norm_eq_abs, tg]
 
 private def teqv (k : ℤ) : ((ℤ × ℤ) ⊕ (ℤ × ℤ)) ≃ (ℤ × ℤ) where
   toFun := Sum.elim (fun (x,y) => (x+y,x-y)) (fun (x,y) => (x+y+1+k,x-y+k))
@@ -179,8 +179,8 @@ private lemma th_gdup :
     (tg_sum _ _ (by norm_num)) (tg_sum _ _ (by norm_num)) (tg_sum _ _ (by norm_num))
     (tg_sum _ _ (by norm_num)) (tg_sum _ _ (by norm_num))
   simpa only [pow_two, one_mul] using h (by
-    intro x y; simp only [tg, ← Real.exp_add]; congr 1; push_cast; ring) (by
-    intro x y; simp only [one_mul, tg, ← Real.exp_add]; congr 1; push_cast; ring)
+    intro x y; simp only [tg, ← exp_add]; congr 1; push_cast; ring) (by
+    intro x y; simp only [one_mul, tg, ← exp_add]; congr 1; push_cast; ring)
 
 private lemma th_hdup :
     (∑' i, tg 1 (1/2) i)^2 = 2 * ((∑' i,tg 2 0 i) * ∑' i,tg 2 (1/2) i) := by
@@ -188,8 +188,8 @@ private lemma th_hdup :
     (tg_sum _ _ (by norm_num)) (tg_sum _ _ (by norm_num)) (tg_sum _ _ (by norm_num))
     (tg_sum _ _ (by norm_num)) (tg_sum _ _ (by norm_num))
   rw [h (by
-    intro x y; simp only [tg, ← Real.exp_add]; congr 1; push_cast; ring) (by
-    intro x y; simp only [one_mul, tg, ← Real.exp_add]; congr 1; push_cast; ring)]
+    intro x y; simp only [tg, ← exp_add]; congr 1; push_cast; ring) (by
+    intro x y; simp only [one_mul, tg, ← exp_add]; congr 1; push_cast; ring)]
   ring
 
 private lemma th_sdup :
@@ -202,40 +202,40 @@ private lemma th_sdup :
     unfold tsign
     rw [mul_mul_mul_comm, ← zpow_add₀ (by norm_num : (-1:ℝ) ≠ 0)]
     rw [(show Even (x+y+(x-y)) from ⟨x, by ring⟩).neg_one_zpow, one_mul]
-    simp only [tg, ← Real.exp_add]; congr 1; push_cast; ring) (by
+    simp only [tg, ← exp_add]; congr 1; push_cast; ring) (by
     intro x y
     unfold tsign
     rw [mul_mul_mul_comm, ← zpow_add₀ (by norm_num : (-1:ℝ) ≠ 0)]
     rw [(show Odd (x+y+1+0+(x-y+0)) from ⟨x, by ring⟩).neg_one_zpow]
-    congr 1; simp only [tg, ← Real.exp_add]; congr 1; push_cast; ring)]
+    congr 1; simp only [tg, ← exp_add]; congr 1; push_cast; ring)]
   ring
 
 private lemma th_poisson :
     (∑' i, tsign i) = ∑' i,tg 1 (1/2) i := by
-  apply Complex.ofReal_injective
-  rw [Complex.ofReal_tsum, Complex.ofReal_tsum]
-  have hp := Complex.tsum_exp_neg_quadratic (a := 1) (by simp) (-Complex.I/2)
-  simp only [Complex.one_cpow, div_one, one_mul] at hp
+  apply ofReal_injective
+  rw [ofReal_tsum, ofReal_tsum]
+  have hp := tsum_exp_neg_quadratic (a := 1) (by simp) (-I/2)
+  simp only [one_cpow, div_one, one_mul] at hp
   refine (tsum_congr (fun (n : ℤ) => ?_)).trans (hp.trans (tsum_congr (fun n => ?_)))
-  · simp only [tsign, tg, Complex.ofReal_mul, Complex.ofReal_zpow, Complex.ofReal_neg,
-      Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_pow, Complex.ofReal_intCast, add_zero, mul_one]
-    rw [Complex.exp_add]
-    have he : (2 * (Real.pi : ℂ) * (-Complex.I/2) * n) = (-(n:ℂ)) * (Real.pi * Complex.I) := by ring
-    rw [he, ← Int.cast_neg, Complex.exp_int_mul, Complex.exp_pi_mul_I]
+  · simp only [tsign, tg, ofReal_mul, ofReal_zpow, ofReal_neg,
+      ofReal_one, ofReal_exp, ofReal_pow, ofReal_intCast, add_zero, mul_one]
+    rw [exp_add]
+    have he : (2 * (pi : ℂ) * (-I/2) * n) = (-(n:ℂ)) * (pi * I) := by ring
+    rw [he, ← Int.cast_neg, exp_int_mul, exp_pi_mul_I]
     rw [zpow_neg, ← inv_zpow, inv_neg, inv_one, mul_comm]
-  · simp only [tg, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_one,
-      Complex.ofReal_add, Complex.ofReal_pow, Complex.ofReal_intCast, Complex.ofReal_div,
-      Complex.ofReal_ofNat, mul_one]
+  · simp only [tg, ofReal_exp, ofReal_mul, ofReal_neg, ofReal_one,
+      ofReal_add, ofReal_pow, ofReal_intCast, ofReal_div,
+      ofReal_ofNat, mul_one]
     congr 1
-    rw [show Complex.I * (-Complex.I/2) = 1/2 by rw [mul_div_assoc', mul_neg, Complex.I_mul_I]; ring]
+    rw [show I * (-I/2) = 1/2 by rw [mul_div_assoc', mul_neg, I_mul_I]; ring]
 
-lemma theta_quartic : (∑' n : ℤ, Real.exp (-Real.pi * (n:ℝ)^2))^4 =
-    2 * (∑' n : ℤ, (-1:ℝ)^n.natAbs * Real.exp (-Real.pi * (n:ℝ)^2))^4 := by
-  have h : ∀ n : ℤ, (-1:ℝ)^n.natAbs * Real.exp (-Real.pi*(n:ℝ)^2) = tsign n := by
+lemma theta_quartic : (∑' n : ℤ, exp (-pi * (n:ℝ)^2))^4 =
+    2 * (∑' n : ℤ, (-1:ℝ)^n.natAbs * exp (-pi * (n:ℝ)^2))^4 := by
+  have h : ∀ n : ℤ, (-1:ℝ)^n.natAbs * exp (-pi*(n:ℝ)^2) = tsign n := by
     intro n
     rcases n with n | n <;> simp [tsign, tg, zpow_negSucc, ← inv_pow]
   simp_rw [h]
-  have hh : (fun n : ℤ => Real.exp (-Real.pi * (n:ℝ)^2)) = tg 1 0 := by
+  have hh : (fun n : ℤ => exp (-pi * (n:ℝ)^2)) = tg 1 0 := by
     funext n; simp [tg]
   rw [hh]
   have ha := th_gdup
@@ -263,14 +263,14 @@ private lemma sq_sums {a : PowerSeries ℤ} {g : ℤ → ℝ} (hg : Summable g)
   rw [add_sub_cancel_right] at h
   exact h.congr_fun (fun n => he n)
 
-private lemma sq_weight (n : ℕ) : q^(n^2) = Real.exp (-Real.pi * (n:ℝ)^2) := by
+private lemma sq_weight (n : ℕ) : q^(n^2) = exp (-pi * (n:ℝ)^2) := by
   unfold q
-  rw [← Real.exp_nat_mul]
+  rw [← exp_nat_mul]
   congr 1
   push_cast
   ring
 
-lemma theta3_eval : Evaluates theta3 (∑' n : ℤ, Real.exp (-Real.pi * (n:ℝ)^2)) := by
+lemma theta3_eval : Evaluates theta3 (∑' n : ℤ, exp (-pi * (n:ℝ)^2)) := by
   apply sq_sums
   · exact (tg_sum 1 0 (by norm_num)).congr (fun n => by simp [tg])
   · intro k hk
@@ -282,7 +282,7 @@ lemma theta3_eval : Evaluates theta3 (∑' n : ℤ, Real.exp (-Real.pi * (n:ℝ)
     · simp [term, theta3, IsSquare.sq, h, sq_weight, two_mul]
 
 lemma theta4_eval : Evaluates theta4
-    (∑' n : ℤ, (-1:ℝ)^n.natAbs * Real.exp (-Real.pi * (n:ℝ)^2)) := by
+    (∑' n : ℤ, (-1:ℝ)^n.natAbs * exp (-pi * (n:ℝ)^2)) := by
   apply sq_sums
   · refine tsign_sum.congr (fun n => ?_)
     rcases n with n | n <;> simp [tsign, tg, zpow_negSucc, ← inv_pow]
@@ -292,7 +292,7 @@ lemma theta4_eval : Evaluates theta4
   · intro n
     by_cases h : n = 0
     · subst n; simp [term, theta4]
-    · simp [term, theta4, IsSquare.sq, h, sq_weight, Nat.sqrt_eq', two_mul, add_mul]
+    · simp [term, theta4, IsSquare.sq, h, sq_weight, sqrt_eq', two_mul, add_mul]
 
 end A014972
 
@@ -301,4 +301,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a014972.main := by
   have h := A014972.eval_quotient A014972.theta3_eval A014972.theta4_eval A014972.theta_quartic hf
   apply h.congr_fun
   intro n
-  simp only [A014972.term, A014972.q, Real.exp_neg, Real.exp_nat_mul, inv_pow, div_eq_mul_inv]
+  simp only [A014972.term, A014972.q, exp_neg, exp_nat_mul, inv_pow, div_eq_mul_inv]
