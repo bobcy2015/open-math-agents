@@ -149,17 +149,17 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
     · exact absurd h1.1 h2.2
   rw [Finset.card_image_of_injOn hinj, Finset.card_product]
   have hAcard : A.card = n / 2 := by
-    rw [← Fintype.card_fin (n / 2), ← card_univ]
-    refine card_bij (fun (x : Fin n) hx => (⟨x.val, (mem_filter.mp hx).2⟩ : Fin (n / 2))) ?_ ?_ ?_
+    rw [← Fintype.card_fin (n / 2), ← Finset.card_univ]
+    refine Finset.card_bij (fun (x : Fin n) hx => (⟨x.val, (Finset.mem_filter.mp hx).2⟩ : Fin (n / 2))) ?_ ?_ ?_
     · intro _ _; exact mem_univ _
     · intro x₁ _ x₂ _ h; exact Fin.ext (Fin.mk.inj h)
     · intro i _
       exact ⟨⟨i.val, by omega⟩, by simp [A, i.isLt], Fin.ext rfl⟩
   have hBcard : B.card = n - n / 2 := by
     have hdisj : Disjoint A B := by
-      rw [disjoint_left]; intro x h1 h2
-      exact (mem_filter.mp h2).2 (mem_filter.mp h1).2
-    have hunion : A ∪ B = univ := by
+      rw [Finset.disjoint_left]; intro x h1 h2
+      exact (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2
+    have hunion : A ∪ B = Finset.univ := by
       ext x
       simp only [A, B, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
       exact em (x.val < n / 2)
