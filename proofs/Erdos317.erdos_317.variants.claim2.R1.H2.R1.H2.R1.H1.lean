@@ -131,10 +131,10 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   have hmQ : m ≤ 12 * (ℓ + 1) * (s + 1) + 1 := by
     by_contra h
     push_neg at h
-  have P6 := Nat.mul_le_mul_left ℓ h
+    have P6 := Nat.mul_le_mul_left ℓ h
     nlinarith
   have Q1 := Nat.mul_le_mul_right (s + 1) hk
-  have Q2 := mul_le_mul_left S (show s + 1 ≤ S + 1 by omega)
+  have Q2 := Nat.mul_le_mul_left S (show s + 1 ≤ S + 1 by omega)
   have h48 : 48 ≤ S := by omega
   have Q3 := mul_le_mul_right S h48
   nlinarith
