@@ -119,16 +119,16 @@ private theorem log_le_dyadic {u e : ℕ} (hu : 0 < u) (h : u ≤ 2 ^ e) :
 
 private theorem dyadic_count_lower (k e : ℕ) (hk : 0 < k) (he : k ≤ 2 ^ e)
     (hs : k+1 ≤ 2 ^ (e+1)) : k ≤ primeCounting k * e + (e+1) := by
-  have hL : 0 < log 2 := log_pos (by norm_num)
+  have hL : 0 < Real.log 2 := log_pos (by norm_num)
   have hlog := log_le_dyadic hk he
   have hadd := log_le_dyadic (succ_pos k) hs
   have hpsi := (Chebyshev.psi_ge k).trans (Chebyshev.psi_le_primeCounting_mul_log k)
   push_cast at hadd
-  have hbound : (k : ℝ) * log 2 ≤
-      ((primeCounting k : ℝ) * e + (e + 1)) * log 2 := by
+  have hbound : (k : ℝ) * Real.log 2 ≤
+      ((primeCounting k : ℝ) * e + (e + 1)) * Real.log 2 := by
     calc
-      _ ≤ (primeCounting k : ℝ) * log k + log ((k : ℝ) + 1) := by linarith
-      _ ≤ (primeCounting k : ℝ) * ((e : ℝ) * log 2) + (e + 1) * log 2 :=
+      _ ≤ (primeCounting k : ℝ) * Real.log k + log ((k : ℝ) + 1) := by linarith
+      _ ≤ (primeCounting k : ℝ) * ((e : ℝ) * Real.log 2) + (e + 1) * Real.log 2 :=
         add_le_add (mul_le_mul_of_nonneg_left hlog (cast_nonneg _)) hadd
       _ = _ := by ring
   exact_mod_cast (le_of_mul_le_mul_right hbound hL)
@@ -167,20 +167,20 @@ private theorem few_primes {p m : ℕ} (hlo : (2 ^ 4096 : ℕ) * 2 ^ 4096 ≤ p)
       unfold upperConstant
       rw [show (16 : ℕ) = 2^4 by decide]
       simp only [← pow_mul, ← pow_add]
-      exact pow_le_pow_right (by decide : 0 < (2 : ℕ))
+      exact Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ))
         (by decide : 4*8*256 + 8193*2 ≤ 3100*8)
   have hd : m.divisors.card ≤ 2 ^ 3100 :=
     (pow_le_pow_iff_left (by decide : 8 ≠ 0)).mp hpow
   have hlog := log_le_dyadic (by omega : 0 < p) hhi
   have hcov := coverage hlo hm hmp hp
-  have hL : 0 < log 2 := log_pos (by norm_num)
-  have hcount : (primeCounting (2 ^ 4096) : ℝ) * log 2 ≤
-      ((m.divisors.card : ℝ) * (4 * 8193)) * log 2 := by
+  have hL : 0 < Real.log 2 := log_pos (by norm_num)
+  have hcount : (primeCounting (2 ^ 4096) : ℝ) * Real.log 2 ≤
+      ((m.divisors.card : ℝ) * (4 * 8193)) * Real.log 2 := by
     calc
       _ ≤ _ := hcov
-      _ ≤ (m.divisors.card : ℝ) * (4 * ((8193 : ℝ) * log 2)) := by
+      _ ≤ (m.divisors.card : ℝ) * (4 * ((8193 : ℝ) * Real.log 2)) := by
         exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hlog (by norm_num)) (cast_nonneg _)
+          (mul_le_mul_of_nonneg_left hlog (by norm_num)) (Nat.cast_nonneg _)
       _ = _ := by ring
   have hnat : primeCounting (2 ^ 4096) ≤ m.divisors.card * (4 * 8193) := by
     exact_mod_cast (le_of_mul_le_mul_right hcount hL)
@@ -223,7 +223,7 @@ theorem bound_factor {p : ℕ} (hp : 2 ≤ p) :
 
 
 private theorem counterexample : ∃ n : ℕ, 1 ≤ n ∧
-    ((nth Prime (n - 1) : ℕ) : ℝ) ^ 2 ≤ (a n : ℝ) := by
+    ((nth Nat.Prime (n - 1) : ℕ) : ℝ) ^ 2 ≤ (a n : ℝ) := by
   let k : ℕ := 2 ^ 4096
   have hk : 0 < k := pow_pos (by decide : 0 < (2 : ℕ)) _
   obtain ⟨p, hprime, hlo, hhi⟩ :=
@@ -233,10 +233,10 @@ private theorem counterexample : ∃ n : ℕ, 1 ≤ n ∧
     _ = 2 ^ 8193 := by
       rw [show (8193 : ℕ) = (4096+4096)+1 by decide, pow_succ, pow_add]
       exact mul_comm _ _
-  let n := count Prime p + 1
+  let n := count Nat.Prime p + 1
   have hn : 1 ≤ n := le_add_left _ _
-  have hidx : nth Prime (n-1) = p := by
-    change nth Prime ((count Prime p + 1) - 1) = p
+  have hidx : nth Nat.Prime (n-1) = p := by
+    change nth Nat.Prime ((count Nat.Prime p + 1) - 1) = p
     simpa only [add_sub_cancel] using nth_count hprime
   have hm : IsCompanion p (a n) := by
     unfold a
@@ -254,7 +254,7 @@ end A210721
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a210721.main) := by
   intro claim
   obtain ⟨n, hn, hlarge⟩ := A210721.counterexample
-  let p := nth Prime (n-1)
+  let p := Nat.nth Prime (n-1)
   have hp : 2 ≤ p := (nth_mem_of_infinite infinite_setOfPred_prime (n-1)).two_le
   have hpos : (0 : ℝ) < p := by exact_mod_cast (by omega : 0 < p)
   have hf := A210721.bound_factor hp
