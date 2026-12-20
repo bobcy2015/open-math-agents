@@ -9,9 +9,9 @@ open Real Nat
 
 /-- The parameter choice for one fixed large `n`. -/
 theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 8)
-    (hB1 : 1 ≤ B) (hCB : C / δ ≤ B) (hL : L = log n) (hL4 : 4 ≤ L)
+    (hB1 : 1 ≤ B) (hCB : C / δ ≤ B) (hL : L = Real.log n) (hL4 : 4 ≤ L)
     (hLL1 : 1 ≤ log L) (hLLB : 4 * log B ≤ log L)
-    (h32 : 64 ≤ √L) (hTη : 2 * (log 4 / (δ / 12)) ^ 2 ≤ √L)
+    (h32 : 64 ≤ √L) (hTη : 2 * (Real.log 4 / (δ / 12)) ^ 2 ≤ √L)
     (hf0 : 0 ≤ fn) (hf : fn ≤ δ / 12 * √(L / log L))
     (hh : h = ⌊L / log L⌋₊) (hm : m = 2 * (n / 2)) :
     16 ≤ h ∧ Even m ∧ m ≤ n ∧ (C * √(h : ℝ) / δ) ^ h ≤ (m : ℝ) ∧
@@ -39,7 +39,7 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
   have hhpos : (0 : ℝ) < h := by linarith
   -- n is large
   have hnpos : (0 : ℝ) < n := by
-    rcases eq_zero_or_pos n with h0 | h0
+    rcases Nat.eq_zero_or_pos n with h0 | h0
     · rw [h0, cast_zero, log_zero] at hL
       linarith
     · exact_mod_cast h0
@@ -52,7 +52,7 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
   have hm1 : (n : ℝ) ≤ m + 1 := by
     have : n ≤ m + 1 := by omega
     exact_mod_cast this
-  have hlog2 : log 2 < 1 := by
+  have hlog2 : Real.log 2 < 1 := by
     have := log_two_lt_d9
     linarith
   refine ⟨hh16, by rw [hm]; exact even_two_mul _, hmn, ?_, ?_⟩
@@ -64,12 +64,12 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
       rw [show C * √(h : ℝ) / δ = C / δ * √(h : ℝ) by ring]
       exact mul_le_mul_of_nonneg_right hCB hsqh.le
     have hC0 : 0 ≤ C * √(h : ℝ) / δ := by positivity
-    have hlogh : log h ≤ LL := log_le_log hhpos (by linarith)
+    have hlogh : log h ≤ LL := Real.log_le_log hhpos (by linarith)
     have hlogBh : log (B * √(h : ℝ)) ≤ log B + LL / 2 := by
       rw [log_mul hBpos.ne' hsqh.ne', log_sqrt hhpos.le]
       linarith
     have htLL : LL * t = L := by rw [ht_def]; field_simp
-    have hkey : log (B * √(h : ℝ)) * h ≤ L - log 2 := by
+    have hkey : Real.log (B * √(h : ℝ)) * h ≤ L - Real.log 2 := by
       have hq : 0 ≤ log B + LL / 2 := by linarith
       have e1 : log (B * √(h : ℝ)) * h ≤ (log B + LL / 2) * h :=
         mul_le_mul_of_nonneg_right hlogBh hhpos.le
@@ -80,7 +80,7 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
     calc (C * √(h : ℝ) / δ) ^ h ≤ (B * √(h : ℝ)) ^ h := pow_le_pow_left₀ hC0 hBh h
       _ = exp (log (B * √(h : ℝ)) * h) := by
           rw [← rpow_natCast, rpow_def_of_pos (by positivity)]
-      _ ≤ exp (L - log 2) := exp_le_exp.2 hkey
+      _ ≤ exp (L - Real.log 2) := Real.exp_le_exp.2 hkey
       _ = n / 2 := by rw [exp_sub, hnexp, exp_log two_pos]
       _ ≤ m := by linarith
   · -- the exponential condition
@@ -91,29 +91,29 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
       have : (2 / 3 * s) ^ 2 ≤ (h : ℝ) := by nlinarith
       calc 2 / 3 * s = √((2 / 3 * s) ^ 2) := (sqrt_sq (by positivity)).symm
         _ ≤ √(h : ℝ) := sqrt_le_sqrt this
-    have hlog4 : 0 < log 4 := log_pos (by norm_num)
+    have hlog4 : 0 < log 4 := Real.log_pos (by norm_num)
     have hη : 0 < δ / 12 := by positivity
-    have hsl : log 4 / (δ / 12) ≤ s := by
-      have : (log 4 / (δ / 12)) ^ 2 ≤ t := by nlinarith
-      calc log 4 / (δ / 12) = √((log 4 / (δ / 12)) ^ 2) :=
-            (sqrt_sq (by positivity)).symm
+    have hsl : Real.log 4 / (δ / 12) ≤ s := by
+      have : (Real.log 4 / (δ / 12)) ^ 2 ≤ t := by nlinarith
+      calc Real.log 4 / (δ / 12) = √((Real.log 4 / (δ / 12)) ^ 2) :=
+            (Real.sqrt_sq (by positivity)).symm
         _ ≤ s := sqrt_le_sqrt this
-    have hsl' : log 4 ≤ δ / 12 * s := by
+    have hsl' : Real.log 4 ≤ δ / 12 * s := by
       rw [div_le_iff₀ hη] at hsl; linarith
     have hsL : s ≤ L / 2 := by
       have : s ≤ √L := sqrt_le_sqrt ht_le
       have h2L : 2 * √L ≤ √L * √L := mul_le_mul_of_nonneg_right (by linarith) hsqLpos.le
       linarith
-    have ha : fn + log 4 ≤ δ * √(h : ℝ) / 4 := by
+    have ha : fn + Real.log 4 ≤ δ * √(h : ℝ) / 4 := by
       have h1 := mul_le_mul_of_nonneg_left hsh hδ.le
       have h2 : δ * (2 / 3 * s) = 8 * (δ / 12 * s) := by ring
       have h3 : δ * √(h : ℝ) / 4 = (δ * √(h : ℝ)) / 4 := rfl
       linarith
-    have hfL : fn ≤ L - log 2 := by
+    have hfL : fn ≤ L - Real.log 2 := by
       have : δ / 12 * s ≤ s := mul_le_of_le_one_left hs0 (by linarith)
       linarith
     have hE : exp (-δ * √(h : ℝ) / 4) ≤ exp (-fn) / 4 := by
-      calc exp (-δ * √(h : ℝ) / 4) ≤ exp (-(fn + log 4)) := by
+      calc Real.exp (-δ * √(h : ℝ) / 4) ≤ Real.exp (-(fn + Real.log 4)) := by
             apply exp_le_exp.2
             rw [neg_mul, neg_div]
             exact neg_le_neg ha
@@ -122,7 +122,7 @@ theorem core (C δ B fn L : ℝ) (n h m : ℕ) (hC : 0 < C) (hδ : 0 < δ) (hδ1
               exp_log (by norm_num)]
             ring
     have hF : 2 ≤ n * exp (-fn) := by
-      have : exp (-(L - log 2)) ≤ exp (-fn) := exp_le_exp.2 (by linarith)
+      have : exp (-(L - Real.log 2)) ≤ exp (-fn) := Real.exp_le_exp.2 (by linarith)
       rw [neg_sub, exp_sub, exp_log two_pos, hnexp] at this
       rw [div_le_iff₀ hnpos] at this
       linarith
@@ -163,12 +163,12 @@ theorem OMA.solution : OMA.R_Erdos615_erdos_615_variants_fox_loh_zhao_R1.H3 := b
   have hδ8 : δ ≤ 1 / 8 := by have := min_le_right ε (1 / 2); linarith
   refine ⟨δ, hδ0, by linarith, ?_⟩
   set B : ℝ := max 1 (C / δ) with hB_def
-  set T : ℝ := max 64 (2 * (log 4 / (δ / 12)) ^ 2) with hT_def
-  set L0 : ℝ := max (max 4 (exp (max 1 (4 * log B)))) (T ^ 2) with hL0_def
-  have e1 : ∀ᶠ n : ℕ in atTop, L0 ≤ log n :=
-    (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop L0
+  set T : ℝ := max 64 (2 * (Real.log 4 / (δ / 12)) ^ 2) with hT_def
+  set L0 : ℝ := max (max 4 (Real.exp (max 1 (4 * Real.log B)))) (T ^ 2) with hL0_def
+  have e1 : ∀ᶠ n : ℕ in atTop, L0 ≤ Real.log n :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop L0
   have e2 : ∀ᶠ n : ℕ in atTop,
-      f n / sqrt (log n / log (log n)) < δ / 12 :=
+      f n / Real.sqrt (Real.log n / Real.log (Real.log n)) < δ / 12 :=
     hf.eventually (gt_mem_nhds (by positivity))
   have e3 : ∀ᶠ n : ℕ in atTop, 1 / (12 * δ) + 1 ≤ (n : ℝ) :=
     tendsto_natCast_atTop_atTop.eventually_ge_atTop _
