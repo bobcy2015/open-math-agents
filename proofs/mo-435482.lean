@@ -35,17 +35,17 @@ lemma le_liminf_step (a : ℝ≥0∞) :
   obtain ⟨N₀, hN₀⟩ := exists_nat_gt (max (q : ℝ) (1 / ((q : ℝ) - r)))
   refine le_liminf_of_le (by isBoundedDefault) ?_
   filter_upwards [eventually_ge_atTop N₀] with N hN
-  have hNq : (q : ℝ) < N := lt_of_le_of_lt (le_max_left _ _) (hN₀.trans_le (by exact_mod_cast hN))
-  have hNr : 1 / ((q : ℝ) - r) < N :=
+  have hNq := lt_of_le_of_lt (le_max_left _ _) (hN₀.trans_le (by exact_mod_cast hN))
+  have hNr :=
     lt_of_le_of_lt (le_max_right _ _) (hN₀.trans_le (by exact_mod_cast hN))
   have hqr : 0 < (q : ℝ) - r := by linarith
-  have hNpos : (0 : ℝ) < N := lt_of_le_of_lt q.coe_nonneg hNq
+  have hNpos := lt_of_le_of_lt q.coe_nonneg hNq
   set m := ⌊(N : ℝ) * q⌋₊ with hm
   have hmN : m ≤ N * N := by
     apply floor_le_of_le
     push_cast
     exact mul_le_mul_of_nonneg_left hNq.le hNpos.le
-  have hm_lb : (N : ℝ) * q - 1 < m := sub_one_lt_floor _
+  have hm_lb := sub_one_lt_floor _
   calc (r : ℝ≥0∞) ≤ ofReal (m * (1 / N)) := by
         rw [← ofReal_coe_nnreal]
         apply ofReal_le_ofReal
@@ -59,7 +59,7 @@ lemma le_liminf_step (a : ℝ≥0∞) :
           (fun _ => ofReal (1 / N)) a := by
         refine sum_congr rfl fun k hk => ?_
         rw [indicator_of_mem]
-        show ofReal ((k + 1) / N) < a
+        show ENNReal.ofReal ((k + 1) / N) < a
         refine lt_of_le_of_lt ?_ hqa
         rw [← ofReal_coe_nnreal]
         apply ofReal_le_ofReal
@@ -72,17 +72,17 @@ lemma le_liminf_step (a : ℝ≥0∞) :
 
 /-- The step function never exceeds its argument. -/
 lemma step_le (N : ℕ) (a : ℝ≥0∞) (j : ℕ) :
-    ∑ k ∈ range j, ({b : ℝ≥0∞ | ofReal ((k + 1) / N) < b}).indicator
-      (fun _ => ofReal (1 / N)) a ≤ a := by
+    ∑ k ∈ Finset.range j, ({b : ℝ≥0∞ | ENNReal.ofReal ((k + 1) / N) < b}).indicator
+      (fun _ => ENNReal.ofReal (1 / N)) a ≤ a := by
   induction j with
   | zero => simp
   | succ j ih =>
-    by_cases hj : ofReal ((j + 1) / N) < a
-    · calc _ ≤ ∑ k ∈ range (j + 1), ofReal (1 / N) := by
-            refine sum_le_sum fun k _ => ?_
+    by_cases hj : ENNReal.ofReal ((j + 1) / N) < a
+    · calc _ ≤ ∑ k ∈ Finset.range (j + 1), ENNReal.ofReal (1 / N) := by
+            refine Finset.sum_le_sum fun k _ => ?_
             exact Set.indicator_apply_le' (fun _ => le_rfl) fun _ => zero_le
-        _ = ofReal ((j + 1) / N) := by
-            rw [sum_const, card_range, nsmul_eq_mul,
+        _ = ENNReal.ofReal ((j + 1) / N) := by
+            rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
               ← ofReal_natCast, ← ofReal_mul (by positivity)]
             congr 1
             push_cast
@@ -100,34 +100,34 @@ lemma lintegral_le_liminf {Ω ι : Type*} [MeasurableSpace Ω] [TopologicalSpace
     ∫⁻ x, g x ∂μ ≤ liminf (fun i => ∫⁻ x, g x ∂(μs i)) L := by
   rcases L.eq_or_neBot with rfl | hL
   · simp
-  set s : ℕ → Ω → ℝ≥0∞ := fun N x => ∑ k ∈ range (N * N),
-      ({b : ℝ≥0∞ | ofReal ((k + 1) / N) < b}).indicator
-        (fun _ => ofReal (1 / N)) (g x) with hs
-  have hU : ∀ (N k : ℕ), IsOpen {x | ofReal ((k + 1) / N) < g x} := fun N k => hg _
-  have hs_eq : ∀ N x, s N x = ∑ k ∈ range (N * N),
-      ({x | ofReal ((k + 1) / N) < g x}).indicator
-        (fun _ => ofReal (1 / N)) x := by
+  set s : ℕ → Ω → ℝ≥0∞ := fun N x => ∑ k ∈ Finset.range (N * N),
+      ({b : ℝ≥0∞ | ENNReal.ofReal ((k + 1) / N) < b}).indicator
+        (fun _ => ENNReal.ofReal (1 / N)) (g x) with hs
+  have hU := fun N k => hg _
+  have hs_eq : ∀ N x, s N x = ∑ k ∈ Finset.range (N * N),
+      ({x | ENNReal.ofReal ((k + 1) / N) < g x}).indicator
+        (fun _ => ENNReal.ofReal (1 / N)) x := by
     intro N x
     simp only [hs]
     rfl
   have hs_meas : ∀ N, Measurable (s N) := by
     intro N
-    have : s N = fun x => ∑ k ∈ range (N * N),
-        ({x | ofReal ((k + 1) / N) < g x}).indicator
-          (fun _ => ofReal (1 / N)) x := funext (hs_eq N)
+    have : s N = fun x => ∑ k ∈ Finset.range (N * N),
+        ({x | ENNReal.ofReal ((k + 1) / N) < g x}).indicator
+          (fun _ => ENNReal.ofReal (1 / N)) x := funext (hs_eq N)
     rw [this]
     exact measurable_sum _ fun k _ =>
       measurable_const.indicator (hU N k).measurableSet
   have hs_int : ∀ (ν : Measure Ω) N, ∫⁻ x, s N x ∂ν =
-      ∑ k ∈ range (N * N),
-        ofReal (1 / N) * ν {x | ofReal ((k + 1) / N) < g x} := by
+      ∑ k ∈ Finset.range (N * N),
+        ENNReal.ofReal (1 / N) * ν {x | ENNReal.ofReal ((k + 1) / N) < g x} := by
     intro ν N
     simp_rw [hs_eq]
     rw [lintegral_finsetSum _ fun k _ =>
       measurable_const.indicator (hU N k).measurableSet]
     refine sum_congr rfl fun k _ => ?_
     rw [lintegral_indicator_const (hU N k).measurableSet]
-  have hs_le : ∀ N x, s N x ≤ g x := fun N x => step_le N (g x) _
+  have hs_le := fun N x => step_le N (g x) _
   have step : ∀ N, ∫⁻ x, s N x ∂μ ≤ liminf (fun i => ∫⁻ x, g x ∂(μs i)) L := by
     intro N
     rw [hs_int]
@@ -178,7 +178,7 @@ lemma limsup_closed_le_of_lipschitz {E ι : Type*} [MetricSpace E] [MeasurableSp
   have room₁ : (μ : Measure E).real F < (μ : Measure E).real F + ε / 2 := by
     linarith
   obtain ⟨M, hM⟩ := eventually_atTop.mp <| key₁.eventually_lt_const room₁
-  have h1 x : fs M x ≤ 1 := thickenedIndicator_le_one _ _ _
+  have h1 x := thickenedIndicator_le_one _ _ _
   have h2 x : 0 ≤ fs M x := by simp [fs]
   have key₂ : Tendsto (fun i ↦ ∫ ω, fs M ω ∂(μs i : Measure E)) L
       (𝓝 (∫ ω, fs M ω ∂(μ : Measure E))) :=
@@ -209,8 +209,8 @@ lemma integral_le_liminf_of_lintegral {Ω ι : Type*} [MeasurableSpace Ω] [Topo
     [OpensMeasurableSpace Ω] {L : Filter ι} [L.NeBot]
     {μ : Measure Ω} {μs : ι → Measure Ω} [∀ i, IsProbabilityMeasure (μs i)]
     {f : BoundedContinuousFunction Ω ℝ} (f_nn : 0 ≤ f)
-    (same : ∫⁻ x, ofReal (f x) ∂μ ≤
-      liminf (fun i ↦ ∫⁻ x, ofReal (f x) ∂(μs i)) L) :
+    (same : ∫⁻ x, ENNReal.ofReal (f x) ∂μ ≤
+      liminf (fun i ↦ ∫⁻ x, ENNReal.ofReal (f x) ∂(μs i)) L) :
     ∫ x, (f x) ∂μ ≤ L.liminf (fun i ↦ ∫ x, (f x) ∂(μs i)) := by
   rw [@integral_eq_lintegral_of_nonneg_ae Ω _ μ f (Eventually.of_forall f_nn)
         f.continuous.measurable.aestronglyMeasurable]
@@ -221,7 +221,7 @@ lemma integral_le_liminf_of_lintegral {Ω ι : Type*} [MeasurableSpace Ω] [Topo
     have bound : ∀ i, ∫⁻ x, ofReal (f x) ∂(μs i) ≤ nndist 0 g := fun i ↦ by
       simpa only [coe_nnreal_ennreal_nndist, measure_univ, mul_one, ge_iff_le] using!
             BoundedContinuousFunction.lintegral_le_edist_mul (μ := μs i) g
-    apply liminf_toReal_eq coe_ne_top (Eventually.of_forall bound)
+    apply ENNReal.liminf_toReal_eq ENNReal.coe_ne_top (Eventually.of_forall bound)
   · apply ne_of_lt
     have obs := fun (i : ι) ↦ @BoundedContinuousFunction.lintegral_nnnorm_le Ω _ _ (μs i) ℝ _ f
     simp only [measure_univ, mul_one] at obs
@@ -250,7 +250,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_435482.main := by
       { toFun := f
         continuous_toFun := hl.choose_spec.continuous
         map_bounded' := ⟨2 * C, fun x y => by
-          rw [dist_eq]
+          rw [Real.dist_eq]
           have := abs_sub (f x) (f y)
           linarith [hC x, hC y]⟩ }
     exact hT f'
@@ -260,7 +260,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_435482.main := by
       (limsup_closed_le_of_lipschitz μs μ h2)
   tfae_have 4 → 3 := by
     intro h4 f hf c _
-    have hg : LowerSemicontinuous (fun x => ofReal (f x - c)) :=
+    have hg : LowerSemicontinuous (fun x => ENNReal.ofReal (f x - c)) :=
       (ENNReal.continuous_ofReal.comp (continuous_sub_right c)).comp_lowerSemicontinuous hf
         (fun a b hab => ofReal_le_ofReal (by simp only; linarith))
     exact lintegral_le_liminf h4 _ hg.isOpen_preimage
