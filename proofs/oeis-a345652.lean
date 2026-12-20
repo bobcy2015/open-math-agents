@@ -150,7 +150,7 @@ theorem u_add_one_mod (s : ℤ) :
 theorem u_nat_mod (m : ℕ) : ((u g m p : ℤ) : ZMod p) = (m : ZMod p) * (u g 1 p : ZMod p) := by
   induction m with
   | zero =>
-    obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (sub_add_cancel hp.out.one_le).symm⟩
+    obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.out.one_le).symm⟩
     have h0 : u g 0 p = 0 := by rw [hq]; exact u_at_zero g q
     simp [h0]
   | succ m ih =>
@@ -161,7 +161,7 @@ theorem u_nat_mod (m : ℕ) : ((u g m p : ℤ) : ZMod p) = (m : ZMod p) * (u g 1
 
 theorem natDegree_P (hg : g 0 = 0) : ∀ n, (P g n).natDegree ≤ n / 2 := by
   intro n
-  induction n using strong_induction_on with
+  induction n using Nat.strong_induction_on with
   | _ n ih =>
     cases n with
     | zero => simp [P_zero]
@@ -200,7 +200,7 @@ theorem coeff_P_one (n : ℕ) : (P g (n + 1)).coeff 1 = g n := by
 theorem u_one_mod (hg : g 0 = 0) : ((u g 1 p : ℤ) : ZMod p) = (g (p - 1) : ZMod p) := by
   have hp2 := hp.out.two_le
   set D : Polynomial (ZMod p) :=
-    (P g p).map (castRingHom (ZMod p)) - C ((u g 1 p : ℤ) : ZMod p) * X
+    (P g p).map (Int.castRingHom (ZMod p)) - Polynomial.C ((u g 1 p : ℤ) : ZMod p) * Polynomial.X
     with hD
   have hzero : D = 0 := by
     refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero D Function.injective_id
@@ -218,8 +218,8 @@ theorem u_one_mod (hg : g 0 = 0) : ((u g 1 p : ℤ) : ZMod p) = (g (p - 1) : ZMo
       · refine (natDegree_map_le).trans_lt ?_
         have := natDegree_P g hg p
         omega
-      · refine (natDegree_C_mul_le _ _).trans_lt ?_
-        have := natDegree_X_le (R := ZMod p)
+      · refine (Polynomial.natDegree_C_mul_le _ _).trans_lt ?_
+        have := Polynomial.natDegree_X_le (R := ZMod p)
         omega
   have h1 := congrArg (fun q => coeff q 1) hzero
   have hc : (P g p).coeff 1 = g (p - 1) := by
@@ -241,26 +241,26 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a345652.main := by
   simp only at hA
   set g : ℕ → ℤ := fun k => (-1) ^ k * (k : ℤ) with hg
   have hg0 : g 0 = 0 := by simp [hg]
-  have hH : (-X * mk (fun n => (-1 : ℚ) ^ n / (factorial n : ℚ)))
+  have hH : (-PowerSeries.X * PowerSeries.mk (fun n => (-1 : ℚ) ^ n / (Nat.factorial n : ℚ)))
       = H g := by
     ext n
     rw [H, coeff_egf, neg_mul, map_neg]
     cases n with
     | zero => simp [hg]
     | succ n =>
-      rw [coeff_succ_X_mul, coeff_mk, factorial_succ]
+      rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk, Nat.factorial_succ]
       have h3 : (n.factorial : ℚ) ≠ 0 := by positivity
       simp only [hg]
       push_cast
       field_simp
       ring
-  have hAE : mk (fun n => (a n : ℚ) / (factorial n : ℚ)) = E g 1 := by
+  have hAE : PowerSeries.mk (fun n => (a n : ℚ) / (Nat.factorial n : ℚ)) = E g 1 := by
     refine ode_unique (K := H g) (by rw [hA, hH]) ?_ ?_
     · rw [E_deriv]; simp
     · rw [coeff_zero_E]; simp [ha0]
   have hap : a p = u g 1 p := by
-    have e := congrArg (coeff p) hAE
-    rw [E, coeff_egf, coeff_mk] at e
+    have e := congrArg (PowerSeries.coeff p) hAE
+    rw [E, coeff_egf, PowerSeries.coeff_mk] at e
     have h3 : (p.factorial : ℚ) ≠ 0 := by positivity
     rw [div_left_inj' h3] at e
     exact_mod_cast e
@@ -270,6 +270,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a345652.main := by
   rw [key]
   simp only [hg]
   push_cast
-  rw [cast_sub hp.one_le, ZMod.natCast_self]
+  rw [Nat.cast_sub hp.one_le, ZMod.natCast_self]
   rw [mul_pow, ← pow_mul, mul_comm (p - 1) 2, pow_mul]
   norm_num
