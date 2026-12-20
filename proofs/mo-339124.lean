@@ -10,7 +10,7 @@ open OMA.S_mo_339124 Finset
 
 private def splitPart (m y : ℕ) : Multiset ℕ :=
   if y ≤ m then {y} else
-    replicate (y / m) m + if y % m = 0 then 0 else {y % m}
+    Multiset.replicate (y / m) m + if y % m = 0 then 0 else {y % m}
 
 private lemma decode_small {m : ℕ} {r : Multiset ℕ} (hr : ∀ a ∈ r, a < m) :
     r.bind (splitPart m) = r := by
@@ -107,7 +107,7 @@ private lemma bridge {m n : ℕ} {s : Finset ℕ} (hm : 0 < m) (hs : s ⊆ Ico 1
     lo.card = (lo.image Nat.Partition.parts).card := (card_image_of_injective _ hinj).symm
     _ ≤ (insert {m} codes).card := card_le_card incl
     _ ≤ codes.card + 1 := card_insert_le _ _
-    _ ≤ hi.card + 1 := Nat.add_le_add_right Finset.card_image_le 1
+    _ ≤ hi.card + 1 := add_le_add_right card_image_le 1
 
 private lemma attain {n k : ℕ} (hn : 0 < n) (hk : k ≤ Fintype.card (Partition n)) :
     ∃ s ⊆ Icc 1 n, restrictedCount n s = k := by
@@ -133,7 +133,7 @@ private lemma attain {n k : ℕ} (hn : 0 < n) (hk : k ≤ Fintype.card (Partitio
           intro p
           exact mem_allowed.mpr fun _ h => Finset.mem_Icc.mpr ⟨p.parts_pos h, Nat.Partition.le_of_mem_parts h⟩
         simpa only [empty_union, zero_add, ← show (allowed n (Icc 1 n)).card =
-          restrictedCount n (Icc 1 n) from rfl, hall, Finset.card_univ] using hk
+          restrictedCount n (Icc 1 n) from rfl, hall, card_univ] using hk
     | succ t ih =>
       obtain ⟨s, hs, hlo, hhi⟩ := ih (by omega)
       have hs' : s ⊆ Icc 1 (t + 1) := fun x hx =>
