@@ -272,7 +272,7 @@ lemma count_formula (n k : ℕ) (hk : 1 ≤ k) :
         ((univ : Finset (Index n)).filter fun s => s.card ≤ k).card := by
       apply Finset.card_le_card
       intro s hs
-      simp only [mem_filter, mem_univ, true_and] at hs ⊢
+      simp only [singles, mem_filter, mem_univ, true_and] at hs ⊢
       omega
     omega
   omega
