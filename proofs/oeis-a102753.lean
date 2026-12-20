@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a102753
 open OMA.S_oeis_a102753 Nat Finset Real Int
 open Filter Finset Topology
 noncomputable def delta (x : ℝ) := Real.sqrt (x^2+1)-x
-noncomputable def mag (n : ℕ) := 1-cos (pi * delta (n+1))
+noncomputable def mag (n : ℕ) := 1-Real.cos (Real.pi * delta (n+1))
 lemma delta_nonneg (x : ℝ) (hx : 0 ≤ x) : 0 ≤ delta x := by
   unfold delta
   have hs := sq_sqrt (show 0 ≤ x^2+1 by positivity)
@@ -30,8 +30,8 @@ lemma mag_anti : Antitone mag := by
   intro i j hij
   have hi : (0:ℝ) ≤ (i:ℝ)+1 := by positivity
   have hj : (0:ℝ) ≤ (j:ℝ)+1 := by positivity
-  have hji : delta ((j:ℝ)+1) ≤ delta ((i:ℝ)+1) := delta_anti hi (by exact_mod_cast add_le_add_right hij 1)
-  have hcos := antitoneOn_cos
+  have hji : delta ((j:ℝ)+1) ≤ delta ((i:ℝ)+1) := delta_anti hi (by exact_mod_cast Nat.add_le_add_right hij 1)
+  have hcos := Real.antitoneOn_cos
     ⟨mul_nonneg pi_nonneg (delta_nonneg _ hj), by nlinarith [delta_le_one ((j:ℝ)+1) hj, pi_pos]⟩
     ⟨mul_nonneg pi_nonneg (delta_nonneg _ hi), by nlinarith [delta_le_one ((i:ℝ)+1) hi, pi_pos]⟩
     (mul_le_mul_of_nonneg_left hji pi_nonneg)
@@ -42,7 +42,7 @@ lemma term_even : Function.Even term := by
   simp [term]
 lemma term_zero : term 0 = -2 := by norm_num [term, cos_pi]
 lemma term_pos (n : ℕ) : term ((n+1 : ℕ) : ℤ) = (-1 : ℝ)^n * mag n := by
-  have hcos := cos_add_nat_mul_pi (pi * delta ((n:ℝ)+1)) (n+1)
+  have hcos := Real.cos_add_nat_mul_pi (Real.pi * delta ((n:ℝ)+1)) (n+1)
   have heq : Real.pi * delta ((n:ℝ)+1) + ((n+1:ℕ):ℝ)*Real.pi =
       Real.pi * Real.sqrt (((n:ℝ)+1)^2+1) := by push_cast; unfold delta; ring
   rw [heq] at hcos
@@ -67,8 +67,8 @@ lemma sum_eq (N : ℕ) : (∑ n ∈ Icc (-(N:ℤ)) N, term n) =
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a102753.main) := by
   intro h
-  have hlim : Tendsto (fun N : ℕ => ∑ i ∈ range N, (-1:ℝ)^i * mag i)
-      atTop (𝓝 ((pi^2/2+2)/2)) := by
+  have hlim : Tendsto (fun N : ℕ => ∑ i ∈ Finset.range N, (-1:ℝ)^i * mag i)
+      atTop (𝓝 ((Real.pi^2/2+2)/2)) := by
     have h' := (h.add_const 2).div_const 2
     convert h' using 1
     ext N
