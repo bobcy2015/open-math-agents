@@ -21,12 +21,12 @@ private lemma oddBitCount_eq_filter_of_le (m N : ℕ) (hN : log2 m < N) :
     by_contra hge
     have hpow : m < 2 ^ j := by
       have hlt : m < 2 ^ (log2 m + 1) := lt_log2_self
-      exact lt_of_lt_of_le hlt (pow_le_pow_right (by decide) (by omega))
+      exact lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by omega))
     rw [testBit_eq_false_of_lt hpow] at h2
     exact Bool.false_ne_true h2
 
 private lemma testBit_add_two (m j : ℕ) : m.testBit (j + 2) = (m / 4).testBit j := by
-  rw [testBit_succ, testBit_succ, div_div_eq_div_mul]
+  rw [testBit_succ, testBit_succ, Nat.div_div_eq_div_mul]
 
 private lemma oddBitCount_step (m : ℕ) :
     oddBitCount m = oddBitCount (m / 4) + (if m.testBit 1 then 1 else 0) := by
@@ -56,7 +56,7 @@ private lemma oddBitCount_step (m : ℕ) :
         · rw [mem_singleton] at hright; subst hright
           exact ⟨by omega, by decide, hb⟩
         · simp at hright
-  rw [hsplit, card_union_of_disjoint, card_image_of_injective _ (fun _ _ h => by omega)]
+  rw [hsplit, card_union_of_disjoint, Finset.card_image_of_injective _ (fun _ _ h => by omega)]
   · split_ifs <;> simp
   · rw [disjoint_left]
     intro x hx
@@ -78,7 +78,7 @@ private lemma oddBitCount_minOdd (r : ℕ) : oddBitCount (minOdd r) = r := by
 
 private lemma minOdd_le_of_oddBitCount : ∀ m, minOdd (oddBitCount m) ≤ m := by
   intro m
-  induction m using strongRecOn with
+  induction m using Nat.strongRecOn with
   | ind m ih =>
     rcases eq_zero_or_pos m with rfl | hm
     · simp [oddBitCount, minOdd]
