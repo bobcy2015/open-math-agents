@@ -61,15 +61,15 @@ theorem OMA.solution : OMA.R_Erdos258_erdos_258_variants_monotone_R2_H2_R1_H2_R1
   let q : ℕ → ℕ := fun m => Q (H + k + 1) m
   have hqp : ∀ m, (q m).Prime := fun m => (Q_spec _ hM m).1
   have hqb : ∀ m, H + k + 1 < q m := fun m => (Q_spec _ hM m).2.1
-  have hqinj : Injective q := (Q_strictMono _ hM).injective
+  have hqinj : Function.Injective q := (Q_strictMono _ hM).injective
   let s : ℕ → ℕ := fun m => q m ^ t
   let a : ℕ → ℕ := fun m => q m ^ (t - 1) + q m ^ t - (m / k + 1)
   have hs : ∀ m ∈ range (k * k), s m ≠ 0 := fun m _ => pow_ne_zero _ (hqp m).ne_zero
-  have pp : Set.Pairwise (range (k * k) : Set ℕ) (onFun Coprime s) := by
+  have pp : Set.Pairwise (range (k * k) : Set ℕ) (Function.onFun Coprime s) := by
     intro m _ m' _ hne
-    exact Coprime.pow t t ((coprime_primes (hqp m) (hqp m')).mpr
+    exact Nat.Coprime.pow t t ((coprime_primes (hqp m) (hqp m')).mpr
       (fun h => hne (hqinj h)))
-  let rr := chineseRemainderOfFinset a s (range (k * k)) hs pp
+  let rr := Nat.chineseRemainderOfFinset a s (range (k * k)) hs pp
   have hrr : ∀ m ∈ range (k * k), rr.1 ≡ a m [MOD s m] := rr.2
   have hlt : rr.1 < ∏ m ∈ range (k * k), s m := chineseRemainderOfFinset_lt_prod a s hs pp
   have hpowlt : ∀ m, q m ^ (t - 1) < q m ^ t := fun m =>
