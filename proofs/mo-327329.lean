@@ -11,11 +11,11 @@ leftmost tile gives `b_{n+2} = b_{n+1} + b_n + (n+2) t_{n+1} + (n+2)(n+1) t_n`. 
 `S B = X (T₁ + T) + X^2 (T₂ + 3 T₁ + 2 T)`; eliminating `T, T₁, T₂` gives `S^4 B = P`.
 -/
 
-open PowerSeries OMA.S_mo_327329 List Polynomial
+open PowerSeries OMA.S_mo_327329 List
 
 namespace OMA.MO327329Proof
 
-theorem sum_map_add_const (l : List (List ℕ)) (c : ℕ) (f : List ℕ → ℕ) :
+theorem sm (l : List (List ℕ)) (c : ℕ) (f : List ℕ → ℕ) :
     (l.map (fun x => c + f x)).sum = c * l.length + (l.map f).sum := by
   induction l with
   | nil => simp
@@ -33,7 +33,7 @@ theorem t_one : t 1 = 1 := rfl
 theorem t_succ_succ (n : ℕ) : t (n + 2) = t (n + 1) + t n := by
   simp [t, tilings]
 
-theorem weight_shift (n k : ℕ) : ∀ (l : List ℕ) (s : ℕ), weight (n + k) l (s + k) = weight n l s := by
+theorem ws (n k : ℕ) : ∀ (l : List ℕ) (s : ℕ), weight (n + k) l (s + k) = weight n l s := by
   intro l
   induction l with
   | nil => intro s; simp [weight]
@@ -52,12 +52,12 @@ theorem b_succ_succ (n : ℕ) :
   have h1 : ∀ l, weight (n + 2) (1 :: l) 0 = (n + 2) + weight (n + 1) l 0 := by
     intro l
     simp only [weight, if_pos rfl]
-    rw [show n + 2 = (n + 1) + 1 by ring, show (0 : ℕ) + 1 = 0 + 1 from rfl, weight_shift]
+    rw [show n + 2 = (n + 1) + 1 by ring, ws]
     simp
   have h2 : ∀ l, weight (n + 2) (2 :: l) 0 = (n + 2) * (n + 1) + weight n l 0 := by
     intro l
     simp only [weight]
-    rw [if_neg (by norm_num), show (0 : ℕ) + 2 = 0 + 2 from rfl, weight_shift]
+    rw [if_neg (by norm_num), ws]
     simp
   have hA : ((tilings (n + 1)).map (cons 1)).map (fun l => weight (n + 2) l 0) =
       (tilings (n + 1)).map (fun l => (n + 2) + weight (n + 1) l 0) := by
@@ -70,7 +70,7 @@ theorem b_succ_succ (n : ℕ) :
   have hT : tilings (n + 2) = (tilings (n + 1)).map (cons 1) ++ (tilings n).map (cons 2) :=
     rfl
   unfold b
-  rw [hT, map_append, sum_append, hA, hB, sum_map_add_const, sum_map_add_const]
+  rw [hT, map_append, sum_append, hA, hB, sm, sm]
   simp only [t]
   ring
 
@@ -96,14 +96,9 @@ theorem cS2 (F : PowerSeries ℚ) (n : ℕ) :
     coeff (n + 1 + 1) (S * F) = coeff (n + 1 + 1) F - coeff (n + 1) F - coeff n F := by
   rw [S_mul, map_sub, map_sub, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
 
-theorem c2 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((2 : PowerSeries ℚ) * F) = 2 * coeff k F := by
-  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) 2, coeff_C_mul]
-
-theorem c3 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((3 : PowerSeries ℚ) * F) = 3 * coeff k F := by
-  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) 3, coeff_C_mul]
-
-theorem c4 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((4 : PowerSeries ℚ) * F) = 4 * coeff k F := by
-  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) 4, coeff_C_mul]
+theorem c (n : ℕ) (F : PowerSeries ℚ) (k : ℕ) :
+    coeff k ((n : PowerSeries ℚ) * F) = n * coeff k F := by
+  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) n, coeff_C_mul]
 
 theorem e1 : S * T = 1 := by
   ext n
@@ -123,13 +118,13 @@ theorem e1 : S * T = 1 := by
 theorem e2 : S * T1 = X * T + 2 * (X * (X * T)) := by
   ext n
   rcases n with _ | _ | n
-  · rw [cS0, map_add, c2, coeff_zero_X_mul, coeff_zero_X_mul]
+  · rw [cS0, map_add, c 2, coeff_zero_X_mul, coeff_zero_X_mul]
     simp [T1]
   · show coeff (0 + 1) (S * T1) = coeff (0 + 1) (X * T + 2 * (X * (X * T)))
-    rw [cS1, map_add, c2, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul]
+    rw [cS1, map_add, c 2, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul]
     simp [T1, T, t_zero, t_one]
   · show coeff (n + 1 + 1) (S * T1) = coeff (n + 1 + 1) (X * T + 2 * (X * (X * T)))
-    rw [cS2, map_add, c2, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
+    rw [cS2, map_add, c 2, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
     simp only [T1, T, coeff_mk]
     rw [t_succ_succ]
     push_cast
@@ -141,12 +136,12 @@ theorem e3 : S * T2 = X * (2 * T1 + T) + X * (X * (4 * T1 + 4 * T)) := by
   · rw [cS0, map_add, coeff_zero_X_mul, coeff_zero_X_mul]
     simp [T2]
   · show coeff (0 + 1) (S * T2) = coeff (0 + 1) (X * (2 * T1 + T) + X * (X * (4 * T1 + 4 * T)))
-    rw [cS1, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, map_add, c2]
+    rw [cS1, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, map_add, c 2]
     simp [T2, T1, T, t_zero, t_one]
   · show coeff (n + 1 + 1) (S * T2) =
       coeff (n + 1 + 1) (X * (2 * T1 + T) + X * (X * (4 * T1 + 4 * T)))
     rw [cS2, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul, map_add, map_add,
-      c2, c4, c4]
+      c 2, c 4, c 4]
     simp only [T2, T1, T, coeff_mk]
     rw [t_succ_succ]
     push_cast
@@ -163,7 +158,7 @@ theorem e4 : S * B = X * (T1 + T) + X * (X * (T2 + 3 * T1 + 2 * T)) := by
   · show coeff (n + 1 + 1) (S * B) =
       coeff (n + 1 + 1) (X * (T1 + T) + X * (X * (T2 + 3 * T1 + 2 * T)))
     rw [cS2, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul, map_add, map_add,
-      map_add, c3, c2]
+      map_add, c 3, c 2]
     simp only [B, T2, T1, T, coeff_mk]
     rw [b_succ_succ]
     push_cast
@@ -173,11 +168,9 @@ end OMA.MO327329Proof
 
 open OMA.MO327329Proof in
 theorem OMA.solution : type_of% @OMA.S_mo_327329.main := by
-  refine ⟨X + X ^ 2 +
-      (X ^ 4 + X ^ 4 + X ^ 4 + X ^ 4 + X ^ 4) -
-      (X ^ 5 + X ^ 5 + X ^ 5),
-    (1 - X - X ^ 2) ^ 4, ?_, ?_⟩
-  · rw [coeff_zero_eq_eval_zero]
+  refine ⟨Polynomial.X + Polynomial.X ^ 2 + 5 * Polynomial.X ^ 4 - 3 * Polynomial.X ^ 5,
+    (1 - Polynomial.X - Polynomial.X ^ 2) ^ 4, ?_, ?_⟩
+  · rw [Polynomial.coeff_zero_eq_eval_zero]
     simp
   · have h1 := e1
     have h2 := e2
@@ -186,8 +179,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_327329.main := by
     simp only [S] at h1 h2 h3 h4
     rw [mul_comm]
     change _ * B = _
-    simp only [coe_add, coe_sub, coe_pow, coe_X,
-      coe_one]
+    simp only [Polynomial.coe_add, Polynomial.coe_sub, Polynomial.coe_pow, Polynomial.coe_X,
+      Polynomial.coe_one]
     linear_combination (1 - X - X ^ 2) ^ 3 * h4 + X ^ 2 * (1 - X - X ^ 2) ^ 2 * h3 +
       (1 - X - X ^ 2) * (X * (1 - X - X ^ 2) + 3 * X ^ 2 * (1 - X - X ^ 2) + 2 * X ^ 3 +
         4 * X ^ 4) * h2 +
