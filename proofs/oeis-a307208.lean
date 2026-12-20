@@ -228,7 +228,7 @@ theorem test_main : mk (fun n => (a n : ℚ)) * (1 - X - X ^ 2) ^ 4 =
     have hL : mk (fun n => (a n : ℚ)) * (1 - X - X ^ 2) ^ 4 =
         PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 0 - C (4:ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 1)
         + C (2:ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 2) + C (8:ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 3)
-        - C (5:ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 4) - C (8:ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 5)
+        - C (5:ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 4) - C (8:ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 5)
         + C (2:ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 6) + C (4:ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 7)
         + mk (fun n => (a n : ℚ)) * X ^ 8 := by
       simp only [map_ofNat]; ring
