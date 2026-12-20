@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_408712
 
-open OMA.S_mo_408712
+open OMA.S_mo_408712 Set Real Subtype Complex
 
 open scoped Manifold ContDiff
 
@@ -14,72 +14,72 @@ lemma h_cont : Continuous (fun d : D => h d.1) := by
   rw [continuous_discrete_rng]
   intro b
   cases b
-  · have e : (fun d : D => h d.1) ⁻¹' {false} = Subtype.val ⁻¹' {z : ℂ | -1 < z.re} := by
+  · have e : (fun d : D => h d.1) ⁻¹' {false} = val ⁻¹' {z : ℂ | -1 < z.re} := by
       ext ⟨z, hz⟩
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, h, decide_eq_false_iff_not, not_le,
-        Set.mem_ofPred_eq]
+      simp only [mem_preimage, mem_singleton_iff, h, decide_eq_false_iff_not, not_le,
+        mem_ofPred_eq]
       rcases hz with ⟨h0, h1⟩ | h2
       · constructor
         · intro _; linarith
         · intro _; exact h1
-      · have h5 := Complex.abs_re_le_norm z
+      · have h5 := abs_re_le_norm z
         have h3 : 1 ≤ |z.re| := by rw [abs_of_nonpos (by linarith)]; linarith
         constructor
         · intro h4; linarith
         · intro h4; linarith
     rw [e]
-    exact (isOpen_lt continuous_const Complex.continuous_re).preimage continuous_subtype_val
-  · have e : (fun d : D => h d.1) ⁻¹' {true} = Subtype.val ⁻¹' {z : ℂ | z.re < 0} := by
+    exact (isOpen_lt continuous_const continuous_re).preimage continuous_subtype_val
+  · have e : (fun d : D => h d.1) ⁻¹' {true} = val ⁻¹' {z : ℂ | z.re < 0} := by
       ext ⟨z, hz⟩
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, h, decide_eq_true_eq,
-        Set.mem_ofPred_eq]
+      simp only [mem_preimage, mem_singleton_iff, h, decide_eq_true_eq,
+        mem_ofPred_eq]
       rcases hz with ⟨h0, h1⟩ | h2
       · constructor
         · intro h4; linarith
         · intro h4; linarith
-      · have h5 := Complex.abs_re_le_norm z
+      · have h5 := abs_re_le_norm z
         have h3 : 1 ≤ |z.re| := by rw [abs_of_nonpos (by linarith)]; linarith
         constructor
         · intro _; linarith
         · intro _; linarith
     rw [e]
-    exact (isOpen_lt Complex.continuous_re continuous_const).preimage continuous_subtype_val
+    exact (isOpen_lt continuous_re continuous_const).preimage continuous_subtype_val
 
 lemma meets (x : ℂ) : ∃ g : Circle, g • x ∈ D := by
-  have e := Complex.norm_mul_exp_arg_mul_I x
+  have e := norm_mul_exp_arg_mul_I x
   by_cases hx : ‖x‖ < 1
-  · refine ⟨Circle.exp (-Complex.arg x), ?_⟩
-    have key : (Circle.exp (-Complex.arg x)) • x = ((‖x‖ : ℝ) : ℂ) := by
+  · refine ⟨Circle.exp (-arg x), ?_⟩
+    have key : (Circle.exp (-arg x)) • x = ((‖x‖ : ℝ) : ℂ) := by
       rw [Circle.smul_def, Circle.coe_exp, smul_eq_mul]
-      have e2 : ((-Complex.arg x : ℝ) : ℂ) * Complex.I + (Complex.arg x : ℂ) * Complex.I = 0 := by
+      have e2 : ((-arg x : ℝ) : ℂ) * I + (arg x : ℂ) * I = 0 := by
         push_cast; ring
-      calc Complex.exp (((-Complex.arg x : ℝ) : ℂ) * Complex.I) * x
-          = Complex.exp (((-Complex.arg x : ℝ) : ℂ) * Complex.I)
-              * ((‖x‖ : ℂ) * Complex.exp ((Complex.arg x : ℂ) * Complex.I)) := by rw [e]
-        _ = (‖x‖ : ℂ) * (Complex.exp (((-Complex.arg x : ℝ) : ℂ) * Complex.I)
-              * Complex.exp ((Complex.arg x : ℂ) * Complex.I)) := by ring
-        _ = (‖x‖ : ℂ) := by rw [← Complex.exp_add, e2, Complex.exp_zero, mul_one]
+      calc exp (((-arg x : ℝ) : ℂ) * I) * x
+          = exp (((-arg x : ℝ) : ℂ) * I)
+              * ((‖x‖ : ℂ) * exp ((arg x : ℂ) * I)) := by rw [e]
+        _ = (‖x‖ : ℂ) * (exp (((-arg x : ℝ) : ℂ) * I)
+              * exp ((arg x : ℂ) * I)) := by ring
+        _ = (‖x‖ : ℂ) := by rw [← exp_add, e2, exp_zero, mul_one]
     rw [key]
     left
     refine ⟨?_, ?_⟩
-    · rw [Complex.ofReal_re]; exact norm_nonneg x
-    · rw [Complex.norm_real, norm_norm]; exact hx
-  · refine ⟨Circle.exp (Real.pi - Complex.arg x), ?_⟩
-    have key : (Circle.exp (Real.pi - Complex.arg x)) • x = -((‖x‖ : ℝ) : ℂ) := by
+    · rw [ofReal_re]; exact norm_nonneg x
+    · rw [norm_real, norm_norm]; exact hx
+  · refine ⟨Circle.exp (pi - arg x), ?_⟩
+    have key : (Circle.exp (pi - arg x)) • x = -((‖x‖ : ℝ) : ℂ) := by
       rw [Circle.smul_def, Circle.coe_exp, smul_eq_mul]
-      have e2 : ((Real.pi - Complex.arg x : ℝ) : ℂ) * Complex.I + (Complex.arg x : ℂ) * Complex.I
-          = (Real.pi : ℂ) * Complex.I := by
+      have e2 : ((pi - arg x : ℝ) : ℂ) * I + (arg x : ℂ) * I
+          = (pi : ℂ) * I := by
         push_cast; ring
-      calc Complex.exp (((Real.pi - Complex.arg x : ℝ) : ℂ) * Complex.I) * x
-          = Complex.exp (((Real.pi - Complex.arg x : ℝ) : ℂ) * Complex.I)
-              * ((‖x‖ : ℂ) * Complex.exp ((Complex.arg x : ℂ) * Complex.I)) := by rw [e]
-        _ = (‖x‖ : ℂ) * (Complex.exp (((Real.pi - Complex.arg x : ℝ) : ℂ) * Complex.I)
-              * Complex.exp ((Complex.arg x : ℂ) * Complex.I)) := by ring
-        _ = -(‖x‖ : ℂ) := by rw [← Complex.exp_add, e2, Complex.exp_pi_mul_I]; ring
+      calc exp (((pi - arg x : ℝ) : ℂ) * I) * x
+          = exp (((pi - arg x : ℝ) : ℂ) * I)
+              * ((‖x‖ : ℂ) * exp ((arg x : ℂ) * I)) := by rw [e]
+        _ = (‖x‖ : ℂ) * (exp (((pi - arg x : ℝ) : ℂ) * I)
+              * exp ((arg x : ℂ) * I)) := by ring
+        _ = -(‖x‖ : ℂ) := by rw [← exp_add, e2, exp_pi_mul_I]; ring
     rw [key]
     right
     show (-((‖x‖ : ℝ) : ℂ)).re ≤ -1
-    rw [Complex.neg_re, Complex.ofReal_re]
+    rw [neg_re, ofReal_re]
     linarith [not_lt.mp hx]
 
 lemma proper : ProperSMul Circle ℂ := by
@@ -91,7 +91,7 @@ lemma proper : ProperSMul Circle ℂ := by
   refine IsCompact.of_isClosed_subset (isCompact_univ.prod (hK.image continuous_snd))
     (hK.isClosed.preimage hc) ?_
   rintro ⟨g, x⟩ hgx
-  exact ⟨Set.mem_univ _, ⟨_, hgx, rfl⟩⟩
+  exact ⟨mem_univ _, ⟨_, hgx, rfl⟩⟩
 
 lemma faithful : FaithfulSMul Circle ℂ :=
   ⟨fun {g g'} hgg => Circle.ext (by simpa [Circle.smul_def] using hgg 1)⟩
@@ -150,11 +150,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_408712.main := by
     rw [OMA.P_mo_408712.h_zero, OMA.P_mo_408712.h_two] at hc
     exact Bool.false_ne_true hc
   · rintro ⟨e⟩
-    have : ConnectedSpace (Quotient (Setoid.comap (Subtype.val : OMA.P_mo_408712.D → ℂ)
+    have : ConnectedSpace (Quotient (Setoid.comap (val : OMA.P_mo_408712.D → ℂ)
         (MulAction.orbitRel Circle ℂ))) :=
       e.symm.surjective.connectedSpace e.symm.continuous
     have hk := OMA.P_mo_408712.h_cont.quotient_lift
-      (s := Setoid.comap (Subtype.val : OMA.P_mo_408712.D → ℂ) (MulAction.orbitRel Circle ℂ))
+      (s := Setoid.comap (val : OMA.P_mo_408712.D → ℂ) (MulAction.orbitRel Circle ℂ))
       (fun a b hab => OMA.P_mo_408712.h_inv a.1 b.1 hab)
     have hc : OMA.P_mo_408712.h 0 = OMA.P_mo_408712.h (-1) :=
       PreconnectedSpace.constant inferInstance hk
