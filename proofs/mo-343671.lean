@@ -32,7 +32,7 @@ theorem s_mul (k o : ℕ) (ho : Odd o) : s (2 ^ k * o) = (2 ^ (k + 1) - 1) * s o
   rw [← s, s_two_pow]
 
 theorem key (m : ℕ) : s (2 * m) + 2 * (if Even m then s (m / 2) else 0) = 3 * s m := by
-  rcases eq_zero_or_pos m with rfl | hm
+  rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp [s]
   obtain ⟨k, o, ho, rfl⟩ := exists_eq_two_pow_mul_odd hm.ne'
   have h2 : 2 * (2 ^ k * o) = 2 ^ (k + 1) * o := by ring
