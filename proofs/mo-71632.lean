@@ -80,8 +80,8 @@ lemma re_F_ge (ζ : ℂ) (hζ : ‖ζ‖ = 1) (k : ℕ) (hk : ζ ^ (2 ^ k) = 1) 
       rw [mem_range] at hn
       rw [hgn (k + n) (by omega)]
       refine hL.trans (pow_le_pow_of_le_one ht0 ht1.le ?_)
-      exact pow_le_pow_right (by norm_num) (by omega)
-    have := sum_le_sum this
+      exact Nat.pow_le_pow_right (by norm_num) (by omega)
+    have := Finset.sum_le_sum this
     simp only [sum_const, card_range, nsmul_eq_mul] at this
     linarith
   linarith
@@ -89,7 +89,7 @@ lemma re_F_ge (ζ : ℂ) (hζ : ‖ζ‖ = 1) (k : ℕ) (hk : ζ ^ (2 ^ k) = 1) 
 /-- Near every boundary point there are points of the disc where `F` is large. -/
 lemma exists_near (q : ℂ) (hq : ‖q‖ = 1) (ε : ℝ) (hε : 0 < ε) (M : ℝ) :
     ∃ z : ℂ, ‖z‖ < 1 ∧ ‖z - q‖ < ε ∧ M < ‖F z‖ := by
-  obtain ⟨k, hk⟩ := exists_nat_gt (4 * pi / ε)
+  obtain ⟨k, hk⟩ := exists_nat_gt (4 * Real.pi / ε)
   have hk2 : (k : ℝ) ≤ 2 ^ k := by exact_mod_cast (Nat.lt_two_pow_self).le
   have h2k : (0 : ℝ) < 2 ^ k := by positivity
   have hpi := pi_pos
@@ -97,10 +97,10 @@ lemma exists_near (q : ℂ) (hq : ‖q‖ = 1) (ε : ℝ) (hε : 0 < ε) (M : �
     rw [div_lt_iff₀ h2k]
     have := (div_lt_iff₀ hε).mp hk
     nlinarith
-  set θ : ℝ := arg q
-  set m : ℤ := ⌊θ * 2 ^ k / (2 * pi)⌋
-  set φ : ℝ := 2 * pi * m / 2 ^ k
-  have hfl1 : (m : ℝ) ≤ θ * 2 ^ k / (2 * pi) := floor_le _
+  set θ : ℝ := Complex.arg q
+  set m : ℤ := ⌊θ * 2 ^ k / (2 * Real.pi)⌋
+  set φ : ℝ := 2 * Real.pi * m / 2 ^ k
+  have hfl1 : (m : ℝ) ≤ θ * 2 ^ k / (2 * Real.pi) := Int.floor_le _
   have hfl2 : θ * 2 ^ k / (2 * pi) < m + 1 := lt_floor_add_one _
   have hθφ : |θ - φ| < ε / 2 := by
     have e1 : θ - φ = 2 * pi / 2 ^ k * (θ * 2 ^ k / (2 * pi) - m) := by
