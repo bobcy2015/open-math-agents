@@ -15,13 +15,13 @@ private lemma odd_prime_pow_le_totient_sq {p k : ℕ} (hp : p.Prime) (hp3 : 3 �
     nlinarith
   · have hpow_le : p ^ k ≤ (p ^ (k - 1)) ^ 2 := by
       rw [← pow_mul]
-      exact pow_le_pow_right (by omega : 1 ≤ p) (by omega)
+      exact Nat.pow_le_pow_right (by omega : 1 ≤ p) (by omega)
     have hpm1 : 1 ≤ (p - 1) ^ 2 := one_le_pow₀ (by omega : 1 ≤ p - 1)
-    exact hpow_le.trans (le_mul_of_pos_right _ (by omega : 0 < (p - 1) ^ 2))
+    exact hpow_le.trans (Nat.le_mul_of_pos_right _ (by omega : 0 < (p - 1) ^ 2))
 
 private lemma odd_le_totient_sq : ∀ x : ℕ, Odd x → x ≤ (totient x) ^ 2 := by
   intro x
-  induction x using strong_induction_on with
+  induction x using Nat.strong_induction_on with
   | h x ih =>
     intro hodd
     by_cases hx1 : x = 1
@@ -80,7 +80,7 @@ private lemma le_two_mul_totient_sq (x : ℕ) : x ≤ 2 * (totient x) ^ 2 := by
   let k := x.factorization 2
   have h2k_dvd : 2 ^ k ∣ x := ordProj_dvd x 2
   let y := x / 2 ^ k
-  have hxy : 2 ^ k * y = x := mul_div_cancel' h2k_dvd
+  have hxy : 2 ^ k * y = x := Nat.mul_div_cancel' h2k_dvd
   have hcop : Coprime (2 ^ k) y := by
     refine Coprime.pow_left k (prime_two.coprime_iff_not_dvd.mpr fun h2y => ?_)
     have : 2 ^ (k + 1) ∣ x := by
@@ -113,7 +113,7 @@ private lemma le_two_mul_totient_sq (x : ℕ) : x ≤ 2 * (totient x) ^ 2 := by
       rw [← pow_succ']
       exact pow_le_pow_right (by omega : 1 ≤ 2) (by omega)
     calc 2 ^ k * y ≤ (2 * (totient (2 ^ k)) ^ 2) * (totient y) ^ 2 :=
-          mul_le_mul h2k_le hy_le
+          Nat.mul_le_mul h2k_le hy_le
       _ = 2 * ((totient (2 ^ k)) ^ 2 * (totient y) ^ 2) := by ring
 
 theorem OMA.solution : OMA.R_Erdos694_erdos_694_variants_carmichael_R1.H1 := by
