@@ -141,7 +141,7 @@ theorem key_odd (m : ℕ) :
   rw [pair_odd, Odd.neg_pow (by exact ⟨m, rfl⟩), sub_neg_eq_add] at h
   have h' : ∀ j ∈ range m,
       ((u : ℂ) + exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
+      ((u : ℂ) + Complex.exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
       ((4 * factor (2 * m + 1) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
@@ -161,15 +161,15 @@ theorem key_even (m : ℕ) :
   have h := prod_roots (2 * m + 2) hN u v
   rw [pair_even, Even.neg_pow (by exact ⟨m + 1, by ring⟩)] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
+      ((u : ℂ) + Complex.exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + Complex.exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
       ((4 * factor (2 * m + 2) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
     rw [show 2 * m + 1 - j = 2 * m + 2 - (j + 1) by omega]
     exact pair_factor _ _ hN (by omega)
-  have hmid : exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
-    rw [← exp_nat_mul]
+  have hmid : Complex.exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
+    rw [← Complex.exp_nat_mul]
     rw [show ((m + 1 : ℕ) : ℂ) * (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) =
       pi * I by push_cast; field_simp]
     exact exp_pi_mul_I
@@ -228,8 +228,8 @@ theorem a4 : a 4 = 56 := by
   rw [div_pow, sq_sqrt (by norm_num)]; norm_num
 
 theorem gen : generating a := by
-  show mk a * (1 - C 14 * X ^ 2 +
-      C 9 * X ^ 4) = _
+  show mk a * (1 - PowerSeries.C 14 * PowerSeries.X ^ 2 +
+      PowerSeries.C 9 * PowerSeries.X ^ 4) = _
   ext n
   simp only [mul_add, mul_sub, mul_one, map_add, map_sub]
   rw [show mk a * (C 14 * X ^ 2) =
