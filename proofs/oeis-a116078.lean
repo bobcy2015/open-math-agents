@@ -54,11 +54,11 @@ lemma main_sum (n : ℕ) :
     ∑ j ∈ range (n + 3), (2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3))) ^ (2 * n)
       = ((n : ℝ) + 3) * (choose (2 * n) n : ℝ) := by
   have hN : 0 < n + 3 := by omega
-  have key : ∑ j ∈ range (n + 3), ((2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3)) : ℝ) : ℂ) ^ (2 * n)
-      = (((n : ℝ) + 3 : ℝ) : ℂ) * (choose (2 * n) n : ℂ) := by
-    have h1 : ∀ j ∈ range (n + 3), ((2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3)) : ℝ) : ℂ) ^ (2 * n)
-        = ∑ r ∈ range (2 * n + 1), (choose (2 * n) r : ℂ) *
-            exp (2 * pi * I * ((j : ℂ) * ((r : ℤ) - n : ℤ) / (n + 3 : ℕ))) := by
+  have key : ∑ j ∈ Finset.range (n + 3), ((2 * Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3)) : ℝ) : ℂ) ^ (2 * n)
+      = (((n : ℝ) + 3 : ℝ) : ℂ) * (Nat.choose (2 * n) n : ℂ) := by
+    have h1 : ∀ j ∈ Finset.range (n + 3), ((2 * Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3)) : ℝ) : ℂ) ^ (2 * n)
+        = ∑ r ∈ Finset.range (2 * n + 1), (Nat.choose (2 * n) r : ℂ) *
+            Complex.exp (2 * Real.pi * I * ((j : ℂ) * ((r : ℤ) - n : ℤ) / (n + 3 : ℕ))) := by
       intro j _
       rw [two_cos, add_pow]
       apply sum_congr rfl
@@ -93,16 +93,16 @@ lemma main_sum (n : ℕ) :
     rw [sum_congr rfl h2]
     rw [sum_eq_single n (fun b hb hbn => by simp [hbn]) (fun h => (h (by simp; omega)).elim)]
     simp
-  have h3 : ((∑ j ∈ range (n + 3), (2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3))) ^ (2 * n) : ℝ) : ℂ)
-      = ((((n : ℝ) + 3) * (choose (2 * n) n : ℝ) : ℝ) : ℂ) := by
-    rw [ofReal_sum]
+  have h3 : ((∑ j ∈ Finset.range (n + 3), (2 * Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3))) ^ (2 * n) : ℝ) : ℂ)
+      = ((((n : ℝ) + 3) * (Nat.choose (2 * n) n : ℝ) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_sum]
     simp only [ofReal_pow]
     rw [key]
     push_cast
     ring
   exact_mod_cast h3
 
-noncomputable def ff (n j : ℕ) : ℝ := Real.cos ((j : ℝ) * pi / ((n : ℝ) + 3)) ^ (2 * n)
+noncomputable def ff (n j : ℕ) : ℝ := Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3)) ^ (2 * n)
 
 lemma ff_symm (n i : ℕ) (hi : i ≤ n + 3) : ff n (n + 3 - i) = ff n i := by
   unfold ff
@@ -114,8 +114,8 @@ lemma ff_symm (n i : ℕ) (hi : i ≤ n + 3) : ff n (n + 3 - i) = ff n i := by
   exact Even.neg_pow ⟨n, by ring⟩ _
 
 lemma fold (n : ℕ) (hn : 1 ≤ n) :
-    ∑ j ∈ range (n + 3), ff n j = 1 + 2 * ∑ j ∈ Icc 1 (n + 2 - (n + 3) / 2), ff n j := by
-  rw [show n + 3 = (n + 2) + 1 by ring, sum_range_succ']
+    ∑ j ∈ Finset.range (n + 3), ff n j = 1 + 2 * ∑ j ∈ Finset.Icc 1 (n + 2 - (n + 3) / 2), ff n j := by
+  rw [show n + 3 = (n + 2) + 1 by ring, Finset.sum_range_succ']
   have f0 : ff n 0 = 1 := by simp [ff]
   rw [f0]
   set L := n + 2 with hL
@@ -165,8 +165,8 @@ lemma fold (n : ℕ) (hn : 1 ≤ n) :
     rw [hz]; ring
 
 lemma cos_formula (n : ℕ) (hn : 1 ≤ n) :
-    (2 : ℝ) ^ (2 * n) * ∑ j ∈ Icc 1 (n + 2 - (n + 3) / 2), ff n j
-      = (((n : ℝ) + 3) * (choose (2 * n) n : ℝ) - 2 ^ (2 * n)) / 2 := by
+    (2 : ℝ) ^ (2 * n) * ∑ j ∈ Finset.Icc 1 (n + 2 - (n + 3) / 2), ff n j
+      = (((n : ℝ) + 3) * (Nat.choose (2 * n) n : ℝ) - 2 ^ (2 * n)) / 2 := by
   have h1 := main_sum n
   have h2 : ∑ j ∈ range (n + 3), (2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3))) ^ (2 * n)
       = (2 : ℝ) ^ (2 * n) * ∑ j ∈ range (n + 3), ff n j := by
