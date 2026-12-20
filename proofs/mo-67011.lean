@@ -10,9 +10,9 @@ open scoped Topology Interval
 
 noncomputable section
 
-private def termDeriv (n : ℕ) (w : ℂ) : ℂ := - ((-w) ^ n / ((n + 1).factorial : ℂ))
+def termDeriv (n : ℕ) (w : ℂ) : ℂ := - ((-w) ^ n / ((n + 1).factorial : ℂ))
 
-private theorem hasDerivAt_term (n : ℕ) (w : ℂ) :
+theorem hasDerivAt_term (n : ℕ) (w : ℂ) :
     HasDerivAt (seriesTerm n) (termDeriv n w) w := by
   unfold seriesTerm termDeriv
   refine (((hasDerivAt_id w).neg.pow (n + 1)).div_const
@@ -22,7 +22,7 @@ private theorem hasDerivAt_term (n : ℕ) (w : ℂ) :
   simp only [add_sub_cancel, Pi.neg_apply, id_eq]
   field_simp <;> ring
 
-private theorem hasDerivAt_series (w : ℂ) :
+theorem hasDerivAt_series (w : ℂ) :
     HasDerivAt series (∑' n, termDeriv n w) w := by
   let R : ℝ := ‖w‖ + 1
   have hR : 0 < R := by dsimp [R]; positivity
@@ -39,7 +39,7 @@ private theorem hasDerivAt_series (w : ℂ) :
     isOpen_ball (convex_ball _ _).isPreconnected (fun n y _ => hasDerivAt_term n y)
     hmajor h0 (by simp [seriesTerm]) hw
 
-private theorem derivative_at_nonzero (w : ℂ) (hw : w ≠ 0) :
+theorem derivative_at_nonzero (w : ℂ) (hw : w ≠ 0) :
     HasDerivAt series ((exp (-w) - 1) / w) w := by
   have hsum : HasSum (fun n : ℕ => (-w) ^ n / (n.factorial : ℂ)) (exp (-w)) := by
     rw [exp_eq_exp_ℂ]
@@ -59,9 +59,9 @@ private theorem derivative_at_nonzero (w : ℂ) (hw : w ≠ 0) :
   have hn : ((n + 1).factorial : ℂ) ≠ 0 := by exact_mod_cast factorial_ne_zero (n + 1)
   field_simp <;> ring
 
-private theorem series_zero : series 0 = 0 := by simp [series, seriesTerm]
+theorem series_zero : series 0 = 0 := by simp [series, seriesTerm]
 
-private theorem segment_mem (z : ℂ) (hz : z ∈ slitPlane) {s : ℝ}
+theorem segment_mem (z : ℂ) (hz : z ∈ slitPlane) {s : ℝ}
     (hs : s ∈ Icc (0 : ℝ) 1) : segmentPoint z s ∈ slitPlane := by
   rw [mem_slitPlane_iff] at hz ⊢
   by_cases h0 : s = 0
@@ -76,7 +76,7 @@ private theorem segment_mem (z : ℂ) (hz : z ∈ slitPlane) {s : ℝ}
   · right
     simpa [segmentPoint] using mul_ne_zero h0 hz
 
-private theorem segment_integral (z : ℂ) (hz : z ∈ slitPlane) :
+theorem segment_integral (z : ℂ) (hz : z ∈ slitPlane) :
     (∫ s in (0 : ℝ)..1, (exp (-(segmentPoint z s)) / segmentPoint z s) * (z - 1)) =
       log z + series z - series 1 := by
   have hmem (s : ℝ) (hs : s ∈ uIcc (0 : ℝ) 1) := segment_mem z hz (by simpa using hs)
@@ -101,11 +101,11 @@ private theorem segment_integral (z : ℂ) (hz : z ∈ slitPlane) :
       (fun s hs => slitPlane_ne_zero (hmem s hs))).mul continuousOn_const).intervalIntegrable
   simpa [segmentPoint] using intervalIntegral.integral_eq_sub_of_hasDerivAt hder hI
 
-private def integrand (t : ℝ) : ℝ := Real.log t * Real.exp (-t)
+def integrand (t : ℝ) : ℝ := Real.log t * Real.exp (-t)
 
-private def tailIntegrand (t : ℝ) : ℝ := Real.exp (-t) / t
+def tailIntegrand (t : ℝ) : ℝ := Real.exp (-t) / t
 
-private theorem integrable_near : IntervalIntegrable integrand volume 0 1 := by
+theorem integrable_near : IntervalIntegrable integrand volume 0 1 := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
   refine (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one |>.mp
     (intervalIntegral.intervalIntegrable_log' (a := 0) (b := 1)).norm).mono' ?_ ?_
@@ -114,7 +114,7 @@ private theorem integrable_near : IntervalIntegrable integrand volume 0 1 := by
     simp only [integrand, norm_mul, norm_eq_abs, abs_of_pos (exp_pos _)]
     exact mul_le_of_le_one_right (abs_nonneg _) (Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht.1.le))
 
-private theorem integrable_far : IntegrableOn integrand (Ioi 1) := by
+theorem integrable_far : IntegrableOn integrand (Ioi 1) := by
   have hmajor : IntegrableOn (fun t : ℝ => t * Real.exp (-t)) (Ioi 0) := by
     simpa using integrableOn_rpow_mul_exp_neg_rpow (p := 1) (s := 1) (by norm_num) (by norm_num)
   refine (hmajor.mono_set (Ioi_subset_Ioi (by norm_num))).mono' ?_ ?_
@@ -126,7 +126,7 @@ private theorem integrable_far : IntegrableOn integrand (Ioi 1) := by
     exact mul_le_mul_of_nonneg_right (by linarith [log_le_sub_one_of_pos ht0])
       (exp_nonneg _)
 
-private theorem integrable_tail : IntegrableOn tailIntegrand (Ioi 1) := by
+theorem integrable_tail : IntegrableOn tailIntegrand (Ioi 1) := by
   refine (integrableOn_exp_neg_Ioi 1).mono' ?_ ?_
   · exact (by unfold tailIntegrand; fun_prop : Measurable tailIntegrand).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -134,7 +134,7 @@ private theorem integrable_tail : IntegrableOn tailIntegrand (Ioi 1) := by
     rw [tailIntegrand, norm_eq_abs, abs_of_pos (div_pos (exp_pos _) ht0)]
     exact div_le_self (exp_nonneg _) ht.le
 
-private theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) : ℂ) = series 1 := by
+theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) : ℂ) = series 1 := by
   let g : ℝ → ℂ := fun t => (((1 - Real.exp (-t)) * Real.log t : ℝ) : ℂ) + series (t : ℂ)
   have hg (t : ℝ) (ht : 0 < t) : HasDerivAt g (integrand t : ℂ) t := by
     have hexp : HasDerivAt (fun u : ℝ => 1 - Real.exp (-u)) (exp (-t)) t := by
@@ -174,7 +174,7 @@ private theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) :
     intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one
       (fun t ht => hg t ht.1) hi hg0 hg1
 
-private theorem integral_far_eq : (∫ t in Ioi (1 : ℝ), integrand t) =
+theorem integral_far_eq : (∫ t in Ioi (1 : ℝ), integrand t) =
     ∫ t in Ioi (1 : ℝ), tailIntegrand t := by
   let g : ℝ → ℝ := fun t => -Real.exp (-t) * Real.log t
   have hg (t : ℝ) (ht : t ∈ Ici (1 : ℝ)) : HasDerivAt g (integrand t - tailIntegrand t) t := by
@@ -198,7 +198,7 @@ private theorem integral_far_eq : (∫ t in Ioi (1 : ℝ), integrand t) =
   apply sub_eq_zero.mp
   simpa [g] using hFTC
 
-private theorem gamma_constant :
+theorem gamma_constant :
     ((∫ t in Ioi (1 : ℝ), tailIntegrand t : ℝ) : ℂ) + series 1 = -(eulerMascheroniConstant : ℂ) := by
   have hΓ := hasDerivAt_GammaIntegral (s := 1) (by norm_num)
   have hsame : GammaIntegral =ᶠ[𝓝 (1 : ℂ)] Gamma := by
