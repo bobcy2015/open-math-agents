@@ -148,8 +148,8 @@ private lemma disjoint_triangles_lower_bound (n r : ℕ) (hr : 2 ≤ r) :
           · rintro ⟨k, hk, hv⟩
             have : v.1 = k := (congrArg Fin.val hv).symm
             omega
-        rw [hbij, card_image_of_injective _ (fun x y h => ext (congrArg Fin.val h)),
-          card_attach, card_range]
+        rw [hbij, Finset.card_image_of_injective _ (fun x y h => Subtype.ext (congrArg Fin.val h)),
+          Finset.card_attach, Finset.card_range]
       rw [hcnt]
       ring
     omega
@@ -163,7 +163,7 @@ private lemma disjoint_triangles_lower_bound (n r : ℕ) (hr : 2 ≤ r) :
       omega⟩
     have hset : (univ.filter fun w : Fin n => G.Adj u w ∧ G.Adj v w) = {c} := by
       ext w
-      simp only [mem_filter, mem_univ, true_and, mem_singleton, hG]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, hG]
       have hne_uv : u.1 ≠ v.1 := fun h => huv (Fin.ext h)
       constructor
       · rintro ⟨⟨huw, hquw, _⟩, ⟨hvw, _, _⟩⟩
@@ -176,7 +176,7 @@ private lemma disjoint_triangles_lower_bound (n r : ℕ) (hr : 2 ≤ r) :
         refine ⟨⟨fun h => ?_, by dsimp [c]; omega, hlt⟩, ⟨fun h => ?_, by dsimp [c]; omega, by omega⟩⟩
         · have := congrArg Fin.val h; dsimp [c] at this; omega
         · have := congrArg Fin.val h; dsimp [c] at this; omega
-    rw [hset, card_singleton]
+    rw [hset, Finset.card_singleton]
   by_contra hle
   have hle' : Erdos600.eFunction n r ≤ 3 * (n / 3) := by omega
   unfold Erdos600.eFunction at hle'
