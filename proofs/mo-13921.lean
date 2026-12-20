@@ -254,17 +254,17 @@ theorem norm_kernelSum_le {n:ℕ} (c:Fin n→ℂ) (M:Fin n→Fin n→ℂ) (B:ℝ
     (h:∀ i j, ‖M i j‖≤B) : ‖kernelSum c M‖ ≤ (∑ i, ‖c i‖)^2*B := by
   unfold kernelSum
   calc
-    _ ≤ ∑ i, ∑ j, ‖(c i*conj (c j))*M i j‖ := (norm_sum_le _ _).trans (sum_le_sum (fun i _ => norm_sum_le _ _))
+    _ ≤ ∑ i, ∑ j, ‖(c i*conj (c j))*M i j‖ := (norm_sum_le _ _).trans (Finset.sum_le_sum (fun i _ => norm_sum_le _ _))
     _ ≤ ∑ i, ∑ j, (‖c i‖*‖c j‖)*B := by
-      apply sum_le_sum;intro i _
+      apply Finset.sum_le_sum;intro i _
       apply sum_le_sum;intro j _
       simp only [norm_mul,norm_conj]
       exact mul_le_mul_of_nonneg_left (h i j) (by positivity)
-    _ = _ := by simp only [pow_two,sum_mul,mul_sum];apply sum_congr rfl;intro i _;apply sum_congr rfl;intro j _;ring
+    _ = _ := by simp only [pow_two,Finset.sum_mul,Finset.mul_sum];apply Finset.sum_congr rfl;intro i _;apply sum_congr rfl;intro j _;ring
 
 theorem kernel_atoms {n m:ℕ} (s:ℝ) (c:Fin n→ℂ) (a x:Fin m→ℝ) :
     kernelSum c (fun i j => ∑ k, (a k:ℂ)*phase (freq s i j) (x k))=∑ k,(a k:ℂ)* ↑(power s c (x k)) := by
-  simp_rw [expand_power,kernelSum,mul_sum]
+  simp_rw [expand_power,kernelSum,Finset.mul_sum]
   conv_lhs => enter [2,i]; rw [sum_comm]
   rw [sum_comm]
   apply sum_congr rfl
@@ -296,7 +296,7 @@ theorem power_gaussian_upper {m:ℕ} {s:ℝ} (hs:0 ≤ s) (c:Fin (m+1)→ℂ) (a
     rw [char_power]
     simp_rw [hchar]
     rw [←sub_zero (kernelSum _ _),←hzero]
-    simp only [kernelSum,M,mul_sub,sum_sub_distrib]
+    simp only [kernelSum,M,mul_sub,Finset.sum_sub_distrib]
   have h := norm_kernelSum_le c M _ hM
   rw [←he,norm_real,norm_eq_abs,abs_of_nonneg (integral_nonneg (fun _=>sq_nonneg _))] at h
   exact h
@@ -311,14 +311,14 @@ open scoped NNReal
 
 theorem signed_window_bound {m:ℕ} (a x:Fin m→ℝ) {T:ℝ} (hT:0<T) :
     2*T*gaussianPDFReal 0 1 T/((m:ℝ)+1)*exp (-((m:ℝ)*(pi/T))^2/2) ≤ errorL1 a x := by
-  let s := pi/T
+  let s := Real.pi/T
   obtain ⟨c,hc,hz⟩ := exists_annihilating s x
   have hsum : 0<∑ i,‖c i‖^2 := by
     obtain ⟨i,hi⟩ : ∃ i,c i≠0 := by simpa [funext_iff] using hc
-    exact sum_pos' (fun i _ => sq_nonneg _) ⟨i,mem_univ _,sq_pos_of_pos (norm_pos_iff.mpr hi)⟩
+    exact Finset.sum_pos' (fun i _ => sq_nonneg _) ⟨i,mem_univ _,sq_pos_of_pos (norm_pos_iff.mpr hi)⟩
   let B := exp (((m:ℝ)*s)^2/2)*errorL1 a x
-  have hB : 0≤B := mul_nonneg (exp_pos _).le (integral_nonneg (fun _ => abs_nonneg _))
-  have he := (gaussian_window hT c).trans <| (power_gaussian_upper (div_pos pi_pos hT).le c a x hz).trans
+  have hB : 0≤B := mul_nonneg (Real.exp_pos _).le (integral_nonneg (fun _ => abs_nonneg _))
+  have he := (gaussian_window hT c).trans <| (power_gaussian_upper (div_pos Real.pi_pos hT).le c a x hz).trans
     (mul_le_mul_of_nonneg_right (square_sum_bound c) hB)
   have hcore : 2*T*gaussianPDFReal 0 1 T ≤ ((m:ℝ)+1)*B := by
     apply le_of_mul_le_mul_right (a:=∑ i,‖c i‖^2) _ hsum
@@ -356,7 +356,7 @@ theorem signed_gaussian_rate {m:ℕ} (hm:0 < m) (a x:Fin m→ℝ) :
        _ ≤ _ := h
 
 theorem empty_error (a x:Fin 0→ℝ) : errorL1 a x=1 := by
-  simp only [errorL1,densityError,univ_eq_empty,sum_empty,sub_zero,abs_of_nonneg (gaussianPDFReal_nonneg _ _ _)]
+  simp only [errorL1,densityError,Finset.univ_eq_empty,Finset.sum_empty,sub_zero,abs_of_nonneg (gaussianPDFReal_nonneg _ _ _)]
   exact integral_gaussianPDFReal_eq_one _ (by norm_num)
 
 end GaussianTranslate
