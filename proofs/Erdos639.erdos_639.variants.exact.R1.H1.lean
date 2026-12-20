@@ -104,7 +104,7 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
                 omega
               obtain ⟨z, hz⟩ := hne
               simp only [mem_sdiff, B, mem_filter, mem_univ, true_and,
-                mem_insert, mem_singleton, not_or] at hz
+                Finset.mem_insert, Finset.mem_singleton, not_or] at hz
               exact ⟨z, hz.2.1, hz.2.2, by simp [hx, hz.1]⟩
           obtain ⟨z, hzx, hzy, hzs⟩ := hex
           apply hno x y rfl
