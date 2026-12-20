@@ -13,9 +13,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
       simp [ht.ne']
     let m : ℝ := M.toReal
     let g : α → ℝ := fun x => max (-m) (min m (f x))
-    have hm : 0 ≤ m := toReal_nonneg
-    have hMm : ofReal m = M := by
-      simpa [m] using ofReal_toReal hM
+    have hm : 0 ≤ m := ENNReal.toReal_nonneg
+    have hMm : ENNReal.ofReal m = M := by
+      simpa [m] using ENNReal.ofReal_toReal hM
     have hc : Continuous (fun y : ℝ => max (-m) (min m y)) := by
       fun_prop
     have hg := hc.measurable.comp_aemeasurable hf
@@ -26,8 +26,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
       refine iSup_le fun s => ?_
       refine iSup_le fun hs => ?_
       have h_point (x : α)
-          (hx : s < ofReal |f x - g x|) :
-          s + M < ofReal |f x| := by
+          (hx : s < ENNReal.ofReal |f x - g x|) :
+          s + M < ENNReal.ofReal |f x| := by
         by_cases hfx : |f x| ≤ m
         · have hb := abs_le.mp hfx
           have hgx : g x = f x := by
@@ -100,8 +100,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
     have hg_norm : eLpNorm g ⊤ μ ≤ M := by
       rw [eLpNorm_exponent_top]
       calc
-        eLpNormEssSup g μ ≤ ofReal m := by
-          apply eLpNormEssSup_le_of_ae_bound
+        MeasureTheory.eLpNormEssSup g μ ≤ ENNReal.ofReal m := by
+          apply MeasureTheory.eLpNormEssSup_le_of_ae_bound
           exact Filter.Eventually.of_forall fun x => by
             simpa only [norm_eq_abs] using hgb x
         _ = M := hMm
@@ -129,8 +129,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
       apply measure_mono_ae
       filter_upwards [hreal] with x hx
       intro hxf
-      change s + M < ofReal |f x| at hxf
-      change s < ofReal |f x - g.1 x|
+      change s + M < ENNReal.ofReal |f x| at hxf
+      change s < ENNReal.ofReal |f x - g.1 x|
       have htri : |f x| ≤ |f x - g.1 x| + M.toReal := by
         calc
           |f x| = |(f x - g.1 x) + g.1 x| := by
