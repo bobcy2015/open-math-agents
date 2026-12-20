@@ -395,12 +395,12 @@ private lemma blockSeries_inverse {m : ℕ} (d : Fin m → ℕ) (h : ℕ → blo
     (hh : ∀ j, (h j : MvPolynomial (Vars d) ℚ) = hsymm (Vars d) ℚ j) :
     blockSeries (blockGen d) * mk (fun n => (-1) ^ n * h n) = 1 := by
   let f := (blockSymmetric d).val.toRingHom
-  apply map_injective f val_injective
+  apply PowerSeries.map_injective f Subtype.val_injective
   rw [map_mul, map_blockSeries, map_one]
   have he : map f (mk (fun n => (-1) ^ n * h n)) =
       mk (fun n => (-1) ^ n * hsymm (Vars d) ℚ n) := by
     ext n
-    rw [coeff_map, coeff_mk, coeff_mk,
+    rw [PowerSeries.coeff_map, coeff_mk, coeff_mk,
       map_mul, map_pow, map_neg, map_one]
     rw [show f (h n) = hsymm (Vars d) ℚ n from hh n]
   rw [he]
