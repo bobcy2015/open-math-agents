@@ -2,17 +2,17 @@ import OMAStatements.S_oeis_a102753
 
 open OMA.S_oeis_a102753 Nat Finset Real Int
 open Filter Finset Topology
-noncomputable def delta (x : ℝ) := sqrt (x^2+1)-x
+noncomputable def delta (x : ℝ) := Real.sqrt (x^2+1)-x
 noncomputable def mag (n : ℕ) := 1-cos (pi * delta (n+1))
 lemma delta_nonneg (x : ℝ) (hx : 0 ≤ x) : 0 ≤ delta x := by
   unfold delta
   have hs := sq_sqrt (show 0 ≤ x^2+1 by positivity)
-  have hp := sqrt_nonneg (x^2+1)
+  have hp := Real.sqrt_nonneg (x^2+1)
   nlinarith
 lemma delta_le_one (x : ℝ) (hx : 0 ≤ x) : delta x ≤ 1 := by
   unfold delta
   have hs := sq_sqrt (show 0 ≤ x^2+1 by positivity)
-  have hp := sqrt_nonneg (x^2+1)
+  have hp := Real.sqrt_nonneg (x^2+1)
   nlinarith
 lemma delta_anti {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) : delta y ≤ delta x := by
   have hy : 0 ≤ y := le_trans hx hxy
@@ -20,11 +20,11 @@ lemma delta_anti {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) : delta y ≤ delta 
   have hb := delta_nonneg y hy
   have hsx := sq_sqrt (show 0 ≤ x^2+1 by positivity)
   have hsy := sq_sqrt (show 0 ≤ y^2+1 by positivity)
-  have posx := sqrt_nonneg (x^2+1)
-  have posy := sqrt_nonneg (y^2+1)
+  have posx := Real.sqrt_nonneg (x^2+1)
+  have posy := Real.sqrt_nonneg (y^2+1)
   unfold delta at *
   by_contra h
-  have h1 : sqrt (x^2+1) < sqrt (y^2+1) := by linarith
+  have h1 : Real.sqrt (x^2+1) < Real.sqrt (y^2+1) := by linarith
   nlinarith
 lemma mag_anti : Antitone mag := by
   intro i j hij
@@ -43,8 +43,8 @@ lemma term_even : Function.Even term := by
 lemma term_zero : term 0 = -2 := by norm_num [term, cos_pi]
 lemma term_pos (n : ℕ) : term ((n+1 : ℕ) : ℤ) = (-1 : ℝ)^n * mag n := by
   have hcos := cos_add_nat_mul_pi (pi * delta ((n:ℝ)+1)) (n+1)
-  have heq : pi * delta ((n:ℝ)+1) + ((n+1:ℕ):ℝ)*pi =
-      pi * sqrt (((n:ℝ)+1)^2+1) := by push_cast; unfold delta; ring
+  have heq : Real.pi * delta ((n:ℝ)+1) + ((n+1:ℕ):ℝ)*Real.pi =
+      Real.pi * Real.sqrt (((n:ℝ)+1)^2+1) := by push_cast; unfold delta; ring
   rw [heq] at hcos
   rw [show (-1:ℝ)^(n+1) = (-1)^n * -1 by rw [pow_succ]] at hcos
   simp only [term, cast_add, cast_natCast, cast_one, cast_add, cast_one, mag]
@@ -62,7 +62,7 @@ lemma sum_eq (N : ℕ) : (∑ n ∈ Icc (-(N:ℤ)) N, term n) =
     intro i hi
     exact term_pos i
   rw [he]
-  simp only [cast_zero, term_zero]
+  simp only [Nat.cast_zero, term_zero]
   ring
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a102753.main) := by
