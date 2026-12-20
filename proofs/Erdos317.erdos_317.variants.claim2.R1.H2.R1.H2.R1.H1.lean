@@ -37,7 +37,7 @@ theorem cb_bound (m : ℕ) (hm : 2 < m) :
     m.centralBinom ≤ (2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) *
       (2 * m) ^ ((Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime).card := by
   have hm0 : 0 < m := by omega
-  rw [← prod_pow_factorization_centralBinom m]
+  rw [← Nat.prod_pow_factorization_centralBinom m]
   rw [← prod_range_mul_prod_Ico _ (show m + 1 ≤ 2 * m + 1 by omega)]
   rw [← prod_range_mul_prod_Ico _ (show 2 * m / 3 + 1 ≤ m + 1 by omega)]
   have hmid : ∏ p ∈ Ico (2 * m / 3 + 1) (m + 1), p ^ (centralBinom m).factorization p = 1 := by
@@ -109,14 +109,13 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
     exact (Nat.pow_lt_pow_iff_right (by norm_num)).1 key
   have hD : 3 * (2 * m / 3) ≤ 2 * m := Nat.mul_div_le (2 * m) 3
   have hs : Nat.sqrt (2 * m) ≤ Nat.sqrt n := Nat.sqrt_le_sqrt hmn
-  have hS2 : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
   have hk : 48 * (ℓ + 1) ≤ Nat.sqrt n := by
     have h12 : 12 ≤ ℓ / 2 := by omega
     have hpb := A7E317.pow_big (ℓ / 2) h12
     have hsq : 2 ^ (ℓ / 2) ≤ Nat.sqrt n := by
       rw [Nat.le_sqrt']
       calc (2 ^ (ℓ / 2)) ^ 2 = 2 ^ (2 * (ℓ / 2)) := by rw [← pow_mul, mul_comm]
-        _ ≤ 2 ^ ℓ := pow_le_pow_right (by norm_num) (by omega)
+        _ ≤ 2 ^ ℓ := Nat.pow_le_pow_right (by norm_num) (by omega)
         _ ≤ n := hn1
     calc 48 * (ℓ + 1) ≤ 96 * (ℓ / 2 + 1) := by omega
       _ ≤ 2 ^ (ℓ / 2) := hpb
@@ -124,9 +123,9 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   set s := Nat.sqrt (2 * m) with hsdef
   set S := Nat.sqrt n with hSdef
   set D := 2 * m / 3 with hDdef
-  have P1 := mul_le_mul_left (12 * ℓ) hexp
-  have P2 := mul_le_mul_left ℓ hD
-  have P3 := mul_le_mul_left (ℓ + 1) h4K
+  have P1 := Nat.mul_le_mul_left (12 * ℓ) hexp
+  have P2 := Nat.mul_le_mul_left ℓ hD
+  have P3 := Nat.mul_le_mul_left (ℓ + 1) h4K
   have P4 := mul_le_mul_left (ℓ + 1) hnm
   have P5 := mul_le_mul_right m hℓ
   have hmQ : m ≤ 12 * (ℓ + 1) * (s + 1) + 1 := by
