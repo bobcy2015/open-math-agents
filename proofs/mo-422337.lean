@@ -121,7 +121,7 @@ lemma airyNormalizedTerm (n m : ℕ) (hn : (n : ℝ) ≠ 0) (hm : (m : ℝ) ≠ 
     let b : ℝ := 1 / (m : ℝ)
     let x := rpow y a
     airyTerm n m u m (m - k) c y =
-      (y * Real.rpow y b * a ^ m) * (c / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x ^ k)) := by
+      (y * rpow y b * a ^ m) * (c / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x ^ k)) := by
   intro a b x
   have hx := (rpow_pos_of_pos hy _).ne'
   have hpow : x ^ k = rpow y (a * (k : ℝ)) := by
@@ -162,7 +162,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
     omega
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (show m ≠ 0 by omega)
-  let F := y * Real.rpow y b * a ^ m
+  let F := y * rpow y b * a ^ m
   let T (k : ℕ) := airyTerm n m u m (m - k) (airyRecurrence n m (m - k) : ℝ) y
   let S (k : ℕ) := ((airyNumerator n k : ℝ) / (n : ℝ)^k) * (negIteratedDeriv (m - k) u x / x^k)
   change negIteratedDeriv m ψ y - y * ψ y =
@@ -204,9 +204,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
       field_simp
     rw [← mul_pow, ha, one_pow]
   have hpot : F * (((m : ℝ) / (n : ℝ))^m * u x) = y * ψ y := by
-    change y * Real.rpow y b * a^m * (((m : ℝ) / (n : ℝ))^m * u x) = y * (Real.rpow y b * u x)
+    change y * rpow y b * a^m * (((m : ℝ) / (n : ℝ))^m * u x) = y * (rpow y b * u x)
     calc
-      _ = y * rpow y b * (a^m * ((m : ℝ) / (n : ℝ))^m) * u x := by ring
+      _ = y * Real.rpow y b * (a^m * ((m : ℝ) / (n : ℝ))^m) * u x := by ring
       _ = _ := by rw [hpow, mul_one, mul_assoc]
   rw [hderiv, ← hpot]
   ring
