@@ -22,7 +22,7 @@ lemma Yderiv (x t : ℝ) (ht : 0 ≤ t) :
     simpa using this
   have hpos : 0 < 1 + 2 * t * x ^ 2 := by positivity
   have hs := hg.sqrt hpos.ne'
-  have hspos : 0 < sqrt (1 + 2 * t * x ^ 2) := Real.sqrt_pos.mpr hpos
+  have hspos : 0 < sqrt (1 + 2 * t * x ^ 2) := sqrt_pos.mpr hpos
   have hd := (hasDerivAt_const t x).div hs hspos.ne'
   have hsq : sqrt (1 + 2 * t * x ^ 2) ^ 2 = 1 + 2 * t * x ^ 2 := sq_sqrt hpos.le
   refine hd.congr_deriv ?_
@@ -75,10 +75,10 @@ noncomputable def hh (x : ℝ) : ℝ := x / sqrt (1 + x ^ 2)
 
 lemma hh_cont : Continuous hh := by
   unfold hh
-  exact continuous_id.div (by fun_prop) (fun x => (Real.sqrt_pos.mpr (by positivity)).ne')
+  exact continuous_id.div (by fun_prop) (fun x => (sqrt_pos.mpr (by positivity)).ne')
 
 lemma sq_aux (x : ℝ) : sqrt (1 + x ^ 2) ^ 2 = 1 + x ^ 2 := sq_sqrt (by positivity)
-lemma pos_aux (x : ℝ) : 0 < sqrt (1 + x ^ 2) := Real.sqrt_pos.mpr (by positivity)
+lemma pos_aux (x : ℝ) : 0 < sqrt (1 + x ^ 2) := sqrt_pos.mpr (by positivity)
 
 lemma preA : Icc (5 / 12 : ℝ) (3 / 4) ⊆ hh ⁻¹' Icc (5 / 13) (3 / 5) := by
   intro x hx
@@ -119,44 +119,44 @@ lemma sumset : (1 / 2 : ℝ) • Icc (5 / 13 : ℝ) (3 / 5) + (1 - 1 / 2 : ℝ) 
   constructor <;> linarith
 
 lemma gauss_lower :
-    ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32)) * (1 / 3))
+    ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32 : ℝ)) * (1 / 3 : ℝ))
       ≤ gaussianReal 0 1 (Icc (5 / 12 : ℝ) (3 / 4)) := by
   rw [gaussianReal_apply 0 one_ne_zero]
   have hc : ∀ x ∈ Icc (5 / 12 : ℝ) (3 / 4),
-      ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32))) ≤ gaussianPDF 0 1 x := by
+      ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32 : ℝ))) ≤ gaussianPDF 0 1 x := by
     intro x hx
     obtain ⟨h1, h2⟩ := hx
     rw [gaussianPDF]
-    apply ofReal_le_ofReal
+    apply ENNReal.ofReal_le_ofReal
     rw [gaussianPDFReal]
     simp only [NNReal.coe_one, mul_one, sub_zero]
     gcongr
     nlinarith
-  calc ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32)) * (1 / 3))
+  calc ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32 : ℝ)) * (1 / 3 : ℝ))
       = ∫⁻ _ in Icc (5 / 12 : ℝ) (3 / 4),
-          ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32))) := by
-        rw [setLIntegral_const, volume_Icc, ← ofReal_mul (by positivity)]
+          ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32 : ℝ))) := by
+        rw [setLIntegral_const, volume_Icc, ← ENNReal.ofReal_mul (by positivity)]
         norm_num
     _ ≤ _ := setLIntegral_mono (measurable_gaussianPDF 0 1) hc
 
 lemma gauss_upper :
     gaussianReal 0 1 (Icc (-11 / 100 : ℝ) (11 / 100))
-      ≤ ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * (22 / 100)) := by
+      ≤ ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * (22 / 100 : ℝ)) := by
   rw [gaussianReal_apply 0 one_ne_zero]
   have hc : ∀ x ∈ Icc (-11 / 100 : ℝ) (11 / 100),
       gaussianPDF 0 1 x ≤ ENNReal.ofReal ((sqrt (2 * pi))⁻¹) := by
     intro x hx
     rw [gaussianPDF]
-    apply ofReal_le_ofReal
+    apply ENNReal.ofReal_le_ofReal
     rw [gaussianPDFReal]
     simp only [NNReal.coe_one, mul_one, sub_zero]
-    have : exp (-x ^ 2 / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+    have : exp (-x ^ 2 / 2) ≤ 1 := exp_le_one_iff.mpr (by nlinarith)
     have : 0 ≤ (sqrt (2 * pi))⁻¹ := by positivity
     nlinarith
   calc _ ≤ ∫⁻ _ in Icc (-11 / 100 : ℝ) (11 / 100),
           ENNReal.ofReal ((sqrt (2 * pi))⁻¹) := setLIntegral_mono measurable_const hc
     _ = _ := by
-        rw [setLIntegral_const, volume_Icc, ← ofReal_mul (by positivity)]
+        rw [setLIntegral_const, volume_Icc, ← ENNReal.ofReal_mul (by positivity)]
         norm_num
 
 theorem final (X : ℝ → ℝ → ℝ) (h0 : ∀ x, X 0 x = x)
@@ -170,7 +170,7 @@ theorem final (X : ℝ → ℝ → ℝ) (h0 : ∀ x, X 0 x = x)
   have hm := hh_cont.measurable
   have key := hlc (Icc (5 / 13) (3 / 5)) (Icc (-3 / 5) (-5 / 13)) measurableSet_Icc
     measurableSet_Icc (1 / 2) (by norm_num) (by norm_num)
-  set L := ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32)) * (1 / 3)) with hL
+  set L := ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * exp (-(9 / 32 : ℝ)) * (1 / 3 : ℝ)) with hL
   have hA : L ≤ map hh (gaussianReal 0 1) (Icc (5 / 13) (3 / 5)) := by
     rw [map_apply hm measurableSet_Icc]
     exact gauss_lower.trans (measure_mono preA)
@@ -189,11 +189,11 @@ theorem final (X : ℝ → ℝ → ℝ) (h0 : ∀ x, X 0 x = x)
     exact measure_mono preB
   have hC : map hh (gaussianReal 0 1)
       ((1 / 2 : ℝ) • Icc (5 / 13 : ℝ) (3 / 5) + (1 - 1 / 2 : ℝ) • Icc (-3 / 5 : ℝ) (-5 / 13))
-      ≤ ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * (22 / 100)) := by
+      ≤ ENNReal.ofReal ((sqrt (2 * pi))⁻¹ * (22 / 100 : ℝ)) := by
     refine (measure_mono sumset).trans ?_
     rw [map_apply hm measurableSet_Icc]
     exact (measure_mono preC).trans gauss_upper
-  have hLpos : 0 < (sqrt (2 * pi))⁻¹ * exp (-(9 / 32)) * (1 / 3) := by positivity
+  have hLpos : 0 < (sqrt (2 * pi))⁻¹ * exp (-(9 / 32 : ℝ)) * (1 / 3 : ℝ) := by positivity
   have hL0 : L ≠ 0 := by rw [hL]; exact (ENNReal.ofReal_pos.mpr hLpos).ne'
   have hLt : L ≠ ⊤ := ofReal_ne_top
   have h1 : L ≤ map hh (gaussianReal 0 1) (Icc (5 / 13) (3 / 5)) ^ (1 / 2 : ℝ) *
@@ -204,8 +204,8 @@ theorem final (X : ℝ → ℝ → ℝ) (h0 : ∀ x, X 0 x = x)
           gcongr
   have h2 := (h1.trans key).trans hC
   rw [hL, ofReal_le_ofReal_iff (by positivity)] at h2
-  have he : 1 - 9 / 32 ≤ exp (-(9 / 32)) := by
-    have := add_one_le_exp (-(9 / 32)); linarith
+  have he : 1 - 9 / 32 ≤ exp (-(9 / 32 : ℝ)) := by
+    have := add_one_le_exp (-(9 / 32 : ℝ)); linarith
   have hk : 0 < (sqrt (2 * pi))⁻¹ := by positivity
   nlinarith
 
