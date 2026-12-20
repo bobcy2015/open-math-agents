@@ -8,6 +8,8 @@ import OMAStatements.S_oeis_a291561
 
 namespace OMA.P_oeis_a291561
 
+open Nat Real Finset
+
 open PowerSeries in Nat Finset Real Polynomial
 theorem sin_pow_coeff (j : ℕ) : coeff (j + 2) (sin ℚ ^ j) = -(j : ℚ) / 6 := by
   set S : PowerSeries ℚ := mk fun n => coeff (n + 1) (sin ℚ) with hS
