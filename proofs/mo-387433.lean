@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.P_mo_387433
 
-open Filter Topology ENNReal
+open Filter Topology ENNReal Set Nat Finset Complex
 
 abbrev Linf : Type := lp (fun _ : ℕ+ => ℂ) ∞
 
@@ -23,38 +23,38 @@ lemma norm_sqi_le (t : ℕ) : ‖sqi t‖ ≤ 1 := by
 
 /-- Number of squares among `n, n+1, ..., n+M^2-1` is at most `M+1`. -/
 lemma card_sq_le (n M : ℕ) :
-    ((Finset.range (M ^ 2)).filter (fun j => IsSquare (n + j))).card ≤ M + 1 := by
-  set r := Nat.sqrt n
-  have hr1 : r * r ≤ n := Nat.sqrt_le n
-  have hr2 : n < (r + 1) * (r + 1) := Nat.lt_succ_sqrt n
-  calc ((Finset.range (M ^ 2)).filter (fun j => IsSquare (n + j))).card
-      ≤ (Finset.Icc r (r + M)).card := by
-        apply Finset.card_le_card_of_injOn (fun j => Nat.sqrt (n + j))
+    ((range (M ^ 2)).filter (fun j => IsSquare (n + j))).card ≤ M + 1 := by
+  set r := sqrt n
+  have hr1 : r * r ≤ n := sqrt_le n
+  have hr2 : n < (r + 1) * (r + 1) := lt_succ_sqrt n
+  calc ((range (M ^ 2)).filter (fun j => IsSquare (n + j))).card
+      ≤ (Icc r (r + M)).card := by
+        apply card_le_card_of_injOn (fun j => sqrt (n + j))
         · intro j hj
-          simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hj
+          simp only [coe_filter, mem_range, mem_ofPred_eq] at hj
           obtain ⟨hjM, t, ht⟩ := hj
-          have hs : Nat.sqrt (n + j) = t := by rw [ht]; exact Nat.sqrt_eq t
-          simp only [Finset.coe_Icc, Set.mem_Icc, hs]
+          have hs : sqrt (n + j) = t := by rw [ht]; exact sqrt_eq t
+          simp only [coe_Icc, mem_Icc, hs]
           constructor
           · by_contra hc
             push Not at hc
-            have : t * t < r * r := Nat.mul_self_lt_mul_self hc
+            have : t * t < r * r := mul_self_lt_mul_self hc
             omega
           · by_contra hc
             push Not at hc
-            have h1 : (r + M + 1) * (r + M + 1) ≤ t * t := Nat.mul_self_le_mul_self hc
+            have h1 : (r + M + 1) * (r + M + 1) ≤ t * t := mul_self_le_mul_self hc
             nlinarith
         · intro i hi j hj hij
-          simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj
+          simp only [coe_filter, mem_range, mem_ofPred_eq] at hi hj
           obtain ⟨_, t, ht⟩ := hi
           obtain ⟨_, s, hs⟩ := hj
-          have h1 : Nat.sqrt (n + i) = t := by rw [ht]; exact Nat.sqrt_eq t
-          have h2 : Nat.sqrt (n + j) = s := by rw [hs]; exact Nat.sqrt_eq s
+          have h1 : sqrt (n + i) = t := by rw [ht]; exact sqrt_eq t
+          have h2 : sqrt (n + j) = s := by rw [hs]; exact sqrt_eq s
           simp only at hij
           rw [h1, h2] at hij
           subst hij
           omega
-    _ = M + 1 := by simp only [Nat.card_Icc]; omega
+    _ = M + 1 := by simp only [card_Icc]; omega
 
 theorem disproof_aux : ¬ (type_of% @OMA.S_mo_387433.main):= by
   rintro ⟨L, h1, h2, h3⟩
@@ -88,30 +88,30 @@ theorem disproof_aux : ¬ (type_of% @OMA.S_mo_387433.main):= by
       congr 1
       ring
   -- Form the window in the Banach space itself, so linearity evaluates it directly.
-  let c (m : ℕ) : Linf := ∑ j ∈ Finset.range m, sh j
+  let c (m : ℕ) : Linf := ∑ j ∈ range m, sh j
   have hc (m : ℕ) : L (c m) = m := by simp [c, hsh]
   -- the norm bound
   have hnorm : ∀ M : ℕ, ‖c (M ^ 2)‖ ≤ M + 1 := by
     intro M
     apply lp.norm_le_of_forall_le (by positivity)
     intro n
-    simp only [c, lp.coeFn_sum, Finset.sum_apply, sh, mk_apply]
-    have : ∑ j ∈ Finset.range (M ^ 2), sqi ((n : ℕ) + j)
-        = (((Finset.range (M ^ 2)).filter (fun j => IsSquare ((n : ℕ) + j))).card : ℂ) := by
-      rw [Finset.card_filter]; push_cast
-      apply Finset.sum_congr rfl; intro j _; simp [sqi]
-    rw [this, Complex.norm_natCast]
+    simp only [c, lp.coeFn_sum, sum_apply, sh, mk_apply]
+    have : ∑ j ∈ range (M ^ 2), sqi ((n : ℕ) + j)
+        = (((range (M ^ 2)).filter (fun j => IsSquare ((n : ℕ) + j))).card : ℂ) := by
+      rw [card_filter]; push_cast
+      apply sum_congr rfl; intro j _; simp [sqi]
+    rw [this, norm_natCast]
     exact_mod_cast card_sq_le n M
   set K := ‖L‖
   have hK : 0 ≤ K := norm_nonneg _
   set M : ℕ := ⌈K⌉₊ + 1
   have hM : K + 1 ≤ (M : ℝ) := by
-    simp only [M]; push_cast; linarith [Nat.le_ceil K]
+    simp only [M]; push_cast; linarith [le_ceil K]
   have key : ((M : ℝ) ^ 2) ≤ K * (M + 1) := by
     have e := L.le_opNorm (c (M ^ 2))
     rw [hc] at e
     have : ‖((M ^ 2 : ℕ) : ℂ)‖ = (M : ℝ) ^ 2 := by
-      rw [Complex.norm_natCast]; push_cast; ring
+      rw [norm_natCast]; push_cast; ring
     rw [this] at e
     exact e.trans (mul_le_mul_of_nonneg_left (hnorm M) hK)
   nlinarith
