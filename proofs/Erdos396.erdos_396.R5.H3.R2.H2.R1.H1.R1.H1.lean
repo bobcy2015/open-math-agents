@@ -153,14 +153,14 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R5_H3_R2_H2_R1_H1_R1.H1 := by
   have hN : 0 < p ^ (t + 1) := pos_of_ne_zero (pow_ne_zero _ hp.ne_zero)
   have hle : p ^ (t + 1) ≤ X := by
     rw [← ht]
-    exact pow_log_le_self p (by omega)
-  have hq1 : 1 ≤ X / p ^ (t + 1) := (one_le_div_iff hN).mpr hle
+    exact Nat.pow_log_le_self p (by omega)
+  have hq1 : 1 ≤ X / p ^ (t + 1) := (Nat.one_le_div_iff hN).mpr hle
   have hqX : X / p ^ (t + 1) * p ^ t ≤ X / p := by
-    rw [le_div_iff_mul_le (by omega)]
+    rw [Nat.le_div_iff_mul_le (by omega)]
     calc X / p ^ (t + 1) * p ^ t * p = X / p ^ (t + 1) * p ^ (t + 1) := by ring
-      _ ≤ X := div_mul_le_self _ _
-  rw [le_div_iff_mul_le (by positivity)]
-  refine le_trans (mul_le_mul_right (2 ^ (t / 2))
+      _ ≤ X := Nat.div_mul_le_self _ _
+  rw [Nat.le_div_iff_mul_le (by positivity)]
+  refine le_trans (Nat.mul_le_mul_right (2 ^ (t / 2))
     (?_ : _ ≤ (X / p ^ (t + 1) + 1) * ((p + 1) / 2) ^ t)) ?_
   · apply Go1.main_count hp
     intro m hm
