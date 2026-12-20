@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.P_mo_497031
 
-open IsLocalRing PowerSeries Filter
+open IsLocalRing PowerSeries Filter Finset
 
 /-- The counterexample ring `(ZMod 2)[[X]]`. -/
 abbrev K := PowerSeries (ZMod 2)
@@ -17,7 +17,7 @@ theorem mem_pow (n : ℕ) (y : K) : y ∈ maximalIdeal K ^ n ↔ ∀ i < n, coef
 
 /-- `F (∑ c_i X^i) = ∑ c_{2i} X^i`. -/
 noncomputable def F : K →+ K where
-  toFun x := PowerSeries.mk (fun i => coeff (2 * i) x)
+  toFun x := mk (fun i => coeff (2 * i) x)
   map_zero' := by
     ext i
     simp
@@ -56,12 +56,12 @@ theorem tendsto_mem {s : ℕ → K} {L : K}
   simpa using hz
 
 theorem partial_mem (g : K⟦X⟧) (I : Ideal K) (t : K) (ht : t ∈ I) (M : ℕ) (hM : 1 ≤ M) :
-    ∑ n ∈ Finset.range M, coeff n g * t ^ n - coeff 0 g ∈ I := by
-  have h0 : coeff 0 g = ∑ n ∈ Finset.range M, (if n = 0 then coeff n g else 0) := by
-    rw [Finset.sum_ite_eq']
-    simp [Finset.mem_range]
+    ∑ n ∈ range M, coeff n g * t ^ n - coeff 0 g ∈ I := by
+  have h0 : coeff 0 g = ∑ n ∈ range M, (if n = 0 then coeff n g else 0) := by
+    rw [sum_ite_eq']
+    simp [mem_range]
     omega
-  rw [h0, ← Finset.sum_sub_distrib]
+  rw [h0, ← sum_sub_distrib]
   refine Ideal.sum_mem _ (fun n _ => ?_)
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -85,14 +85,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_497031.main) := by
   intro h
   obtain ⟨g, N, hN, hg⟩ := h K F F_cont
   set I := IsLocalRing.maximalIdeal K ^ (2 * N) with hI
-  have ht : ((PowerSeries.X : K) ^ (2 * N)) ∈ IsLocalRing.maximalIdeal K ^ N := by
+  have ht : ((X : K) ^ (2 * N)) ∈ IsLocalRing.maximalIdeal K ^ N := by
     rw [mem_pow]
     intro i hi
-    rw [PowerSeries.coeff_X_pow, if_neg (by omega)]
-  have htI : ((PowerSeries.X : K) ^ (2 * N)) ∈ I := by
+    rw [coeff_X_pow, if_neg (by omega)]
+  have htI : ((X : K) ^ (2 * N)) ∈ I := by
     rw [hI, mem_pow]
     intro i hi
-    rw [PowerSeries.coeff_X_pow, if_neg (by omega)]
+    rw [coeff_X_pow, if_neg (by omega)]
   have h1 := tendsto_mem (hg _ ht) (2 * N)
   have h0 := tendsto_mem (hg 0 (Ideal.zero_mem _)) (2 * N)
   rw [F_X] at h1
@@ -101,14 +101,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_497031.main) := by
   have hC := partial_mem g I _ htI M hM1
   have hD := partial_mem g I 0 (Ideal.zero_mem _) M hM1
   rw [map_zero, sub_zero] at hB
-  have hX : (PowerSeries.X : K) ^ N ∈ I := by
-    have e : (PowerSeries.X : K) ^ N =
-        (∑ n ∈ Finset.range M, PowerSeries.coeff n g * ((PowerSeries.X : K) ^ (2 * N)) ^ n
-          - PowerSeries.coeff 0 g)
-        - (∑ n ∈ Finset.range M, PowerSeries.coeff n g * ((PowerSeries.X : K) ^ (2 * N)) ^ n
-          - PowerSeries.X ^ N)
-        - (∑ n ∈ Finset.range M, PowerSeries.coeff n g * (0 : K) ^ n - PowerSeries.coeff 0 g)
-        + ∑ n ∈ Finset.range M, PowerSeries.coeff n g * (0 : K) ^ n := by ring
+  have hX : (X : K) ^ N ∈ I := by
+    have e : (X : K) ^ N =
+        (∑ n ∈ range M, coeff n g * ((X : K) ^ (2 * N)) ^ n
+          - coeff 0 g)
+        - (∑ n ∈ range M, coeff n g * ((X : K) ^ (2 * N)) ^ n
+          - X ^ N)
+        - (∑ n ∈ range M, coeff n g * (0 : K) ^ n - coeff 0 g)
+        + ∑ n ∈ range M, coeff n g * (0 : K) ^ n := by ring
     rw [e]
     exact I.add_mem (I.sub_mem (I.sub_mem hC hA) hD) hB
   rw [hI, mem_pow] at hX
