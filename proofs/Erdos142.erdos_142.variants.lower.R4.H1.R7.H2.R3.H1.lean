@@ -32,8 +32,8 @@ private lemma r_mono (k : ℕ) {M N : ℕ} (hMN : M ≤ N) : r k M ≤ r k N := 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4_H1_R7_H2_R3.H1 := by
   intro k ε hε hdy
   obtain ⟨J0, hJ0⟩ := Filter.eventually_atTop.mp hdy
-  have hlog2_pos : 0 < log 2 := log_pos (by norm_num : (1 : ℝ) < 2)
-  let C : ℝ := 2 * (log 2) ^ (1 + ε)
+  have hlog2_pos : 0 < Real.log 2 := log_pos (by norm_num : (1 : ℝ) < 2)
+  let C : ℝ := 2 * (Real.log 2) ^ (1 + ε)
   have hlog : Tendsto (fun N : ℕ => log (N : ℝ)) atTop atTop :=
     tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hpow := (tendsto_rpow_atTop (by positivity : 0 < ε / 2)).comp hlog
@@ -48,7 +48,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4_H1_R7_H2_R3.H1
     have h1 : 2 ^ log 2 N ≤ N := pow_log_le_self 2 (by omega : N ≠ 0)
     have h2 : 2 ^ j = 2 * 2 ^ log 2 N := by
       dsimp only [j]
-      rw [pow_succ']
+      rw [_root_.pow_succ']
     omega
   have hj_ge : J0 ≤ j := by
     have hlog_ge : J0 ≤ log 2 N := le_log_of_pow_le (by decide : 1 < 2) hNpow
@@ -57,12 +57,12 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4_H1_R7_H2_R3.H1
     have : 0 < j := succ_pos _
     exact_mod_cast this
   have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
-  have hlog_le : log (N : ℝ) ≤ (j : ℝ) * log 2 := by
+  have hlog_le : log (N : ℝ) ≤ (j : ℝ) * Real.log 2 := by
     have hle_real : (N : ℝ) ≤ (2 : ℝ) ^ j := by exact_mod_cast hN_lt_2j.le
     calc
       log (N : ℝ) ≤ log ((2 : ℝ) ^ j) := log_le_log hN_pos hle_real
-      _ = (j : ℝ) * log 2 := log_pow 2 j
-  have hdiv_le : log (N : ℝ) / log 2 ≤ (j : ℝ) :=
+      _ = (j : ℝ) * Real.log 2 := log_pow 2 j
+  have hdiv_le : log (N : ℝ) / Real.log 2 ≤ (j : ℝ) :=
     (div_le_iff₀ hlog2_pos).mpr hlog_le
   have hrpow_le : (log (N : ℝ) / log 2) ^ (1 + ε) ≤ (j : ℝ) ^ (1 + ε) :=
     rpow_le_rpow (div_nonneg hlogN.le hlog2_pos.le) hdiv_le (by linarith)
