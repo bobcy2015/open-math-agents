@@ -57,18 +57,18 @@ lemma meets (x : ℂ) : ∃ g : Circle, g • x ∈ D := by
           = exp (((-arg x : ℝ) : ℂ) * I)
               * ((‖x‖ : ℂ) * exp ((arg x : ℂ) * I)) := by rw [e]
         _ = (‖x‖ : ℂ) * (exp (((-arg x : ℝ) : ℂ) * I)
-              * exp ((arg x : ℂ) * I)) := by ring
-        _ = (‖x‖ : ℂ) := by rw [← exp_add, e2, exp_zero, mul_one]
+              * Complex.exp ((Complex.arg x : ℂ) * Complex.I)) := by ring
+        _ = (‖x‖ : ℂ) := by rw [← Complex.exp_add, e2, Complex.exp_zero, mul_one]
     rw [key]
     left
     refine ⟨?_, ?_⟩
     · rw [ofReal_re]; exact norm_nonneg x
-    · rw [norm_real, norm_norm]; exact hx
-  · refine ⟨Circle.exp (pi - arg x), ?_⟩
-    have key : (Circle.exp (pi - arg x)) • x = -((‖x‖ : ℝ) : ℂ) := by
+    · rw [Complex.norm_real, norm_norm]; exact hx
+  · refine ⟨Circle.exp (Real.pi - Complex.arg x), ?_⟩
+    have key : (Circle.exp (Real.pi - Complex.arg x)) • x = -((‖x‖ : ℝ) : ℂ) := by
       rw [Circle.smul_def, Circle.coe_exp, smul_eq_mul]
-      have e2 : ((pi - arg x : ℝ) : ℂ) * I + (arg x : ℂ) * I
-          = (pi : ℂ) * I := by
+      have e2 : ((Real.pi - Complex.arg x : ℝ) : ℂ) * Complex.I + (Complex.arg x : ℂ) * Complex.I
+          = (Real.pi : ℂ) * Complex.I := by
         push_cast; ring
       calc exp (((pi - arg x : ℝ) : ℂ) * I) * x
           = exp (((pi - arg x : ℝ) : ℂ) * I)
