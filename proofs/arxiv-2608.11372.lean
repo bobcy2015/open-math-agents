@@ -12,11 +12,13 @@ unity, `w = (ω+1)/(ω-1)`, `u = w (1 - w²)` and `δ = √(-2N)`. Then the coef
 
 open IntermediateField Set Nat Real Polynomial Complex Int
 
-abbrev rp := rp
-abbrev rs := rs
-abbrev ci := ci
-abbrev mx := mx
-abbrev ng := ng
+abbrev rp := Real.pi
+abbrev rs := Real.sqrt
+abbrev ci := Complex.I
+abbrev mx := Polynomial.monic_X_pow_sub_C
+abbrev ng := Nat.gcd
+abbrev px := Polynomial.X
+abbrev pc := Polynomial.C
 
 namespace Spec
 
@@ -208,7 +210,7 @@ lemma mob (z : ℂ) (hz : ‖z‖ = 1) (h1 : z ≠ 1) : ∃ t : ℝ, (z + 1) / (
 /-- `ω` lies in `ℚ(g)` for `g = w (1 - w²)`, `w = (ω+1)/(ω-1)`. -/
 lemma gen (ω : ℂ) (m : ℕ) (hm : 0 < m) (hω : ω ^ m = 1) (hne : ω ≠ 1) (g : ℂ)
     (hg : g = (ω + 1) / (ω - 1) * (1 - ((ω + 1) / (ω - 1)) ^ 2)) : ω ∈ ℚ⟮g⟯ := by
-  have hint : IsIntegral ℚ ω := ⟨Polynomial.X ^ m - Polynomial.C 1,
+  have hint : IsIntegral ℚ ω := ⟨px ^ m - pc 1,
     mx _ hm.ne', by simp [hω]⟩
   have : FiniteDimensional ℚ ℚ⟮ω⟯ := adjoin.finiteDimensional hint
   set o : ℚ⟮ω⟯ := AdjoinSimple.gen ℚ ω with ho
@@ -239,7 +241,7 @@ lemma gen (ω : ℂ) (m : ℕ) (hm : 0 < m) (hω : ω ^ m = 1) (hne : ω ≠ 1) 
       push_cast
       linear_combination e1 + ((s : ℂ) ^ 3 - t ^ 3) * ci * I_sq
     have e4 : s + s ^ 3 = t + t ^ 3 := by
-      exact_mod_cast mul_right_cancel₀ I_ne_zero e3
+      exact Complex.ofReal_injective (mul_right_cancel₀ I_ne_zero e3)
     have e5 : s = t := by
       have : (s - t) * (1 + s ^ 2 + s * t + t ^ 2) = 0 := by linear_combination e4
       rcases mul_eq_zero.mp this with h | h
@@ -269,8 +271,8 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
     exact Complex.isPrimitiveRoot_exp_of_coprime a m hm.ne' hcm
   have hωm : ω ^ m = 1 := hprim.pow_eq_one
   have hne : ω ≠ 1 := hprim.ne_one (by omega)
-  set e : ℂ := exp (θ * ci) with he
-  have he0 : e ≠ 0 := exp_ne_zero _
+  set e : ℂ := Complex.exp (θ * ci) with he
+  have he0 : e ≠ 0 := Complex.exp_ne_zero _
   have hωe : ω = e ^ 2 := by
     rw [he, ← Complex.exp_nat_mul, hωdef]
     congr 1
@@ -316,7 +318,6 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
     have h1 : rs (2 / N) = rs (2 * N) / N := by
       rw [show (2 / N : ℝ) = 2 * N / N ^ 2 by field_simp, sqrt_div (by positivity),
         sqrt_sq (by positivity)]
-    have hNc : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
     rw [hc, h1]
     push_cast
     rw [← hC, ← hZ, hδ]
@@ -324,9 +325,9 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
     rw [show (1 / (4 * N) : ℂ) * (ci * (rs (2 * N) : ℂ)) * g
       = (1 / (4 * N) : ℂ) * (rs (2 * N) : ℂ) * (g * ci) by ring, this]
     field_simp
-  have hint : IsIntegral ℚ ω := ⟨Polynomial.X ^ m - Polynomial.C 1,
+  have hint : IsIntegral ℚ ω := ⟨px ^ m - pc 1,
     mx _ hm.ne', by simp [hωm]⟩
-  have hδint : IsIntegral ℚ δ := ⟨Polynomial.X ^ 2 - Polynomial.C (-(2 * N : ℚ)),
+  have hδint : IsIntegral ℚ δ := ⟨px ^ 2 - pc (-(2 * N : ℚ)),
     mx _ two_ne_zero, by simp [hδ2]⟩
   have hδq : δ ^ 2 = ((-(2 * N) : ℚ) : ℂ) := by rw [hδ2]; push_cast; ring
   have : FiniteDimensional ℚ ℚ⟮ω⟯ := adjoin.finiteDimensional hint
@@ -382,7 +383,7 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
   · have : IsIntegral ℚ c := (isIntegral_algebraMap_iff (algebraMap ℝ ℂ).injective).mp hcint
     exact this.isAlgebraic
   rw [hmin]
-  rcases even_or_odd M with hev | hod
+  rcases Nat.even_or_odd M with hev | hod
   · have htot : m.totient = 2 * M.totient := totient_two_mul_of_even hev
     by_cases hδE : δ ∈ ℚ⟮ω⟯
     · rw [sup_eq_left.mpr (adjoin_simple_le_iff.mpr hδE), hfin, htot] at hF
