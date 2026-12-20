@@ -237,7 +237,7 @@ theorem gen : generating a := by
     show PowerSeries.mk a * (PowerSeries.C 9 * PowerSeries.X ^ 4) =
       PowerSeries.C 9 * (PowerSeries.mk a * PowerSeries.X ^ 4) by ring]
   simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-    coeff_X, coeff_one]
+    PowerSeries.coeff_X, PowerSeries.coeff_one]
   rcases n with _ | _ | _ | _ | _ | n
   · simp [a0]
   · simp [a1]
@@ -248,7 +248,7 @@ theorem gen : generating a := by
     simp only [show n + 5 - 2 = n + 3 by omega, show n + 5 - 4 = n + 1 by omega] at this
     rw [show n + 1 + 1 + 1 + 1 + 1 = n + 5 from rfl]
     simp only [show n + 5 - 2 = n + 3 by omega, show n + 5 - 4 = n + 1 by omega,
-      show n + 5 - 3 = n + 2 by omega, coeff_C, if_pos (show 2 ≤ n + 5 by omega),
+      show n + 5 - 3 = n + 2 by omega, PowerSeries.coeff_C, if_pos (show 2 ≤ n + 5 by omega),
       if_pos (show 3 ≤ n + 5 by omega), if_pos (show 4 ≤ n + 5 by omega),
       if_neg (show n + 5 ≠ 0 by omega), if_neg (show n + 5 ≠ 1 by omega),
       if_neg (show n + 3 ≠ 0 by omega), if_neg (show n + 2 ≠ 0 by omega),
