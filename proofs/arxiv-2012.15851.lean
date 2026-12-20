@@ -67,7 +67,7 @@ lemma oneBlock {a : Matrix (Fin 1) (Fin 1) ℝ} :
   ext i j
   fin_cases i
   fin_cases j
-  simp [smul_apply]
+  simp [Matrix.smul_apply]
 
 lemma entry_le_one {ι : Type} [Fintype ι] [DecidableEq ι] (A : OG ι) (i j : ι) :
     A.val i j ≤ 1 := by
@@ -119,14 +119,14 @@ lemma blockFactor {ι : Type} [Fintype ι] [DecidableEq ι]
     simp only [one_mul, zero_mul, mul_zero, add_zero, zero_add]
     rw [show (1 : Matrix (Fin 1) (Fin 1) ℝ) + -(a • 1) = t • 1 by
       ext i j
-      simp [add_apply, neg_apply, smul_apply, t, sub_mul, sub_eq_add_neg]
+      simp [add_apply, Matrix.neg_apply, Matrix.smul_apply, t, sub_mul, sub_eq_add_neg]
       ring]
     rw [hc]
     simp [zero_mul, one_mul, mul_neg, smul_mul,
       sub_eq_add_neg, add_assoc, add_comm, add_left_comm]
   have hh := congrArg det h
   simpa [det_mul, det_fromBlocks_zero₁₂, det_fromBlocks_zero₂₁,
-    det_fin_one, smul_apply, t] using hh
+    det_fin_one, Matrix.smul_apply, t] using hh
 
 lemma blockReduced {ι : Type} [Fintype ι] [DecidableEq ι]
     (a : ℝ) (b : Matrix (Fin 1) ι ℝ) (c : Matrix ι (Fin 1) ℝ)
@@ -163,7 +163,7 @@ lemma blockReduced {ι : Type} [Fintype ι] [DecidableEq ι]
       hbb, mul_smul, mul_one, smul_mul]
   rw [e₁, e₂, e₃]
   ext i j
-  simp only [add_apply, sub_apply, smul_apply, neg_apply, smul_eq_mul]
+  simp only [add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.neg_apply, smul_eq_mul]
   field_simp [sub_ne_zero.mpr (Ne.symm ha)]
   <;> ring
 
@@ -359,16 +359,16 @@ lemma ogEntryFourth {ι : Type} [Fintype ι] [DecidableEq ι] (i j : ι) :
 open Polynomial
 
 lemma expModeIntegral (m : ℤ) :
-    (∫ x : ℝ in 0..(2*pi), exp ((m : ℂ)*I*(x : ℂ))) =
-      if m = 0 then ((2*pi : ℝ) : ℂ) else (0 : ℂ) := by
+    (∫ x : ℝ in 0..(2*Real.pi), exp ((m : ℂ)*I*(x : ℂ))) =
+      if m = 0 then ((2*Real.pi : ℝ) : ℂ) else (0 : ℂ) := by
   by_cases hm : m = 0
   · subst m
     simp
   · have hc : (m : ℂ)*I ≠ 0 :=
       mul_ne_zero (by exact_mod_cast hm) I_ne_zero
     rw [integral_exp_mul_complex hc, if_neg hm]
-    have he : (m : ℂ) * I * ((2 * pi : ℝ) : ℂ) =
-        (m : ℂ) * (2 * (pi : ℂ) * I) := by push_cast; ring
+    have he : (m : ℂ) * I * ((2 * Real.pi : ℝ) : ℂ) =
+        (m : ℂ) * (2 * (Real.pi : ℂ) * I) := by push_cast; ring
     rw [he, exp_int_mul_two_pi_mul_I]
     simp
 
@@ -381,14 +381,14 @@ lemma polyCircle (p : ℂ[X]) :
   have hv : Continuous v := by
     exact (p.continuous.comp (Complex.continuous_exp.comp
       (Complex.continuous_ofReal.mul continuous_const))).norm
-  have hpi : 0 < 2*pi := by positivity
+  have hpi : 0 < 2*Real.pi := by positivity
   have hcoeff (j : ℕ) (hj : j ∈ S) : ‖p.coeff j‖ ≤ ca v := by
     let W : ℝ → ℂ := fun x => exp (-(j : ℂ)*I*(x : ℂ))
     have hm (i : ℕ) (x : ℝ) :
         p.coeff i * Z x ^ i * W x =
           p.coeff i * exp (((i : ℤ) - (j : ℤ) : ℤ) * I * (x : ℂ)) := by
       unfold Z W
-      rw [← exp_nat_mul, mul_assoc, ← exp_add]
+      rw [← Complex.exp_nat_mul, mul_assoc, ← exp_add]
       push_cast
       congr 2
       ring
@@ -397,8 +397,8 @@ lemma polyCircle (p : ℂ[X]) :
           exp (((i : ℤ) - (j : ℤ) : ℤ) * I * (x : ℂ)) := by
       rw [eval_eq_sum_range, sum_mul]
       exact sum_congr rfl fun i _ => hm i x
-    have hi : (∫ x : ℝ in 0..(2*pi), p.eval (Z x)*W x) =
-        p.coeff j * (2*pi : ℝ) := by
+    have hi : (∫ x : ℝ in 0..(2*Real.pi), p.eval (Z x)*W x) =
+        p.coeff j * (2*Real.pi : ℝ) := by
       simp_rw [hex]
       rw [intervalIntegral.integral_finset_sum]
       · simp_rw [intervalIntegral.integral_const_mul, expModeIntegral, sub_eq_zero,
@@ -420,7 +420,7 @@ lemma polyCircle (p : ℂ[X]) :
       exact norm_exp_ofReal_mul_I _
     have hnorm := intervalIntegral.norm_integral_le_integral_norm
       (μ := volume) (f := fun x : ℝ => p.eval (Z x)*W x) hpi.le
-    rw [hi, norm_mul, norm_real, norm_eq_abs, abs_of_pos hpi] at hnorm
+    rw [hi, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpi] at hnorm
     simp only [norm_mul, hw, mul_one] at hnorm
     exact (le_div_iff₀ hpi).mpr hnorm
   calc
@@ -472,8 +472,8 @@ lemma ogAverageLower {n : ℕ} (A : OG (Fin n)) :
     rw [Complex.ofRealHom.map_det]
     congr 1
     ext i j
-    by_cases hij : i = j <;> simp [RingHom.mapMatrix_apply, sub_apply, one_apply, hij]
-  rw [he, norm_real, norm_eq_abs] at h
+    by_cases hij : i = j <;> simp [RingHom.mapMatrix_apply, Matrix.sub_apply, one_apply, hij]
+  rw [he, Complex.norm_real, Real.norm_eq_abs] at h
   have hnon : 0 ≤ ca (charModulus A) := by
     apply div_nonneg
     · exact intervalIntegral.integral_nonneg (by positivity) (fun _ _ => norm_nonneg _)
@@ -562,20 +562,20 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2012_15851.main) := by
     (fun n => ogLeft (Fin n)) 4 (by norm_num)
   rw [hs] at ht
   norm_num [rpow_natCast] at ht
-  change Tendsto (fun n : ℕ => ogCircleMoment n / ((n : ℝ)*log n))
+  change Tendsto (fun n : ℕ => ogCircleMoment n / ((n : ℝ)*Real.log n))
     atTop (𝓝 (constant 4)) at ht
-  have hl : Tendsto (fun x : ℝ => log x / x) atTop (𝓝 0) :=
-    (Asymptotics.isLittleO_iff_tendsto (fun x hx => by simpa using congrArg log hx)).mp
+  have hl : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) :=
+    (Asymptotics.isLittleO_iff_tendsto (fun x hx => by simpa using congrArg Real.log hx)).mp
       isLittleO_log_id_atTop
   have hzero := ht.mul (hl.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
   simp only [mul_zero] at hzero
   have he : ∀ᶠ n : ℕ in atTop, (1 : ℝ)/720 ≤
-      (ogCircleMoment n / ((n : ℝ)*log n)) * (log n / n) := by
+      (ogCircleMoment n / ((n : ℝ)*Real.log n)) * (Real.log n / n) := by
     filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
     have hn' : (1 : ℝ) < (n : ℝ) := by exact_mod_cast (show 1 < n by omega)
     have hlog := log_pos hn'
     have hnp : (0 : ℝ) < (n : ℝ) := by linarith
-    have heq : ogCircleMoment n / ((n : ℝ)*log n) * (log n / n) =
+    have heq : ogCircleMoment n / ((n : ℝ)*Real.log n) * (Real.log n / n) =
         ogCircleMoment n / (n : ℝ)^2 := by
       field_simp
     rw [heq, le_div_iff₀ (by positivity)]
