@@ -72,7 +72,7 @@ theorem prefixCount (L S : ℕ → ℕ) (h0 : S 0=0) (hs : ∀ i,S (i+1)=S i+L i
       change S (9*i+8) = _ at c
       change S (9*i+9) = _ at d
       rw [l6] at b; rw [l7] at c; rw [l8] at d
-      rw [hs i, Nat.mul_succ]; omega
+      rw [hs i, mul_succ]; omega
   intro k
   induction k with
   | zero => simp [hr0,h0]
@@ -81,7 +81,7 @@ theorem prefixCount (L S : ℕ → ℕ) (h0 : S 0=0) (hs : ∀ i,S (i+1)=S i+L i
 end FischerCount
 
 namespace Fischer
-open OMA.P338186.Def
+open OMA.P338186.Def Nat List PowerSeries
 
 private def chain : ℕ → ℕ → List ℕ
   | 0,u => [u]
@@ -91,7 +91,7 @@ private lemma run_chain (v u : ℕ) (hu : ¬3 ∣ u) : run (3^v*u)=chain v u := 
   induction v generalizing u with
   | zero => simp only [pow_zero,one_mul,chain]; rw [run]; simp [hu]
   | succ v ih =>
-    have hu0 : 0 < u := Nat.pos_of_ne_zero (by rintro rfl; exact hu (dvd_zero _))
+    have hu0 : 0 < u := pos_of_ne_zero (by rintro rfl; exact hu (dvd_zero _))
     have h3 : 3^(v+1)*u = 3*(3^v*u) := by ring
     have hdiv : 3^(v+1)*u/3=3^v*u := by rw [h3]; omega
     rw [run, if_pos ⟨by positivity, h3 ▸ dvd_mul_right _ _⟩, hdiv, chain]
@@ -117,7 +117,7 @@ private abbrev L (i : ℕ) := (row i).length
 private abbrev S (i : ℕ) := (rows i).length
 
 private lemma rowlen (i : ℕ) : 0 < L i := by
-  obtain ⟨v,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : 4*i+3≠0) 3 (by decide)
+  obtain ⟨v,u,hu,he⟩ := exists_eq_pow_mul_and_not_dvd (by omega : 4*i+3≠0) 3 (by decide)
   simp only [L,row,he,run_chain _ _ hu,chain_len]
   omega
 
@@ -132,7 +132,7 @@ private lemma triple (i u : ℕ) (h : 4*i+3=3*u) (hu : ¬3 ∣ u) : L i=3 := by
   decide
 
 private lemma nine (i : ℕ) : L (9*i+6)=4+L i := by
-  obtain ⟨v,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : 4*i+3≠0) 3 (by decide)
+  obtain ⟨v,u,hu,he⟩ := exists_eq_pow_mul_and_not_dvd (by omega : 4*i+3≠0) 3 (by decide)
   have h : 4*(9*i+6)+3=3^(v+2)*u := by
     calc
       _ = 9*(4*i+3) := by ring
@@ -153,7 +153,7 @@ private lemma record_start (k : ℕ) : 4*R k+3=3^(2*k+1) := by
     ring
 
 private lemma record_prefix (k : ℕ) : S (R k)+2*k=2*R k := by
-  refine FischerCount.prefixCount L S rfl (fun i => List.length_append)
+  refine FischerCount.prefixCount L S rfl (fun i => length_append)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ R rfl (fun _ => rfl) k
   · intro i; exact triple _ (12*i+1) (by omega) (by omega)
   · intro i; exact single _ (by omega)
@@ -175,7 +175,7 @@ private lemma record_end (k : ℕ) : (row (R k))[4*k+1]? = some (4^k) := by
   unfold row
   rw [record_start]
   have h := run_chain (2*k+1) 1 (by decide)
-  simp only [Nat.mul_one] at h
+  simp only [mul_one] at h
   rw [h,show 4*k+1=2*(2*k)+1 by omega,chain_end]
   simp [pow_mul]
 
@@ -185,7 +185,7 @@ private lemma prefix_ge (n : ℕ) : n ≤ S n := by
   | succ n ih =>
     have h := rowlen n
     change n+1 ≤ (rows n ++ row n).length
-    rw [List.length_append]
+    rw [length_append]
     change n+1 ≤ S n+L n
     omega
 
@@ -207,7 +207,7 @@ private lemma get_persist (m n t : ℕ) (hmn : m ≤ n) (ht : t < S m) :
     · have hle : m ≤ n := by omega
       have hmono := S_mono hle
       change (rows n ++ row n)[t]?=_
-      rw [List.getElem?_append_left (by change t<S n; omega),ih hle]
+      rw [getElem?_append_left (by change t<S n; omega),ih hle]
 
 private lemma special (k : ℕ) : a (pos k) = 4^k := by
   let r := R k
@@ -216,16 +216,16 @@ private lemma special (k : ℕ) : a (pos k) = 4^k := by
   have hend := record_end k
   have hlt : 4*k+1 < L r := by
     by_contra! h
-    rw [List.getElem?_eq_none (by exact h)] at hend
+    rw [getElem?_eq_none (by exact h)] at hend
     contradiction
   have hle : r+1 ≤ pos k := by have := prefix_ge r; omega
   have ht : pos k-1 < S (r+1) := by
     change _ < (rows r ++ row r).length
-    simp only [List.length_append]; dsimp only [S,L] at hidx hlt; omega
+    simp only [length_append]; dsimp only [S,L] at hidx hlt; omega
   unfold a
   rw [get_persist (r+1) (pos k) _ hle ht]
   change ((rows r ++ row r)[pos k-1]?).getD 0=_
-  rw [List.getElem?_append_right (by change S r ≤ _; omega),
+  rw [getElem?_append_right (by change S r ≤ _; omega),
     show pos k-1-(rows r).length=4*k+1 by change pos k-1-S r=4*k+1; omega]
   exact congrArg (fun o : Option ℕ => o.getD 0) hend
 
@@ -254,15 +254,15 @@ lemma row_eq (i : ℕ) : row (i + 1) = Def.row i := by
   rw [show 4 * (i + 1) - 1 = 4 * i + 3 by omega]
   exact bridge_row _ _ (by omega) (by omega)
 
-lemma flat_eq : ∀ n, (List.range n).flatMap (fun i => row (i + 1)) = Def.rows n
+lemma flat_eq : ∀ n, (range n).flatMap (fun i => row (i + 1)) = Def.rows n
   | 0 => by simp [Def.rows]
   | n + 1 => by
-    rw [List.range_succ, List.flatMap_append, flat_eq n, Def.rows]
+    rw [range_succ, flatMap_append, flat_eq n, Def.rows]
     simp [row_eq]
 
 lemma A_eq (n : ℕ) : A322469 n = Def.a n := by
   unfold A322469 Def.a
-  rw [flat_eq, List.getD_eq_getElem?_getD]
+  rw [flat_eq, getD_eq_getElem?_getD]
 
 lemma pos_q (k : ℕ) : (Def.pos k : ℚ) = (3 ^ (2 * k + 1) + 4 * k + 1) / 2 := by
   have hev : 2 ∣ 3 ^ (2 * k + 1) + 4 * k + 1 := by
@@ -270,22 +270,22 @@ lemma pos_q (k : ℕ) : (Def.pos k : ℚ) = (3 ^ (2 * k + 1) + 4 * k + 1) / 2 :=
     obtain ⟨r, hr⟩ := this
     exact ⟨r + 2 * k + 1, by omega⟩
   unfold Def.pos
-  rw [Nat.cast_div hev (by norm_num)]
+  rw [cast_div hev (by norm_num)]
   push_cast
   ring
 
 lemma gf_eq (a : ℕ → ℕ)
-    (h : (PowerSeries.mk fun n => (a n : ℚ)) * ((1 - PowerSeries.X) ^ 2 * (1 - 9 * PowerSeries.X)) =
-      2 * (1 - 3 * PowerSeries.X - 6 * PowerSeries.X ^ 2)) :
+    (h : (mk fun n => (a n : ℚ)) * ((1 - X) ^ 2 * (1 - 9 * X)) =
+      2 * (1 - 3 * X - 6 * X ^ 2)) :
     ∀ k, a k = Def.pos k := by
-  set A := PowerSeries.mk fun n => (a n : ℚ) with hA
-  have hQ : A * ((1 - PowerSeries.X) ^ 2 * (1 - 9 * PowerSeries.X)) =
-      A - PowerSeries.C 11 * (A * PowerSeries.X ^ 1) + PowerSeries.C 19 * (A * PowerSeries.X ^ 2) -
-        PowerSeries.C 9 * (A * PowerSeries.X ^ 3) := by
+  set A := mk fun n => (a n : ℚ) with hA
+  have hQ : A * ((1 - X) ^ 2 * (1 - 9 * X)) =
+      A - C 11 * (A * X ^ 1) + C 19 * (A * X ^ 2) -
+        C 9 * (A * X ^ 3) := by
     simp only [map_ofNat]
     ring
-  have hR : (2 : PowerSeries ℚ) * (1 - 3 * PowerSeries.X - 6 * PowerSeries.X ^ 2) =
-      PowerSeries.C 2 - PowerSeries.C 6 * PowerSeries.X ^ 1 - PowerSeries.C 12 * PowerSeries.X ^ 2 := by
+  have hR : (2 : PowerSeries ℚ) * (1 - 3 * X - 6 * X ^ 2) =
+      C 2 - C 6 * X ^ 1 - C 12 * X ^ 2 := by
     simp only [map_ofNat]
     ring
   rw [hQ, hR] at h
@@ -294,13 +294,13 @@ lemma gf_eq (a : ℕ → ℕ)
       (if m = 0 then 2 else 0) - 6 * (if 1 ≤ m then (if m - 1 = 0 then 1 else 0) else 0) -
         12 * (if 2 ≤ m then (if m - 2 = 0 then 1 else 0) else 0) := by
     intro m
-    have := congrArg (PowerSeries.coeff m) h
-    simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_C, hA, PowerSeries.coeff_mk] at this
+    have := congrArg (coeff m) h
+    simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow',
+      coeff_C, hA, coeff_mk] at this
     convert this using 2 <;> split_ifs <;> first | rfl | simp_all | omega
   have q : ∀ k, (Def.pos k : ℚ) = (3 ^ (2 * k + 1) + 4 * k + 1) / 2 := pos_q
   intro k
-  induction k using Nat.strong_induction_on with
+  induction k using strong_induction_on with
   | _ k ih =>
     have goal : (a k : ℚ) = Def.pos k := by
       rcases k with _ | _ | _ | n
@@ -338,9 +338,9 @@ lemma gf_eq (a : ℕ → ℕ)
         linarith
     exact_mod_cast goal
 
-theorem main' : ∀ a : ℕ → ℕ, (PowerSeries.mk fun n => (a n : ℚ)) *
-    ((1 - PowerSeries.X) ^ 2 * (1 - 9 * PowerSeries.X)) =
-      2 * (1 - 3 * PowerSeries.X - 6 * PowerSeries.X ^ 2) → ∀ k : ℕ, A322469 (a k) = 4 ^ k := by
+theorem main' : ∀ a : ℕ → ℕ, (mk fun n => (a n : ℚ)) *
+    ((1 - X) ^ 2 * (1 - 9 * X)) =
+      2 * (1 - 3 * X - 6 * X ^ 2) → ∀ k : ℕ, A322469 (a k) = 4 ^ k := by
   intro a h k
   rw [gf_eq a h k, A_eq]
   exact Fischer.special k
