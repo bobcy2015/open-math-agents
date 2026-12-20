@@ -221,11 +221,11 @@ theorem shift_lower {K : Type} [Field K] {n k : ℕ} {v : Fin n → K}
 
 theorem jordan_delta {K : Type} [Field K] {n : ℕ} (lam : K) (v : Fin n → K) :
     (jordanBlock n lam).mulVec v - lam • v = (jordanBlock n (0 : K)).mulVec v := by
-  rw [jordan_decomp, add_mulVec, smul_mulVec, one_mulVec, add_sub_cancel_left]
+  rw [jordan_decomp, Matrix.add_mulVec, smul_mulVec, one_mulVec, add_sub_cancel_left]
 
 theorem jordan_stable {K : Type} [Field K] {n k : ℕ} (lam : K) {v : Fin n → K}
     (hv : v ∈ cut n k) : (jordanBlock n lam).mulVec v ∈ cut n k := by
-  rw [jordan_decomp, add_mulVec, smul_mulVec, one_mulVec]
+  rw [jordan_decomp, Matrix.add_mulVec, smul_mulVec, one_mulVec]
   exact (cut n k).add_mem ((cut n k).smul_mem _ hv)
     (shift_lower (cut_mono n (show k ≤ k + 1 by omega) hv))
 
