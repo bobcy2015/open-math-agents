@@ -11,7 +11,7 @@ continuous functional calculus of the normal (unitary) operator `F` then gives `
 https://mathoverflow.net/questions/354803 (spectrum in the fourth roots of unity, `F ^ 4 = I`).
 -/
 
-open MeasureTheory FourierTransform OMA.S_mo_354803
+open MeasureTheory FourierTransform OMA.S_mo_354803 Set Real Polynomial Complex
 
 theorem Mo354803.fourier_fourier_schwartz (f : SchwartzMap ℝ ℂ) (x : ℝ) : 𝓕 (𝓕 f) x = f (-x) := by
   have h := congrArg (fun g : SchwartzMap ℝ ℂ => g (-x)) (SchwartzMap.fourierInv_apply_eq (𝓕 f))
@@ -36,16 +36,16 @@ theorem Mo354803.F_normal : IsStarNormal F :=
 theorem Mo354803.spec_F {z : ℂ} (hz : z ∈ spectrum ℂ F) : z ^ 4 = 1 := by
   rcases subsingleton_or_nontrivial (L2 →L[ℂ] L2) with h | h
   · rw [spectrum.of_subsingleton] at hz
-    exact absurd hz (Set.notMem_empty z)
+    exact absurd hz (notMem_empty z)
   · have := spectrum.pow_mem_pow F 4 hz
     rw [Mo354803.F_pow_four, spectrum.one_eq] at this
     exact this
 
 theorem Mo354803.four_roots {z : ℂ} (hz : z ^ 4 = 1) :
-    z = 1 ∨ z = -1 ∨ z = Complex.I ∨ z = -Complex.I := by
-  have h : (z - 1) * (z + 1) * (z - Complex.I) * (z + Complex.I) = 0 := by
-    have : (z - 1) * (z + 1) * (z - Complex.I) * (z + Complex.I) = z ^ 4 - 1 := by
-      linear_combination (-(z ^ 2 - 1)) * Complex.I_sq
+    z = 1 ∨ z = -1 ∨ z = I ∨ z = -I := by
+  have h : (z - 1) * (z + 1) * (z - I) * (z + I) = 0 := by
+    have : (z - 1) * (z + 1) * (z - I) * (z + I) = z ^ 4 - 1 := by
+      linear_combination (-(z ^ 2 - 1)) * I_sq
     rw [this, hz, sub_self]
   rcases mul_eq_zero.1 h with h | h
   · rcases mul_eq_zero.1 h with h | h
@@ -57,43 +57,43 @@ theorem Mo354803.four_roots {z : ℂ} (hz : z ^ 4 = 1) :
 
 /-- The cubic polynomial of the question. -/
 noncomputable def Mo354803.q : Polynomial ℂ :=
-  Polynomial.C ((1 / 4 : ℂ) * Complex.I * Real.pi) *
-    (1 - Polynomial.C (1 + Complex.I) * Polynomial.X + Polynomial.X ^ 2
-      - Polynomial.C (1 - Complex.I) * Polynomial.X ^ 3)
+  C ((1 / 4 : ℂ) * I * pi) *
+    (1 - C (1 + I) * X + X ^ 2
+      - C (1 - I) * X ^ 3)
 
-theorem Mo354803.aeval_q : Polynomial.aeval F Mo354803.q = L := by
+theorem Mo354803.aeval_q : aeval F Mo354803.q = L := by
   simp [Mo354803.q, L, Algebra.smul_def]
 
 theorem Mo354803.q_eval (z : ℂ) : Mo354803.q.eval z =
-    ((1 / 4 : ℂ) * Complex.I * Real.pi) * (1 - (1 + Complex.I) * z + z ^ 2 - (1 - Complex.I) * z ^ 3) := by
+    ((1 / 4 : ℂ) * I * pi) * (1 - (1 + I) * z + z ^ 2 - (1 - I) * z ^ 3) := by
   simp [Mo354803.q]
 
-theorem Mo354803.log_eq_q {z : ℂ} (hz : z ^ 4 = 1) : Complex.log z = Mo354803.q.eval z := by
-  have hI := Complex.I_sq
+theorem Mo354803.log_eq_q {z : ℂ} (hz : z ^ 4 = 1) : log z = Mo354803.q.eval z := by
+  have hI := I_sq
   rw [Mo354803.q_eval]
   rcases Mo354803.four_roots hz with rfl | rfl | rfl | rfl
-  · rw [Complex.log_one]; ring
-  · rw [Complex.log_neg_one]; ring
-  · rw [Complex.log_I]
-    linear_combination ((1 / 4 : ℂ) * Complex.I * Real.pi * (1 - Complex.I ^ 2 + Complex.I)) * hI
-  · rw [Complex.log_neg_I]
-    linear_combination ((1 / 4 : ℂ) * Complex.I * Real.pi * (Complex.I ^ 2 - 3 - Complex.I)) * hI
+  · rw [log_one]; ring
+  · rw [log_neg_one]; ring
+  · rw [log_I]
+    linear_combination ((1 / 4 : ℂ) * I * pi * (1 - I ^ 2 + I)) * hI
+  · rw [log_neg_I]
+    linear_combination ((1 / 4 : ℂ) * I * pi * (I ^ 2 - 3 - I)) * hI
 
-theorem Mo354803.cfc_log_F : cfc Complex.log F = L := by
+theorem Mo354803.cfc_log_F : cfc log F = L := by
   have hn := Mo354803.F_normal
   rw [← Mo354803.aeval_q, ← cfc_polynomial Mo354803.q F hn]
   exact cfc_congr fun z hz => Mo354803.log_eq_q (Mo354803.spec_F hz)
 
 theorem Mo354803.spec_finite : (spectrum ℂ F).Finite := by
-  apply Set.Finite.subset (s := {1, -1, Complex.I, -Complex.I}) (by simp)
+  apply Set.Finite.subset (s := {1, -1, I, -I}) (by simp)
   intro z hz
   simpa using Mo354803.four_roots (Mo354803.spec_F hz)
 
 theorem Mo354803.exp_L : NormedSpace.exp L = F := by
   have hn := Mo354803.F_normal
-  have hc : ContinuousOn Complex.log (spectrum ℂ F) := Mo354803.spec_finite.continuousOn _
-  rw [← Mo354803.cfc_log_F, ← CFC.complex_exp_eq_normedSpace_exp (cfc_predicate Complex.log F),
-    ← cfc_comp' Complex.exp Complex.log F (Complex.continuous_exp.continuousOn) hc hn]
+  have hc : ContinuousOn log (spectrum ℂ F) := Mo354803.spec_finite.continuousOn _
+  rw [← Mo354803.cfc_log_F, ← CFC.complex_exp_eq_normedSpace_exp (cfc_predicate log F),
+    ← cfc_comp' exp log F (Complex.continuous_exp.continuousOn) hc hn]
   conv_rhs => rw [← cfc_id' ℂ F hn]
   apply cfc_congr
   intro z hz
@@ -101,7 +101,7 @@ theorem Mo354803.exp_L : NormedSpace.exp L = F := by
   have : z ≠ 0 := by
     rintro rfl
     simp at h4
-  exact Complex.exp_log this
+  exact exp_log this
 
 theorem OMA.solution : type_of% @OMA.S_mo_354803.main :=
   ⟨Mo354803.cfc_log_F, Mo354803.exp_L⟩
