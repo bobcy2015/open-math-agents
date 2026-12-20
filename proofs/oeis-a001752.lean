@@ -15,11 +15,11 @@ private theorem matrix_eq (n : ℕ) : M n = divisionMatrix n := by
 private def w (i : ℕ) : ℕ := i ^ 2 / 2 / 2
 
 private def weighted (m : ℕ) : ℕ :=
-  ∑ i ∈ range m, (m - i) * w i
+  ∑ i ∈ Finset.range m, (m - i) * w i
 
 private theorem w_add_two (i : ℕ) : w (i + 2) = w i + (i + 1) := by
   unfold w
-  rw [div_div_eq_div_mul, div_div_eq_div_mul]
+  rw [Nat.div_div_eq_div_mul, div_div_eq_div_mul]
   rw [show (i+2)^2 = i^2 + (i+1)*(2*2) by ring]
   exact add_mul_div_right _ _ (by decide)
 
@@ -27,14 +27,14 @@ private theorem sum_first (m : ℕ) :
     ∑ i ∈ range m, (i+1) = (m+1).choose 2 := by
   cases m with
   | zero => decide
-  | succ m => simpa [choose_one_right] using sum_range_add_choose m 1
+  | succ m => simpa [Nat.choose_one_right] using Nat.sum_range_add_choose m 1
 
 private theorem sum_weight (m : ℕ) :
     ∑ i ∈ range m, (m-i)*(i+1) = (m+2).choose 3 := by
   induction m with
   | zero => decide
   | succ m ih =>
-    rw [sum_range_succ]
+    rw [Finset.sum_range_succ]
     have he : ∀ i ∈ range m, (m+1-i)*(i+1) = (m-i)*(i+1)+(i+1) := by
       intro i hi
       rw [show m+1-i = (m-i)+1 by have := Finset.mem_range.mp hi; omega, add_mul, one_mul]
@@ -49,7 +49,7 @@ private theorem sum_weight (m : ℕ) :
 private theorem weighted_add_two (m : ℕ) :
     weighted (m+2) = weighted m + (m+2).choose 3 := by
   unfold weighted
-  rw [show m+2=2+m by omega, sum_range_add]
+  rw [show m+2=2+m by omega, Finset.sum_range_add]
   have hzero : (∑ i ∈ range 2, (2+m-i)*w i) = 0 := by norm_num [sum_range_succ,w]
   rw [hzero, zero_add, show (2+m).choose 3 = (m+2).choose 3 by rw [add_comm 2 m], ← sum_weight]
   have hg : ∀ i ∈ range m, (2+m-(2+i))*w (2+i) = (m-i)*w i+(m-i)*(i+1) := by
@@ -59,7 +59,7 @@ private theorem weighted_add_two (m : ℕ) :
 
 private theorem a_add_two (n : ℕ) : a (n+2) = a n + (n+5).choose 3 := by
   unfold a
-  rw [show (n+2)/2+1=(n/2+1)+1 by omega, sum_range_succ']
+  rw [show (n+2)/2+1=(n/2+1)+1 by omega, Finset.sum_range_succ']
   have hg : ∀ i ∈ range (n/2+1),
       (n+2-2*(i+1)+3).choose 3 = (n-2*i+3).choose 3 := by
     intro i hi
@@ -68,7 +68,7 @@ private theorem a_add_two (n : ℕ) : a (n+2) = a n + (n+5).choose 3 := by
   simp [add_comm]
 
 private theorem sequence_eq (n : ℕ) : a n = weighted (n+3) := by
-  induction n using twoStepInduction with
+  induction n using Nat.twoStepInduction with
   | zero => decide
   | one => decide
   | more n ih _ =>
@@ -127,7 +127,7 @@ lemma det2 (n : ℕ) (M : Matrix (Fin n) (Fin n) ℤ) (a b : Fin n) (hab : a < b
 
 lemma gd (d : ℕ) :
     -(((d : ℤ) + 1) / 2 * ((1 - (d : ℤ)) / 2)) = (((d ^ 2 / 2) / 2 : ℕ) : ℤ) := by
-  rcases even_or_odd' d with ⟨k, rfl | rfl⟩
+  rcases Nat.even_or_odd' d with ⟨k, rfl | rfl⟩
   · have e1 : (((2 * k : ℕ) : ℤ) + 1) / 2 = k := by push_cast; omega
     have e2 : (1 - ((2 * k : ℕ) : ℤ)) / 2 = -(k : ℤ) := by push_cast; omega
     have e3 : (2 * k) ^ 2 / 2 / 2 = k * k := by
@@ -176,7 +176,7 @@ private theorem diagonalSum (n : ℕ) :
 
 private theorem coefficient (n : ℕ) (hn : 2 < n) :
     (divisionMatrix n).charpoly.coeff (n-2) = (a (n-3) : ℤ) := by
-  have key := charpoly_coeff_eq_sum_minors (divisionMatrix n) 2 (by simp; omega)
+  have key := Matrix.charpoly_coeff_eq_sum_minors (divisionMatrix n) 2 (by simp; omega)
   rw [Fintype.card_fin] at key
   let weight (d : ℕ) : ℤ := w d
   have hdet (i j : Fin n) (hij : i < j) :
