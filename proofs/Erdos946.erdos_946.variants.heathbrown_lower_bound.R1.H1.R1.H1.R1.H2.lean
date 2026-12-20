@@ -18,8 +18,8 @@ lemma modulus_dvd_sub {a b q m n : ℕ} (hc : a.Coprime q) (hmn : m ≤ n)
 
 /-- A fixed coprime modulus has at most `N / q + 1` hits in `[1, N]`. -/
 theorem card_dvd_affine_le {a b q N : ℕ} (hq : 0 < q) (hc : a.Coprime q) :
-    ((Icc 1 N).filter (fun n => q ∣ a * n + b)).card ≤ N / q + 1 := by
-  let S := (Icc 1 N).filter (fun n => q ∣ a * n + b)
+    ((Finset.Icc 1 N).filter (fun n => q ∣ a * n + b)).card ≤ N / q + 1 := by
+  let S := (Finset.Icc 1 N).filter (fun n => q ∣ a * n + b)
   change S.card ≤ N / q + 1
   rw [← card_range (N / q + 1)]
   have injective_on_hits (m n : ℕ) (hm : m ∈ S) (hn : n ∈ S) (hmn : m ≤ n)
@@ -44,8 +44,8 @@ theorem card_dvd_affine_le {a b q N : ℕ} (hq : 0 < q) (hc : a.Coprime q) :
 
 /-- For a prime greater than the positive slope, there are at most `N / p² + 1` hits. -/
 theorem card_prime_square_dvd_affine_le {a b p N : ℕ} (ha : 0 < a) (hp : p.Prime) (hap : a < p) :
-    ((Icc 1 N).filter (fun n => p ^ 2 ∣ a * n + b)).card ≤ N / p ^ 2 + 1 := by
-  have hpa : ¬p ∣ a := fun h => hap.not_ge (le_of_dvd ha h)
+    ((Finset.Icc 1 N).filter (fun n => p ^ 2 ∣ a * n + b)).card ≤ N / p ^ 2 + 1 := by
+  have hpa : ¬p ∣ a := fun h => hap.not_ge (Nat.le_of_dvd ha h)
   exact card_dvd_affine_le (pow_pos hp.pos _) (hp.coprime_pow_of_not_dvd hpa)
 
 /-- Union bound for a finite set of forbidden prime squares. -/
@@ -55,9 +55,9 @@ theorem card_bad_for_primes_le {a b N : ℕ} (ha : 0 < a) {P : Finset ℕ}
       ∑ p ∈ P, (N / p ^ 2 + 1) := by
   classical
   let S (p : ℕ) := (Finset.Icc 1 N).filter (fun n => p ^ 2 ∣ a * n + b)
-  have heq : (Icc 1 N).filter (fun n => ∃ p ∈ P, p ^ 2 ∣ a * n + b) = P.biUnion S := by
+  have heq : (Finset.Icc 1 N).filter (fun n => ∃ p ∈ P, p ^ 2 ∣ a * n + b) = P.biUnion S := by
     ext n
-    simp only [mem_filter, mem_biUnion, S]
+    simp only [Finset.mem_filter, Finset.mem_biUnion, S]
     tauto
   rw [heq]
   exact card_biUnion_le.trans
@@ -71,11 +71,11 @@ private lemma inverse_square_tail_le (B T : ℕ) (hB : 0 < B) :
     omega⟩
   have hIoc : (Finset.range (T - B)).map shift = Finset.Ioc B T := by
     ext p
-    simp only [mem_map, mem_range, mem_Ioc]
+    simp only [Finset.mem_map, Finset.mem_range, Finset.mem_Ioc]
     change (∃ k : ℕ, k < T - B ∧ B + k + 1 = p) ↔ B < p ∧ p ≤ T
     exact ⟨by rintro ⟨k, hk, rfl⟩; omega, fun hp => ⟨p - B - 1, by omega, by omega⟩⟩
-  rw [← hIoc, sum_map]
-  change (∑ k ∈ range (T - B), 1 / ((B + k + 1 : ℕ) : ℝ) ^ 2) ≤ _
+  rw [← hIoc, Finset.sum_map]
+  change (∑ k ∈ Finset.range (T - B), 1 / ((B + k + 1 : ℕ) : ℝ) ^ 2) ≤ _
   let f (k : ℕ) : ℝ := 1 / ((B + k : ℕ) : ℝ)
   calc
     _ ≤ ∑ k ∈ range (T - B), (f k - f (k + 1)) := by
@@ -100,7 +100,7 @@ private lemma inverse_square_tail_le (B T : ℕ) (hB : 0 < B) :
 /-- Indices with a prime square divisor of `a * n + b` whose prime exceeds `B`. -/
 def largePrimeSquareRows (a b B N : ℕ) : Finset ℕ :=
   (Finset.Icc 1 N).filter fun n =>
-    ∃ p ∈ (Ioc B (sqrt (a * N + b))).filter Prime, p ^ 2 ∣ a * n + b
+    ∃ p ∈ (Finset.Ioc B (Nat.sqrt (a * N + b))).filter Nat.Prime, p ^ 2 ∣ a * n + b
 
 theorem mem_largePrimeSquareRows {a b B N n : ℕ} (ha : 0 < a) :
     n ∈ largePrimeSquareRows a b B N ↔
@@ -123,8 +123,8 @@ theorem mem_largePrimeSquareRows {a b B N n : ℕ} (ha : 0 < a) :
 theorem card_largePrimeSquareRows_le {a b B N : ℕ} (ha : 0 < a) (haB : a ≤ B) :
     ((largePrimeSquareRows a b B N).card : ℝ) ≤ N / (B : ℝ) + Nat.sqrt (a * N + b) := by
   let T := Nat.sqrt (a * N + b)
-  let P := (Ioc B T).filter Prime
-  have hP : P ⊆ Ioc B T := filter_subset _ _
+  let P := (Finset.Ioc B T).filter Nat.Prime
+  have hP : P ⊆ Finset.Ioc B T := Finset.filter_subset _ _
   have hcount : (largePrimeSquareRows a b B N).card ≤ ∑ p ∈ P, (N / p ^ 2 + 1) :=
     card_bad_for_primes_le ha (fun _ hp => (mem_filter.mp hp).2)
       (fun _ hp => haB.trans_lt (mem_Ioc.mp (hP hp)).1)
@@ -154,11 +154,11 @@ theorem card_largePrimeSquareRows_le {a b B N : ℕ} (ha : 0 < a) (haB : a ≤ B
 private lemma eventually_pow_log_le {r C : ℝ} (hr : 0 < r) (hC : 0 < C) :
     ∀ᶠ x : ℝ in atTop, Real.log x ^ (7 : ℕ) ≤ C * x ^ r := by
   have ho : (fun x : ℝ => Real.log x ^ (7 : ℕ)) =o[atTop] (fun x => x ^ r) := by
-    simpa only [rpow_natCast] using isLittleO_log_rpow_rpow_atTop (↑(7 : ℕ)) hr
+    simpa only [Real.rpow_natCast] using isLittleO_log_rpow_rpow_atTop (↑(7 : ℕ)) hr
   filter_upwards [(Asymptotics.isLittleO_iff.mp ho) hC, eventually_gt_atTop (1 : ℝ)] with x hx hx1
   have hx0 : 0 ≤ x := zero_le_one.trans hx1.le
-  simpa only [norm_eq_abs, abs_of_nonneg (pow_nonneg (log_nonneg hx1.le) _),
-    abs_of_nonneg (rpow_nonneg hx0 _)] using hx
+  simpa only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (Real.log_nonneg hx1.le) _),
+    abs_of_nonneg (Real.rpow_nonneg hx0 _)] using hx
 
 /-- For fixed coefficients, subsampling to exclude large square divisors loses
 `o(x / (log x)^7)` values. -/
@@ -177,7 +177,7 @@ theorem square_loss (a b : ℕ) (ha : 0 < a) (δ K : ℝ) (hδ : 0 < δ) (hK : 0
   filter_upwards [eventually_gt_atTop (1 : ℝ), hlarge, hlogδ, hloghalf] with x hx1 hlarge hlogδ hloghalf
   let N := ⌊x⌋₊
   let B := ⌊x ^ δ⌋₊
-  let V := (Icc 1 N).filter fun n =>
+  let V := (Finset.Icc 1 N).filter fun n =>
     ∃ p ∈ (a * n + b).primeFactors, x ^ δ < (p : ℝ) ∧ p ^ 2 ∣ a * n + b
   have hx : 0 < x := zero_lt_one.trans hx1
   have hxδ : 0 < x ^ δ := rpow_pos_of_pos hx _
