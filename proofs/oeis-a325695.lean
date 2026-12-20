@@ -9,7 +9,7 @@ The fixed-u count follows the original proof of A325695.
 -/
 
 namespace OMA.P_a325695
-open OMA.S_oeis_a325695 PowerSeries
+open OMA.S_oeis_a325695 PowerSeries Nat Finset
 
 def A' (n u : ℕ) : ℕ := (n - (3*u+5) + 1)/2
 def B' (n u : ℕ) : ℕ := if n % 2 = 0 ∧ 4*u+6 ≤ n then 1 else 0
@@ -20,54 +20,54 @@ lemma allowed_iff (n u v : ℕ) :
   omega
 
 lemma card_eq (n u : ℕ) :
-    ((Finset.range (n+1)).filter (fun v => allowed n u v)).card + B' n u = A' n u := by
+    ((range (n+1)).filter (fun v => allowed n u v)).card + B' n u = A' n u := by
   unfold A' B'
   split_ifs with h
-  · have hs : (Finset.range (n+1)).filter (fun v => allowed n u v) =
-        (Finset.range ((n - (3*u+5) + 1)/2)).erase ((n - (4*u+6))/2) := by
+  · have hs : (range (n+1)).filter (fun v => allowed n u v) =
+        (range ((n - (3*u+5) + 1)/2)).erase ((n - (4*u+6))/2) := by
       ext v
-      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_erase, allowed_iff]
+      simp only [mem_filter, mem_range, mem_erase, allowed_iff]
       omega
-    have hm : (n - (4*u+6))/2 ∈ Finset.range ((n - (3*u+5) + 1)/2) := by
-      simp only [Finset.mem_range]; omega
-    rw [hs, Finset.card_erase_of_mem hm, Finset.card_range]
+    have hm : (n - (4*u+6))/2 ∈ range ((n - (3*u+5) + 1)/2) := by
+      simp only [mem_range]; omega
+    rw [hs, card_erase_of_mem hm, card_range]
     omega
-  · have hs : (Finset.range (n+1)).filter (fun v => allowed n u v) =
-        Finset.range ((n - (3*u+5) + 1)/2) := by
+  · have hs : (range (n+1)).filter (fun v => allowed n u v) =
+        range ((n - (3*u+5) + 1)/2) := by
       ext v
-      simp only [Finset.mem_filter, Finset.mem_range, allowed_iff]
+      simp only [mem_filter, mem_range, allowed_iff]
       omega
-    rw [hs, Finset.card_range, add_zero]
+    rw [hs, card_range, add_zero]
 
 def layers (d : ℕ) (f : ℕ → ℚ) (n : ℕ) : ℚ :=
-  ∑ u ∈ Finset.range (n+1), if d*u ≤ n then f (n-d*u) else 0
+  ∑ u ∈ range (n+1), if d*u ≤ n then f (n-d*u) else 0
 
 private theorem layers_eq (d : ℕ) (f : ℕ → ℚ) (hd : 0 < d) (n : ℕ) :
-    layers d f n = ∑ u ∈ Finset.range (n/d+1), f (n-d*u) := by
-  have h : (Finset.range (n+1)).filter (fun u => d*u ≤ n) = Finset.range (n/d+1) := by
+    layers d f n = ∑ u ∈ range (n/d+1), f (n-d*u) := by
+  have h : (range (n+1)).filter (fun u => d*u ≤ n) = range (n/d+1) := by
     ext u
-    simp only [Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff,
-      Nat.mul_comm d u, ← Nat.le_div_iff_mul_le hd]
-    exact and_iff_right_of_imp (fun hu => hu.trans (Nat.div_le_self n d))
-  rw [layers, ← Finset.sum_filter, h]
+    simp only [mem_filter, mem_range, lt_succ_iff,
+      mul_comm d u, ← le_div_iff_mul_le hd]
+    exact and_iff_right_of_imp (fun hu => hu.trans (div_le_self n d))
+  rw [layers, ← sum_filter, h]
 
 theorem layers_add (d : ℕ) (f : ℕ → ℚ) (hd : 0 < d) (n : ℕ) :
     layers d f (n+d) = f (n+d) + layers d f n := by
-  rw [layers_eq d f hd, layers_eq d f hd, Nat.add_div_right n hd, Finset.sum_range_succ']
-  simp only [Nat.mul_zero, Nat.sub_zero, Nat.mul_succ, Nat.add_sub_add_right]
+  rw [layers_eq d f hd, layers_eq d f hd, add_div_right n hd, sum_range_succ']
+  simp only [mul_zero, sub_zero, mul_succ, add_sub_add_right]
   exact add_comm _ _
 
 theorem layers_series (d : ℕ) (f : ℕ → ℚ) (hd : 0 < d) :
-    (1 - PowerSeries.X^d) * mk (layers d f) = mk f := by
-  apply PowerSeries.ext
+    (1 - X^d) * mk (layers d f) = mk f := by
+  apply ext
   intro n
-  rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
-  simp only [PowerSeries.coeff_mk]
+  rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul']
+  simp only [coeff_mk]
   by_cases h : d ≤ n
   · have step := layers_add d f hd (n-d)
-    rw [Nat.sub_add_cancel h] at step
+    rw [sub_add_cancel h] at step
     rw [if_pos h, step, add_sub_cancel_right]
-  · rw [if_neg h, sub_zero, layers_eq d f hd, Nat.div_eq_of_lt (by omega)]
+  · rw [if_neg h, sub_zero, layers_eq d f hd, div_eq_of_lt (by omega)]
     simp
 
 def fa (n : ℕ) : ℚ := (((n - 5 + 1) / 2 : ℕ) : ℚ)
@@ -83,7 +83,7 @@ lemma fa_difference : (1 - X) * mk fa = mk fb := by
   cases n with
   | zero => norm_num [fa, fb]
   | succ n =>
-    rw [if_pos (by omega), Nat.succ_sub_one, sub_eq_iff_eq_add]
+    rw [if_pos (by omega), succ_sub_one, sub_eq_iff_eq_add]
     unfold fa fb
     split_ifs <;> norm_cast <;> omega
 
@@ -98,9 +98,9 @@ lemma fa_series : ((1 - X) * (1 - X ^ 2)) * mk fa = (X ^ 6 : PowerSeries ℚ) :=
 
 lemma sorted_layers : series = mk (layers 3 fa) - mk (layers 4 fb) := by
   ext n
-  simp only [map_sub, series, coeff_mk, term, Nat.cast_sum, layers,
-    ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
+  simp only [map_sub, series, coeff_mk, term, cast_sum, layers,
+    ← sum_sub_distrib]
+  apply sum_congr rfl
   intro u _
   have ha : (A' n u : ℚ) = if 3*u ≤ n then fa (n-3*u) else 0 := by
     split_ifs <;> simp only [A', fa] <;> norm_cast
@@ -116,10 +116,10 @@ lemma sorted_series :
   let A := mk (layers 3 fa)
   let B := mk (layers 4 fb)
   have ha : ((1-X)*(1-X^2)*(1-X^3)) * A = X^6 := by
-    rw [mul_assoc, show (1-X^3)*A = PowerSeries.mk fa from layers_series 3 fa (by decide),
+    rw [mul_assoc, show (1-X^3)*A = mk fa from layers_series 3 fa (by decide),
       fa_series]
   have hb : ((1-X^2)*(1-X^4)) * B = X^6 := by
-    rw [mul_assoc, show (1-X^4)*B = PowerSeries.mk fb from layers_series 4 fb (by decide),
+    rw [mul_assoc, show (1-X^4)*B = mk fb from layers_series 4 fb (by decide),
       fb_series]
   rw [sorted_layers]
   change _ * (A - B) = _
@@ -144,7 +144,7 @@ theorem recurrence_of_series (f : ℕ → ℕ)
   intro k
   have hc := congrArg (coeff (R := ℚ) (k+10)) expanded
   simp only [map_add, map_nsmul] at hc
-  simp (disch := omega) [coeff_X_pow_mul', Nat.add_sub_assoc, G] at hc
+  simp (disch := omega) [coeff_X_pow_mul', add_sub_assoc, G] at hc
   exact_mod_cast hc
 
 end OMA.P_a325695
