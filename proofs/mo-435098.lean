@@ -5,7 +5,7 @@ namespace OMA.W238
 
 open Polynomial Matrix in Finset Real
 theorem detU_ne (m : ℕ) (c : Fin m → ℝ) (hc : Function.Injective c) :
-    (of fun i j : Fin m => (Chebyshev.U ℝ (j : ℕ)).eval (c i)).det ≠ 0 := by
+    (Matrix.of fun i j : Fin m => (Chebyshev.U ℝ (j : ℕ)).eval (c i)).det ≠ 0 := by
   rw [eval_matrixOfPolynomials_eq_vandermonde_mul_matrixOfPolynomials c
     (fun j : Fin m => Chebyshev.U ℝ (j : ℕ)) (fun i => by simp)]
   rw [det_mul]
@@ -25,7 +25,7 @@ theorem detU_ne (m : ℕ) (c : Fin m → ℝ) (hc : Function.Injective c) :
     exact hij
 
 theorem sum_two (m : ℕ) (f : ℕ → ℝ) :
-    ∑ i ∈ range (2 * m), f i = ∑ i ∈ range m, (f (2 * i) + f (2 * i + 1)) := by
+    ∑ i ∈ Finset.range (2 * m), f i = ∑ i ∈ Finset.range m, (f (2 * i) + f (2 * i + 1)) := by
   induction m with
   | zero => simp
   | succ m ih =>
@@ -37,20 +37,19 @@ theorem sum_fin_two (m : ℕ) (g : Fin (2 * m) → ℝ) :
     ∑ k, g k = ∑ a : Fin m, (g ⟨2 * a.val, by omega⟩ + g ⟨2 * a.val + 1, by omega⟩) := by
   let f : ℕ → ℝ := fun k => if h : k < 2 * m then g ⟨k, h⟩ else 0
   have h1 : ∑ k, g k = ∑ k : Fin (2 * m), f k := by
-    refine sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ => ?_
     simp [f, k.isLt]
   have h2 : ∑ a : Fin m, (g ⟨2 * a.val, by omega⟩ + g ⟨2 * a.val + 1, by omega⟩)
       = ∑ a : Fin m, (f (2 * a) + f (2 * a + 1)) := by
-    refine sum_congr rfl fun a _ => ?_
+    refine Finset.sum_congr rfl fun a _ => ?_
     have := a.isLt
     simp [f, show 2 * a.val < 2 * m by omega, show 2 * a.val + 1 < 2 * m by omega]
   rw [h1, h2, Fin.sum_univ_eq_sum_range (fun k => f k),
     Fin.sum_univ_eq_sum_range (fun a => f (2 * a) + f (2 * a + 1)), sum_two]
 
 theorem det_ne (m : ℕ) : (OMA.S_mo_435098.dstVSub m).det ≠ 0 := by
-  set θ : Fin m → ℝ := fun b => 2 * (2 * (b : ℝ) + 1) * pi / (2 * (m : ℝ) + 1 / 2) with hθ
+  set θ : Fin m → ℝ := fun b => 2 * (2 * (b : ℝ) + 1) * Real.pi / (2 * (m : ℝ) + 1 / 2) with hθ
   have hN : (0 : ℝ) < 2 * (m : ℝ) + 1 / 2 := by positivity
-  have hpi := pi_pos
   have key : OMA.S_mo_435098.dstVSub m =
       transpose (of fun i j : Fin m =>
         (Polynomial.Chebyshev.U ℝ (j : ℕ)).eval (cos (θ i))) *
@@ -122,14 +121,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_435098.main := by
   set S := OMA.S_mo_435098.dstV (2 * m) with hS
   set N := OMA.S_mo_435098.dstVSub m with hNdef
   let w : Fin (2 * m) → ℝ := fun j =>
-    sin (2 * ((j.val : ℝ) + 1) * pi / ((2 * m : ℝ) + 1 / 2))
+    Real.sin (2 * ((j.val : ℝ) + 1) * Real.pi / ((2 * m : ℝ) + 1 / 2))
   let r : Fin m → ℝ := fun b =>
     (if b.val = 0 then 1 else 0) -
       ∑ a : Fin m, w ⟨2 * a.val, by omega⟩ * S ⟨2 * a.val, by omega⟩ ⟨2 * b.val, by omega⟩
-  let u : Fin m → ℝ := vecMul r N⁻¹
-  have hu : vecMul u N = r := by
-    simp only [u, vecMul_vecMul]
-    rw [nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (OMA.W238.det_ne m)), vecMul_one]
+  let u : Fin m → ℝ := Matrix.vecMul r N⁻¹
+  have hu : Matrix.vecMul u N = r := by
+    simp only [u, Matrix.vecMul_vecMul]
+    rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (OMA.W238.det_ne m)), Matrix.vecMul_one]
   refine ⟨fun k => if Even k.val then w k else u ⟨k.val / 2, by omega⟩, ?_, ?_⟩
   · intro j hj
     simp [hj, w]
@@ -139,17 +138,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_435098.main := by
     simp only at hb
     have hb2 : lv = 2 * b := by omega
     subst hb2
-    have hbm : b < m := by omega
     rw [OMA.W238.sum_fin_two]
-    have h1 : ∀ a : Fin m, Even (2 * a.val) := fun a => even_two_mul _
-    have h2 : ∀ a : Fin m, ¬ Even (2 * a.val + 1) := fun a => by
-      rw [Nat.not_even_iff_odd]; exact odd_two_mul_add_one _
-    simp only [h1, h2, if_true, if_false]
-    rw [sum_add_distrib]
+    simp only [even_two_mul, Nat.not_even_iff_odd, odd_two_mul_add_one, if_true, if_false]
+    rw [Finset.sum_add_distrib]
     have h3 : ∀ a : Fin m, (⟨(2 * a.val + 1) / 2, by omega⟩ : Fin m) = a := fun a => by
       ext; simp only; omega
     simp only [h3]
-    have h4 := congrFun hu ⟨b, hbm⟩
+    have h4 := congrFun hu ⟨b, by omega⟩
     simp only [vecMul, dotProduct, r] at h4
     have h5 : ∀ a : Fin m, N a ⟨b, hbm⟩ = S ⟨2 * a.val + 1, by omega⟩ ⟨2 * b, by omega⟩ := fun a => rfl
     simp only [h5] at h4
