@@ -94,22 +94,22 @@ lemma exp_two_pi_int (k : ℤ) : exp (2 * pi * I * k) = 1 := by
 lemma g_zero (k : ℤ) : g (2 * pi * I * k) = 0 := by
   unfold g; rw [exp_two_pi_int]; ring
 
-lemma h_zero (k : ℤ) : h (2 * pi * I * k + pi * I) = 0 := by
+lemma h_zero (k : ℤ) : h (2 * Real.pi * Complex.I * k + Real.pi * Complex.I) = 0 := by
   unfold h
-  rw [exp_add, exp_two_pi_int, exp_pi_mul_I]; ring
+  rw [Complex.exp_add, exp_two_pi_int, Complex.exp_pi_mul_I]; ring
 
-lemma inj_two_pi (c : ℂ) : Function.Injective (fun k : ℤ => 2 * pi * I * k + c) := by
+lemma inj_two_pi (c : ℂ) : Function.Injective (fun k : ℤ => 2 * Real.pi * Complex.I * k + c) := by
   intro a b hab
   simp only [add_left_inj] at hab
-  have hne : (2 * pi * I : ℂ) ≠ 0 := by
-    simp [pi_ne_zero, I_ne_zero]
+  have hne : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
+    simp [Real.pi_ne_zero, Complex.I_ne_zero]
   have := mul_left_cancel₀ hne hab
   exact_mod_cast this
 
-lemma h_ne_of_g (k : ℤ) : h (2 * pi * I * k) ≠ 0 := by
+lemma h_ne_of_g (k : ℤ) : h (2 * Real.pi * Complex.I * k) ≠ 0 := by
   unfold h; rw [exp_two_pi_int]; norm_num
 
-lemma exp_one_ne : exp 1 ≠ 1 := by
+lemma exp_one_ne : Complex.exp 1 ≠ 1 := by
   intro h
   have := congrArg re h
   rw [← ofReal_one, ← ofReal_exp] at this
@@ -117,7 +117,7 @@ lemma exp_one_ne : exp 1 ≠ 1 := by
   have := add_one_le_exp (1 : ℝ)
   linarith [add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
 
-lemma exp_one_ne_neg : exp 1 + 1 ≠ 0 := by
+lemma exp_one_ne_neg : Complex.exp 1 + 1 ≠ 0 := by
   intro h
   have := congrArg re h
   rw [← ofReal_one, ← ofReal_exp] at this
@@ -133,54 +133,54 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
   · unfold h; fun_prop
   · rintro z ⟨hg, hh⟩
     unfold g at hg; unfold h at hh
-    have he : exp z = -1 := by linear_combination hh
+    have he : Complex.exp z = -1 := by linear_combination hh
     rw [he] at hg
     have : z = 0 := by
       have : z * (-2) = 0 := by linear_combination hg
       simpa using this
     rw [this, exp_zero] at he
     norm_num at he
-  · exact infinite_of_injective_forall_mem (f := fun k : ℤ => 2 * pi * I * k + 0)
+  · exact Set.infinite_of_injective_forall_mem (f := fun k : ℤ => 2 * Real.pi * Complex.I * k + 0)
       (inj_two_pi 0) (fun k => by simpa using g_zero k)
-  · exact infinite_of_injective_forall_mem
-      (f := fun k : ℤ => 2 * pi * I * k + pi * I)
+  · exact Set.infinite_of_injective_forall_mem
+      (f := fun k : ℤ => 2 * Real.pi * Complex.I * k + Real.pi * Complex.I)
       (inj_two_pi _) (fun k => h_zero k)
   · rintro ⟨p, hp⟩
-    have hroots : ∀ k : ℤ, p.IsRoot (2 * pi * I * k) := by
+    have hroots : ∀ k : ℤ, p.IsRoot (2 * Real.pi * Complex.I * k) := by
       intro k
       have := hp _ (h_ne_of_g k)
       rw [g_zero, zero_div] at this
       exact this.symm
     have hp0 : p = 0 := by
-      apply eq_zero_of_infinite_isRoot
-      exact infinite_of_injective_forall_mem (f := fun k : ℤ => 2 * pi * I * k + 0)
+      apply Polynomial.eq_zero_of_infinite_isRoot
+      exact Set.infinite_of_injective_forall_mem (f := fun k : ℤ => 2 * Real.pi * Complex.I * k + 0)
         (inj_two_pi 0) (fun k => by simpa using hroots k)
     have h1 := hp 1 (by unfold h; exact exp_one_ne_neg)
-    rw [hp0, eval_zero] at h1
+    rw [hp0, Polynomial.eval_zero] at h1
     unfold g h at h1
     rw [div_eq_zero_iff] at h1
     rcases h1 with h1 | h1
     · rw [one_mul, sub_eq_zero] at h1; exact exp_one_ne h1
     · exact exp_one_ne_neg h1
   · intro c hc
-    by_cases hneg : exp c + 1 = 0
+    by_cases hneg : Complex.exp c + 1 = 0
     · -- `c` is an odd multiple of `πi`: compare at `1`
       refine ⟨1, by unfold h; exact exp_one_ne_neg, ?_, ?_⟩
-      · unfold h; rw [exp_add]
-        have : exp c = -1 := by linear_combination hneg
+      · unfold h; rw [Complex.exp_add]
+        have : Complex.exp c = -1 := by linear_combination hneg
         rw [this]
         intro h0
         exact exp_one_ne (by linear_combination -h0)
-      · have hc1 : exp c = -1 := by linear_combination hneg
+      · have hc1 : Complex.exp c = -1 := by linear_combination hneg
         have him : c.im ≠ 0 := by
           intro h0
-          have := congrArg re hc1
-          have hc' : c = (c.re : ℂ) := ext rfl (by simp [h0])
+          have := congrArg Complex.re hc1
+          have hc' : c = (c.re : ℂ) := Complex.ext rfl (by simp [h0])
           rw [hc', ← ofReal_exp] at this
           simp only [ofReal_re, neg_re, one_re] at this
           linarith [exp_pos c.re]
         unfold g h
-        rw [exp_add, hc1]
+        rw [Complex.exp_add, hc1]
         intro heq
         -- both sides are (multiples of) the real number `(e - 1)/(e + 1)`
         have e1 : exp 1 = ((exp 1 : ℝ) : ℂ) := by rw [ofReal_exp]; simp
@@ -200,12 +200,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
         rcases mul_eq_zero.1 h3 with h0 | h0
         · exact him h0
         · nlinarith
-    · by_cases hone : exp c = 1
+    · by_cases hone : Complex.exp c = 1
       · -- `c` is a period of `e^z`: compare at `1`
         refine ⟨1, by unfold h; exact exp_one_ne_neg, ?_, ?_⟩
-        · unfold h; rw [exp_add, hone, mul_one]; exact exp_one_ne_neg
+        · unfold h; rw [Complex.exp_add, hone, mul_one]; exact exp_one_ne_neg
         · unfold g h
-          rw [exp_add, hone, mul_one]
+          rw [Complex.exp_add, hone, mul_one]
           intro heq
           rw [div_left_inj' exp_one_ne_neg] at heq
           have : c * (exp 1 - 1) = 0 := by linear_combination heq
@@ -215,14 +215,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
       · -- compare at the zero `0`
         refine ⟨0, by unfold h; norm_num, by simpa [h] using hneg, ?_⟩
         unfold g h
-        simp only [zero_add, exp_zero, sub_self, mul_zero, zero_div]
+        simp only [zero_add, Complex.exp_zero, sub_self, mul_zero, zero_div]
         rw [div_ne_zero_iff]
         refine ⟨mul_ne_zero hc (sub_ne_zero.2 hone), hneg⟩
   · refine ⟨1, one_pos, fun y hy => ?_⟩
-    have hcont : ContinuousOn y (Ici 0) := fun t ht => (hy t ht).2.1.continuousWithinAt
+    have hcont : ContinuousOn y (Set.Ici 0) := fun t ht => (hy t ht).2.1.continuousWithinAt
     obtain ⟨k, hk⟩ : ∃ k : ℕ, N (y 0) + 3 < k * 6 ∧ 1 ≤ k := by
       refine ⟨⌈N (y 0)⌉₊ + 1, ?_, by omega⟩
-      have := le_ceil (N (y 0))
+      have := Nat.le_ceil (N (y 0))
       push_cast
       have h0 : 0 ≤ N (y 0) := le_trans (abs_nonneg _) (le_max_left _ _)
       nlinarith
@@ -232,8 +232,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
       intro t ht
       by_contra hge
       push_neg at hge
-      have hc : ContinuousOn (fun s => N (y s)) (Icc 0 t) := by
-        have : ContinuousOn y (Icc 0 t) := hcont.mono fun x hx => hx.1
+      have hc : ContinuousOn (fun s => N (y s)) (Set.Icc 0 t) := by
+        have : ContinuousOn y (Set.Icc 0 t) := hcont.mono fun x hx => hx.1
         unfold N
         exact ContinuousOn.sup (Complex.continuous_re.comp_continuousOn this).abs
           (Complex.continuous_im.comp_continuousOn this).abs
@@ -243,7 +243,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
       linarith
     refine ⟨2 * R k, fun t ht => ?_⟩
     have h1 := hlt t ht
-    have h2 := norm_le_abs_re_add_abs_im (y t)
+    have h2 := Complex.norm_le_abs_re_add_abs_im (y t)
     unfold N at h1
     have := le_max_left |(y t).re| |(y t).im|
     have := le_max_right |(y t).re| |(y t).im|
