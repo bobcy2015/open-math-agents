@@ -174,7 +174,7 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
   · have hn_eq : n = 2 * q := by omega
     have hsub : n - q = q := by omega
     rw [hsub, show n ^ 2 = 4 * (q * q) by rw [hn_eq]; ring,
-        mul_div_cancel_left _ (by omega)]
+        Nat.mul_div_cancel_left _ (by omega)]
   · have hn_eq : n = 2 * q + 1 := by omega
     have hsub : n - q = q + 1 := by omega
     rw [hsub, show n ^ 2 = 4 * (q * (q + 1)) + 1 by rw [hn_eq]; ring]
