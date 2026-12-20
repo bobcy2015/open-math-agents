@@ -15,11 +15,11 @@ def weight (k m : ℕ) : ℚ :=
 
 /-- The factor of the substitution that depends only on the row variable. -/
 noncomputable def v : PowerSeries ℚ :=
-  X * (invOneSubPow ℚ 2).val
+  PowerSeries.X * (PowerSeries.invOneSubPow ℚ 2).val
 
 /-- The auxiliary series after substituting the two board variables. -/
 noncomputable def fam (k : ℕ) : PowerSeries (PowerSeries ℚ) :=
-  mk fun m => C (weight k m) * v ^ m
+  PowerSeries.mk fun m => C (weight k m) * v ^ m
 
 end BesselCF
 
@@ -29,17 +29,17 @@ theorem weight_zero (k : ℕ) : weight k 0 = 1 := by
   simp [weight]
 
 theorem weight_zero_succ (m : ℕ) : weight 0 (m+1) = 0 := by
-  simp [weight, show 2*(m+1) = (2*m+1)+1 by omega, zero_ascFactorial]
+  simp [weight, show 2*(m+1) = (2*m+1)+1 by omega, Nat.zero_ascFactorial]
 
 private theorem peel_asc (k m : ℕ) :
     k.ascFactorial (m+1) = k * (k+1).ascFactorial m := by
-  rw [ascFactorial_succ, ← succ_ascFactorial]
+  rw [Nat.ascFactorial_succ, ← succ_ascFactorial]
 
 theorem weight_step (k m : ℕ) :
     weight (k+1) (m+1) - weight k (m+1) = ((k+1 : ℕ) : ℚ) * weight (k+2) m := by
   unfold weight
   rw [show 2*(m+1) = (2*m+1)+1 by omega, peel_asc k,
-    ascFactorial_succ (n := k+1) (k := 2*m+1), peel_asc (k+1), pow_succ, factorial_succ]
+    Nat.ascFactorial_succ (n := k+1) (k := 2*m+1), peel_asc (k+1), pow_succ, factorial_succ]
   push_cast
   field_simp (disch := positivity) <;> ring
 
@@ -95,7 +95,7 @@ private theorem column_coeff (m : ℕ) :
   by_cases h : m ≤ n
   · rw [if_pos h, invOneSubPow_val_succ_eq_mk_add_choose, coeff_mk]
     rw [show 2 * m + (n - m) = n + m by omega]
-    have hchoose := choose_mul_factorial_mul_factorial
+    have hchoose := Nat.choose_mul_factorial_mul_factorial
       (n := n + m) (k := 2 * m) (by omega)
     rw [show n + m - 2 * m = n - m by omega] at hchoose
     have hq : (((n + m).choose (2 * m) : ℕ) : ℚ) *
@@ -110,7 +110,7 @@ private theorem inv_square_pow (m : ℕ) :
   induction m with
   | zero => simp [invOneSubPow_zero]
   | succ m ih =>
-    rw [pow_succ, ih, mul_succ, invOneSubPow_add]
+    rw [pow_succ, ih, Nat.mul_succ, invOneSubPow_add]
     rfl
 
 theorem column_base :
