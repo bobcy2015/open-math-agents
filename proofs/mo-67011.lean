@@ -31,11 +31,11 @@ private theorem hasDerivAt_series (w : ℂ) :
   have h0 : (0 : ℂ) ∈ ball (0 : ℂ) R := mem_ball_self hR
   have hmajor (n : ℕ) (y : ℂ) (hy : y ∈ ball (0 : ℂ) R) :
       ‖termDeriv n y‖ ≤ R ^ n / (n.factorial : ℝ) := by
-    have hy' : ‖y‖ < R := by simpa [mem_ball, dist_zero_right] using hy
-    simp only [termDeriv, norm_neg, norm_div, norm_pow, norm_natCast]
+    have hy' : ‖y‖ < R := by simpa [Metric.mem_ball, dist_zero_right] using hy
+    simp only [termDeriv, norm_neg, norm_div, norm_pow, Complex.norm_natCast]
     gcongr
-    exact le_succ n
-  exact hasDerivAt_tsum_of_isPreconnected (summable_pow_div_factorial R)
+    exact Nat.le_succ n
+  exact hasDerivAt_tsum_of_isPreconnected (Real.summable_pow_div_factorial R)
     isOpen_ball (convex_ball _ _).isPreconnected (fun n y _ => hasDerivAt_term n y)
     hmajor h0 (by simp [seriesTerm]) hw
 
@@ -152,10 +152,10 @@ private theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) :
       refine squeeze_zero_norm' ?_ (by simpa using hlog.norm)
       filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht
       have ht0 : 0 < t := ht
-      have hp : 0 ≤ 1 - exp (-t) := sub_nonneg.mpr (Real.exp_le_one_iff.mpr
+      have hp : 0 ≤ 1 - Real.exp (-t) := sub_nonneg.mpr (Real.exp_le_one_iff.mpr
         (neg_nonpos.mpr ht0.le))
-      have hle : 1 - exp (-t) ≤ t := by linarith [add_one_le_exp (-t)]
-      simp only [norm_eq_abs, abs_mul, abs_of_nonneg hp, abs_of_nonneg ht0.le]
+      have hle : 1 - Real.exp (-t) ≤ t := by linarith [Real.add_one_le_exp (-t)]
+      simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp, abs_of_nonneg ht0.le]
       exact mul_le_mul_of_nonneg_right hle (abs_nonneg _)
     have hs : Tendsto (fun t : ℝ => series (t : ℂ)) (𝓝[>] 0) (𝓝 0) := by
       have hc : Differentiable ℂ series := fun w => (hasDerivAt_series w).differentiableAt
@@ -180,9 +180,9 @@ private theorem integral_far_eq : (∫ t in Ioi (1 : ℝ), integrand t) =
   have hg (t : ℝ) (ht : t ∈ Ici (1 : ℝ)) : HasDerivAt g (integrand t - tailIntegrand t) t := by
     have ht0 : t ≠ 0 := (zero_lt_one.trans_le ht).ne'
     refine (((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg).neg.mul
-      (hasDerivAt_log ht0)).congr_deriv ?_
-    change -(exp (-t) * -1) * log t + (-exp (-t)) * t⁻¹ =
-      log t * exp (-t) - exp (-t) / t
+      (Real.hasDerivAt_log ht0)).congr_deriv ?_
+    change -(Real.exp (-t) * -1) * Real.log t + (-Real.exp (-t)) * t⁻¹ =
+      Real.log t * Real.exp (-t) - Real.exp (-t) / t
     ring
   have hlim : Tendsto g atTop (𝓝 0) := by
     have h := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 1 zero_lt_one
