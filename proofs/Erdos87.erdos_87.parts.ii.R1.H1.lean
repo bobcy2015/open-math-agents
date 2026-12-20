@@ -42,7 +42,7 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
         · let eN : Fin N.card ≃ N := (Fintype.equivFinOfCardEq (Fintype.card_coe N)).symm
           let φ : Fin m₁ ↪ Fin (m₁ + m₂ + 1) :=
             ⟨fun i => (eN (Fin.castLE hN i)).1, fun i j hij => by
-              have hsub : eN (Fin.castLE hN i) = eN (Fin.castLE hN j) := ext hij
+              have hsub : eN (Fin.castLE hN i) = eN (Fin.castLE hN j) := Subtype.ext hij
               have hcast : Fin.castLE hN i = Fin.castLE hN j := eN.injective hsub
               exact Fin.ext (by simpa using congrArg Fin.val hcast)⟩
           have hφ_mem : ∀ i : Fin m₁, φ i ∈ N := fun i => (eN (Fin.castLE hN i)).2
@@ -75,7 +75,7 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
           let eM : Fin M.card ≃ M := (Fintype.equivFinOfCardEq (Fintype.card_coe M)).symm
           let φ : Fin m₂ ↪ Fin (m₁ + m₂ + 1) :=
             ⟨fun i => (eM (Fin.castLE hM i)).1, fun i j hij => by
-              have hsub : eM (Fin.castLE hM i) = eM (Fin.castLE hM j) := ext hij
+              have hsub : eM (Fin.castLE hM i) = eM (Fin.castLE hM j) := Subtype.ext hij
               have hcast : Fin.castLE hM i = Fin.castLE hM j := eM.injective hsub
               exact Fin.ext (by simpa using congrArg Fin.val hcast)⟩
           have hφ_mem : ∀ i : Fin m₂, φ i ∈ M := fun i => (eM (Fin.castLE hM i)).2
@@ -113,11 +113,11 @@ private lemma graphRamsey_nonempty {n : ℕ} (G : SimpleGraph (Fin n)) :
   rcases hr C with ⟨S, hScard, hSclq⟩ | ⟨T, hTcard, hTis⟩
   · left
     let e : Fin n ≃ S := (Fintype.equivFinOfCardEq (by simp [hScard])).symm
-    exact ⟨⟨⟨fun i => (e i).1, fun {u v} huv => hSclq _ (e u).2 _ (e v).2 (fun heq => G.ne_of_adj huv (e.injective (ext heq)))⟩,
-      fun i j hij => e.injective (ext hij)⟩⟩
+    exact ⟨⟨⟨fun i => (e i).1, fun {u v} huv => hSclq _ (e u).2 _ (e v).2 (fun heq => G.ne_of_adj huv (e.injective (Subtype.ext heq)))⟩,
+      fun i j hij => e.injective (Subtype.ext hij)⟩⟩
   · right
     let e : Fin n ≃ T := (Fintype.equivFinOfCardEq (by simp [hTcard])).symm
-    refine ⟨⟨⟨fun i => (e i).1, fun {u v} huv => ?_⟩, fun i j hij => e.injective (ext hij)⟩⟩
+    refine ⟨⟨⟨fun i => (e i).1, fun {u v} huv => ?_⟩, fun i j hij => e.injective (Subtype.ext hij)⟩⟩
     have hne : (e u).1 ≠ (e v).1 := fun heq => G.ne_of_adj huv (e.injective (ext heq))
     exact ⟨hne, hTis _ (e u).2 _ (e v).2 hne⟩
 
@@ -128,7 +128,7 @@ theorem OMA.solution : OMA.R_Erdos87_erdos_87_parts_ii_R1.H1 := by
   have hk1 : 1 ≤ k := le_trans (le_max_right K 1) hk
   obtain ⟨m, hm_ram, hm_avoid⟩ := hmain k hkK
   have hdiag_le : diagonalRamsey k ≤ m := by
-    apply sInf_le
+    apply Nat.sInf_le
     intro C
     rcases hm_ram C with ⟨S, hScard, hSclq⟩ | ⟨T, hTcard, hTis⟩
     · left
