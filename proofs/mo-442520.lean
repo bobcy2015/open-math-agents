@@ -17,8 +17,8 @@ private lemma noReal (K : Set ℂ) (hb : Bornology.IsBounded K)
     | zero => exact hx
     | succ k ih => rw [iterate_succ_apply', ofReal_exp]; exact hm ih
   have := hb (mem n)
-  rw [mem_ball, dist_zero_right, norm_real, norm_eq_abs] at this
-  linarith [h n, le_abs_self (exp^[n] x)]
+  rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs] at this
+  linarith [h n, le_abs_self (Real.exp^[n] x)]
 
 theorem OMA.solution : type_of% @OMA.S_mo_442520.main := by
   rintro ⟨D, f, ho, hb, hc, hj, ha, hn, hf, hm, he⟩
@@ -35,8 +35,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_442520.main := by
   have cg := ((Real.continuous_sin.comp continuous_im).abs.continuousOn).div Complex.continuous_im.abs.continuousOn (fun w hw => abs_ne_zero.mpr (nz w hw))
   obtain ⟨a, ham, hmax⟩ := hcomp.exists_isMaxOn ⟨z, subset_closure hz⟩ cg
   obtain ⟨c, hcm, hmin⟩ := hcomp.exists_isMinOn ⟨z, subset_closure hz⟩ Complex.continuous_im.abs.continuousOn
-  have hq := (div_lt_one (abs_pos.mpr (nz a ham))).2 (abs_sin_lt_abs (nz a ham))
-  have q0 := div_nonneg (abs_nonneg _) (abs_nonneg _)
+  have hq := (div_lt_one (abs_pos.mpr (nz a ham))).2 (Real.abs_sin_lt_abs (nz a ham))
   obtain ⟨R, hR, hsub⟩ := nhds_basis_closedBall.mem_iff.mp (ho.mem_nhds hz)
   obtain ⟨b, hb'⟩ := (isBounded_iff_subset_ball (0 : ℂ)).mp hb
   have b0 : 0 < b := lt_of_le_of_lt dist_nonneg (hb' hz)
