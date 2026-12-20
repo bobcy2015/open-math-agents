@@ -181,7 +181,7 @@ lemma dim_result {n k : ℕ} (hk : 1 ≤ k) :
   rw [valid_eq_image hk]
   have hcoord : coords '' (param '' domain (n := n) (k := k)) = domain (n := n) (k := k) := by
     ext u
-    simp only [mem_image, mem_setOf_eq]
+    simp only [mem_image]
     constructor
     · rintro ⟨x, ⟨v, hv, rfl⟩, he⟩
       have hh : v = u := by simpa [coords_param] using he
@@ -272,8 +272,7 @@ lemma count_formula (n k : ℕ) (hk : 1 ≤ k) :
         ((univ : Finset (Index n)).filter fun s => s.card ≤ k).card := by
       apply Finset.card_le_card
       intro s hs
-      simp only [singles, mem_filter, mem_univ, true_and] at hs ⊢
-      omega
+      exact Finset.mem_filter.mpr ⟨mem_univ _, (Finset.mem_filter.mp hs).2.le.trans hk⟩
     omega
   omega
 
