@@ -217,7 +217,7 @@ theorem OMA.pt {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (
   · rw [if_neg h1, if_pos h2]
     refine ⟨by norm_num, by norm_num, fun _ => by norm_num⟩
   · rw [if_neg h1, if_neg h2]
-    have h : (τ' v : ℤ) + 1 ≤ G.degree v := by exact_mod_cast (lt_of_not_le h1)
+    have h : (τ' v : ℤ) + 1 ≤ G.degree v := by exact_mod_cast (Nat.lt_of_not_le h1)
     refine ⟨by nlinarith, by nlinarith, fun h' => by nlinarith⟩
 
 def OMA.gk {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (s : ℕ → V → ℕ)
@@ -346,7 +346,7 @@ theorem OMA.periodic {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   have hy : ∀ v, OMA.X G (s 1) v + OMA.X G (s 0) v - 1 = 0 := by
     intro v
     unfold OMA.Qk at hQ00
-    have hnn : ∀ w ∈ univ, 0 ≤ (OMA.X G (s (0 + 1)) w + OMA.X G (s 0) w - 1)
+    have hnn : ∀ w ∈ Finset.univ, 0 ≤ (OMA.X G (s (0 + 1)) w + OMA.X G (s 0) w - 1)
         * (2 * (s (0 + 1) w : ℤ) - 2 * (G.degree w : ℤ) + 1) := by
       intro w _
       have h := OMA.pt G (s 0) (s (0 + 1)) w
@@ -388,7 +388,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2408_10508.main := by
     intro k
     rw [mem_univ_pi]
     intro v
-    rw [mem_Iic, ← hsum k]
+    rw [Set.mem_Iic, ← hsum k]
     exact single_le_sum (fun _ _ => zero_le _) (mem_univ v)
   obtain ⟨a, b, hab, heq⟩ := Set.Finite.exists_lt_map_eq_of_forall_mem
     (f := fun k => (OMA.S_arxiv_2408_10508.step G)^[k] σ) hmem hfin
