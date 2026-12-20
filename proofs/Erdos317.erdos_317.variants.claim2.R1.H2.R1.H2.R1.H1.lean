@@ -34,7 +34,7 @@ theorem small_part (n : ℕ) (n_pos : 0 < n) :
     exact fun p hp _ => (Finset.mem_filter.1 hp).2.one_lt.le
 
 theorem cb_bound (m : ℕ) (hm : 2 < m) :
-    m.centralBinom ≤ (2 * m) ^ sqrt (2 * m) * 4 ^ (2 * m / 3) *
+    m.centralBinom ≤ (2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) *
       (2 * m) ^ ((Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime).card := by
   have hm0 : 0 < m := by omega
   rw [← prod_pow_factorization_centralBinom m]
@@ -77,8 +77,8 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   set m := n / 2 with hmdef
   have hnm : n ≤ 2 * m + 1 := by omega
   have hmn : 2 * m ≤ n := by omega
-  set K := ((Ico (m + 1) (2 * m + 1)).filter Prime).card with hK
-  have hsub : K ≤ ((primesLE n).filter fun q => n < 2 * q).card := by
+  set K := ((Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime).card with hK
+  have hsub : K ≤ ((Nat.primesLE n).filter fun q => n < 2 * q).card := by
     apply card_le_card
     intro p hp
     rw [mem_filter, mem_Ico] at hp
