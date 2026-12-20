@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_327967
 import Mathlib
 
+open Nat Finset Polynomial
+
 namespace OMA.S_mo_327967_Proof
 
 private lemma mem_integralClosure_of_mul_pow_add_sum_eq_zero
@@ -13,33 +15,33 @@ private lemma mem_integralClosure_of_mul_pow_add_sum_eq_zero
   let uB : B := ⟨u, hu⟩
   let cB : Fin d → B := fun i => ⟨c i, hc i⟩
   let q : Polynomial B :=
-    ∑ i : Fin d, Polynomial.C (cB i * uB ^ (d - 1 - (i : ℕ))) * Polynomial.X ^ (i : ℕ)
-  let p : Polynomial B := Polynomial.X ^ d + q
+    ∑ i : Fin d, C (cB i * uB ^ (d - 1 - (i : ℕ))) * X ^ (i : ℕ)
+  let p : Polynomial B := X ^ d + q
   have hq_deg : q.degree < (d : WithBot ℕ) := by
-    refine lt_of_le_of_lt (Polynomial.degree_sum_le _ _) ?_
-    refine (Finset.sup_lt_iff (WithBot.bot_lt_coe d)).mpr fun i _ => ?_
+    refine lt_of_le_of_lt (degree_sum_le _ _) ?_
+    refine (sup_lt_iff (WithBot.bot_lt_coe d)).mpr fun i _ => ?_
     calc
-      (Polynomial.C (cB i * uB ^ (d - 1 - (i : ℕ))) * Polynomial.X ^ (i : ℕ)).degree
-        ≤ (Polynomial.C (cB i * uB ^ (d - 1 - (i : ℕ)))).degree +
-            (Polynomial.X ^ (i : ℕ) : Polynomial B).degree := Polynomial.degree_mul_le _ _
+      (C (cB i * uB ^ (d - 1 - (i : ℕ))) * X ^ (i : ℕ)).degree
+        ≤ (C (cB i * uB ^ (d - 1 - (i : ℕ)))).degree +
+            (X ^ (i : ℕ) : Polynomial B).degree := degree_mul_le _ _
       _ ≤ 0 + ((i : ℕ) : WithBot ℕ) := by
           gcongr
-          · exact Polynomial.degree_C_le
-          · exact Polynomial.degree_X_pow_le (i : ℕ)
+          · exact degree_C_le
+          · exact degree_X_pow_le (i : ℕ)
       _ = ((i : ℕ) : WithBot ℕ) := zero_add _
       _ < (d : WithBot ℕ) := WithBot.coe_lt_coe.mpr i.isLt
-  have hp_monic : p.Monic := Polynomial.monic_X_pow_add hq_deg
-  have hp_root : Polynomial.aeval (u * x) p = 0 := by
-    simp only [p, q, map_add, map_pow, Polynomial.aeval_X, map_sum, map_mul, Polynomial.aeval_C]
+  have hp_monic : p.Monic := monic_X_pow_add hq_deg
+  have hp_root : aeval (u * x) p = 0 := by
+    simp only [p, q, map_add, map_pow, aeval_X, map_sum, map_mul, aeval_C]
     have hpow : (u * x) ^ d = u ^ (d - 1) * (u * x ^ d) := by
-      rw [mul_pow, ← mul_assoc, ← pow_succ, Nat.sub_add_cancel hd]
+      rw [mul_pow, ← mul_assoc, ← pow_succ, sub_add_cancel hd]
     have hsum :
         ∑ i : Fin d,
           algebraMap B L (cB i) * (algebraMap B L uB) ^ (d - 1 - (i : ℕ)) * (u * x) ^ (i : ℕ) =
         ∑ i : Fin d, u ^ (d - 1) * (c i * x ^ (i : ℕ)) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine sum_congr rfl fun i _ => ?_
       have hsub : d - 1 - (i : ℕ) + (i : ℕ) = d - 1 :=
-        Nat.sub_add_cancel (Nat.le_sub_one_of_lt i.isLt)
+        sub_add_cancel (le_sub_one_of_lt i.isLt)
       change c i * u ^ (d - 1 - (i : ℕ)) * (u * x) ^ (i : ℕ) =
         u ^ (d - 1) * (c i * x ^ (i : ℕ))
       rw [mul_pow]
@@ -47,7 +49,7 @@ private lemma mem_integralClosure_of_mul_pow_add_sum_eq_zero
         c i * u ^ (d - 1 - (i : ℕ)) * (u ^ (i : ℕ) * x ^ (i : ℕ))
           = (u ^ (d - 1 - (i : ℕ)) * u ^ (i : ℕ)) * (c i * x ^ (i : ℕ)) := by ring
         _ = u ^ (d - 1) * (c i * x ^ (i : ℕ)) := by rw [← pow_add, hsub]
-    rw [hpow, hsum, ← Finset.mul_sum, ← mul_add, heq, mul_zero]
+    rw [hpow, hsum, ← mul_sum, ← mul_add, heq, mul_zero]
   have hintB : IsIntegral B (u * x) := ⟨p, hp_monic, hp_root⟩
   have : Algebra.IsIntegral R B := ⟨fun b => integralClosure.isIntegral b⟩
   exact isIntegral_trans (R := R) (A := B) (B := L) (u * x) hintB
@@ -63,7 +65,7 @@ private lemma exists_normalized_poly
   obtain ⟨P, hP0, hPx⟩ := Algebra.IsAlgebraic.isAlgebraic (R := K) x
   have hne : P.support.Nonempty := Polynomial.support_nonempty.mpr hP0
   obtain ⟨i₀, hi₀_mem, hi₀_max⟩ :=
-    Finset.exists_max_image P.support (fun i => R.valuation (P.coeff i)) hne
+    exists_max_image P.support (fun i => R.valuation (P.coeff i)) hne
   set c : K := P.coeff i₀
   have hc0 : c ≠ 0 := Polynomial.mem_support_iff.mp hi₀_mem
   have hvc0 : R.valuation c ≠ 0 := by
@@ -82,65 +84,65 @@ private lemma exists_normalized_poly
     · have h0 : P.coeff i = 0 := Polynomial.notMem_support_iff.mp hi
       simp [h0]
   let q : Polynomial R :=
-    ∑ i ∈ P.support, Polynomial.monomial i ⟨c⁻¹ * P.coeff i, hmem i⟩
+    ∑ i ∈ P.support, monomial i ⟨c⁻¹ * P.coeff i, hmem i⟩
   have hq_coeff : ∀ i : ℕ, (q.coeff i : K) = c⁻¹ * P.coeff i := by
     intro i
-    simp only [q, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
+    simp only [q, finsetSum_coeff, coeff_monomial]
     by_cases hi : i ∈ P.support
-    · rw [Finset.sum_eq_single i]
+    · rw [sum_eq_single i]
       · simp
       · intro j _ hji; simp [hji]
       · intro h; exact (h hi).elim
-    · rw [Finset.sum_eq_zero]
+    · rw [sum_eq_zero]
       · have h0 : P.coeff i = 0 := Polynomial.notMem_support_iff.mp hi
         simp [h0]
       · intro j hj
         have hji : j ≠ i := fun h => hi (h ▸ hj)
         simp [hji]
   have hq_eval : q.eval₂ (algebraMap R L) x = 0 := by
-    have hmap : q.map (algebraMap R K) = Polynomial.C c⁻¹ * P := by
+    have hmap : q.map (algebraMap R K) = C c⁻¹ * P := by
       ext i
-      rw [Polynomial.coeff_map, Polynomial.coeff_C_mul]
+      rw [coeff_map, coeff_C_mul]
       exact hq_coeff i
     have hcomp : algebraMap R L = (algebraMap K L).comp (algebraMap R K) := rfl
-    rw [hcomp, ← Polynomial.eval₂_map, hmap]
-    change Polynomial.aeval x (Polynomial.C c⁻¹ * P) = 0
+    rw [hcomp, ← eval₂_map, hmap]
+    change aeval x (C c⁻¹ * P) = 0
     rw [map_mul, hPx, mul_zero]
   have hq_i₀ : q.coeff i₀ = 1 := by
     ext
     rw [hq_coeff i₀]
     exact inv_mul_cancel₀ hc0
   have hi₀_le : i₀ ≤ q.natDegree :=
-    Polynomial.le_natDegree_of_ne_zero (by rw [hq_i₀]; exact one_ne_zero)
+    le_natDegree_of_ne_zero (by rw [hq_i₀]; exact one_ne_zero)
   let S : Finset ℕ :=
-    (Finset.range (q.natDegree + 1)).filter (fun i => q.coeff i ∉ IsLocalRing.maximalIdeal R)
+    (range (q.natDegree + 1)).filter (fun i => q.coeff i ∉ IsLocalRing.maximalIdeal R)
   have hi₀_S : i₀ ∈ S := by
-    simp only [S, Finset.mem_filter, Finset.mem_range]
-    refine ⟨Nat.lt_succ_of_le hi₀_le, ?_⟩
+    simp only [S, mem_filter, mem_range]
+    refine ⟨lt_succ_of_le hi₀_le, ?_⟩
     rw [hq_i₀]
     intro h1
     exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).mpr h1)
   have hS_ne : S.Nonempty := ⟨i₀, hi₀_S⟩
   let k : ℕ := S.max' hS_ne
-  have hk_S : k ∈ S := Finset.max'_mem S hS_ne
+  have hk_S : k ∈ S := max'_mem S hS_ne
   have hqk_notm : q.coeff k ∉ IsLocalRing.maximalIdeal R := (Finset.mem_filter.mp hk_S).2
   have hqk_unit : IsUnit (q.coeff k) := by
     rwa [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, not_not] at hqk_notm
   let u : R := ↑(hqk_unit.unit⁻¹)
-  let f : Polynomial R := Polynomial.C u * q
+  let f : Polynomial R := C u * q
   refine ⟨f, k, ?_, ?_, ?_⟩
-  · simp only [f, Polynomial.eval₂_mul, Polynomial.eval₂_C, hq_eval, mul_zero]
-  · simp only [f, Polynomial.coeff_C_mul, u]
+  · simp only [f, eval₂_mul, eval₂_C, hq_eval, mul_zero]
+  · simp only [f, coeff_C_mul, u]
     exact Units.inv_mul hqk_unit.unit
   · intro i hi
     have hqi : q.coeff i ∈ IsLocalRing.maximalIdeal R := by
       by_cases hile : i ≤ q.natDegree
       · by_contra hnotm
-        have hiS : i ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hile), hnotm⟩
-        exact absurd (Finset.le_max' S i hiS) (not_le_of_gt hi)
-      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (not_le.mp hile)]
+        have hiS : i ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (lt_succ_of_le hile), hnotm⟩
+        exact absurd (le_max' S i hiS) (not_le_of_gt hi)
+      · rw [coeff_eq_zero_of_natDegree_lt (not_le.mp hile)]
         exact Ideal.zero_mem _
-    simp only [f, Polynomial.coeff_C_mul]
+    simp only [f, coeff_C_mul]
     exact Ideal.mul_mem_left _ u hqi
 
 end OMA.S_mo_327967_Proof
@@ -188,38 +190,38 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
     obtain ⟨f, k, hfx, hfk, hfhi⟩ := OMA.S_mo_327967_Proof.exists_normalized_poly R x
     set n : ℕ := f.natDegree
     have hkn : k ≤ n :=
-      Polynomial.le_natDegree_of_ne_zero (by rw [hfk]; exact one_ne_zero)
+      le_natDegree_of_ne_zero (by rw [hfk]; exact one_ne_zero)
     let c : ℕ → L := fun i => algebraMap R L (f.coeff i)
     have hcB : ∀ i, c i ∈ integralClosure R L := fun i =>
       (integralClosure R L).algebraMap_mem (f.coeff i)
-    let u : ℕ → L := fun d => ∑ r ∈ Finset.range (n - d + 1), c (d + r) * x ^ r
+    let u : ℕ → L := fun d => ∑ r ∈ range (n - d + 1), c (d + r) * x ^ r
     have hu_eq : ∀ d, d ≤ n →
-        u d * x ^ d + ∑ i ∈ Finset.range d, c i * x ^ i = 0 := by
+        u d * x ^ d + ∑ i ∈ range d, c i * x ^ i = 0 := by
       intro d hd
-      have h1 : u d * x ^ d = ∑ r ∈ Finset.range (n - d + 1), c (d + r) * x ^ (d + r) := by
-        simp only [u, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun r _ => ?_
+      have h1 : u d * x ^ d = ∑ r ∈ range (n - d + 1), c (d + r) * x ^ (d + r) := by
+        simp only [u, sum_mul]
+        refine sum_congr rfl fun r _ => ?_
         rw [pow_add]; ring
       rw [h1, add_comm]
       have h2 :
-          ∑ i ∈ Finset.range d, c i * x ^ i +
-            ∑ r ∈ Finset.range (n - d + 1), c (d + r) * x ^ (d + r) =
-          ∑ i ∈ Finset.range (n + 1), c i * x ^ i := by
-        rw [← Finset.sum_range_add (fun i => c i * x ^ i) d (n - d + 1)]
+          ∑ i ∈ range d, c i * x ^ i +
+            ∑ r ∈ range (n - d + 1), c (d + r) * x ^ (d + r) =
+          ∑ i ∈ range (n + 1), c i * x ^ i := by
+        rw [← sum_range_add (fun i => c i * x ^ i) d (n - d + 1)]
         rw [show d + (n - d + 1) = n + 1 by omega]
       rw [h2]
-      have h3 : f.eval₂ (algebraMap R L) x = ∑ i ∈ Finset.range (n + 1), c i * x ^ i := by
-        rw [Polynomial.eval₂_eq_sum_range]
+      have h3 : f.eval₂ (algebraMap R L) x = ∑ i ∈ range (n + 1), c i * x ^ i := by
+        rw [eval₂_eq_sum_range]
       rw [← h3, hfx]
     have hu_step : ∀ d, d < n → u d = c d + u (d + 1) * x := by
       intro d hd
       simp only [u]
       have hsub : n - d + 1 = (n - (d + 1) + 1) + 1 := by omega
-      rw [hsub, Finset.sum_range_succ']
-      simp only [add_zero, pow_zero, mul_one, add_comm (∑ r ∈ Finset.range _, _)]
+      rw [hsub, sum_range_succ']
+      simp only [add_zero, pow_zero, mul_one, add_comm (∑ r ∈ range _, _)]
       congr 1
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [sum_mul]
+      refine sum_congr rfl fun r _ => ?_
       have hidx : d + (r + 1) = d + 1 + r := by omega
       rw [hidx, pow_succ]
       ring
@@ -251,7 +253,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
       induction t with
       | zero =>
         intro hklt
-        simp only [Nat.sub_zero] at hklt ⊢
+        simp only [sub_zero] at hklt ⊢
         have hun : u n = c n := by
           simp [u]
         have hB : u n ∈ integralClosure R L := by rw [hun]; exact hcB n
@@ -268,7 +270,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
         have hd_lt : n - (t + 1) < n := by omega
         have hd_eq : n - (t + 1) + 1 = n - t := by omega
         have hd1_pos : 0 < n - t := by omega
-        have hd1_le : n - t ≤ n := Nat.sub_le n t
+        have hd1_le : n - t ≤ n := sub_le n t
         obtain ⟨huxB, huxm⟩ := hstep_mul (n - t) hd1_pos hd1_le hB_prev hm_prev
         have hstep := hu_step (n - (t + 1)) hd_lt
         rw [hd_eq] at hstep
@@ -288,7 +290,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
         (⟨u k, hB⟩ : B) ∉ mB := by
       by_cases hkeq : k = n
       · have huk1 : u k = 1 := by
-          simp only [u, c, hkeq, Nat.sub_self, zero_add, Finset.range_one, Finset.sum_singleton,
+          simp only [u, c, hkeq, sub_self, zero_add, range_one, sum_singleton,
             add_zero, pow_zero, mul_one]
           rw [← hkeq, hfk, map_one]
         have hB : u k ∈ integralClosure R L := by rw [huk1]; exact one_mem _
@@ -307,7 +309,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
             ext; exact congrArg u hd_eq.symm
           rw [heq_sub]
           exact hm1
-        obtain ⟨huxB, huxm⟩ := hstep_mul (k + 1) (Nat.succ_pos k) (Nat.succ_le_of_lt hklt) hB1' hm1'
+        obtain ⟨huxB, huxm⟩ := hstep_mul (k + 1) (succ_pos k) (succ_le_of_lt hklt) hB1' hm1'
         have hstep := hu_step k hklt
         have hck : c k = 1 := by simp [c, hfk]
         rw [hck] at hstep
@@ -327,10 +329,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
     obtain ⟨hukB, huk_notm⟩ := huk
     have hk_pos : 0 < k := by
       by_contra hk0
-      have hkeq0 : k = 0 := Nat.eq_zero_of_not_pos hk0
+      have hkeq0 : k = 0 := eq_zero_of_not_pos hk0
       subst hkeq0
       have h0 := hu_eq 0 hkn
-      simp only [pow_zero, mul_one, Finset.range_zero, Finset.sum_empty, add_zero] at h0
+      simp only [pow_zero, mul_one, range_zero, sum_empty, add_zero] at h0
       have hu0 : (⟨u 0, hukB⟩ : B) = 0 := by ext; exact h0
       exact huk_notm (hu0 ▸ Ideal.zero_mem mB)
     have hsum_k : u k * x ^ k + ∑ i : Fin k, c (i : ℕ) * x ^ (i : ℕ) = 0 := by
