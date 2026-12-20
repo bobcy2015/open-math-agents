@@ -6,7 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-open MvPolynomial OMA.S_mo_74165
+open MvPolynomial OMA.S_mo_74165 Set Matrix Polynomial
 
 private abbrev R := MvPolynomial (Fin 2) ℝ
 
@@ -18,15 +18,15 @@ private lemma irreducible_cubic :
   let a : R := z + 1
   let q : R := y ^ 2 + z * (z + 1)
   let c : R := (z - 1) * q
-  let F : Polynomial R := Polynomial.C a * Polynomial.X ^ 2 + Polynomial.C 0 * Polynomial.X +
-    Polynomial.C c
+  let F : Polynomial R := C a * X ^ 2 + C 0 * X +
+    C c
   let e := MvPolynomial.finSuccEquiv ℝ 1
   have prime_minus : Prime (z - 1) := by
     apply (MulEquiv.prime_iff e).mp
-    simpa [e, z, MvPolynomial.finSuccEquiv_X_zero] using Polynomial.prime_X_sub_C (1 : MvPolynomial (Fin 1) ℝ)
+    simpa [e, z, MvPolynomial.finSuccEquiv_X_zero] using prime_X_sub_C (1 : MvPolynomial (Fin 1) ℝ)
   have prime_plus : Prime a := by
     apply (MulEquiv.prime_iff e).mp
-    have hp := Polynomial.prime_X_sub_C (-1 : MvPolynomial (Fin 1) ℝ)
+    have hp := prime_X_sub_C (-1 : MvPolynomial (Fin 1) ℝ)
     simpa [e, a, z, MvPolynomial.finSuccEquiv_X_zero, sub_eq_add_neg] using hp
   have hlead : ¬ (z - 1) ∣ a := by
     rintro ⟨g, h⟩
@@ -42,11 +42,11 @@ private lemma irreducible_cubic :
       simpa [c, pow_two, mul_assoc] using h
     have hh := congrArg (eval ![1, 0]) hq
     norm_num [q, z, y] at hh
-  have hdeg : F.natDegree = 2 := Polynomial.natDegree_quadratic prime_plus.ne_zero
+  have hdeg : F.natDegree = 2 := natDegree_quadratic prime_plus.ne_zero
   have hirr : Irreducible F := by
-    apply Polynomial.irreducible_of_eisenstein_criterion (P := Ideal.span {z - 1})
+    apply irreducible_of_eisenstein_criterion (P := Ideal.span {z - 1})
     · exact Ideal.span_singleton_prime prime_minus.ne_zero |>.mpr prime_minus
-    · rw [show F.leadingCoeff = a from Polynomial.leadingCoeff_quadratic prime_plus.ne_zero,
+    · rw [show F.leadingCoeff = a from leadingCoeff_quadratic prime_plus.ne_zero,
         Ideal.mem_span_singleton]
       exact hlead
     · intro k hk
@@ -54,16 +54,16 @@ private lemma irreducible_cubic :
       obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
       · rw [show F.coeff 0 = c by simp [F], Ideal.mem_span_singleton]
         exact dvd_mul_right _ _
-      · simp [F, Polynomial.coeff_C_mul]
+      · simp [F, coeff_C_mul]
     · exact Polynomial.natDegree_pos_iff_degree_pos.mp (by omega)
     · rw [show F.coeff 0 = c by simp [F], Ideal.span_singleton_pow,
         Ideal.mem_span_singleton]
       exact hconst
-    · rw [Polynomial.isPrimitive_iff_isUnit_of_C_dvd]
+    · rw [isPrimitive_iff_isUnit_of_C_dvd]
       intro r hr
-      have hd := (Polynomial.C_dvd_iff_dvd_coeff _ _).mp hr
-      have ha : r ∣ a := by simpa [F, Polynomial.coeff_C_mul] using hd 2
-      have hc : r ∣ c := by simpa [F, Polynomial.coeff_C_mul] using hd 0
+      have hd := (C_dvd_iff_dvd_coeff _ _).mp hr
+      have ha : r ∣ a := by simpa [F, coeff_C_mul] using hd 2
+      have hc : r ∣ c := by simpa [F, coeff_C_mul] using hd 0
       obtain ⟨s, hs⟩ := ha
       rcases prime_plus.irreducible.isUnit_or_isUnit hs with hu | hu
       · exact hu
@@ -80,7 +80,7 @@ private lemma irreducible_cubic :
 
 private lemma circle_zeros {v : Point} (hv : v ∈ Sphere 0 1) :
     v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 = 1 := by
-  simpa [Sphere, Fin.sum_univ_three, Matrix.cons_val_two] using hv
+  simpa [Sphere, Fin.sum_univ_three, cons_val_two] using hv
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_74165.main) := by
   intro h
@@ -93,19 +93,19 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_74165.main) := by
   let c := Circle ![0, 1 / 2, 0] (1 / 2) ![0, 0, 1]
   have hnot : ¬ c ⊆ Sphere 0 1 := by
     intro hsubset
-    have hzero : (0 : Point) ∈ c := by norm_num [c, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two]
+    have hzero : (0 : Point) ∈ c := by norm_num [c, Circle, Sphere, Fin.sum_univ_three, cons_val_two]
     have := circle_zeros (hsubset hzero)
-    norm_num [Matrix.cons_val_two] at this
+    norm_num [cons_val_two] at this
   have hne₁ : c₁ ≠ c := fun he => hnot (he ▸ fun _ hx => hx.1)
   have hne₂ : c₂ ≠ c := fun he => hnot (he ▸ fun _ hx => hx.1)
   have hne : c₁ ≠ c₂ := by
     intro he
     let v : Point := ![2 / 3, 1 / 3, 2 / 3]
     have h₁ : v ∈ c₁ := by
-      norm_num [c₁, v, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two]
+      norm_num [c₁, v, Circle, Sphere, Fin.sum_univ_three, cons_val_two]
     have h₂ : v ∈ c₂ := he ▸ h₁
     have heq := h₂.2
-    norm_num [v, Fin.sum_univ_three, Matrix.cons_val_two] at heq
+    norm_num [v, Fin.sum_univ_three, cons_val_two] at heq
   have hnontriv : (({c₁, c₂, c} : Set (Set Point)) \ {c}).Nontrivial :=
     ⟨c₁, by simp [hne₁], c₂, by simp [hne₂], hne⟩
   have hb : b ≠ p := by
@@ -115,55 +115,55 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_74165.main) := by
   have hnorm1 : (![1, 0, -1] : Point) ≠ 0 := by
     intro he
     have := congrFun he 0
-    norm_num [Matrix.cons_val_two] at this
+    norm_num [cons_val_two] at this
   have hnorm2 : (![1, 0, 1] : Point) ≠ 0 := by
     intro he
     have := congrFun he 0
-    norm_num [Matrix.cons_val_two] at this
+    norm_num [cons_val_two] at this
   have hnorm3 : (![0, 0, 1] : Point) ≠ 0 := by
     intro he
     have := congrFun he 2
-    norm_num [Matrix.cons_val_two] at this
+    norm_num [cons_val_two] at this
   have he := h f irreducible_cubic p b 0 1 {c₁, c₂, c} c hb zero_lt_one
     (by simp) hnontriv ?_ ?_ hnot 1
   · norm_num [f, p, Derivation.leibniz, smul_eq_mul, pderiv_X_of_ne, pderiv_X_self,
-      pderiv_pow, MvPolynomial.eval_X, Matrix.cons_val_two] at he
+      pderiv_pow, MvPolynomial.eval_X, cons_val_two] at he
   · intro s hs
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
+    simp only [mem_insert_iff, mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl
     · refine ⟨⟨0, 1, _, zero_lt_one, hnorm1, rfl⟩, ?_, ?_⟩
-      · norm_num [c₁, p, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two]
+      · norm_num [c₁, p, Circle, Sphere, Fin.sum_univ_three, cons_val_two]
       · intro v hv
         have hplane : v 0 - v 2 = 0 := by
-          simpa [c₁, Circle, Fin.sum_univ_three, Matrix.cons_val_two, sub_eq_add_neg] using hv.2
+          simpa [c₁, Circle, Fin.sum_univ_three, cons_val_two, sub_eq_add_neg] using hv.2
         have hsphere := circle_zeros hv.1
         simp only [f, map_mul, map_sub, map_add, map_pow, map_one, eval_X]
         rw [show v 0 = v 2 by linarith] at hsphere ⊢
         rw [show v 2 ^ 2 + v 2 ^ 2 + v 1 ^ 2 - 1 = 0 by linarith]
         ring
     · refine ⟨⟨0, 1, _, zero_lt_one, hnorm2, rfl⟩, ?_, ?_⟩
-      · norm_num [c₂, p, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two]
+      · norm_num [c₂, p, Circle, Sphere, Fin.sum_univ_three, cons_val_two]
       · intro v hv
-        have hplane : v 0 + v 2 = 0 := by simpa [c₂, Circle, Fin.sum_univ_three, Matrix.cons_val_two] using hv.2
+        have hplane : v 0 + v 2 = 0 := by simpa [c₂, Circle, Fin.sum_univ_three, cons_val_two] using hv.2
         have hsphere := circle_zeros hv.1
         simp only [f, map_mul, map_sub, map_add, map_pow, map_one, eval_X]
         rw [show v 0 = -v 2 by linarith] at hsphere ⊢
         rw [show (-v 2) ^ 2 + v 2 ^ 2 + v 1 ^ 2 - 1 = 0 by linarith]
         ring
     · refine ⟨⟨_, 1 / 2, _, by norm_num, hnorm3, rfl⟩, ?_, ?_⟩
-      · norm_num [c, p, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two]
+      · norm_num [c, p, Circle, Sphere, Fin.sum_univ_three, cons_val_two]
       · intro v hv
-        have hplane : v 2 = 0 := by simpa [c, Circle, Fin.sum_univ_three, Matrix.cons_val_two] using hv.2
+        have hplane : v 2 = 0 := by simpa [c, Circle, Fin.sum_univ_three, cons_val_two] using hv.2
         have hsphere : v 0 ^ 2 + (v 1 - 1 / 2) ^ 2 + v 2 ^ 2 = (1 / 2) ^ 2 := by
-          simpa [c, Sphere, Fin.sum_univ_three, Matrix.cons_val_two] using hv.1
+          simpa [c, Sphere, Fin.sum_univ_three, cons_val_two] using hv.1
         simp only [f, map_mul, map_sub, map_add, map_pow, map_one, eval_X]
         rw [hplane] at hsphere ⊢
         have hx : v 0 ^ 2 = v 1 - v 1 ^ 2 := by nlinarith
         rw [hx]
         ring
   · intro s hs
-    simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff] at hs
+    simp only [mem_sdiff, mem_insert_iff, mem_singleton_iff] at hs
     rcases hs with ⟨rfl | rfl | hc, hn⟩
-    · exact ⟨by norm_num [c₁, b, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two], fun _ hx => hx.1⟩
-    · exact ⟨by norm_num [c₂, b, Circle, Sphere, Fin.sum_univ_three, Matrix.cons_val_two], fun _ hx => hx.1⟩
+    · exact ⟨by norm_num [c₁, b, Circle, Sphere, Fin.sum_univ_three, cons_val_two], fun _ hx => hx.1⟩
+    · exact ⟨by norm_num [c₂, b, Circle, Sphere, Fin.sum_univ_three, cons_val_two], fun _ hx => hx.1⟩
     · exact False.elim (hn hc)
