@@ -15,7 +15,7 @@ namespace OMA.Progression396
 private lemma pow_upper (n : ℕ) (hn : 2 ≤ n) : n ≤ 2 ^ (2 * log 2 n) := by
   have := log_pos (by decide : 1 < 2) hn
   exact (lt_pow_succ_log_self (by decide : 1 < 2) n).le.trans
-    (pow_le_pow_right (by decide) (by omega))
+    (Nat.pow_le_pow_right (by decide) (by omega))
 
 /-- Charge one log p for each multiple of p up to T. All charges fit into log(T!). -/
 private lemma prime_sum (T : ℕ) (hT : 2 ≤ T) (P : Finset ℕ)
@@ -28,7 +28,7 @@ private lemma prime_sum (T : ℕ) (hT : 2 ≤ T) (P : Finset ℕ)
     have h := single_le_sum (f := fun i => T / p^i) (fun i _ => zero_le _)
       (show 1 ∈ Ico 1 (log p T + 2) from mem_Ico.mpr ⟨le_rfl, by omega⟩)
     simpa using h
-  apply (pow_le_pow_iff_right (by decide : 1 < 2)).mp
+  apply (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
   calc
     _ = ∏ p ∈ P, 2 ^ (T / p * log 2 p) := (prod_pow_eq_pow_sum _ _ _).symm
     _ ≤ ∏ p ∈ P, p ^ T.factorial.factorization p := by
@@ -63,7 +63,7 @@ private lemma ratio (p d A : ℕ) (hp : 6 ≤ p) (hd : 32 ≤ d) (ha : A ≤ d) 
         _ ≤ (d+2)^2 * 3 * 2^d := mul_le_mul_right _ h
         _ = (d+2)^2 * 2^d * 3 := by ring
         _ ≤ 3^d * 3 := mul_le_mul_right _ ih
-  have he := pow_le_pow_left (show 3 * ((p+1)/2) ≤ 2*p by omega) d
+  have he := Nat.pow_le_pow_left (show 3 * ((p+1)/2) ≤ 2*p by omega) d
   rw [mul_pow, mul_pow] at he
   apply le_of_mul_le_mul_left _ (show 0 < 2^d by positivity)
   calc
@@ -77,13 +77,13 @@ private lemma ratio (p d A : ℕ) (hp : 6 ≤ p) (hd : 32 ≤ d) (ha : A ≤ d) 
 private lemma weighted_count {D B T p : ℕ} (hB : 16*D + 40 ≤ B) (hT : 2 ≤ T)
     (hpB : B < p) (hpow : p^B ≤ T) :
     let d := log p T - 1
-    2 * log 2 T * D * ((T / p^(d+1)+1) * ((p+1)/2)^d) ≤ T/p * log 2 p := by
+    2 * Nat.log 2 T * D * ((T / p^(d+1)+1) * ((p+1)/2)^d) ≤ T/p * Nat.log 2 p := by
   intro d
   let L := log 2 p
   let q := p^(d+1)
   have hp : 1 < p := by omega
   have ht := lt_pow_succ_log_self hp T
-  have hex := (pow_lt_pow_iff_right hp).mp (hpow.trans_lt ht)
+  have hex := (Nat.pow_lt_pow_iff_right hp).mp (hpow.trans_lt ht)
   have hd : 16*D + 32 ≤ d := by dsimp [d]; omega
   have hq : q ≤ T := (pow_le_pow_right (by omega : 0 < p)
     (show d+1 ≤ log p T by dsimp [d]; omega)).trans (pow_log_le_self _ (by omega))
@@ -141,7 +141,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R5_H3_R3_H2_R1_H2_R1.H1 := by
   have bound (p : ℕ) (hp : p ∈ P) : 2 * log 2 T * D * W p ≤ T/p * log 2 p := by
     obtain ⟨hpB, hpY⟩ := mem_Ioc.mp (mem_filter.mp hp).1
     exact weighted_count (D := D) le_rfl hT2 (hB.trans_lt hpB)
-      ((pow_le_pow_left hpY m).trans hY)
+      ((Nat.pow_le_pow_left hpY m).trans hY)
   have dig : D * (∑ p ∈ P, W p) ≤ T := by
     apply le_of_mul_le_mul_left _
       (show 0 < 2 * log 2 T from mul_pos (by decide) (log_pos (by decide) hT2))
@@ -159,7 +159,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R5_H3_R3_H2_R1_H2_R1.H1 := by
           _ < T^2 := by
             rw [sq T]
             exact mul_lt_mul_of_pos_right (by omega) (by omega)
-      exact lt_of_not_ge (fun he => (not_le_of_gt hh) (pow_le_pow_left he 2))
+      exact lt_of_not_ge (fun he => (not_le_of_gt hh) (Nat.pow_le_pow_left he 2))
     rw [mul_add, mul_add, mul_one]
     rw [mul_assoc] at hf hs
     omega
