@@ -36,7 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_99095.main := by
     set u : ℝ := 1 + t ^ 2 with hu
     have hu0 : 0 < u := by positivity
     have hN2 : N ^ 2 = a ^ 2 + t ^ 2 := by
-      rw [hN, sq_norm, normSq_apply]; simp [hs]; ring
+      rw [hN, Complex.sq_norm, normSq_apply]; simp [hs]; ring
     have hN0 : 0 ≤ N := norm_nonneg _
     have hAlow : a - σ ≤ A := by
       have := abs_re_le_norm (s - β)
@@ -69,7 +69,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_99095.main := by
     have hNc' : N ≤ N / c * A := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc0]
       exact mul_le_mul_of_nonneg_left (by linarith) hN0
-    have hre_bd : |log A - log B| ≤ log R := by
+    have hre_bd : |Real.log A - Real.log B| ≤ Real.log R := by
       have h1 : log A ≤ log R + log B := by
         rw [← log_mul hR0.ne' hB0.ne']
         exact log_le_log hA0 (by rw [hR]; nlinarith)
