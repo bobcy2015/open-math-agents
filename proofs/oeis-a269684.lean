@@ -15,7 +15,7 @@ import OMAStatements.S_oeis_a269684
 
 namespace P1A269684
 
-open OMA.S_oeis_a269684
+open OMA.S_oeis_a269684 Nat Finset List Real PowerSeries
 
 theorem ok_cc (p : Option ℕ) (x y : ℕ) (t : List ℕ) :
     ok p (x :: y :: t) = if x = y then compat p x && ok (some x) (y :: t) else ok p (y :: t) := by
@@ -25,20 +25,20 @@ theorem ok_one (p : Option ℕ) (x : ℕ) : ok p [x] = true := by
   simp [ok]
 
 theorem hL (m : ℕ) (x : Fin (m + 1) → Fin 3) :
-    List.ofFn (fun i => ((x i : Fin 3) : ℕ)) =
-      ((x 0 : Fin 3) : ℕ) :: List.ofFn (fun i => ((Fin.tail x i : Fin 3) : ℕ)) :=
-  List.ofFn_succ
+    ofFn (fun i => ((x i : Fin 3) : ℕ)) =
+      ((x 0 : Fin 3) : ℕ) :: ofFn (fun i => ((Fin.tail x i : Fin 3) : ℕ)) :=
+  ofFn_succ
 
 theorem consSplit (m : ℕ) (P : List ℕ → Bool) :
     (∑ x : Fin (m + 1) → Fin 3,
-        if P (List.ofFn (fun i => ((x i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0) =
+        if P (ofFn (fun i => ((x i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0) =
       ∑ v : Fin 3, ∑ t : Fin m → Fin 3,
-        if P ((v : ℕ) :: List.ofFn (fun i => ((t i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0 := by
+        if P ((v : ℕ) :: ofFn (fun i => ((t i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0 := by
   have h1 := Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (m + 1) => Fin 3)).symm
     (fun x : Fin (m + 1) → Fin 3 =>
-      if P (List.ofFn (fun i => ((x i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0)
+      if P (ofFn (fun i => ((x i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0)
     (fun p : Fin 3 × (Fin m → Fin 3) =>
-      if P ((p.1 : ℕ) :: List.ofFn (fun i => ((p.2 i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0)
+      if P ((p.1 : ℕ) :: ofFn (fun i => ((p.2 i : Fin 3) : ℕ))) = true then (1 : ℕ) else 0)
     (fun x => congrArg (fun l => if P l = true then (1 : ℕ) else 0) (hL m x))
   exact h1.trans (Fintype.sum_prod_type _)
 
@@ -48,30 +48,30 @@ open OMA.S_oeis_a269684 P1A269684 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
   obtain ⟨V, hVd⟩ : ∃ V : ℕ → Option ℕ → Fin 3 → ℕ, ∀ m p v, V m p v =
       ∑ t : Fin m → Fin 3,
-        (if ok p ((v : ℕ) :: List.ofFn (fun i => ((t i : Fin 3) : ℕ))) = true then (1 : ℕ)
+        (if ok p ((v : ℕ) :: ofFn (fun i => ((t i : Fin 3) : ℕ))) = true then (1 : ℕ)
           else 0) :=
     ⟨_, fun _ _ _ => rfl⟩
   have hV0 : ∀ p v, V 0 p v = 1 := by
     intro p v
-    rw [hVd, Fintype.sum_unique, List.ofFn_zero, if_pos (ok_one p (v : ℕ))]
+    rw [hVd, Fintype.sum_unique, ofFn_zero, if_pos (ok_one p (v : ℕ))]
   have hV1 : ∀ m p v, V (m + 1) p v = ∑ u : Fin 3,
       (if v = u then (if compat p (v : ℕ) = true then V m (some (v : ℕ)) u else 0)
         else V m p u) := by
     intro m p v
     rw [hVd, consSplit m (fun l => ok p ((v : ℕ) :: l))]
-    refine Finset.sum_congr rfl (fun u _ => ?_)
+    refine sum_congr rfl (fun u _ => ?_)
     by_cases h : v = u
     · have hvu : (v : ℕ) = (u : ℕ) := congrArg Fin.val h
       rw [if_pos h, hVd]
       cases hc : compat p (v : ℕ)
       · rw [if_neg (show ¬ (false = true) by decide)]
-        refine Finset.sum_eq_zero (fun t _ => ?_)
+        refine sum_eq_zero (fun t _ => ?_)
         rw [ok_cc, if_pos hvu, hc, Bool.false_and, if_neg (show ¬ (false = true) by decide)]
       · rw [if_pos rfl]
-        refine Finset.sum_congr rfl (fun t _ => ?_)
+        refine sum_congr rfl (fun t _ => ?_)
         rw [ok_cc, if_pos hvu, hc, Bool.true_and]
     · rw [if_neg h, hVd]
-      refine Finset.sum_congr rfl (fun t _ => ?_)
+      refine sum_congr rfl (fun t _ => ?_)
       rw [ok_cc, if_neg (show ¬ ((v : ℕ) = (u : ℕ)) from fun h' => h (Fin.ext h'))]
   obtain ⟨F, hF⟩ : ∃ F : ℕ → ℕ, ∀ m, F m = ∑ v : Fin 3, V m none v := ⟨_, fun _ => rfl⟩
   obtain ⟨G, hG⟩ : ∃ G : ℕ → ℕ, ∀ m, G m = ∑ r : Fin 3, V m (some (r : ℕ)) r :=
@@ -86,12 +86,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
     intro m
     rw [hF]
     unfold a
-    rw [Finset.card_filter, consSplit m (ok none)]
-    exact Finset.sum_congr rfl (fun v _ => (hVd m none v).symm)
+    rw [card_filter, consSplit m (ok none)]
+    exact sum_congr rfl (fun v _ => (hVd m none v).symm)
   have hF0 : F 0 = 3 ∧ F 1 = 9 ∧ F 2 = 27 := by
     have := e 0
     have := e 1
-    simp only [zero_add, Nat.reduceAdd] at *
+    simp only [zero_add, reduceAdd] at *
     simp [hF, hG, hT, hV0] at *
     omega
   have hrecF : ∀ k, F (k + 3) + 3 * F (k + 1) + 2 * F k = 4 * F (k + 2) := by
@@ -99,35 +99,35 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
     have h1 := e k
     have h2 := e (k + 1)
     have h3 := e (k + 2)
-    simp only [add_assoc, Nat.reduceAdd] at h2 h3
+    simp only [add_assoc, reduceAdd] at h2 h3
     omega
   refine ⟨?_, ?_⟩
   · obtain ⟨b, hb⟩ : ∃ b : ℕ → ℚ, ∀ n, b n = F n := ⟨_, fun _ => rfl⟩
     simp only [hAa, ← hb]
-    have gfb : PowerSeries.mk b *
-        ((1 - 2 * PowerSeries.X) * (1 - 2 * PowerSeries.X - PowerSeries.X ^ 2)) =
-        3 * (1 - PowerSeries.X) := by
-      have e : PowerSeries.mk b *
-          ((1 - 2 * PowerSeries.X) * (1 - 2 * PowerSeries.X - PowerSeries.X ^ 2)) =
-          PowerSeries.mk b
-            - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 * (PowerSeries.mk b * PowerSeries.X ^ 1)
-            + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * (PowerSeries.mk b * PowerSeries.X ^ 2)
-            + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 *
-              (PowerSeries.mk b * PowerSeries.X ^ 3) := by
-        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2]
+    have gfb : mk b *
+        ((1 - 2 * X) * (1 - 2 * X - X ^ 2)) =
+        3 * (1 - X) := by
+      have e : mk b *
+          ((1 - 2 * X) * (1 - 2 * X - X ^ 2)) =
+          mk b
+            - (C : ℚ →+* PowerSeries ℚ) 4 * (mk b * X ^ 1)
+            + (C : ℚ →+* PowerSeries ℚ) 3 * (mk b * X ^ 2)
+            + (C : ℚ →+* PowerSeries ℚ) 2 *
+              (mk b * X ^ 3) := by
+        rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 4,
+          map_ofNat (C : ℚ →+* PowerSeries ℚ) 3,
+          map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
         ring
-      have e2 : (3 * (1 - PowerSeries.X) : PowerSeries ℚ) =
-          (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 0
-            - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 1 := by
-        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
+      have e2 : (3 * (1 - X) : PowerSeries ℚ) =
+          (C : ℚ →+* PowerSeries ℚ) 3 * X ^ 0
+            - (C : ℚ →+* PowerSeries ℚ) 3 * X ^ 1 := by
+        rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
         ring
       rw [e, e2]
       ext m
-      simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-        PowerSeries.coeff_mk, PowerSeries.coeff_C]
-      rcases Nat.lt_or_ge m 3 with hm | hm
+      simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+        coeff_mk, coeff_C]
+      rcases lt_or_ge m 3 with hm | hm
       · interval_cases m <;> norm_num [hb, hF0]
       · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
         simp (disch := omega) only [if_pos, if_neg]
@@ -137,9 +137,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
         linarith
     rw [mul_assoc, gfb]
     ring
-  · have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    obtain ⟨c, hc⟩ : ∃ c : ℕ → ℝ, ∀ x, c x = 3 * (-2 ^ (1 + x) + (1 - Real.sqrt 2) ^ (1 + x) +
-        (1 + Real.sqrt 2) ^ (1 + x)) / 2 := ⟨_, fun _ => rfl⟩
+  · have hsq : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+    obtain ⟨c, hc⟩ : ∃ c : ℕ → ℝ, ∀ x, c x = 3 * (-2 ^ (1 + x) + (1 - sqrt 2) ^ (1 + x) +
+        (1 + sqrt 2) ^ (1 + x)) / 2 := ⟨_, fun _ => rfl⟩
     have trip : ∀ m, (F m : ℝ) = c (m + 1) ∧ (F (m + 1) : ℝ) = c (m + 2) ∧
         (F (m + 2) : ℝ) = c (m + 3) := by
       intro m
@@ -155,8 +155,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
         have h := hrecF k
         rify at h
         linear_combination h + 4 * i3 - 3 * i2 - 2 * i1 -
-          (3 / 2) * ((1 + Real.sqrt 2) ^ (k + 2) * (Real.sqrt 2 - 1) -
-            (1 - Real.sqrt 2) ^ (k + 2) * (1 + Real.sqrt 2)) * hsq
+          (3 / 2) * ((1 + sqrt 2) ^ (k + 2) * (sqrt 2 - 1) -
+            (1 - sqrt 2) ^ (k + 2) * (1 + sqrt 2)) * hsq
     intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     rw [hAa m, (trip m).1, hc]
