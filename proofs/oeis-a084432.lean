@@ -22,15 +22,15 @@ namespace OMA.P084432
 open OMA.S_oeis_a084432 PowerSeries Nat Finset
 
 /-- The coefficients of h(t) = t^2(3-t)/(1+t)/(1-t)^2. -/
-noncomputable def c (m : ℕ) : ℚ := if m = 0 then 0 else (m : ℚ) + 1 - (if m % 2 = 1 then 2 else 0)
+def c (m : ℕ) : ℚ := if m = 0 then 0 else (m : ℚ) + 1 - (if m % 2 = 1 then 2 else 0)
 
 /-- h(t) = t^2(3-t)/(1+t)/(1-t)^2. -/
-noncomputable def h : PowerSeries ℚ := X ^ 2 * (3 - X) * (1 + X)⁻¹ * ((1 - X) ^ 2)⁻¹
+def h : PowerSeries ℚ := X ^ 2 * (3 - X) * (1 + X)⁻¹ * ((1 - X) ^ 2)⁻¹
 
 lemma mk_c_mul : mk c * ((1 + X) * (1 - X) ^ 2) = (X ^ 2 * (3 - X) : PowerSeries ℚ) := by
   have e : mk c * ((1 + X) * (1 - X) ^ 2) =
-      mk c - mk c * X ^ 1 - mk c * X ^ 2 + mk c * X ^ 3 := by ring
-  have e2 : (X ^ 2 * (3 - X) : PowerSeries ℚ) = C (3 : ℚ) * X ^ 2 - X ^ 3 := by
+      PowerSeries.mk c - mk c * X ^ 1 - PowerSeries.mk c * X ^ 2 + PowerSeries.mk c * X ^ 3 := by ring
+  have e2 : (X ^ 2 * (3 - X) : PowerSeries ℚ) = C 3 * X ^ 2 - X ^ 3 := by
     rw [map_ofNat]
     ring
   rw [e, e2]
@@ -45,15 +45,15 @@ lemma mk_c_mul : mk c * ((1 + X) * (1 - X) ^ 2) = (X ^ 2 * (3 - X) : PowerSeries
     split_ifs <;> first | (exfalso; omega) | ring
 
 lemma h_eq : h = mk c := by
-  have hB : constantCoeff ((1 + X) * (1 - X) ^ 2 : PowerSeries ℚ) ≠ 0 := by simp
+  have hB : constantCoeff ((1 + X) * (1 - X) ^ 2) ≠ 0 := by simp
   have hc : mk c = X ^ 2 * (3 - X) * ((1 + X) * (1 - X) ^ 2 : PowerSeries ℚ)⁻¹ := by
     rw [← mk_c_mul, mul_assoc, PowerSeries.mul_inv_cancel _ hB, mul_one]
   rw [hc, PowerSeries.mul_inv_rev, h]
   ring
 
 /-- Expansion commutes with the inverse of a power series with nonzero constant coefficient. -/
-lemma expand_inv (p : ℕ) (hp : p ≠ 0) (φ : PowerSeries ℚ) (h0 : constantCoeff φ ≠ 0) :
-    expand p hp φ⁻¹ = (expand p hp φ)⁻¹ := by
+lemma expand_inv (p : ℕ) (hp : p ≠ 0) (ps : PowerSeries ℚ) (h0 : constantCoeff ps ≠ 0) :
+    expand p hp ps⁻¹ = (expand p hp ps)⁻¹ := by
   symm
   rw [inv_eq_iff_mul_eq_one (by rwa [constantCoeff_expand])]
   rw [← map_mul, inv_mul_cancel _ h0, map_one]
@@ -68,8 +68,8 @@ lemma coeff_term (k n : ℕ) : coeff n (term k) = if 2 ^ k ∣ n then c (n / 2 ^
   rw [term_eq, coeff_expand, h_eq]
   simp only [coeff_mk]
 
-lemma coeff_first (n : ℕ) : coeff n (2 * (1 - X)⁻¹ : PowerSeries ℚ) = 2 := by
-  have e : ((1 : PowerSeries ℚ) - X)⁻¹ = mk 1 := by
+lemma coeff_first (n : ℕ) : coeff n (2 * (1 - X)⁻¹) = 2 := by
+  have e : ((1 : PowerSeries ℚ) - X)⁻¹ = PowerSeries.mk 1 := by
     rw [PowerSeries.inv_eq_iff_mul_eq_one (by simp)]
     exact mk_one_mul_one_sub_eq_one ℚ
   rw [e, two_mul, map_add, coeff_mk]
@@ -106,7 +106,7 @@ lemma inner_count (x n : ℕ) :
   have hpos : 0 < 2 ^ x := by positivity
   split_ifs with hd
   · obtain ⟨m, rfl⟩ := hd
-    rw [Nat.mul_div_cancel_left _ hpos, ← card_antidiagonal m]
+    rw [Nat.mul_div_cancel_left _ hpos, ← Finset.Nat.card_antidiagonal m]
     congr 1
     ext ⟨y, z⟩
     simp only [mem_filter, mem_product, mem_Icc, zero_le, true_and,
@@ -145,7 +145,7 @@ lemma odd_iff (n k : ℕ) (hn : n ≠ 0) (hd : 2 ^ k ∣ n) :
 
 lemma sum_parity (n : ℕ) (hn : 1 ≤ n) :
     ∑ k ∈ Icc 0 n,
-      (if 2 ^ k ∣ n then (if (n / 2 ^ k) % 2 = 1 then (2 : ℚ) else 0) else 0) = 2 := by
+      (if 2 ^ k ∣ n then (if (n / 2 ^ k) % 2 = 1 then 2 else 0) else 0) = 2 := by
   have hdv : 2 ^ padicValNat 2 n ∣ n := pow_padicValNat_dvd
   have hv : padicValNat 2 n ∈ Icc 0 n := by
     simp only [mem_Icc, zero_le, true_and]
@@ -167,7 +167,7 @@ theorem sol : type_of% @OMA.S_oeis_a084432.main := by
   rw [a_eq n hn, count_eq n]
   have key : ∀ k ∈ Icc 0 n, (if 2 ^ k ∣ n then c (n / 2 ^ k) else 0) =
       ((if 2 ^ k ∣ n then n / 2 ^ k + 1 else 0 : ℕ) : ℚ) -
-        (if 2 ^ k ∣ n then (if (n / 2 ^ k) % 2 = 1 then (2 : ℚ) else 0) else 0) := by
+        (if 2 ^ k ∣ n then (if (n / 2 ^ k) % 2 = 1 then 2 else 0) else 0) := by
     intro k _
     by_cases hd : 2 ^ k ∣ n
     · have hne : n / 2 ^ k ≠ 0 := by
