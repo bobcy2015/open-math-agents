@@ -31,12 +31,12 @@ the origin and treating all remaining cells uniformly (`p7`, using `p6`).
 -/
 
 
-open OMA.S_oeis_a283508 PowerSeries Int
+open OMA.S_oeis_a283508 PowerSeries
 
 /-! ## Rule 643: the grid stabilises after two steps -/
 
 /-- The cell `(x, y)` lies outside the square of radius `r` around the origin. -/
-private def Far (r x y : ℤ) : Prop := x < -r ∨ r < x ∨ y < -r ∨ r < y
+private def Fr (r x y : ℤ) : Prop := x < -r ∨ r < x ∨ y < -r ∨ r < y
 
 /-- Stage 1: everything ON except the four orthogonal neighbours of the origin. -/
 private def p1 : Grid := fun x y => decide
@@ -46,30 +46,30 @@ private def p1 : Grid := fun x y => decide
 private def p2 : Grid := fun x y => decide
   (x < -1 ∨ 1 < x ∨ y < -1 ∨ 1 < y ∨ (x = 0 ∧ y = 0))
 
-private lemma p3 {x y : ℤ} (h : Far 1 x y) : initial x y = false := by
-  have h' : ¬ (x = 0 ∧ y = 0) := by unfold Far at h; omega
+private lemma p3 {x y : ℤ} (h : Fr 1 x y) : initial x y = false := by
+  have h' : ¬ (x = 0 ∧ y = 0) := by unfold Fr at h; omega
   simp [initial, h']
 
-private lemma p4 {x y : ℤ} (h : Far 1 x y) : p1 x y = true := by
+private lemma p4 {x y : ℤ} (h : Fr 1 x y) : p1 x y = true := by
   have h' : ¬ ((x = 0 ∧ (y = -1 ∨ y = 1)) ∨
-      (y = 0 ∧ (x = -1 ∨ x = 1))) := by unfold Far at h; omega
+      (y = 0 ∧ (x = -1 ∨ x = 1))) := by unfold Fr at h; omega
   simp [p1, h']
 
-private lemma p5 {x y : ℤ} (h : Far 1 x y) : p2 x y = true := by
+private lemma p5 {x y : ℤ} (h : Fr 1 x y) : p2 x y = true := by
   have h' : x < -1 ∨ 1 < x ∨ y < -1 ∨ 1 < y ∨ (x = 0 ∧ y = 0) := by
-    unfold Far at h; omega
+    unfold Fr at h; omega
   simp [p2, h']
 
 /-- If a grid is constantly `b` outside radius 1, then outside radius 2 a cell and its four
 neighbours are all `b`, so the next value is the uniform-background value. -/
 private lemma p6 (g : Grid) (b : Bool)
-    (hg : ∀ x y, Far 1 x y → g x y = b)
-    {x y : ℤ} (h : Far 2 x y) : step g x y = rule b (4 * bit b) := by
-  have h0 := hg x y (by unfold Far at *; omega)
-  have h1 := hg (x+1) y (by unfold Far at *; omega)
-  have h2 := hg (x-1) y (by unfold Far at *; omega)
-  have h3 := hg x (y+1) (by unfold Far at *; omega)
-  have h4 := hg x (y-1) (by unfold Far at *; omega)
+    (hg : ∀ x y, Fr 1 x y → g x y = b)
+    {x y : ℤ} (h : Fr 2 x y) : step g x y = rule b (4 * bit b) := by
+  have h0 := hg x y (by unfold Fr at *; omega)
+  have h1 := hg (x+1) y (by unfold Fr at *; omega)
+  have h2 := hg (x-1) y (by unfold Fr at *; omega)
+  have h3 := hg x (y+1) (by unfold Fr at *; omega)
+  have h4 := hg x (y-1) (by unfold Fr at *; omega)
   simp only [step, neighbors, h0, h1, h2, h3, h4]
   congr 1
   omega
@@ -77,15 +77,15 @@ private lemma p6 (g : Grid) (b : Bool)
 /-- To prove `step g = g'` for grids that are constant outside radius 1, it suffices to
 check the background value and the 5×5 window around the origin. -/
 private lemma p7 (g g' : Grid) (b b' : Bool)
-    (hg : ∀ x y, Far 1 x y → g x y = b)
-    (hg' : ∀ x y, Far 1 x y → g' x y = b')
+    (hg : ∀ x y, Fr 1 x y → g x y = b)
+    (hg' : ∀ x y, Fr 1 x y → g' x y = b')
     (background : rule b (4 * bit b) = b')
     (window : ∀ x y : ℤ, -2 ≤ x → x ≤ 2 → -2 ≤ y → y ≤ 2 → step g x y = g' x y) :
     step g = g' := by
   funext x y
-  by_cases h : Far 2 x y
-  · rw [p6 g b hg h, hg' x y (by unfold Far at *; omega), background]
-  · unfold Far at h
+  by_cases h : Fr 2 x y
+  · rw [p6 g b hg h, hg' x y (by unfold Fr at *; omega), background]
+  · unfold Fr at h
     exact window x y (by omega) (by omega) (by omega) (by omega)
 
 private lemma p8 : step initial = p1 :=
