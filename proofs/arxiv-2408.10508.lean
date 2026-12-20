@@ -63,7 +63,7 @@ theorem OMA.step_cast {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   unfold OMA.S_arxiv_2408_10508.step OMA.X
   by_cases h : G.degree v ≤ τ v
   · rw [if_pos h, if_pos h, cast_add, cast_sub h]; ring
-  · rw [if_neg h, if_neg h, sub_zero, cast_add]; ring
+  · rw [if_neg h, if_neg h]; push_cast; ring
 
 theorem OMA.step_sum {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (τ : V → ℕ) :
@@ -160,7 +160,7 @@ theorem OMA.harmonic_const {V : Type} [Fintype V] (G : SimpleGraph V) [Decidable
         refine sum_congr rfl fun w _ => ?_
         split_ifs <;> ring
       rw [e, h2, ← h1, ha]; ring
-    have hnn : ∀ w ∈ univ, 0 ≤ (if G.Adj a w then (f vm - f w) else 0) := by
+    have hnn : ∀ w ∈ Finset.univ, 0 ≤ (if G.Adj a w then (f vm - f w) else 0) := by
       intro w _
       split_ifs
       · have := hmax w (mem_univ _); linarith
@@ -293,7 +293,7 @@ theorem OMA.periodic {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   have hcnt : ∑ k ∈ range T, OMA.cnt G s k = m * (Fintype.card V : ℤ) := by
     unfold OMA.cnt
     rw [sum_comm, sum_congr rfl (fun v _ => hm' v), sum_const,
-      card_univ, nsmul_eq_mul, mul_comm]
+      Finset.card_univ, nsmul_eq_mul, mul_comm]
   have hg : OMA.gk G s T = OMA.gk G s 0 := by unfold OMA.gk; rw [hper]
   have hcT : OMA.cnt G s T = OMA.cnt G s 0 := by unfold OMA.cnt; rw [hper]
   have hdeg : ∑ v, (G.degree v : ℤ) = 2 * (G.edgeFinset.card : ℤ) := by
@@ -394,7 +394,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2408_10508.main := by
     (f := fun k => (OMA.S_arxiv_2408_10508.step G)^[k] σ) hmem hfin
   have hper : (OMA.S_arxiv_2408_10508.step G)^[b - a] ((OMA.S_arxiv_2408_10508.step G)^[a] σ)
       = (OMA.S_arxiv_2408_10508.step G)^[a] σ := by
-    rw [← iterate_add_apply, sub_add_cancel hab.le]
+    rw [← iterate_add_apply, Nat.sub_add_cancel hab.le]
     exact heq.symm
   have h1' : 2 * G.edgeFinset.card - Fintype.card V
       < ∑ v, (OMA.S_arxiv_2408_10508.step G)^[a] σ v := by rw [hsum a]; exact h1
