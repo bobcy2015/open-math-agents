@@ -19,7 +19,7 @@ theorem g0 (r : ℕ) (hr : r = 1 ∨ r = 2 ∨ r = 3 := by norm_num) : mk (d0 r)
 theorem g1 (r : ℕ) (hr : r = 1 ∨ r = 2 ∨ r = 3 := by norm_num) : mk (d1 r) * (1 - X ^ r) ^ 2 = X ^ r := by
   have h2 : (C (2 : ℤ) : PowerSeries ℤ) = 2 := map_ofNat C 2
   have e : mk (d1 r) * (1 - X ^ r) ^ 2 =
-      mk (d1 r) - C 2 * (mk (d1 r) * X ^ r) + mk (d1 r) * X ^ (2 * r) := by
+      PowerSeries.mk (d1 r) - C 2 * (mk (d1 r) * X ^ r) + mk (d1 r) * X ^ (2 * r) := by
     rw [h2]; ring
   rw [e]
   ext u
@@ -110,7 +110,7 @@ theorem hP : P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 2) * (1 - X)) = 1 := by
     rw [h]
     calc
       (mk (d0 3) + mk (d1 3)) * (1 - X ^ 3) ^ 2 =
-        (mk (d0 3) * (1 - X ^ 3)) * (1 - X ^ 3) + mk (d1 3) * (1 - X ^ 3) ^ 2 := by ring
+        (PowerSeries.mk (d0 3) * (1 - X ^ 3)) * (1 - X ^ 3) + mk (d1 3) * (1 - X ^ 3) ^ 2 := by ring
       _ = 1 := by rw [g0 3, g1 3]; ring
   calc
     P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 2) * (1 - X)) =
