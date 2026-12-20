@@ -203,6 +203,8 @@ end MO344Sign
 
 namespace MO344
 
+open Polynomial Finset Function Nat Matrix
+
 private theorem prodInitial {n : ℕ} (j : Fin n) (f : ℕ → ℚ) :
     (∏ i ∈ Iio j, f i.val) = ∏ i ∈ range j.val, f i := by
   rw [← Iio_eq_range, ← Fin.map_valEmbedding_Iio, prod_map]
