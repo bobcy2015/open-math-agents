@@ -61,10 +61,10 @@ lemma avg_add (M : ℝ) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous
 
 lemma avg_cos_zero (M : ℝ) : avg M cos = 0 := by
   let F := fun θ ↦ density M θ * cos θ
-  have hF : Continuous F := (density_continuous M).mul continuous_cos
-  have hanti (θ : ℝ) : F (θ + pi) = -F θ := by
-    simp only [F, density, cos_add_pi, mul_neg, show
-      2 * (θ + pi) = 2 * θ + 2 * pi by ring, cos_add_two_pi]
+  have hF : Continuous F := (density_continuous M).mul Real.continuous_cos
+  have hanti (θ : ℝ) : F (θ + Real.pi) = -F θ := by
+    simp only [F, density, Real.cos_add_pi, mul_neg, show
+      2 * (θ + Real.pi) = 2 * θ + 2 * Real.pi by ring, Real.cos_add_two_pi]
   have hshift : (∫ θ in Real.pi..(2 * pi), F θ) =
       -(∫ θ in 0..pi, F θ) := by
     calc
@@ -110,9 +110,9 @@ lemma test_log_lower (θ : ℝ) :
     nlinarith [sq_nonneg (sin θ)]
 
 lemma avg_sin_small {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
-    ∃ M : ℝ, avg M (fun θ ↦ sin θ ^ 2) ≤ η := by
+    ∃ M : ℝ, avg M (fun θ ↦ Real.sin θ ^ 2) ≤ η := by
   let a := η / 4
-  let M := 8 * pi / (a * η ^ 2)
+  let M := 8 * Real.pi / (a * η ^ 2)
   have ha : 0 < a := by dsimp [a]; positivity
   have hM : 0 < M := by dsimp [M]; positivity
   have ha2 : a ≤ 2 * pi := by dsimp [a]; linarith [pi_gt_three]
