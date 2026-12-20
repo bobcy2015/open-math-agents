@@ -107,16 +107,16 @@ private lemma subgaussian_lln_tail
     ring
   have h_meas_le : P (⋃ (k : ℕ) (_ : j ≤ k),
       {ω | c < |(∑ i ∈ range k, X i ω) / (k : ℝ) - μ|}) ≤
-      ofReal (∑' n : ℕ, 2 * r ^ j * r ^ n) := by
+      ENNReal.ofReal (∑' n : ℕ, 2 * r ^ j * r ^ n) := by
     rw [h_reidx]
     calc P (⋃ n : ℕ, {ω | c < |(∑ i ∈ range (j + n), X i ω) / ((j + n : ℕ) : ℝ) - μ|})
         ≤ ∑' n : ℕ, P {ω | c < |(∑ i ∈ range (j + n), X i ω) / ((j + n : ℕ) : ℝ) - μ|} :=
             measure_iUnion_le _
-      _ ≤ ∑' n : ℕ, ofReal (2 * r ^ j * r ^ n) := by
-            refine tsum_le_tsum fun n => ?_
+      _ ≤ ∑' n : ℕ, ENNReal.ofReal (2 * r ^ j * r ^ n) := by
+            refine ENNReal.tsum_le_tsum fun n => ?_
             rw [← h_sum_term n, ← ofReal_measureReal]
             exact ofReal_le_ofReal (h_single (j + n) (by omega))
-      _ = ofReal (∑' n : ℕ, 2 * r ^ j * r ^ n) :=
+      _ = ENNReal.ofReal (∑' n : ℕ, 2 * r ^ j * r ^ n) :=
             (ofReal_tsum_of_nonneg (fun n => by positivity) h_summable).symm
   rw [← h_tsum_val]
   exact toReal_le_of_le_ofReal (tsum_nonneg fun n => by positivity) h_meas_le
