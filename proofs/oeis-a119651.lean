@@ -13,14 +13,14 @@ import OMAStatements.S_oeis_a119651
 
 /-- The values 4j + 9k + 24l with j + k + l ≤ n. -/
 def kV119651 (n : ℕ) : Finset ℕ :=
-  ((Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
+  ((range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1)).filter
     (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 ≤ n)).image
     (fun t : ℕ × ℕ × ℕ => 4 * t.1 + 9 * t.2.1 + 24 * t.2.2)
 
 theorem kmem119651 (n v : ℕ) :
     v ∈ kV119651 n ↔ ∃ j k l : ℕ, j + k + l ≤ n ∧ 4 * j + 9 * k + 24 * l = v := by
   unfold kV119651
-  rw [Finset.mem_image]
+  rw [mem_image]
   constructor
   · rintro ⟨⟨j, k, l⟩, ht, e⟩
     exact ⟨j, k, l, (Finset.mem_filter.1 ht).2, e⟩
@@ -39,7 +39,7 @@ theorem kbridge119651 (n : ℕ) : OMA.S_oeis_a119651.a n = (kV119651 n).card := 
   have h : OMA.S_oeis_a119651.coinValues n = (kV119651 n).image (fun v => v + n) := by
     ext w
     unfold OMA.S_oeis_a119651.coinValues
-    rw [Finset.mem_image, Finset.mem_image]
+    rw [mem_image, mem_image]
     constructor
     · rintro ⟨⟨p, k, d, q⟩, ht, e⟩
       have hs : p + k + d + q = n := (Finset.mem_filter.1 ht).2
@@ -58,18 +58,18 @@ theorem kbridge119651 (n : ℕ) : OMA.S_oeis_a119651.a n = (kV119651 n).card := 
       · show n - j - k - l + 5 * j + 10 * k + 25 * l = w
         omega
   unfold OMA.S_oeis_a119651.a
-  rw [h, Finset.card_image_of_injective _ (add_left_injective n)]
+  rw [h, card_image_of_injective _ (add_left_injective n)]
 
 theorem kshift119651 (n : ℕ) (hn : 7 ≤ n) :
     kV119651 (n + 2) \ kV119651 (n + 1) =
       (kV119651 (n + 1) \ kV119651 n).image (fun v => v + 24) := by
   ext w
-  rw [Finset.mem_sdiff, Finset.mem_image]
+  rw [mem_sdiff, mem_image]
   constructor
   · rintro ⟨hw2, hw1⟩
     obtain ⟨j, k, l, h, e⟩ := (kmem119651 _ _).1 hw2
     have key : 24 ≤ w ∧ w - 24 ∈ kV119651 (n + 1) := by
-      rcases Nat.eq_zero_or_pos l with hl | hl
+      rcases eq_zero_or_pos l with hl | hl
       · rcases le_or_gt 4 k with hk | hk
         · exact ⟨by omega, (kmem119651 (n + 1) (w - 24)).2 ⟨j + 3, k - 4, 0, by omega, by omega⟩⟩
         · rcases le_or_gt 6 j with hj | hj
@@ -85,7 +85,7 @@ theorem kshift119651 (n : ℕ) (hn : 7 ≤ n) :
     obtain ⟨j, k, l, h, e⟩ := (kmem119651 _ _).1 hv1
     refine ⟨(kmem119651 _ _).2 ⟨j, k, l + 1, by omega, by omega⟩, fun h24 => hv0 ?_⟩
     obtain ⟨j', k', l', h', e'⟩ := (kmem119651 _ _).1 h24
-    rcases Nat.eq_zero_or_pos l' with hl | hl
+    rcases eq_zero_or_pos l' with hl | hl
     · rcases le_or_gt 6 j' with hj | hj
       · exact (kmem119651 _ _).2 ⟨j' - 6, k', 0, by omega, by omega⟩
       · rcases le_or_gt 4 k' with hk | hk
@@ -100,7 +100,7 @@ theorem kc119651 : (kV119651 1).card = 4 ∧ (kV119651 2).card = 10 ∧ (kV11965
 
 theorem kstep119651 (n : ℕ) (hn : 7 ≤ n) :
     (kV119651 (n + 1)).card = (kV119651 n).card + 24 := by
-  induction n, hn using Nat.le_induction with
+  induction n, hn using le_induction with
   | base =>
     show (kV119651 8).card = (kV119651 7).card + 24
     have h7 := kc119651.2.2.2.2.2.2.1
@@ -110,19 +110,19 @@ theorem kstep119651 (n : ℕ) (hn : 7 ≤ n) :
     show (kV119651 (m + 2)).card = (kV119651 (m + 1)).card + 24
     have s1 : kV119651 (m + 1) ⊆ kV119651 (m + 2) := kmono119651 (m + 1)
     have s0 : kV119651 m ⊆ kV119651 (m + 1) := kmono119651 m
-    have e1 := Finset.card_sdiff_add_card_eq_card s1
-    have e0 := Finset.card_sdiff_add_card_eq_card s0
-    rw [kshift119651 m hm, Finset.card_image_of_injective _ (add_left_injective 24)] at e1
+    have e1 := card_sdiff_add_card_eq_card s1
+    have e0 := card_sdiff_add_card_eq_card s0
+    rw [kshift119651 m hm, card_image_of_injective _ (add_left_injective 24)] at e1
     omega
 
 set_option maxRecDepth 10000 in
-open OMA.S_oeis_a119651 in
+open OMA.S_oeis_a119651 in Nat Finset PowerSeries
 theorem OMA.solution : type_of% @OMA.S_oeis_a119651.main := by
   obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := kc119651
   have hclosed : ∀ n : ℕ, 7 ≤ n → a n = 24 * (n - 3) := by
     intro n hn
     rw [kbridge119651 n]
-    induction n, hn using Nat.le_induction with
+    induction n, hn using le_induction with
     | base => omega
     | succ m hm ih =>
       have hs := kstep119651 m hm
@@ -157,40 +157,40 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a119651.main := by
   have q8 : (a 8 : ℚ) = 120 := by
     have h : a 8 = 120 := (kbridge119651 8).trans c8
     exact_mod_cast h
-  have e : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      (1 - PowerSeries.X) ^ 2 =
-      PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 *
-          (PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * PowerSeries.X ^ 1)
-        + PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * PowerSeries.X ^ 2 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2]
+  have e : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
+      (1 - X) ^ 2 =
+      mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
+        - (C : ℚ →+* PowerSeries ℚ) 2 *
+          (mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 1)
+        + mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 2 := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
     ring
-  have e2 : (PowerSeries.X * (4 + 2 * PowerSeries.X + 4 * PowerSeries.X ^ 2 +
-      4 * PowerSeries.X ^ 3 + 4 * PowerSeries.X ^ 4 + 3 * PowerSeries.X ^ 5 +
-      2 * PowerSeries.X ^ 6 + PowerSeries.X ^ 7) : PowerSeries ℚ) =
-      PowerSeries.X ^ 1 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4
-        + PowerSeries.X ^ 2 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2
-        + PowerSeries.X ^ 3 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4
-        + PowerSeries.X ^ 4 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4
-        + PowerSeries.X ^ 5 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4
-        + PowerSeries.X ^ 6 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3
-        + PowerSeries.X ^ 7 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2
-        + PowerSeries.X ^ 8 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
+  have e2 : (X * (4 + 2 * X + 4 * X ^ 2 +
+      4 * X ^ 3 + 4 * X ^ 4 + 3 * X ^ 5 +
+      2 * X ^ 6 + X ^ 7) : PowerSeries ℚ) =
+      X ^ 1 * (C : ℚ →+* PowerSeries ℚ) 4
+        + X ^ 2 * (C : ℚ →+* PowerSeries ℚ) 2
+        + X ^ 3 * (C : ℚ →+* PowerSeries ℚ) 4
+        + X ^ 4 * (C : ℚ →+* PowerSeries ℚ) 4
+        + X ^ 5 * (C : ℚ →+* PowerSeries ℚ) 4
+        + X ^ 6 * (C : ℚ →+* PowerSeries ℚ) 3
+        + X ^ 7 * (C : ℚ →+* PowerSeries ℚ) 2
+        + X ^ 8 := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 4,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 2,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
     ring
-  have gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      (1 - PowerSeries.X) ^ 2 =
-      PowerSeries.X * (4 + 2 * PowerSeries.X + 4 * PowerSeries.X ^ 2 + 4 * PowerSeries.X ^ 3 +
-        4 * PowerSeries.X ^ 4 + 3 * PowerSeries.X ^ 5 + 2 * PowerSeries.X ^ 6 +
-        PowerSeries.X ^ 7) := by
+  have gf : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
+      (1 - X) ^ 2 =
+      X * (4 + 2 * X + 4 * X ^ 2 + 4 * X ^ 3 +
+        4 * X ^ 4 + 3 * X ^ 5 + 2 * X ^ 6 +
+        X ^ 7) := by
     refine e.trans (Eq.trans ?_ e2.symm)
     ext m
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_mk, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_C,
-      PowerSeries.coeff_X_pow]
-    rcases Nat.lt_or_ge m 9 with hm | hm
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_mk, coeff_X_pow_mul', coeff_C,
+      coeff_X_pow]
+    rcases lt_or_ge m 9 with hm | hm
     · interval_cases m <;> norm_num [q1, q2, q3, q4, q5, q6, q7, q8]
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 9 := ⟨m - 9, by omega⟩
       have n0 : ¬ (k + 9 = 0) := by omega
