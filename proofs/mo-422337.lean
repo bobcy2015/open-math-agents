@@ -104,14 +104,14 @@ lemma airyReverse (m : ℕ) (f : ℕ → ℝ) :
     (∑ j ∈ range m, f j) = ∑ k ∈ Icc 1 m, f (m - k) := by
   refine sum_bij (fun j _ => m - j) ?_ ?_ ?_ ?_
   · intro j hj
-    simp only [mem_range] at hj
-    simp only [mem_Icc]
+    simp only [Finset.mem_range] at hj
+    simp only [Finset.mem_Icc]
     omega
   · intro j hj l hl h
-    simp only [mem_range] at hj hl
+    simp only [Finset.mem_range] at hj hl
     omega
   · intro k hk
-    simp only [mem_Icc] at hk
+    simp only [Finset.mem_Icc] at hk
     refine ⟨m - k, Finset.mem_range.mpr (by omega), by omega⟩
   · intro j hj
     rw [show m - (m - j) = j by have := Finset.mem_range.mp hj; omega]
@@ -146,7 +146,7 @@ lemma airyNormalizedTerm (n m : ℕ) (hn : (n : ℝ) ≠ 0) (hm : (m : ℝ) ≠ 
     dsimp [a]
     rw [div_pow]
     apply (eq_div_iff (pow_ne_zero _ hn)).2
-    rw [div_mul_eq_mul_div, ← pow_add, sub_add_cancel hk]
+    rw [div_mul_eq_mul_div, ← pow_add, Nat.sub_add_cancel hk]
   rw [airyTerm, hc, (eq_div_iff (pow_ne_zero k hx)).2 hf]
   change c * (a ^ m / (n : ℝ)^k) * (y * rpow y b / x ^ k) * iteratedDeriv (m - k) u x = _
   ring
@@ -165,12 +165,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
   have hr : (n : ℝ) = (m : ℝ) + 1 := by exact_mod_cast hnm.symm
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (show m ≠ 0 by omega)
-  let F := y * rpow y b * a ^ m
+  let F := y * Real.rpow y b * a ^ m
   let T (k : ℕ) := airyTerm n m u m (m - k) (airyRecurrence n m (m - k) : ℝ) y
   let S (k : ℕ) := ((airyNumerator n k : ℝ) / (n : ℝ)^k) * (negIteratedDeriv (m - k) u x / x^k)
   change negIteratedDeriv m ψ y - y * ψ y =
-    F * (negIteratedDeriv m u x - (∑ k ∈ Icc 1 m, S k) - ((m : ℝ) / (n : ℝ))^m * u x)
-  have hex : iteratedDeriv m ψ y = (∑ k ∈ Icc 1 m, T k) + T 0 := by
+    F * (negIteratedDeriv m u x - (∑ k ∈ Finset.Icc 1 m, S k) - ((m : ℝ) / (n : ℝ))^m * u x)
+  have hex : iteratedDeriv m ψ y = (∑ k ∈ Finset.Icc 1 m, T k) + T 0 := by
     calc
       _ = ∑ j ∈ range (m + 1), airyTerm n m u m j (airyRecurrence n m j : ℝ) y :=
         airyExpansion n m hi hm0 u hu m le_rfl y hy
