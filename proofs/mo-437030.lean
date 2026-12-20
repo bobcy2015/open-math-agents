@@ -49,8 +49,8 @@ lemma g_inv : g⁻¹ = g.transpose := inv_eq_right_inv g_mul_transpose
 lemma key (A B : Matrix (Fin 6) (Fin 6) ℝ) (h : N * A = B * N) : g * A * g⁻¹ = B := by
   rw [g_inv]
   simp only [g, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rw [h, Matrix.mul_assoc, N_mul_transpose, Matrix.mul_smul, Matrix.mul_one, smul_smul,
-    c_sq, one_smul]
+  rw [h, Matrix.mul_assoc, N_mul_transpose, Matrix.mul_smul, Matrix.mul_one, smul_smul, one_smul]
+  norm_num [c_sq]
 
 /-- (12)(34). -/
 def a₁ : Matrix (Fin 6) (Fin 6) ℝ :=
