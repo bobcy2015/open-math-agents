@@ -21,9 +21,9 @@ in characteristic 2), so `F '' X` and `F '' Xᶜ` are disjoint.
 
 namespace MO363158Disproof
 
-open Polynomial
+open Polynomial Nat Finset
 
-local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+local instance : Fact (Prime 2) := ⟨prime_two⟩
 
 private abbrev R0 := Polynomial (ZMod 2)
 private abbrev F1 := FractionRing R0
@@ -33,19 +33,19 @@ private abbrev K := FractionRing R1
 private lemma two_eq_zero_ZMod2 : (2 : ZMod 2) = 0 := rfl
 
 private lemma two_eq_zero_R0 : (2 : R0) = 0 := by
-  rw [← map_ofNat (Polynomial.C : ZMod 2 →+* R0) 2, two_eq_zero_ZMod2, map_zero]
+  rw [← map_ofNat (C : ZMod 2 →+* R0) 2, two_eq_zero_ZMod2, map_zero]
 
 private lemma two_eq_zero_F1 : (2 : F1) = 0 := by
   rw [← map_ofNat (algebraMap R0 F1) 2, two_eq_zero_R0, map_zero]
 
 private lemma two_eq_zero_R1 : (2 : R1) = 0 := by
-  rw [← map_ofNat (Polynomial.C : F1 →+* R1) 2, two_eq_zero_F1, map_zero]
+  rw [← map_ofNat (C : F1 →+* R1) 2, two_eq_zero_F1, map_zero]
 
 private lemma two_eq_zero_K : (2 : K) = 0 := by
   rw [← map_ofNat (algebraMap R1 K) 2, two_eq_zero_R1, map_zero]
 
 private lemma sq_add_X_mul_sq_eq_zero {F : Type*} [Field F] (P Q : Polynomial F)
-    (h : P ^ 2 + Polynomial.X * Q ^ 2 = 0) : P = 0 ∧ Q = 0 := by
+    (h : P ^ 2 + X * Q ^ 2 = 0) : P = 0 ∧ Q = 0 := by
   by_cases hQ : Q = 0
   · subst hQ
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero,
@@ -56,16 +56,16 @@ private lemma sq_add_X_mul_sq_eq_zero {F : Type*} [Field F] (P Q : Polynomial F)
       rw [hP0, zero_pow (by norm_num), zero_add] at h
       have hmul := mul_eq_zero.mp h
       rcases hmul with hX | hQ2
-      · exact Polynomial.X_ne_zero hX
+      · exact X_ne_zero hX
       · exact hQ (sq_eq_zero_iff.mp hQ2)
-    have hdeg : (P ^ 2).natDegree = (-(Polynomial.X * Q ^ 2)).natDegree :=
-      congr_arg Polynomial.natDegree (eq_neg_of_add_eq_zero_left h)
-    rw [Polynomial.natDegree_pow, Polynomial.natDegree_neg,
-      Polynomial.natDegree_mul Polynomial.X_ne_zero (pow_ne_zero 2 hQ),
-      Polynomial.natDegree_X, Polynomial.natDegree_pow] at hdeg
+    have hdeg : (P ^ 2).natDegree = (-(X * Q ^ 2)).natDegree :=
+      congr_arg natDegree (eq_neg_of_add_eq_zero_left h)
+    rw [natDegree_pow, natDegree_neg,
+      natDegree_mul X_ne_zero (pow_ne_zero 2 hQ),
+      natDegree_X, natDegree_pow] at hdeg
     omega
 
-private noncomputable def uF1 : F1 := algebraMap R0 F1 Polynomial.X
+private noncomputable def uF1 : F1 := algebraMap R0 F1 X
 
 private lemma F1_sq_indep (a b : F1) (h : a ^ 2 + uF1 * b ^ 2 = 0) : a = 0 ∧ b = 0 := by
   obtain ⟨A, D1, hD1, rfl⟩ := IsFractionRing.div_surjective (A := R0) a
@@ -83,11 +83,11 @@ private lemma F1_sq_indep (a b : F1) (h : a ^ 2 + uF1 * b ^ 2 = 0) : a = 0 ∧ b
   have hid : (algebraMap R0 F1 (D1 * D2)) ^ 2 *
       ((algebraMap R0 F1 A / algebraMap R0 F1 D1) ^ 2 +
         uF1 * (algebraMap R0 F1 B / algebraMap R0 F1 D2) ^ 2) =
-      algebraMap R0 F1 ((A * D2) ^ 2 + Polynomial.X * (B * D1) ^ 2) := by
+      algebraMap R0 F1 ((A * D2) ^ 2 + X * (B * D1) ^ 2) := by
     simp only [uF1, map_add, map_mul, map_pow]
     field_simp [hmD1, hmD2]
   rw [hid] at hclear
-  have hpoly : (A * D2) ^ 2 + Polynomial.X * (B * D1) ^ 2 = 0 :=
+  have hpoly : (A * D2) ^ 2 + X * (B * D1) ^ 2 = 0 :=
     (map_eq_zero_iff _ (IsFractionRing.injective R0 F1)).mp hclear
   obtain ⟨hA, hB⟩ := sq_add_X_mul_sq_eq_zero (A * D2) (B * D1) hpoly
   have hA0 : A = 0 := (mul_eq_zero.mp hA).resolve_right hD20
@@ -97,14 +97,14 @@ private lemma F1_sq_indep (a b : F1) (h : a ^ 2 + uF1 * b ^ 2 = 0) : a = 0 ∧ b
 
 private lemma coeff_sq_R1 (P : R1) :
     ∀ k : ℕ, (P ^ 2).coeff (2 * k + 1) = 0 ∧ (P ^ 2).coeff (2 * k) = (P.coeff k) ^ 2 := by
-  refine Polynomial.induction_on' P ?_ ?_
+  refine induction_on' P ?_ ?_
   · intro p q hp hq k
     have hsq : (p + q) ^ 2 = p ^ 2 + q ^ 2 := by
       have h2 : (2 : R1) = 0 := two_eq_zero_R1
       calc
         (p + q) ^ 2 = p ^ 2 + 2 * p * q + q ^ 2 := by ring
         _ = p ^ 2 + q ^ 2 := by rw [h2]; ring
-    rw [hsq, Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_add]
+    rw [hsq, coeff_add, coeff_add, coeff_add]
     obtain ⟨hp1, hp0⟩ := hp k
     obtain ⟨hq1, hq0⟩ := hq k
     refine ⟨by rw [hp1, hq1, add_zero], ?_⟩
@@ -115,8 +115,8 @@ private lemma coeff_sq_R1 (P : R1) :
           (p.coeff k + q.coeff k) ^ 2 - 2 * p.coeff k * q.coeff k := by ring
       _ = (p.coeff k + q.coeff k) ^ 2 := by rw [h2]; ring
   · intro n a k
-    rw [Polynomial.monomial_pow, mul_comm n 2, Polynomial.coeff_monomial,
-      Polynomial.coeff_monomial, Polynomial.coeff_monomial]
+    rw [monomial_pow, mul_comm n 2, coeff_monomial,
+      coeff_monomial, coeff_monomial]
     constructor
     · split_ifs with h
       · omega
@@ -128,13 +128,13 @@ private lemma coeff_sq_R1 (P : R1) :
       · simp
 
 private lemma R1_sq_indep (A B C : R1)
-    (h : A ^ 2 + Polynomial.C uF1 * B ^ 2 + Polynomial.X * C ^ 2 = 0) :
+    (h : A ^ 2 + C uF1 * B ^ 2 + X * C ^ 2 = 0) :
     A = 0 ∧ B = 0 ∧ C = 0 := by
   have hC : C = 0 := by
     ext k
     have hc := congr_arg (fun p : R1 => p.coeff (2 * k + 1)) h
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul,
-      Polynomial.coeff_zero] at hc
+    simp only [coeff_add, coeff_C_mul, coeff_X_mul,
+      coeff_zero] at hc
     rw [(coeff_sq_R1 A k).1, (coeff_sq_R1 B k).1, (coeff_sq_R1 C k).2] at hc
     simp only [zero_add, mul_zero] at hc
     exact sq_eq_zero_iff.mp hc
@@ -144,14 +144,14 @@ private lemma R1_sq_indep (A B C : R1)
     have hall : ∀ k : ℕ, A.coeff k = 0 ∧ B.coeff k = 0 := by
       intro k
       have hc := congr_arg (fun p : R1 => p.coeff (2 * k)) h
-      simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_zero] at hc
+      simp only [coeff_add, coeff_C_mul, coeff_zero] at hc
       rw [(coeff_sq_R1 A k).2, (coeff_sq_R1 B k).2] at hc
       exact F1_sq_indep (A.coeff k) (B.coeff k) hc
-    exact ⟨Polynomial.ext fun k => (hall k).1, Polynomial.ext fun k => (hall k).2⟩
+    exact ⟨ext fun k => (hall k).1, ext fun k => (hall k).2⟩
   exact ⟨hAB.1, hAB.2, rfl⟩
 
-private noncomputable def uK : K := algebraMap R1 K (Polynomial.C uF1)
-private noncomputable def vK : K := algebraMap R1 K Polynomial.X
+private noncomputable def uK : K := algebraMap R1 K (C uF1)
+private noncomputable def vK : K := algebraMap R1 K X
 
 private lemma K_sq_indep (a b c : K) (h : a ^ 2 + uK * b ^ 2 + vK * c ^ 2 = 0) :
     a = 0 ∧ b = 0 ∧ c = 0 := by
@@ -177,13 +177,13 @@ private lemma K_sq_indep (a b c : K) (h : a ^ 2 + uK * b ^ 2 + vK * c ^ 2 = 0) :
         uK * (algebraMap R1 K B / algebraMap R1 K D2) ^ 2 +
         vK * (algebraMap R1 K C / algebraMap R1 K D3) ^ 2) =
       algebraMap R1 K ((A * (D2 * D3)) ^ 2 +
-        Polynomial.C uF1 * (B * (D1 * D3)) ^ 2 +
-        Polynomial.X * (C * (D1 * D2)) ^ 2) := by
+        C uF1 * (B * (D1 * D3)) ^ 2 +
+        X * (C * (D1 * D2)) ^ 2) := by
     simp only [uK, vK, map_add, map_mul, map_pow]
     field_simp [hmD1, hmD2, hmD3]
   rw [hid] at hclear
-  have hpoly : (A * (D2 * D3)) ^ 2 + Polynomial.C uF1 * (B * (D1 * D3)) ^ 2 +
-      Polynomial.X * (C * (D1 * D2)) ^ 2 = 0 :=
+  have hpoly : (A * (D2 * D3)) ^ 2 + C uF1 * (B * (D1 * D3)) ^ 2 +
+      X * (C * (D1 * D2)) ^ 2 = 0 :=
     (map_eq_zero_iff _ (IsFractionRing.injective R1 K)).mp hclear
   obtain ⟨hA, hB, hC⟩ := R1_sq_indep (A * (D2 * D3)) (B * (D1 * D3)) (C * (D1 * D2)) hpoly
   have hA0 : A = 0 := (mul_eq_zero.mp hA).resolve_right (mul_ne_zero hD20 hD30)
@@ -225,10 +225,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_363158.main) := by
     rw [Fintype.linearIndependent_iff]
     intro g hg i
     have h := congr_arg (fun f => f (fun j : Fin 3 => if j = i then (1 : K) else 0)) hg
-    simp only [forms, LinearMap.coe_sum, LinearMap.coe_smul, Finset.sum_apply,
+    simp only [forms, LinearMap.coe_sum, LinearMap.coe_smul, sum_apply,
       Pi.smul_apply, smul_eq_mul, LinearMap.coe_mk, AddHom.coe_mk,
-      LinearMap.zero_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, ↓reduceIte] at h
+      LinearMap.zero_apply, mul_ite, mul_one, mul_zero, sum_ite_eq',
+      mem_univ, ↓reduceIte] at h
     exact h
   let p0 : MvPolynomial (Fin 3) K :=
     MvPolynomial.X 0 ^ 2 + MvPolynomial.C u * MvPolynomial.X 1 ^ 2 +
@@ -305,10 +305,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_363158.main) := by
       (MvPolynomial.totalDegree_add _ _).trans (max_le hd0 hd1)
     exact (MvPolynomial.totalDegree_add _ _).trans (max_le ha1 hd2)
   have hsum : ∑ i : Fin 3, (P i).totalDegree = p0.totalDegree := by
-    rw [Finset.sum_eq_single (0 : Fin 3)]
+    rw [sum_eq_single (0 : Fin 3)]
     · simp [P]
     · intro i _ hi
       simp [P, hi]
     · intro hmem
-      exact (hmem (Finset.mem_univ 0)).elim
+      exact (hmem (mem_univ 0)).elim
   omega
