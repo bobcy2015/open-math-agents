@@ -38,7 +38,7 @@ lemma count_good {α : Type} [DecidableEq α] (V T : Finset α) (hT : T ⊆ V) (
     simpa [g, hxT, hxW] using this
   have hle : Fintype.card (↥W → Fin 4) ≤ (univ.filter (fun ω : ↥V → Fin 4 =>
       ∀ x ∈ T, ext V ω x = col x)).card := by
-    rw [← card_univ]
+    rw [← Finset.card_univ]
     exact card_le_card_of_injOn g (fun τ _ => by simpa using hgood τ)
       (fun τ _ τ' _ h => hinj h)
   have hW : W.card + T.card = V.card := card_sdiff_add_card_eq_card hT
@@ -47,7 +47,7 @@ lemma count_good {α : Type} [DecidableEq α] (V T : Finset α) (hT : T ⊆ V) (
     ring
   rw [hV]
   calc 4 ^ T.card * Fintype.card (↥W → Fin 4) ≤ 4 ^ K * Fintype.card (↥W → Fin 4) :=
-        mul_le_mul_right _ (pow_le_pow_right (by norm_num) hTc)
+        Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hTc)
     _ ≤ _ := mul_le_mul_left _ hle
 
 lemma cap_line {S : Finset ℝ²} (h : NonCollinearFor 5 (S : Set ℝ²)) (a b : ℝ²) :
@@ -66,7 +66,7 @@ lemma lines_finite (S : Finset ℝ²) : (linesWithPointsFor 4 (S : Set ℝ²)).F
     (fun pq : ℝ² × ℝ² => affineSpan ℝ ({pq.1, pq.2} : Set ℝ²)))).subset
   intro L hL
   rcases hL.1 with ⟨p, hp, q, hq, _, rfl⟩
-  rw [mem_coe, mem_image]
+  rw [Finset.mem_coe, Finset.mem_image]
   exact ⟨(p, q), mem_product.mpr ⟨hp, hq⟩, rfl⟩
 
 lemma four_on_line {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
@@ -94,13 +94,13 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R4_H2_R2_H2_R3_H2_R1.H1 :=
     have hsub : insert p (B.filter (fun b => b ∈ M)) ⊆
         (W ∪ B).filter (fun x => x ∈ line[ℝ, a, b]) := by
       intro x hx
-      rw [mem_insert] at hx
+      rw [Finset.mem_insert] at hx
       rcases hx with rfl | hx
       · exact mem_filter.mpr ⟨mem_union_left _ hp, hMab ▸ hpM⟩
       · obtain ⟨hxB, hxM⟩ := mem_filter.mp hx
         exact mem_filter.mpr ⟨mem_union_right _ hxB, hMab ▸ hxM⟩
-    have := card_le_card hsub
-    rw [card_insert_of_notMem hpB] at this
+    have := Finset.card_le_card hsub
+    rw [Finset.card_insert_of_notMem hpB] at this
     omega
   have hsupp : ∀ p ∈ W, (supp p).card ≤ 6 := by
     intro p hp
@@ -112,7 +112,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R4_H2_R2_H2_R3_H2_R1.H1 :=
       · exact mem_union_right _ (mem_filter.mpr ⟨hbB, h⟩)
     have h1 := hcap3 p hp (f p) (by simp)
     have h2 := hcap3 p hp (g p) (by simp)
-    have := (card_le_card hs).trans (card_union_le _ _)
+    have := (Finset.card_le_card hs).trans (Finset.card_union_le _ _)
     omega
   let G : Set (AffineSubspace ℝ ℝ²) := {L ∈ linesWithPointsFor 4 (W : Set ℝ²) |
         ∀ p ∈ W, p ∈ L → ∀ q ∈ W, q ∈ L → p ≠ q → ∀ b ∈ B,
@@ -161,7 +161,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R4_H2_R2_H2_R3_H2_R1.H1 :=
   have hsum : ∑ _ω : ↥V → Fin 4, GF.card ≤
       ∑ ω : ↥V → Fin 4, 4 ^ 24 * (univ.filter (fun L => good ω L)).card := by
     have h1 : ∑ _ω : ↥V → Fin 4, GF.card = ∑ _L : ↥GF, Fintype.card (↥V → Fin 4) := by
-      rw [sum_const, sum_const, card_univ, card_univ,
+      rw [Finset.sum_const, Finset.sum_const, Finset.card_univ, Finset.card_univ,
         Fintype.card_coe, smul_eq_mul, smul_eq_mul, mul_comm]
     have h2 : ∑ ω : ↥V → Fin 4, 4 ^ 24 * (univ.filter (fun L => good ω L)).card =
         ∑ L : ↥GF, 4 ^ 24 * (univ.filter (fun ω => good ω L)).card := by
