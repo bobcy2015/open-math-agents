@@ -12,7 +12,7 @@ import Mathlib
 
 namespace OMAAA223234Helpers
 
-open OMA.S_oeis_a223234
+open OMA.S_oeis_a223234 Nat Finset PowerSeries
 
 instance (u v : Fin 12) : Decidable (edge u v) := by unfold edge; infer_instance
 
@@ -42,7 +42,7 @@ theorem good_iff (n : ℕ) (x : Fin 2 → Fin (n + 1) → Fin 12) :
       have hj' := j'.isLt
       exact h1 (j, i.castSucc) (j', i.succ)
         ⟨by omega, by omega, Or.inr (by simp only [Fin.val_castSucc, Fin.val_succ])⟩
-    · exact h2 (Nat.succ_pos n)
+    · exact h2 (succ_pos n)
   · rintro ⟨⟨-, hc⟩, h0⟩
     refine ⟨fun p q hpq => ?_, fun h => ?_⟩
     · obtain ⟨-, -, h3⟩ := hpq
@@ -86,7 +86,7 @@ theorem F_zero (s : R) : F 0 s = if ok s then 1 else 0 := by
     intro r
     simp only [Equiv.funUnique_symm_apply, Walk, IsEmpty.forall_iff, and_true]
     by_cases hr : r = s <;> simp [hr]
-  rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq']
+  rw [sum_congr rfl (fun r _ => h r), sum_ite_eq']
   simp
 
 private theorem fiber_count {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq Y]
@@ -98,24 +98,24 @@ private theorem fiber_count {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq Y]
         ∑ x : X, if tag x = y then (if Q (tag x) ∧ P x then 1 else 0) else 0 := by
     by_cases hQ : Q y
     · simp only [hQ, if_true]
-      refine Finset.sum_congr rfl fun x _ => ?_
+      refine sum_congr rfl fun x _ => ?_
       by_cases hx : tag x = y <;> simp [hx, hQ]
     · simp only [hQ, if_false]
       symm
-      refine Finset.sum_eq_zero fun x _ => ?_
+      refine sum_eq_zero fun x _ => ?_
       by_cases hx : tag x = y <;> simp [hx, hQ]
   symm
-  rw [Finset.sum_congr rfl (fun y _ => h y), Finset.sum_comm]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Finset.sum_ite_eq]
+  rw [sum_congr rfl (fun y _ => h y), sum_comm]
+  refine sum_congr rfl fun x _ => ?_
+  rw [sum_ite_eq]
   simp
 
 theorem F_succ (n : ℕ) (s : R) :
     F (n + 1) s = ∑ t : R, if ok s ∧ compat s t then F n t else 0 := by
   have lhs : F (n + 1) s = ∑ y : Fin (n + 1) → R, if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0 := by
     unfold F
-    rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp, Fintype.sum_prod_type, sum_comm]
+    apply sum_congr rfl
     intro y _
     have h : ∀ r : R, (if Walk ((Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y)) ∧
         (Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y) 0 = s then 1 else 0) =
@@ -125,7 +125,7 @@ theorem F_succ (n : ℕ) (s : R) :
         from rfl]
       simp only [walk_cons, Fin.cons_zero]
       by_cases hr : r = s <;> simp [hr]
-    rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq']
+    rw [sum_congr rfl (fun r _ => h r), sum_ite_eq']
     simp
   rw [lhs]
   simpa only [F, and_assoc] using
@@ -176,9 +176,9 @@ theorem sum_V (n : ℕ) (P : R → Prop) [DecidablePred P] :
       (Finset.univ.filter (fun t => P t ∧ Z t)).card * f n +
       (Finset.univ.filter (fun t => P t ∧ ¬ Z t ∧ O t)).card * f.g n +
       (Finset.univ.filter (fun t => P t ∧ ¬ Z t ∧ ¬ O t)).card * f.h n := by
-  rw [Finset.sum_congr rfl (fun t _ => split_V n (P t) t), Finset.sum_add_distrib,
-    Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_ite, Finset.sum_ite]
-  simp only [Finset.sum_const, Finset.sum_const_zero, smul_eq_mul, add_zero, mul_zero]
+  rw [sum_congr rfl (fun t _ => split_V n (P t) t), sum_add_distrib,
+    sum_add_distrib, sum_ite, sum_ite, sum_ite]
+  simp only [sum_const, sum_const_zero, smul_eq_mul, add_zero, mul_zero]
 
 theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
   induction n with
@@ -198,10 +198,10 @@ theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
 
 theorem a_succ (n : ℕ) : a (n + 1) = f n + 10 * f.g n + f.h n := by
   unfold a
-  rw [Nat.card_congr ((Equiv.piComm (fun (_ : Fin 2) (_ : Fin (n + 1)) => Fin 12)).subtypeEquiv
+  rw [card_congr ((Equiv.piComm (fun (_ : Fin 2) (_ : Fin (n + 1)) => Fin 12)).subtypeEquiv
       (p := Good) (q := fun y : Fin (n + 1) → R => Walk y ∧ y 0 0 = 0)
-      (fun x => good_iff n x)), Nat.card_eq_fintype_card,
-    Fintype.card_subtype, Finset.card_filter]
+      (fun x => good_iff n x)), card_eq_fintype_card,
+    Fintype.card_subtype, card_filter]
   have h1 : (∑ x : Fin (n + 1) → R, if Walk x ∧ x 0 0 = 0 then 1 else 0) =
       ∑ s : R, if s 0 = 0 then F n s else 0 := by
     simpa only [F, and_comm] using
@@ -241,22 +241,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a223234.main := by
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
     rw [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega]
     exact a_rec k
-  · rw [G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
-    set F' := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
-    have e1 : F' * ((1 + 3 * PowerSeries.X) * (1 - 10 * PowerSeries.X)) =
-        F' - PowerSeries.C (7 : ℚ) * (PowerSeries.X ^ 1 * F') -
-          PowerSeries.C (30 : ℚ) * (PowerSeries.X ^ 2 * F') := by
+  · rw [G, eq_mul_inv_iff_mul_eq (by simp)]
+    set F' := mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
+    have e1 : F' * ((1 + 3 * X) * (1 - 10 * X)) =
+        F' - C (7 : ℚ) * (X ^ 1 * F') -
+          C (30 : ℚ) * (X ^ 2 * F') := by
       simp only [map_ofNat]
       ring
-    have e2 : (PowerSeries.X * (12 - 19 * PowerSeries.X - 30 * PowerSeries.X ^ 2) : PowerSeries ℚ) =
-        PowerSeries.C (12 : ℚ) * PowerSeries.X ^ 1 - PowerSeries.C (19 : ℚ) * PowerSeries.X ^ 2 -
-          PowerSeries.C (30 : ℚ) * PowerSeries.X ^ 3 := by
+    have e2 : (X * (12 - 19 * X - 30 * X ^ 2) : PowerSeries ℚ) =
+        C (12 : ℚ) * X ^ 1 - C (19 : ℚ) * X ^ 2 -
+          C (30 : ℚ) * X ^ 3 := by
       simp only [map_ofNat]
       ring
     rw [e1, e2]
     ext n
-    simp only [F', map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow]
+    simp only [F', map_sub, coeff_C_mul, coeff_mk,
+      coeff_X_pow_mul', coeff_X_pow]
     by_cases hn : n ≤ 3
     · interval_cases n <;> norm_num [a_one, a_two, a_three]
     · obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
