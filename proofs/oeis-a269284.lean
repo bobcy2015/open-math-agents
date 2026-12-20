@@ -7,7 +7,7 @@ import Mathlib
 
 namespace OMA.S_oeis_a269284
 
-open PowerSeries
+open PowerSeries Set Finset
 
 abbrev Row := Fin 3 → Fin 4
 abbrev St := Row × Fin 2
@@ -33,7 +33,7 @@ def pt (k : ℕ) (x : Fin (k + 1) → Row) : ℕ :=
 
 lemma pt_eq (k : ℕ) (x : Fin (k + 1) → Row) : pairsTotallingThree k x = pt k x := by
   unfold pairsTotallingThree pt hor anti
-  simp only [Finset.card_filter, Fintype.sum_prod_type]
+  simp only [card_filter, Fintype.sum_prod_type]
 
 lemma pt_succ (k : ℕ) (x : Fin (k + 2) → Row) : pt (k + 1) x =
     pt k (Fin.init x) + hor (x (Fin.last _)) + anti (x (Fin.last k).castSucc) (x (Fin.last (k + 1))) := by
@@ -55,14 +55,14 @@ def cnt (k : ℕ) (p : St) : ℕ :=
 lemma cnt_zero (p : St) : cnt 0 p = w0 p := by
   unfold cnt w0
   split_ifs with h
-  · rw [Finset.card_eq_one]
+  · rw [card_eq_one]
     refine ⟨fun _ => p.1, ?_⟩
     ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, pt_zero]
+    simp only [mem_filter, mem_univ, true_and, mem_singleton, pt_zero]
     constructor
     · rintro ⟨h, -⟩; funext i; rw [show i = Fin.last 0 from Fin.ext (by omega)]; exact h
     · rintro rfl; exact ⟨rfl, h⟩
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [card_eq_zero, filter_eq_empty_iff]
     rintro x - ⟨h1, h2⟩
     apply h; rw [pt_zero] at h2; rw [← h1]; exact h2
 
@@ -72,36 +72,36 @@ lemma cnt_succ (k : ℕ) (q : St) :
   have e : cnt (k + 1) q = (Finset.univ.filter
       (fun g : Fin (k + 1) → Row => pt k g + hor q.1 + anti (g (Fin.last k)) q.1 = q.2)).card := by
     unfold cnt
-    apply Finset.card_nbij' (fun f => Fin.init f) (fun g => Fin.snoc g q.1)
+    apply card_nbij' (fun f => Fin.init f) (fun g => Fin.snoc g q.1)
     · intro f hf
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hf ⊢
+      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hf ⊢
       obtain ⟨hl, hg⟩ := hf
       rw [pt_succ, hl] at hg
       simpa [Fin.init] using hg
     · intro g hg
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hg ⊢
+      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hg ⊢
       refine ⟨by simp, ?_⟩
       rw [pt_succ]
       simpa [Fin.init] using hg
     · intro f hf
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hf
+      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hf
       rw [← hf.1]; exact Fin.snoc_init_self f
     · intro g _; exact Fin.init_snoc _ _
-  rw [e, Finset.card_eq_sum_card_fiberwise (f := mn k) (t := (Finset.univ : Finset St)) (fun g _ => Finset.mem_univ (mn k g))]
-  apply Finset.sum_congr rfl
+  rw [e, card_eq_sum_card_fiberwise (f := mn k) (t := (univ : Finset St)) (fun g _ => mem_univ (mn k g))]
+  apply sum_congr rfl
   rintro ⟨r, c0⟩ _
-  rw [Finset.filter_filter]
+  rw [filter_filter]
   have hq := q.2.isLt
   have hc := c0.isLt
   split_ifs with h
-  · unfold cnt; congr 1; apply Finset.filter_congr
+  · unfold cnt; congr 1; apply filter_congr
     intro g _
     unfold okc at h
     simp only [mn, Prod.mk.injEq, Fin.ext_iff] at h ⊢
     constructor
     · rintro ⟨hc, rfl, h2⟩; refine ⟨rfl, ?_⟩; omega
     · rintro ⟨rfl, h2⟩; refine ⟨?_, rfl, ?_⟩ <;> omega
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [card_eq_zero, filter_eq_empty_iff]
     intro g _
     unfold okc at h
     simp only [mn, Prod.mk.injEq, Fin.ext_iff] at h ⊢
@@ -112,19 +112,19 @@ lemma cnt_eq (k : ℕ) (p : St) : cnt k p = w k p := by
   | zero => rw [cnt_zero]; rfl
   | succ k ih =>
     rw [cnt_succ k p, w]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro r _
     rw [ih r]
 
 set_option maxRecDepth 100000 in
 lemma a_w (k : ℕ) : a (k + 1) = ∑ p : St, w k p := by
   simp only [a, pt_eq]
-  rw [Finset.card_eq_sum_card_fiberwise (f := mn k) (t := (Finset.univ : Finset St)) (fun g _ => Finset.mem_univ (mn k g))]
-  apply Finset.sum_congr rfl
+  rw [card_eq_sum_card_fiberwise (f := mn k) (t := (univ : Finset St)) (fun g _ => mem_univ (mn k g))]
+  apply sum_congr rfl
   rintro ⟨r, c0⟩ _
-  rw [← cnt_eq, cnt, Finset.filter_filter]
+  rw [← cnt_eq, cnt, filter_filter]
   have hc := c0.isLt
-  congr 1; apply Finset.filter_congr
+  congr 1; apply filter_congr
   intro x _
   simp only [mn, Prod.mk.injEq, Fin.ext_iff]
   constructor
@@ -136,10 +136,10 @@ lemma dual (j k : ℕ) : ∑ s : St, w (k + j) s = ∑ r : St, w k r * u j r := 
   | zero => simp [u]
   | succ j ih =>
     rw [show k + (j + 1) = (k + 1) + j by ring, ih (k + 1)]
-    simp only [w, u, Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl; intro x _
-    apply Finset.sum_congr rfl; intro y _
+    simp only [w, u, sum_mul, mul_sum]
+    rw [sum_comm]
+    apply sum_congr rfl; intro x _
+    apply sum_congr rfl; intro y _
     split_ifs <;> simp
 
 lemma a_u (j : ℕ) : a (j + 1) = ∑ r : St, w0 r * u j r := by
@@ -178,8 +178,8 @@ lemma hT : ∀ x : St, tb T3 x + 441 * tb T1 x = 42 * tb T2 x := by decide +kern
 lemma keyW (k : ℕ) :
     (∑ s : St, w (k + 3) s) + 441 * (∑ s : St, w (k + 1) s) = 42 * (∑ s : St, w (k + 2) s) := by
   rw [dual 3 k, dual 1 k, dual 2 k]
-  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl; intro x _
+  simp only [mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl; intro x _
   have := hT x
   rw [hu1, hu2, hu3]
   calc w k x * tb T3 x + 441 * (w k x * tb T1 x) = w k x * (tb T3 x + 441 * tb T1 x) := by ring
@@ -227,17 +227,17 @@ lemma closed (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = g n := by
   exact (key m).1
 
 lemma ps (f : ℕ → ℚ) (n k : ℕ) :
-    PowerSeries.coeff n (PowerSeries.mk f * PowerSeries.X ^ k) = if k ≤ n then f (n-k) else 0 := by
-  rw [PowerSeries.coeff_mul_X_pow']; simp
+    coeff n (mk f * X ^ k) = if k ≤ n then f (n-k) else 0 := by
+  rw [coeff_mul_X_pow']; simp
 
 lemma ps1 (f : ℕ → ℚ) (n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.mk f * PowerSeries.X) = if 1 ≤ n then f (n-1) else 0 := by
+    coeff n (mk f * X) = if 1 ≤ n then f (n-1) else 0 := by
   rw [← ps, pow_one]
 
 theorem main_proof :
     (∀ n : ℕ, 3 ≤ n →
       (a n : ℤ) = 42 * a (n - 1) - 441 * a (n - 2)) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) * (1 - 21 * X) ^ 2 =
+    (mk (fun n => (a n : ℚ)) * (1 - 21 * X) ^ 2 =
       12 * X * (5 - 33 * X)) ∧
     (∀ n : ℕ, 1 ≤ n → (a n : ℚ) = 4 * 3 ^ n * 7 ^ ((n : ℤ) - 2) * (24 * n + 11)) := by
   refine ⟨?_, ?_, ?_⟩
@@ -245,15 +245,15 @@ theorem main_proof :
     have h := arec' n hn
     exact_mod_cast h
   · rw [show ((1 - 21 * X) ^ 2 : PowerSeries ℚ) =
-        1 - PowerSeries.C (42:ℚ) * X + PowerSeries.C (441:ℚ) * X ^ 2 by
+        1 - C (42:ℚ) * X + C (441:ℚ) * X ^ 2 by
           simp only [map_ofNat]; ring,
       show (12 * X * (5 - 33 * X) : PowerSeries ℚ) =
-        PowerSeries.C (60:ℚ) * X - PowerSeries.C (396:ℚ) * X ^ 2 by
+        C (60:ℚ) * X - C (396:ℚ) * X ^ 2 by
           simp only [map_ofNat]; ring]
     ext n
-    simp only [mul_add, mul_sub, mul_one, map_add, map_sub, mul_left_comm _ (PowerSeries.C _),
-      PowerSeries.coeff_C_mul, ps, ps1, PowerSeries.coeff_X, PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow]
+    simp only [mul_add, mul_sub, mul_one, map_add, map_sub, mul_left_comm _ (C _),
+      coeff_C_mul, ps, ps1, coeff_X, coeff_mk,
+      coeff_X_pow]
     rcases (show n ≤ 2 ∨ 3 ≤ n by omega) with h | h
     · interval_cases n <;> simp [v0, v1, v2] <;> norm_num
     · have hq := arec' n h
