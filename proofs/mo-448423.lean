@@ -5,8 +5,8 @@ open scoped ContDiff
 private noncomputable def a (p : X) : ℂ := (p.1.re ^ 2 + p.1.im ^ 2 - 1 : ℝ) + (p.2 : ℂ) * I
 private noncomputable def F (p : X) : Y := (p.1 * p.1, a p * p.1, p.2)
 private lemma az (p : X) : a p = 0 ↔ locus p := by
-  have hn := sq_norm p.1
-  rw [normSq_apply] at hn
+  have hn := Complex.sq_norm p.1
+  rw [Complex.normSq_apply] at hn
   simp only [a, ext_iff, add_re, add_im, mul_I_re, mul_I_im, ofReal_re, ofReal_im, zero_re, zero_im, neg_zero, add_zero, zero_add, locus]
   constructor <;> rintro ⟨h,t⟩ <;> refine ⟨?_,t⟩ <;> nlinarith [norm_nonneg p.1]
 private lemma fibers (p q : X) : F p = F q ↔ p = q ∨ locus p ∧ q = antip p := by
@@ -58,8 +58,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_448423.main := by
     let c : ℝ → X := fun t => (exp (t * I),0)
     let h := fun t => g (c t) - g (antip (c t))
     have hh : Continuous h := by unfold h antip; fun_prop
-    have he : c pi = antip (c 0) := by simp [c,antip,exp_pi_mul_I]
-    have he' : antip (c pi) = c 0 := by rw [he]; simp [antip]
+    have he : c Real.pi = antip (c 0) := by simp [c,antip,Complex.exp_pi_mul_I]
+    have he' : antip (c Real.pi) = c 0 := by rw [he]; simp [antip]
     have hs : h pi = -h 0 := by unfold h; rw [he',he,neg_sub]
     have hz : ∃ t, h t = 0 := by
       rcases le_total (h 0) 0 with hn|hn
