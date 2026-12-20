@@ -4,15 +4,15 @@ import Mathlib
 open Set Function Complex Metric Real
 
 private lemma noReal (K : Set ℂ) (hb : Bornology.IsBounded K)
-    (hm : MapsTo exp K K) (x : ℝ) : (x : ℂ) ∉ K := by
+    (hm : MapsTo Complex.exp K K) (x : ℝ) : (x : ℂ) ∉ K := by
   intro hx
   obtain ⟨b, hb⟩ := (isBounded_iff_subset_ball (0 : ℂ)).mp hb
   obtain ⟨n, hn⟩ := exists_nat_gt (b - x)
-  have h (k : ℕ) : x + k ≤ exp^[k] x := by
+  have h (k : ℕ) : x + k ≤ Real.exp^[k] x := by
     induction k with
     | zero => simp
-    | succ k ih => rw [iterate_succ_apply']; push_cast; linarith [add_one_le_exp (exp^[k] x)]
-  have mem (k : ℕ) : ((exp^[k] x : ℝ) : ℂ) ∈ K := by
+    | succ k ih => rw [iterate_succ_apply']; push_cast; linarith [Real.add_one_le_exp (Real.exp^[k] x)]
+  have mem (k : ℕ) : ((Real.exp^[k] x : ℝ) : ℂ) ∈ K := by
     induction k with
     | zero => exact hx
     | succ k ih => rw [iterate_succ_apply', ofReal_exp]; exact hm ih
@@ -25,18 +25,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_442520.main := by
   have hk := hm.closure continuous_exp
   have hr := noReal (closure D) hb.closure hk
   obtain ⟨z, hz⟩ := hc.nonempty
-  have hcomp := (Metric.isCompact_iff_isClosed_bounded.mpr ⟨isClosed_closure, hb.closure⟩ : IsCompact (closure D))
+  have hcomp := Metric.isCompact_iff_isClosed_bounded.mpr ⟨isClosed_closure, hb.closure⟩
   have nz : ∀ w ∈ closure D, w.im ≠ 0 := by
     intro w hw heq
     apply hr w.re
     convert hw using 1
-    exact ext (by simp) (by simpa using heq.symm)
-  let g (w : ℂ) := |sin w.im| / |w.im|
-  have cg : ContinuousOn g (closure D) := ((Real.continuous_sin.comp continuous_im).abs.continuousOn).div Complex.continuous_im.abs.continuousOn (fun w hw => abs_ne_zero.mpr (nz w hw))
+    exact Complex.ext (by simp) (by simpa using heq.symm)
+  let g (w : ℂ) := |Real.sin w.im| / |w.im|
+  have cg := ((Real.continuous_sin.comp continuous_im).abs.continuousOn).div Complex.continuous_im.abs.continuousOn (fun w hw => abs_ne_zero.mpr (nz w hw))
   obtain ⟨a, ham, hmax⟩ := hcomp.exists_isMaxOn ⟨z, subset_closure hz⟩ cg
   obtain ⟨c, hcm, hmin⟩ := hcomp.exists_isMinOn ⟨z, subset_closure hz⟩ Complex.continuous_im.abs.continuousOn
-  have hq : g a < 1 := (div_lt_one (abs_pos.mpr (nz a ham))).2 (abs_sin_lt_abs (nz a ham))
-  have q0 : 0 ≤ g a := div_nonneg (abs_nonneg _) (abs_nonneg _)
+  have hq := (div_lt_one (abs_pos.mpr (nz a ham))).2 (abs_sin_lt_abs (nz a ham))
+  have q0 := div_nonneg (abs_nonneg _) (abs_nonneg _)
   obtain ⟨R, hR, hsub⟩ := nhds_basis_closedBall.mem_iff.mp (ho.mem_nhds hz)
   obtain ⟨b, hb'⟩ := (isBounded_iff_subset_ball (0 : ℂ)).mp hb
   have b0 : 0 < b := lt_of_le_of_lt dist_nonneg (hb' hz)
