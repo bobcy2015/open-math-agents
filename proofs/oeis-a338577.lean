@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a338577
-open Filter
+open Filter Set Nat
 open Set
 open Real
 
@@ -23,8 +23,8 @@ lemma step (a b q : ℕ) (C : ℝ) (ha : 2 ≤ a) (hab : a < b) (hbq : b < q) (h
     (h2 : (q : ℝ) - b ≤ C * log b ^ 2)
     (h3 : log a ^ 4 ≤ 1 / (5 * C ^ 2 + 1) * a) :
     ¬ (a < (b - a) * (q - a)) := by
-  obtain ⟨g1, hg1⟩ := Nat.exists_eq_add_of_le hab.le
-  obtain ⟨g2, hg2⟩ := Nat.exists_eq_add_of_le hbq.le
+  obtain ⟨g1, hg1⟩ := exists_eq_add_of_le hab.le
+  obtain ⟨g2, hg2⟩ := exists_eq_add_of_le hbq.le
   have e1 : b - a = g1 := by omega
   have e2 : q - a = g1 + g2 := by omega
   rw [e1, e2]
@@ -43,8 +43,8 @@ lemma step (a b q : ℕ) (C : ℝ) (ha : 2 ≤ a) (hab : a < b) (hbq : b < q) (h
   have hsb : log b ^ 2 ≤ 4 * log a ^ 2 := by
     have h := pow_le_pow_left₀ hLb0 hLb 2
     nlinarith
-  have hg1n : (0 : ℝ) ≤ g1 := Nat.cast_nonneg _
-  have hg2n : (0 : ℝ) ≤ g2 := Nat.cast_nonneg _
+  have hg1n : (0 : ℝ) ≤ g1 := cast_nonneg _
+  have hg2n : (0 : ℝ) ≤ g2 := cast_nonneg _
   have hG1 : (g1 : ℝ) ≤ C * log a ^ 2 := by linarith
   have hG2 : (g2 : ℝ) ≤ 4 * (C * log a ^ 2) := by
     have h := mul_le_mul_of_nonneg_left hsb hC.le
@@ -62,13 +62,13 @@ lemma step (a b q : ℕ) (C : ℝ) (ha : 2 ≤ a) (hab : a < b) (hbq : b < q) (h
   have hlt : g1 * (g1 + g2) < a := mod_cast hltR
   omega
 
-lemma bertrand (k : ℕ) : Nat.nth Nat.Prime (k + 1) ≤ 2 * Nat.nth Nat.Prime k := by
-  have hmono : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOfPred_prime
+lemma bertrand (k : ℕ) : nth Prime (k + 1) ≤ 2 * nth Prime k := by
+  have hmono : StrictMono (nth Prime) := nth_strictMono infinite_setOfPred_prime
   obtain ⟨p, hp, hlt, hle⟩ :=
-    Nat.exists_prime_lt_and_le_two_mul (Nat.nth Nat.Prime k) (Nat.prime_nth_prime k).pos.ne'
-  have hpe : Nat.nth Nat.Prime (Nat.count Nat.Prime p) = p := Nat.nth_count hp
+    exists_prime_lt_and_le_two_mul (nth Prime k) (prime_nth_prime k).pos.ne'
+  have hpe : nth Prime (count Prime p) = p := nth_count hp
   rw [← hpe] at hlt hle
-  have hkj : k < Nat.count Nat.Prime p := hmono.lt_iff_lt.mp hlt
+  have hkj : k < count Prime p := hmono.lt_iff_lt.mp hlt
   exact (hmono.monotone hkj).trans hle
 
 end OMA.P338577
@@ -81,27 +81,27 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a338577.main := by
   have hlo := (isLittleO_pow_log_id_atTop (n := 4)).def
     (c := 1 / (5 * C ^ 2 + 1)) (by positivity)
   obtain ⟨X, hX⟩ := eventually_atTop.mp hlo
-  have hmono : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOfPred_prime
-  apply Set.Finite.subset (Set.finite_Iio (N + ⌈X⌉₊))
+  have hmono : StrictMono (nth Prime) := nth_strictMono infinite_setOfPred_prime
+  apply Set.Finite.subset (finite_Iio (N + ⌈X⌉₊))
   intro k hk
   by_contra hkn
   simp only [mem_Iio, not_lt] at hkn
   have hceil : ⌈X⌉₊ ≤ k := by omega
   have e1 := hN k (by omega)
   have e2 := hN (k + 1) (by omega)
-  have e3 := hX (Nat.nth Nat.Prime k : ℝ) (by
-    have h1 : X ≤ (⌈X⌉₊ : ℝ) := Nat.le_ceil X
+  have e3 := hX (nth Prime k : ℝ) (by
+    have h1 : X ≤ (⌈X⌉₊ : ℝ) := le_ceil X
     have h2 : (⌈X⌉₊ : ℝ) ≤ (k : ℝ) := mod_cast hceil
-    have h3 : (k : ℝ) ≤ (Nat.nth Nat.Prime k : ℝ) :=
+    have h3 : (k : ℝ) ≤ (nth Prime k : ℝ) :=
       mod_cast hmono.le_apply
     linarith)
-  change ‖((Nat.nth Nat.Prime (k + 1) : ℕ) : ℝ) - (Nat.nth Nat.Prime k : ℕ)‖
-    ≤ C * ‖log (Nat.nth Nat.Prime k : ℕ) ^ 2‖ at e1
-  change ‖((Nat.nth Nat.Prime (k + 1 + 1) : ℕ) : ℝ) - (Nat.nth Nat.Prime (k + 1) : ℕ)‖
-    ≤ C * ‖log (Nat.nth Nat.Prime (k + 1) : ℕ) ^ 2‖ at e2
+  change ‖((nth Prime (k + 1) : ℕ) : ℝ) - (nth Prime k : ℕ)‖
+    ≤ C * ‖log (nth Prime k : ℕ) ^ 2‖ at e1
+  change ‖((nth Prime (k + 1 + 1) : ℕ) : ℝ) - (nth Prime (k + 1) : ℕ)‖
+    ≤ C * ‖log (nth Prime (k + 1) : ℕ) ^ 2‖ at e2
   rw [norm_eq_abs, norm_eq_abs, abs_of_nonneg (sq_nonneg (log _))] at e1 e2
-  simp only [norm_eq_abs, id_eq, Nat.abs_cast] at e3
-  refine step (Nat.nth Nat.Prime k) (Nat.nth Nat.Prime (k + 1)) (Nat.nth Nat.Prime (k + 2)) C
-    (Nat.prime_nth_prime k).two_le (hmono (by omega)) (hmono (by omega)) (bertrand k) hC
+  simp only [norm_eq_abs, id_eq, abs_cast] at e3
+  refine step (nth Prime k) (nth Prime (k + 1)) (nth Prime (k + 2)) C
+    (prime_nth_prime k).two_le (hmono (by omega)) (hmono (by omega)) (bertrand k) hC
     ((le_abs_self _).trans e1) ((le_abs_self _).trans e2) ((le_abs_self _).trans e3) ?_
   exact hk
