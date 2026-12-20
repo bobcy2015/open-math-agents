@@ -109,19 +109,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
         3 * (1 - X) := by
       have e : mk b *
           ((1 - 2 * X) * (1 - 2 * X - X ^ 2)) =
-          mk b
-            - (C : ℚ →+* PowerSeries ℚ) 4 * (mk b * X ^ 1)
-            + (C : ℚ →+* PowerSeries ℚ) 3 * (mk b * X ^ 2)
-            + (C : ℚ →+* PowerSeries ℚ) 2 *
-              (mk b * X ^ 3) := by
-        rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 4,
+          PowerSeries.mk b
+            - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 * (PowerSeries.mk b * PowerSeries.X ^ 1)
+            + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * (PowerSeries.mk b * PowerSeries.X ^ 2)
+            + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 *
+              (PowerSeries.mk b * PowerSeries.X ^ 3) := by
+        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
           map_ofNat (C : ℚ →+* PowerSeries ℚ) 3,
           map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
         ring
-      have e2 : (3 * (1 - X) : PowerSeries ℚ) =
-          (C : ℚ →+* PowerSeries ℚ) 3 * X ^ 0
-            - (C : ℚ →+* PowerSeries ℚ) 3 * X ^ 1 := by
-        rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
+      have e2 : (3 * (1 - PowerSeries.X) : PowerSeries ℚ) =
+          (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 0
+            - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 1 := by
+        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
         ring
       rw [e, e2]
       ext m
@@ -137,9 +137,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
         linarith
     rw [mul_assoc, gfb]
     ring
-  · have hsq : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
-    obtain ⟨c, hc⟩ : ∃ c : ℕ → ℝ, ∀ x, c x = 3 * (-2 ^ (1 + x) + (1 - sqrt 2) ^ (1 + x) +
-        (1 + sqrt 2) ^ (1 + x)) / 2 := ⟨_, fun _ => rfl⟩
+  · have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    obtain ⟨c, hc⟩ : ∃ c : ℕ → ℝ, ∀ x, c x = 3 * (-2 ^ (1 + x) + (1 - Real.sqrt 2) ^ (1 + x) +
+        (1 + Real.sqrt 2) ^ (1 + x)) / 2 := ⟨_, fun _ => rfl⟩
     have trip : ∀ m, (F m : ℝ) = c (m + 1) ∧ (F (m + 1) : ℝ) = c (m + 2) ∧
         (F (m + 2) : ℝ) = c (m + 3) := by
       intro m
@@ -155,8 +155,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269684.main := by
         have h := hrecF k
         rify at h
         linear_combination h + 4 * i3 - 3 * i2 - 2 * i1 -
-          (3 / 2) * ((1 + sqrt 2) ^ (k + 2) * (sqrt 2 - 1) -
-            (1 - sqrt 2) ^ (k + 2) * (1 + sqrt 2)) * hsq
+          (3 / 2) * ((1 + Real.sqrt 2) ^ (k + 2) * (Real.sqrt 2 - 1) -
+            (1 - Real.sqrt 2) ^ (k + 2) * (1 + Real.sqrt 2)) * hsq
     intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     rw [hAa m, (trip m).1, hc]
