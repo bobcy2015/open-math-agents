@@ -21,47 +21,47 @@ This proof was written for this step from the statement alone.
 
 namespace E142Dense
 
-open Real MvPolynomial Set
+open Real MvPolynomial Set Nat Finset
 open scoped NNReal BigOperators
 
 lemma expect_fin (N : ℕ) (F : ℕ → ℝ) :
-    (𝔼 i : Fin N, F i.val) = (∑ i ∈ Finset.range N, F i) / N := by
-  rw [Finset.expect_eq_sum_div_card, Finset.card_univ, Fintype.card_fin, Fin.sum_univ_eq_sum_range]
+    (𝔼 i : Fin N, F i.val) = (∑ i ∈ range N, F i) / N := by
+  rw [expect_eq_sum_div_card, card_univ, Fintype.card_fin, Fin.sum_univ_eq_sum_range]
 
 lemma sum_blocks (F : ℕ → ℝ) (P : ℕ) : ∀ q : ℕ,
-    ∑ i ∈ Finset.range (q * P), F i = ∑ j ∈ Finset.range q, ∑ i ∈ Finset.range P, F (j * P + i)
+    ∑ i ∈ range (q * P), F i = ∑ j ∈ range q, ∑ i ∈ range P, F (j * P + i)
   | 0 => by simp
-  | q + 1 => by rw [add_one_mul, Finset.sum_range_add, sum_blocks F P q, Finset.sum_range_succ]
+  | q + 1 => by rw [add_one_mul, sum_range_add, sum_blocks F P q, sum_range_succ]
 
 /-- A function with values in `[0, 1]` and sum at least `(a + δ) N` on `[0, N)` has a block of length `P ≤ δ N`
 with sum at least `a P`. -/
 lemma exists_block (F : ℕ → ℝ) (N P : ℕ) (a δ : ℝ) (hF : ∀ i < N, F i ∈ Icc (0 : ℝ) 1) (ha : 0 ≤ a)
-    (hP : 0 < P) (hPN : (P : ℝ) ≤ δ * N) (hmean : (a + δ) * N ≤ ∑ i ∈ Finset.range N, F i) :
-    ∃ s : ℕ, s + P ≤ N ∧ a * P ≤ ∑ i ∈ Finset.range P, F (s + i) := by
+    (hP : 0 < P) (hPN : (P : ℝ) ≤ δ * N) (hmean : (a + δ) * N ≤ ∑ i ∈ range N, F i) :
+    ∃ s : ℕ, s + P ≤ N ∧ a * P ≤ ∑ i ∈ range P, F (s + i) := by
   by_contra hcon
   obtain ⟨q, m, hm, hN⟩ : ∃ q m, m < P ∧ N = q * P + m :=
-    ⟨N / P, N % P, Nat.mod_lt N hP, (Nat.div_add_mod' N P).symm⟩
+    ⟨N / P, N % P, mod_lt N hP, (div_add_mod' N P).symm⟩
   subst hN
-  have hblock : ∀ j ∈ Finset.range q, ∑ i ∈ Finset.range P, F (j * P + i) ≤ a * P := by
+  have hblock : ∀ j ∈ range q, ∑ i ∈ range P, F (j * P + i) ≤ a * P := by
     intro j hj
     by_contra hlt
     have hjq : j * P + P ≤ q * P := by
-      have h := Nat.mul_le_mul_right P (Nat.succ_le_of_lt (Finset.mem_range.mp hj))
-      rw [Nat.succ_mul] at h
+      have h := mul_le_mul_right P (succ_le_of_lt (mem_range.mp hj))
+      rw [succ_mul] at h
       exact h
     exact hcon ⟨j * P, by omega, le_of_lt (not_le.mp hlt)⟩
-  have htail : ∑ i ∈ Finset.range m, F (q * P + i) ≤ (m : ℝ) := by
-    calc ∑ i ∈ Finset.range m, F (q * P + i) ≤ ∑ _i ∈ Finset.range m, (1 : ℝ) :=
-          Finset.sum_le_sum (fun i hi => (hF _ (by have := Finset.mem_range.mp hi; omega)).2)
+  have htail : ∑ i ∈ range m, F (q * P + i) ≤ (m : ℝ) := by
+    calc ∑ i ∈ range m, F (q * P + i) ≤ ∑ _i ∈ range m, (1 : ℝ) :=
+          sum_le_sum (fun i hi => (hF _ (by have := mem_range.mp hi; omega)).2)
       _ = (m : ℝ) := by simp
-  have htot : ∑ i ∈ Finset.range (q * P + m), F i ≤ (q : ℝ) * (a * P) + m := by
-    rw [Finset.sum_range_add, sum_blocks]
-    have h1 : ∑ j ∈ Finset.range q, ∑ i ∈ Finset.range P, F (j * P + i) ≤
-        ∑ _j ∈ Finset.range q, a * (P : ℝ) := Finset.sum_le_sum hblock
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h1
+  have htot : ∑ i ∈ range (q * P + m), F i ≤ (q : ℝ) * (a * P) + m := by
+    rw [sum_range_add, sum_blocks]
+    have h1 : ∑ j ∈ range q, ∑ i ∈ range P, F (j * P + i) ≤
+        ∑ _j ∈ range q, a * (P : ℝ) := sum_le_sum hblock
+    rw [sum_const, card_range, nsmul_eq_mul] at h1
     linarith
   have hmP : (m : ℝ) < P := by exact_mod_cast hm
-  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  have hm0 : (0 : ℝ) ≤ m := cast_nonneg m
   push_cast at hmean hPN
   nlinarith [mul_nonneg ha hm0]
 
@@ -84,7 +84,7 @@ theorem dense_case : ∀ k : ℕ, 4 ≤ k →
       exp (-x) ≤ 𝔼 i : Fin M, (f (u+v*i.val)-b)*g i.val
   ∀ τ : ℝ, 0 < τ → τ ≤ 1/2 → ∀ E : ℕ, 2 ≤ E →
   ∀ (x a b : ℝ) (D : ℕ), 2 ≤ x → exp (-x) ≤ a → a ≤ b → b ≤ 1 →
-    (∀ N f, Nat.Prime N → exp x ≤ N → ok N f → a ≤ 𝔼 i : Fin N, f i.val →
+    (∀ N f, Prime N → exp x ≤ N → ok N f → a ≤ 𝔼 i : Fin N, f i.val →
       result N f x b D) →
     ∀ (N : ℕ) f, exp ((2+x)^E) ≤ N → ok N f → a+exp (-x) ≤ 𝔼 i : Fin N, f i.val →
       result N f ((2+x)^E) ((1-τ)^(k-1)*b) D := by
@@ -92,16 +92,16 @@ theorem dense_case : ∀ k : ℕ, 4 ≤ k →
   obtain ⟨hf01, hfree⟩ := hok
   -- constants
   have hA : 0 < exp x := exp_pos x
-  have hδ : exp (-x) = (exp x)⁻¹ := Real.exp_neg x
-  have hA1 : 1 ≤ exp x := Real.one_le_exp (by linarith)
+  have hδ : exp (-x) = (exp x)⁻¹ := exp_neg x
+  have hA1 : 1 ≤ exp x := one_le_exp (by linarith)
   have hx' : 2 * x + 12 ≤ (2 + x) ^ E := by
     have h1 : (2 + x) ^ 2 ≤ (2 + x) ^ E := pow_le_pow_right₀ (by linarith) hE
     nlinarith
   have hK : 13 * (exp x * exp x) ≤ exp ((2 + x) ^ E) := by
-    have h1 : exp (2 * x + 12) ≤ exp ((2 + x) ^ E) := Real.exp_le_exp.mpr hx'
+    have h1 : exp (2 * x + 12) ≤ exp ((2 + x) ^ E) := exp_le_exp.mpr hx'
     have h2 : exp (2 * x + 12) = exp x * exp x * exp 12 := by
-      rw [← Real.exp_add, ← Real.exp_add]; ring_nf
-    have h3 : (13 : ℝ) ≤ exp 12 := by have := Real.add_one_le_exp (12 : ℝ); linarith
+      rw [← exp_add, ← exp_add]; ring_nf
+    have h3 : (13 : ℝ) ≤ exp 12 := by have := add_one_le_exp (12 : ℝ); linarith
     have h4 : 0 < exp x * exp x := mul_pos hA hA
     nlinarith
   have hNK : 13 * (exp x * exp x) ≤ (N : ℝ) := hK.trans hN
@@ -111,23 +111,23 @@ theorem dense_case : ∀ k : ℕ, 4 ≤ k →
   -- the prime length
   have hδN : 13 * exp x ≤ exp (-x) * N := by
     rw [hδ, inv_mul_eq_div, le_div_iff₀ hA]; nlinarith
-  have hn1 : 1 ≤ ⌊exp (-x) * N / 2⌋₊ := Nat.one_le_iff_ne_zero.mpr (by
+  have hn1 : 1 ≤ ⌊exp (-x) * N / 2⌋₊ := one_le_iff_ne_zero.mpr (by
     intro h0
-    have := Nat.lt_floor_add_one (exp (-x) * N / 2)
+    have := lt_floor_add_one (exp (-x) * N / 2)
     rw [h0] at this
     norm_num at this
     linarith)
-  obtain ⟨P, hPp, hnP, hP2⟩ := Nat.exists_prime_lt_and_le_two_mul _ (Nat.one_le_iff_ne_zero.mp hn1)
+  obtain ⟨P, hPp, hnP, hP2⟩ := exists_prime_lt_and_le_two_mul _ (one_le_iff_ne_zero.mp hn1)
   have hPle : (P : ℝ) ≤ exp (-x) * N := by
     have h1 : (P : ℝ) ≤ 2 * (⌊exp (-x) * N / 2⌋₊ : ℝ) := by exact_mod_cast hP2
-    have h2 : (⌊exp (-x) * N / 2⌋₊ : ℝ) ≤ exp (-x) * N / 2 := Nat.floor_le (by positivity)
+    have h2 : (⌊exp (-x) * N / 2⌋₊ : ℝ) ≤ exp (-x) * N / 2 := floor_le (by positivity)
     linarith
   have hPgt : exp (-x) * N / 2 < (P : ℝ) := by
-    have h1 := Nat.lt_floor_add_one (exp (-x) * N / 2)
+    have h1 := lt_floor_add_one (exp (-x) * N / 2)
     have h2 : ((⌊exp (-x) * N / 2⌋₊ : ℝ) + 1) ≤ (P : ℝ) := by exact_mod_cast hnP
     linarith
   have hPx : exp x ≤ (P : ℝ) := by linarith
-  have hsum : (a + exp (-x)) * N ≤ ∑ i ∈ Finset.range N, f i := by
+  have hsum : (a + exp (-x)) * N ≤ ∑ i ∈ range N, f i := by
     rw [expect_fin N f, le_div_iff₀ hNpos] at hmean
     exact hmean
   obtain ⟨s, hsP, hblock⟩ := exists_block f N P a (exp (-x)) hf01 ha0.le hPp.pos hPle hsum
@@ -155,12 +155,12 @@ theorem dense_case : ∀ k : ℕ, 4 ≤ k →
     have hb0 : 0 ≤ b := by linarith
     nlinarith
   refine ⟨d, M, s + u, v, g, ⟨w, Q, φ, L, hmono, hw, hsupp, hφ, hφ0, hLip, ?_, hg⟩, hd, hv, ?_, ?_, ?_⟩
-  · exact hL.trans (Real.exp_le_exp.mpr (by linarith))
+  · exact hL.trans (exp_le_exp.mpr (by linarith))
   · intro i hi
     have := hrange i hi
     omega
   · refine le_trans ?_ hsize
-    have h1 : exp (-((2 + x) ^ E)) = (exp ((2 + x) ^ E))⁻¹ := Real.exp_neg _
+    have h1 : exp (-((2 + x) ^ E)) = (exp ((2 + x) ^ E))⁻¹ := exp_neg _
     have hKpos : 0 < exp ((2 + x) ^ E) := exp_pos _
     rw [h1, inv_mul_eq_div, div_le_iff₀ hKpos, hδ]
     rw [hδ] at hPgt
@@ -171,10 +171,10 @@ theorem dense_case : ∀ k : ℕ, 4 ≤ k →
       field_simp
     rw [h4, le_div_iff₀ hA]
     nlinarith [mul_le_mul_of_nonneg_left hK hPpos.le]
-  · calc exp (-((2 + x) ^ E)) ≤ exp (-x) := Real.exp_le_exp.mpr (by linarith)
+  · calc exp (-((2 + x) ^ E)) ≤ exp (-x) := exp_le_exp.mpr (by linarith)
       _ ≤ 𝔼 i : Fin M, (f (s + (u + v * i.val)) - b) * g i.val := hscore
       _ ≤ 𝔼 i : Fin M, (f (s + u + v * i.val) - (1 - τ) ^ (k - 1) * b) * g i.val := by
-          refine Finset.expect_le_expect (fun i _ => ?_)
+          refine expect_le_expect (fun i _ => ?_)
           rw [← add_assoc]
           exact mul_le_mul_of_nonneg_right (by linarith) (hg0 _)
 
