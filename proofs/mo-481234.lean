@@ -1,26 +1,26 @@
 import OMAStatements.S_mo_481234
 import Mathlib
 
-open MeasureTheory Set OMA.S_mo_481234
+open MeasureTheory Set OMA.S_mo_481234 Measure Real ENNReal
 open scoped ENNReal
 
 private lemma aff (a b l u l' u' : ℝ) (ha : a ≠ 0)
     (hi : (fun x => a * x + b) '' Icc l u = Icc l' u') :
     (volume.restrict (Icc l u)).map (fun x => a * x + b) =
-      ENNReal.ofReal |a⁻¹| • volume.restrict (Icc l' u') := by
+      ofReal |a⁻¹| • volume.restrict (Icc l' u') := by
   let f (x : ℝ) := a * x + b
   have hf : Measurable f := (measurable_const.mul measurable_id).add measurable_const
   have hinj : Function.Injective f := fun _ _ h => mul_left_cancel₀ ha (add_right_cancel h)
-  have hv : (volume : Measure ℝ).map f = ENNReal.ofReal |a⁻¹| • volume := by
+  have hv : (volume : Measure ℝ).map f = ofReal |a⁻¹| • volume := by
     have hfg : f = (fun x => a * x) ∘ (fun x => x + b / a) := by
       funext x; dsimp [f]; field_simp
     have hmul : Measurable fun x : ℝ => a * x := measurable_const.mul measurable_id
     have hadd : Measurable fun x : ℝ => x + b / a := measurable_id.add measurable_const
-    rw [hfg, ← Measure.map_map hmul hadd, map_add_right_eq_self, Real.map_volume_mul_left ha]
+    rw [hfg, ← map_map hmul hadd, map_add_right_eq_self, map_volume_mul_left ha]
   ext s hs
-  rw [Measure.map_apply hf hs, Measure.restrict_apply (hf hs), Measure.smul_apply,
-    Measure.restrict_apply hs, ← Measure.smul_apply, ← hv,
-    Measure.map_apply hf (hs.inter measurableSet_Icc), preimage_inter, ← hi, preimage_image_eq _ hinj]
+  rw [map_apply hf hs, restrict_apply (hf hs), smul_apply,
+    restrict_apply hs, ← smul_apply, ← hv,
+    map_apply hf (hs.inter measurableSet_Icc), preimage_inter, ← hi, preimage_image_eq _ hinj]
 
 theorem OMA.solution : type_of% @OMA.S_mo_481234.main := by
   let f (x : ℝ) : ℝ × ℝ × ℝ := (x, x + 1 / 2, -2 * x + 1)
@@ -37,7 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_481234.main := by
       ext y; refine ⟨?_, fun ⟨h1, h2⟩ => ⟨y - 1 / 2, ⟨by linarith, by linarith⟩, by ring⟩⟩
       rintro ⟨x, ⟨h1, h2⟩, rfl⟩; exact ⟨by linarith, by linarith⟩
     simpa [μ] using h
-  have href : μ.map (fun x => -2 * x + 1) = ENNReal.ofReal (1 / 2) • U := by
+  have href : μ.map (fun x => -2 * x + 1) = ofReal (1 / 2) • U := by
     convert aff (-2) 1 0 (1 / 2) 0 1 (by norm_num) (by
       ext y; refine ⟨?_, fun ⟨h1, h2⟩ => ⟨(1 - y) / 2, ⟨by linarith, by linarith⟩, by ring⟩⟩
       rintro ⟨x, ⟨h1, h2⟩, rfl⟩; exact ⟨by linarith, by linarith⟩) using 2
@@ -45,21 +45,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_481234.main := by
   have hsp : μ + volume.restrict (Icc (1 / 2 : ℝ) 1) = U := by
     have hd : Disjoint (Icc (0 : ℝ) (1 / 2)) (Ioc (1 / 2) 1) :=
       disjoint_left.mpr fun _ hx hy => not_lt_of_ge hx.2 hy.1
-    have h := Measure.restrict_union (μ := (volume : Measure ℝ)) hd measurableSet_Ioc
+    have h := restrict_union (μ := (volume : Measure ℝ)) hd measurableSet_Ioc
     rwa [Icc_union_Ioc_eq_Icc (by norm_num) (by norm_num), restrict_Ioc_eq_restrict_Icc, eq_comm] at h
   have h1 : ν.map (·.1) = U := by
-    rw [Measure.map_add _ _ measurable_fst, Measure.map_map measurable_fst hf,
-      Measure.map_map measurable_fst hg]
-    exact (congrArg₂ (· + ·) (Measure.map_id) htr).trans hsp
+    rw [map_add _ _ measurable_fst, map_map measurable_fst hf,
+      map_map measurable_fst hg]
+    exact (congrArg₂ (· + ·) (map_id) htr).trans hsp
   have h2 : ν.map (·.2.1) = U := by
     have hm : Measurable fun p : ℝ × ℝ × ℝ => p.2.1 := measurable_fst.comp measurable_snd
-    rw [Measure.map_add _ _ hm, Measure.map_map hm hf, Measure.map_map hm hg]
-    exact (add_comm _ _).trans ((congrArg₂ (· + ·) (Measure.map_id) htr).trans hsp)
+    rw [map_add _ _ hm, map_map hm hf, map_map hm hg]
+    exact (add_comm _ _).trans ((congrArg₂ (· + ·) (map_id) htr).trans hsp)
   have h3 : ν.map (·.2.2) = U := by
     have hm : Measurable fun p : ℝ × ℝ × ℝ => p.2.2 := measurable_snd.comp measurable_snd
-    rw [Measure.map_add _ _ hm, Measure.map_map hm hf, Measure.map_map hm hg]
+    rw [map_add _ _ hm, map_map hm hf, map_map hm hg]
     change μ.map (fun x => -2 * x + 1) + μ.map (fun x => -2 * x + 1) = U
-    rw [href, ← add_smul, ← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num [U]
+    rw [href, ← add_smul, ← ofReal_add (by norm_num) (by norm_num)]; norm_num [U]
   have hs : MeasurableSet S :=
     (measurable_fst measurableSet_Icc).inter <|
       ((measurable_fst.comp measurable_snd) measurableSet_Icc).inter <|
@@ -68,15 +68,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_481234.main := by
             (continuous_snd.comp continuous_snd)).measurable (measurableSet_singleton _)
   have hsup (h : ℝ → ℝ × ℝ × ℝ) (hm : Measurable h) (hr : ∀ x ∈ Icc (0 : ℝ) (1 / 2), h x ∈ S) :
       μ.map h Sᶜ = 0 := by
-    rw [Measure.map_apply hm hs.compl, Measure.restrict_apply (hm hs.compl)]
+    rw [map_apply hm hs.compl, restrict_apply (hm hs.compl)]
     have he : h ⁻¹' Sᶜ ∩ Icc 0 (1 / 2) = ∅ :=
       eq_empty_iff_forall_notMem.mpr fun x hx => hx.1 (hr x hx.2)
     rw [he, measure_empty]
   refine ⟨ν, ⟨?_⟩, ?_, h1, h2, h3⟩
   · have hm := congrArg (· univ) h1
-    rw [Measure.map_apply measurable_fst .univ, preimage_univ] at hm
-    simpa [U, Measure.restrict_apply_univ, Real.volume_Icc] using hm
-  · rw [Measure.add_apply, hsup f hf, hsup g hg, zero_add]
+    rw [map_apply measurable_fst .univ, preimage_univ] at hm
+    simpa [U, restrict_apply_univ, volume_Icc] using hm
+  · rw [add_apply, hsup f hf, hsup g hg, zero_add]
     · rintro x ⟨h0, h5⟩; dsimp [g, S]
       exact ⟨⟨by linarith, by linarith⟩, ⟨h0, by linarith⟩, ⟨by linarith, by linarith⟩, by ring⟩
     · rintro x ⟨h0, h5⟩; dsimp [f, S]
