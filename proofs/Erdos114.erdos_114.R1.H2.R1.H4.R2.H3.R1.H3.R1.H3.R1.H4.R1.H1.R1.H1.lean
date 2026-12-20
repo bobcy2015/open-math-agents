@@ -27,7 +27,7 @@ theorem source_rotation_pow (θ : ℝ) (n : ℕ) :
   ring
 
 theorem coefficient_phase_full (z : ℂ) :
-    ∃ φ ∈ Icc (0:ℝ) (2*pi), z=(‖z‖:ℂ)*exp ((φ:ℂ)*I) := by
+    ∃ angle ∈ Icc (0:ℝ) (2*Real.pi), z=(‖z‖:ℂ)*exp ((angle:ℂ)*I) := by
   have eqn := (norm_mul_exp_arg_mul_I z).symm
   by_cases hz : 0 ≤ z.arg
   · exact ⟨z.arg,⟨hz,by linarith only [arg_le_pi z,pi_pos]⟩,eqn⟩
