@@ -1,41 +1,41 @@
 import OMAStatements.S_mo_269642
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Function Nat Finset Measure Real Matrix Complex
 open scoped BigOperators
 
 namespace OMA.S_mo_269642
 
 lemma quad_expand {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (μ : ℝ) (z : EuclideanSpace ℝ ι) :
-    inner ℝ z (Matrix.toEuclideanLin A z) - μ * inner ℝ z z =
+    inner ℝ z (toEuclideanLin A z) - μ * inner ℝ z z =
       ∑ i, (hA.eigenvalues i - μ) * (inner ℝ (hA.eigenvectorBasis i) z) ^ 2 := by
   set b := hA.eigenvectorBasis
-  have hb : ∀ i, Matrix.toEuclideanLin A (b i) = hA.eigenvalues i • b i := by
+  have hb : ∀ i, toEuclideanLin A (b i) = hA.eigenvalues i • b i := by
     intro i
-    rw [Matrix.toEuclideanLin_apply, hA.mulVec_eigenvectorBasis]
+    rw [toEuclideanLin_apply, hA.mulVec_eigenvectorBasis]
     rfl
   have hz := b.sum_repr' z
-  have hAz : Matrix.toEuclideanLin A z = ∑ i, (inner ℝ (b i) z * hA.eigenvalues i) • b i := by
+  have hAz : toEuclideanLin A z = ∑ i, (inner ℝ (b i) z * hA.eigenvalues i) • b i := by
     conv_lhs => rw [← hz]
     simp [map_sum, map_smul, hb, smul_smul]
-  have h1 : inner ℝ z (Matrix.toEuclideanLin A z) = ∑ i, hA.eigenvalues i * (inner ℝ (b i) z) ^ 2 := by
+  have h1 : inner ℝ z (toEuclideanLin A z) = ∑ i, hA.eigenvalues i * (inner ℝ (b i) z) ^ 2 := by
     rw [hAz, inner_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine sum_congr rfl fun i _ => ?_
     rw [real_inner_smul_right, real_inner_comm]; ring
   have h2 : inner ℝ z z = ∑ i, (inner ℝ (b i) z) ^ 2 := by
     nth_rewrite 1 [← hz]
     rw [sum_inner]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine sum_congr rfl fun i _ => ?_
     rw [real_inner_smul_left]; ring
-  rw [h1, h2, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [h1, h2, mul_sum, ← sum_sub_distrib]
+  refine sum_congr rfl fun i _ => ?_
   ring
 
 
 lemma count_le {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (r : ℕ)
     (f : EuclideanSpace ℝ ι →ₗ[ℝ] (Fin r → ℝ))
-    (hf : ∀ z, f z = 0 → Matrix.toEuclideanLin A z = Matrix.toEuclideanLin B z) (t : ℝ) :
+    (hf : ∀ z, f z = 0 → toEuclideanLin A z = toEuclideanLin B z) (t : ℝ) :
     (Finset.univ.filter fun i => hA.eigenvalues i ≤ t).card ≤
       (Finset.univ.filter fun i => hB.eigenvalues i ≤ t).card + r := by
   classical
@@ -45,7 +45,7 @@ lemma count_le {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι �
     LinearMap.prod (LinearMap.prod
       (LinearMap.pi fun i : S1 => innerₛₗ ℝ (hA.eigenvectorBasis i.1))
       (LinearMap.pi fun i : S2 => innerₛₗ ℝ (hB.eigenvectorBasis i.1))) f
-  have hinj : Function.Injective g := by
+  have hinj : Injective g := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro z hz
     have h1 : ∀ i : S1, inner ℝ (hA.eigenvectorBasis i.1) z = 0 := fun i => by
@@ -59,7 +59,7 @@ lemma count_le {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι �
     have eB := quad_expand hB t z
     rw [hf z h3] at eA
     have hle : ∑ i, (hA.eigenvalues i - t) * (inner ℝ (hA.eigenvectorBasis i) z) ^ 2 ≤ 0 := by
-      apply Finset.sum_nonpos; intro i _
+      apply sum_nonpos; intro i _
       by_cases hi : t < hA.eigenvalues i
       · rw [h1 ⟨i, hi⟩]; simp
       · push Not at hi
@@ -72,7 +72,7 @@ lemma count_le {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι �
       obtain ⟨j, hj⟩ := this
       have hjt : t < hB.eigenvalues j := by
         by_contra hc; push Not at hc; exact hj (h2 ⟨j, hc⟩)
-      apply Finset.sum_pos' (fun i _ => ?_) ⟨j, Finset.mem_univ _, mul_pos (by linarith) (by positivity)⟩
+      apply sum_pos' (fun i _ => ?_) ⟨j, mem_univ _, mul_pos (by linarith) (by positivity)⟩
       by_cases hi : hB.eigenvalues i ≤ t
       · rw [h2 ⟨i, hi⟩]; simp
       · push Not at hi; exact mul_nonneg (by linarith) (sq_nonneg _)
@@ -80,9 +80,9 @@ lemma count_le {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι �
   have := LinearMap.finrank_le_finrank_of_injective hinj
   simp only [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, finrank_euclideanSpace,
     Fintype.card_fin, S1, S2, Fintype.card_subtype] at this
-  have h4 := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+  have h4 := card_filter_add_card_filter_not (s := univ)
     (fun i => hA.eigenvalues i ≤ t)
-  simp only [not_le, Finset.card_univ] at h4
+  simp only [not_le, card_univ] at h4
   omega
 
 lemma diff_entry {m n : ℕ} (X : Block m n) (i : Fin m) (j : Fin n) :
@@ -91,30 +91,30 @@ lemma diff_entry {m n : ℕ} (X : Block m n) (i : Fin m) (j : Fin n) :
   simp only [doubleCenter]; ring
 
 lemma rank_part {m n : ℕ} (X : Block m n) : (X - doubleCenter X).rank ≤ 2 := by
-  let U : Matrix (Fin m) (Fin 2) ℝ := Matrix.of fun i k => ![(∑ l, X i l) / n, 1] k
-  let V : Matrix (Fin 2) (Fin n) ℝ := Matrix.of fun k j =>
+  let U : Matrix (Fin m) (Fin 2) ℝ := of fun i k => ![(∑ l, X i l) / n, 1] k
+  let V : Matrix (Fin 2) (Fin n) ℝ := of fun k j =>
     ![1, (∑ k, X k j) / m - (∑ k, ∑ l, X k l) / ((m : ℝ) * n)] k
   have h : X - doubleCenter X = U * V := by
     ext i j
-    rw [Matrix.sub_apply, diff_entry, Matrix.mul_apply, Fin.sum_univ_two]
+    rw [sub_apply, diff_entry, mul_apply, Fin.sum_univ_two]
     simp [U, V]
   rw [h]
-  exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_le_width _)
+  exact (rank_mul_le_left _ _).trans (rank_le_width _)
 
 lemma roots_count {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (t : ℝ) {inst : DecidablePred fun a : ℝ => a ≤ t} :
     (A.charpoly.roots.filter fun a => a ≤ t).card =
       (Finset.univ.filter fun i => hA.eigenvalues i ≤ t).card := by
   rw [hA.roots_charpoly_eq_eigenvalues, Multiset.filter_map, Multiset.card_map]
-  simp [Finset.card, Finset.filter_val]
+  simp [card, filter_val]
 
 lemma adj_herm {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = C)
     (hD : D.transpose = D) (X : Block m n) : (adjacency C D X).IsHermitian := by
   unfold adjacency
   apply Matrix.IsHermitian.fromBlocks
-  · simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using hC
-  · simp [Matrix.conjTranspose_eq_transpose_of_trivial]
-  · simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using hD
+  · simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hC
+  · simp [conjTranspose_eq_transpose_of_trivial]
+  · simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hD
 
 lemma count_adj {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = C)
     (hD : D.transpose = D) (X1 X2 : Block m n) (u : Fin m → ℝ) (w : Fin n → ℝ)
@@ -122,10 +122,10 @@ lemma count_adj {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = 
     (Finset.univ.filter fun i => (adj_herm hC hD X1).eigenvalues i ≤ t).card ≤
       (Finset.univ.filter fun i => (adj_herm hC hD X2).eigenvalues i ≤ t).card + 4 := by
   classical
-  let M : Matrix (Fin 4) (Fin m ⊕ Fin n) ℝ := Matrix.of
+  let M : Matrix (Fin 4) (Fin m ⊕ Fin n) ℝ := of
     ![Sum.elim 0 1, Sum.elim 0 w, Sum.elim u 0, Sum.elim 1 0]
   let f : EuclideanSpace ℝ (Fin m ⊕ Fin n) →ₗ[ℝ] (Fin 4 → ℝ) :=
-    (Matrix.toLin' M).comp (WithLp.linearEquiv 2 ℝ _).toLinearMap
+    (toLin' M).comp (WithLp.linearEquiv 2 ℝ _).toLinearMap
   apply count_le _ _ 4 f _ t
   intro z hz
   set x : Fin m → ℝ := fun i => z (Sum.inl i)
@@ -134,20 +134,20 @@ lemma count_adj {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = 
   have e1 := congrFun hz 1
   have e2 := congrFun hz 2
   have e3 := congrFun hz 3
-  simp [f, M, Matrix.mulVec, dotProduct, Fintype.sum_sum_type] at e0 e1 e2 e3
-  rw [Matrix.toEuclideanLin_apply, Matrix.toEuclideanLin_apply]
+  simp [f, M, mulVec, dotProduct, Fintype.sum_sum_type] at e0 e1 e2 e3
+  rw [toEuclideanLin_apply, toEuclideanLin_apply]
   congr 1
   unfold adjacency
-  rw [Matrix.fromBlocks_mulVec, Matrix.fromBlocks_mulVec]
+  rw [fromBlocks_mulVec, fromBlocks_mulVec]
   congr 1
   · funext i
     simp only [Pi.add_apply]
     congr 1
-    have : Matrix.mulVec X1 (z.ofLp ∘ Sum.inr) i - Matrix.mulVec X2 (z.ofLp ∘ Sum.inr) i =
+    have : mulVec X1 (z.ofLp ∘ Sum.inr) i - mulVec X2 (z.ofLp ∘ Sum.inr) i =
         u i * ∑ j, y j + ∑ j, w j * y j := by
-      simp only [Matrix.mulVec, dotProduct, Function.comp]
-      rw [← Finset.sum_sub_distrib]
-      simp_rw [← sub_mul, hdiff, add_mul, Finset.sum_add_distrib, Finset.mul_sum]
+      simp only [mulVec, dotProduct, comp]
+      rw [← sum_sub_distrib]
+      simp_rw [← sub_mul, hdiff, add_mul, sum_add_distrib, mul_sum]
       rfl
     have h0 : ∑ j, y j = 0 := by simpa [y] using e0
     have h1 : ∑ j, w j * y j = 0 := by simpa [y] using e1
@@ -156,11 +156,11 @@ lemma count_adj {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = 
   · funext j
     simp only [Pi.add_apply]
     congr 1
-    have : Matrix.mulVec (Matrix.transpose X1) (z.ofLp ∘ Sum.inl) j - Matrix.mulVec (Matrix.transpose X2) (z.ofLp ∘ Sum.inl) j =
+    have : mulVec (transpose X1) (z.ofLp ∘ Sum.inl) j - mulVec (transpose X2) (z.ofLp ∘ Sum.inl) j =
         ∑ i, u i * x i + w j * ∑ i, x i := by
-      simp only [Matrix.mulVec, dotProduct, Function.comp, Matrix.transpose_apply]
-      rw [← Finset.sum_sub_distrib]
-      simp_rw [← sub_mul, hdiff, add_mul, Finset.sum_add_distrib, Finset.mul_sum]
+      simp only [mulVec, dotProduct, comp, transpose_apply]
+      rw [← sum_sub_distrib]
+      simp_rw [← sub_mul, hdiff, add_mul, sum_add_distrib, mul_sum]
       rfl
     have h2 : ∑ i, u i * x i = 0 := by simpa [x] using e2
     have h3 : ∑ i, x i = 0 := by simpa [x] using e3
@@ -184,8 +184,8 @@ lemma part2 (m n : ℕ) (X : Block m n) (hm : 2 ≤ m) (hn : 2 ≤ n) :
   have hN : (0:ℝ) < m + n := by positivity
   rw [← sub_div, abs_div, abs_of_pos hN]
   apply div_le_div_of_nonneg_right _ hN.le
-  have h1' := (Nat.cast_le (α := ℝ)).mpr h1
-  have h2' := (Nat.cast_le (α := ℝ)).mpr h2
+  have h1' := (cast_le (α := ℝ)).mpr h1
+  have h2' := (cast_le (α := ℝ)).mpr h2
   push_cast at h1' h2'
   rw [abs_le]; constructor <;> linarith
 
@@ -200,11 +200,11 @@ lemma alg {m n : ℕ} (s : Block m n) (τ β γ d : ℝ) (hrow : ∀ i, ∑ j, s
       β * (if i = k then s i j * s k l else 0) + γ * (if j = l then s i j * s k l else 0) +
       d * (s i j * s k l) := by
     intro i j k l; split_ifs <;> ring
-  simp only [e, Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp only [e, sum_add_distrib, ← mul_sum]
   have h2 : ∑ x : Fin m, ∑ x_1 : Fin n, ∑ x_2 : Fin n, s x x_1 * s x x_2 = 0 := by
-    simp [← Finset.mul_sum, hrow]
+    simp [← mul_sum, hrow]
   have h3 : ∑ x : Fin m, ∑ x_1 : Fin n, ∑ x_2 : Fin m, s x x_1 * s x_2 x_1 = 0 := by
-    simp [← Finset.mul_sum, hcol]
+    simp [← mul_sum, hcol]
   have h4 : ∑ i : Fin m, ∑ i_1 : Fin n, s i i_1 * ∑ i : Fin m, ∑ i_2 : Fin n, s i i_2 = 0 := by
     simp [hrow]
   simp [ite_and, sq, h2, h3, h4]
@@ -255,8 +255,8 @@ lemma var_Zs {m n : ℕ} (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
   simp_rw [h2, hcov]
   rw [← alg s (a - b - c + d) (b - d) (c - d) d hrow hcol]
   simp only [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
-    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ =>
+    sum_congr rfl fun k _ => sum_congr rfl fun l _ => ?_
   split_ifs <;> first | (exfalso; tauto) | ring1
 
 lemma int_Zs {m n : ℕ} (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
@@ -268,12 +268,12 @@ lemma int_Zs {m n : ℕ} (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
     intro i
     rw [integral_finsetSum (f := fun j (X : Block m n) => s i j * X i j) _
       (fun j _ => (hI i j).const_mul _)]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine sum_congr rfl fun j _ => ?_
     rw [integral_const_mul (f := fun X : Block m n => X i j), hmean]
   unfold Zs
   rw [integral_finsetSum (f := fun i (X : Block m n) => ∑ j, s i j * X i j) _
     (fun i _ => integrable_finsetSum _ (fun j _ => (hI i j).const_mul _))]
-  simp_rw [e, ← Finset.sum_mul, hrow]
+  simp_rw [e, ← sum_mul, hrow]
   simp
 
 lemma law_mu {m n : ℕ} (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
@@ -283,7 +283,7 @@ lemma law_mu {m n : ℕ} (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
   let L : StrongDual ℝ (EuclideanSpace ℝ (Fin m × Fin n)) := innerSL ℝ (vectorize s)
   have hcomp : Zs s = L ∘ vectorize := funext fun X => by simp [L, inner_vec]
   have h := IsGaussian.map_eq_gaussianReal (μ := μ.map vectorize) L
-  rw [Measure.map_map (by fun_prop) meas_vec] at h
+  rw [map_map (by fun_prop) meas_vec] at h
   rw [hcomp, h]
   congr 1
   · rw [integral_map meas_vec.aemeasurable (by fun_prop)]
@@ -297,52 +297,52 @@ lemma law_nu {m n : ℕ} (v : ℝ) (hv : 0 ≤ v) (s : Block m n) :
       gaussianReal 0 (v * ∑ i, ∑ j, s i j ^ 2).toNNReal := by
   have hV : 0 ≤ v * ∑ i, ∑ j, s i j ^ 2 := mul_nonneg hv (by positivity)
   have : IsProbabilityMeasure (independentLaw m n v) :=
-    (inferInstance : IsProbabilityMeasure (Measure.pi (fun _ : Fin m =>
-      Measure.pi fun _ : Fin n => gaussianReal 0 v.toNNReal) : Measure (Fin m → Fin n → ℝ)))
-  have := Measure.isProbabilityMeasure_map (μ := independentLaw m n v) (meas_Zs s).aemeasurable
-  apply Measure.ext_of_charFun
+    (inferInstance : IsProbabilityMeasure (pi (fun _ : Fin m =>
+      pi fun _ : Fin n => gaussianReal 0 v.toNNReal) : Measure (Fin m → Fin n → ℝ)))
+  have := isProbabilityMeasure_map (μ := independentLaw m n v) (meas_Zs s).aemeasurable
+  apply ext_of_charFun
   funext u
   rw [charFun_apply_real, integral_map (meas_Zs s).aemeasurable (by fun_prop),
     charFun_gaussianReal]
-  have e : ∀ X : Block m n, Complex.exp (u * (Zs s X : ℝ) * Complex.I) =
-      ∏ i, ∏ j, Complex.exp (u * ((s i j * X i j : ℝ) : ℂ) * Complex.I) := by
+  have e : ∀ X : Block m n, exp (u * (Zs s X : ℝ) * I) =
+      ∏ i, ∏ j, exp (u * ((s i j * X i j : ℝ) : ℂ) * I) := by
     intro X
-    simp only [Zs, ← Complex.exp_sum]
-    congr 1; push_cast; simp [Finset.mul_sum, Finset.sum_mul]
+    simp only [Zs, ← exp_sum]
+    congr 1; push_cast; simp [mul_sum, sum_mul]
   simp_rw [e]
-  have e2 : ∀ i, ∫ r : Fin n → ℝ, ∏ j, Complex.exp (u * ((s i j * r j : ℝ) : ℂ) * Complex.I)
-      ∂(Measure.pi fun _ : Fin n => gaussianReal 0 v.toNNReal) =
-      ∏ j, Complex.exp (-(v * (u * s i j) ^ 2 / 2) : ℝ) := by
+  have e2 : ∀ i, ∫ r : Fin n → ℝ, ∏ j, exp (u * ((s i j * r j : ℝ) : ℂ) * I)
+      ∂(pi fun _ : Fin n => gaussianReal 0 v.toNNReal) =
+      ∏ j, exp (-(v * (u * s i j) ^ 2 / 2) : ℝ) := by
     intro i
     rw [integral_fintype_prod_eq_prod
-      (f := fun j (x : ℝ) => Complex.exp (u * ((s i j * x : ℝ) : ℂ) * Complex.I))]
-    refine Finset.prod_congr rfl fun j _ => ?_
+      (f := fun j (x : ℝ) => exp (u * ((s i j * x : ℝ) : ℂ) * I))]
+    refine prod_congr rfl fun j _ => ?_
     have := charFun_gaussianReal (μ := 0) (v := v.toNNReal) (u * s i j)
     rw [charFun_apply_real] at this
-    simp only [Real.coe_toNNReal v hv] at this
-    calc ∫ x : ℝ, Complex.exp (u * ((s i j * x : ℝ) : ℂ) * Complex.I) ∂gaussianReal 0 v.toNNReal
-        = ∫ x : ℝ, Complex.exp (((u * s i j : ℝ) : ℂ) * (x : ℂ) * Complex.I)
+    simp only [coe_toNNReal v hv] at this
+    calc ∫ x : ℝ, exp (u * ((s i j * x : ℝ) : ℂ) * I) ∂gaussianReal 0 v.toNNReal
+        = ∫ x : ℝ, exp (((u * s i j : ℝ) : ℂ) * (x : ℂ) * I)
             ∂gaussianReal 0 v.toNNReal := by
           congr 1; funext x; push_cast; ring_nf
       _ = _ := this
       _ = _ := by congr 1; push_cast; ring
-  have key : ∫ x : Fin m → Fin n → ℝ, ∏ i, ∏ j, Complex.exp (u * ((s i j * x i j : ℝ) : ℂ) * Complex.I)
-      ∂(Measure.pi fun _ : Fin m => Measure.pi fun _ : Fin n => gaussianReal 0 v.toNNReal) =
-      ∏ i, ∏ j, Complex.exp (-(v * (u * s i j) ^ 2 / 2) : ℝ) := by
+  have key : ∫ x : Fin m → Fin n → ℝ, ∏ i, ∏ j, exp (u * ((s i j * x i j : ℝ) : ℂ) * I)
+      ∂(pi fun _ : Fin m => pi fun _ : Fin n => gaussianReal 0 v.toNNReal) =
+      ∏ i, ∏ j, exp (-(v * (u * s i j) ^ 2 / 2) : ℝ) := by
     rw [integral_fintype_prod_eq_prod
-      (f := fun i (r : Fin n → ℝ) => ∏ j, Complex.exp (u * ((s i j * r j : ℝ) : ℂ) * Complex.I))]
-    exact Finset.prod_congr rfl fun i _ => e2 i
+      (f := fun i (r : Fin n → ℝ) => ∏ j, exp (u * ((s i j * r j : ℝ) : ℂ) * I))]
+    exact prod_congr rfl fun i _ => e2 i
   unfold independentLaw
   refine (key : _).trans ?_
-  simp_rw [← Complex.exp_sum]
+  simp_rw [← exp_sum]
   congr 1
-  rw [Real.coe_toNNReal _ hV]
+  rw [coe_toNNReal _ hV]
   push_cast
-  simp only [Finset.mul_sum, Finset.sum_mul, Finset.sum_div]
-  rw [mul_zero, zero_mul, zero_sub, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [mul_sum, sum_mul, sum_div]
+  rw [mul_zero, zero_mul, zero_sub, ← sum_neg_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← sum_neg_distrib]
+  refine sum_congr rfl fun j _ => ?_
   ring
 
 lemma dc_expand {m n : ℕ} (X T : Block m n) :
@@ -350,16 +350,16 @@ lemma dc_expand {m n : ℕ} (X T : Block m n) :
       ∑ i, ∑ j, X i j * T i j - (∑ i, (∑ j, X i j) * (∑ j, T i j)) / n
         - (∑ j, (∑ i, X i j) * (∑ i, T i j)) / m
         + (∑ i, ∑ j, X i j) * (∑ i, ∑ j, T i j) / ((m : ℝ) * n) := by
-  simp only [doubleCenter, sub_mul, add_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  simp only [doubleCenter, sub_mul, add_mul, sum_add_distrib, sum_sub_distrib]
   have e1 : ∑ i, ∑ j, (∑ l, X i l) / (n : ℝ) * T i j = (∑ i, (∑ j, X i j) * (∑ j, T i j)) / n := by
-    rw [Finset.sum_div]; refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.mul_sum]; ring
+    rw [sum_div]; refine sum_congr rfl fun i _ => ?_
+    rw [← mul_sum]; ring
   have e2 : ∑ i, ∑ j, (∑ k, X k j) / (m : ℝ) * T i j = (∑ j, (∑ i, X i j) * (∑ i, T i j)) / m := by
-    rw [Finset.sum_comm, Finset.sum_div]; refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← Finset.mul_sum]; ring
+    rw [sum_comm, sum_div]; refine sum_congr rfl fun j _ => ?_
+    rw [← mul_sum]; ring
   have e3 : ∑ i, ∑ j, (∑ k, ∑ l, X k l) / ((m : ℝ) * n) * T i j =
       (∑ i, ∑ j, X i j) * (∑ i, ∑ j, T i j) / ((m : ℝ) * n) := by
-    simp_rw [← Finset.mul_sum]; ring
+    simp_rw [← mul_sum]; ring
   rw [e1, e2, e3]
 
 lemma dc_symm {m n : ℕ} (X T : Block m n) :
@@ -374,16 +374,16 @@ lemma inner_dc {m n : ℕ} (X : Block m n) (t : EuclideanSpace ℝ (Fin m × Fin
 
 lemma dc_row {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (T : Block m n) (i : Fin m) :
     ∑ j, doubleCenter T i j = 0 := by
-  simp only [doubleCenter, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.sum_div]
-  rw [Finset.sum_comm (f := fun x y => T y x)]
+  simp only [doubleCenter, sum_add_distrib, sum_sub_distrib, sum_const,
+    card_univ, Fintype.card_fin, nsmul_eq_mul, ← sum_div]
+  rw [sum_comm (f := fun x y => T y x)]
   field_simp
   ring
 
 lemma dc_col {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (T : Block m n) (j : Fin n) :
     ∑ i, doubleCenter T i j = 0 := by
-  simp only [doubleCenter, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.sum_div]
+  simp only [doubleCenter, sum_add_distrib, sum_sub_distrib, sum_const,
+    card_univ, Fintype.card_fin, nsmul_eq_mul, ← sum_div]
   field_simp
   ring
 
@@ -401,7 +401,7 @@ lemma charFun_dc {m n : ℕ} (ρ : Measure (Block m n)) (t : EuclideanSpace ℝ 
   rw [charFun_apply, charFun_apply_real, integral_map (meas_vec.comp meas_dc).aemeasurable (by fun_prop),
     integral_map (meas_Zs _).aemeasurable (by fun_prop)]
   congr 1; funext X
-  simp only [Function.comp_apply, inner_dc, Complex.ofReal_one, one_mul]
+  simp only [comp_apply, inner_dc, ofReal_one, one_mul]
   rfl
 
 lemma part1 (m n : ℕ) (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
@@ -424,20 +424,20 @@ lemma part1 (m n : ℕ) (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
     let f : Fin m → ℝ := fun i => (if i = i0 then 1 else 0) - (if i = i1 then 1 else 0)
     let g : Fin n → ℝ := fun j => (if j = j0 then 1 else 0) - (if j = j1 then 1 else 0)
     let s : Block m n := fun i j => f i * g j
-    have hf : ∑ i, f i = 0 := by simp [f, Finset.sum_sub_distrib]
-    have hg : ∑ j, g j = 0 := by simp [g, Finset.sum_sub_distrib]
+    have hf : ∑ i, f i = 0 := by simp [f, sum_sub_distrib]
+    have hg : ∑ j, g j = 0 := by simp [g, sum_sub_distrib]
     have hrow : ∀ i, ∑ j, s i j = 0 := fun i => by
-      simp only [s]; rw [← Finset.mul_sum, hg, mul_zero]
+      simp only [s]; rw [← mul_sum, hg, mul_zero]
     have hcol : ∀ j, ∑ i, s i j = 0 := fun j => by
-      simp only [s]; rw [← Finset.sum_mul, hf, zero_mul]
+      simp only [s]; rw [← sum_mul, hf, zero_mul]
     have hS : 0 < ∑ i, ∑ j, s i j ^ 2 := by
       have h00 : s i0 j0 = 1 := by simp [s, f, g, hi, hj]
       have : s i0 j0 ^ 2 ≤ ∑ i, ∑ j, s i j ^ 2 := by
         calc s i0 j0 ^ 2 ≤ ∑ j, s i0 j ^ 2 :=
-              Finset.single_le_sum (f := fun j => s i0 j ^ 2) (fun j _ => sq_nonneg _)
-                (Finset.mem_univ j0)
-          _ ≤ _ := Finset.single_le_sum (f := fun i => ∑ j, s i j ^ 2)
-                (fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _) (Finset.mem_univ i0)
+              single_le_sum (f := fun j => s i0 j ^ 2) (fun j _ => sq_nonneg _)
+                (mem_univ j0)
+          _ ≤ _ := single_le_sum (f := fun i => ∑ j, s i j ^ 2)
+                (fun i _ => sum_nonneg fun j _ => sq_nonneg _) (mem_univ i0)
       rw [h00] at this; linarith
     have hv := var_Zs μ hG a b c d hcov s hrow hcol
     have := variance_nonneg (Zs s) μ
@@ -448,21 +448,21 @@ lemma part1 (m n : ℕ) (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
   refine ⟨hτ, ?_⟩
   set ν := independentLaw m n (a - b - c + d)
   have : IsProbabilityMeasure ν :=
-    (inferInstance : IsProbabilityMeasure (Measure.pi (fun _ : Fin m =>
-      Measure.pi fun _ : Fin n => gaussianReal 0 (a - b - c + d).toNNReal) :
+    (inferInstance : IsProbabilityMeasure (pi (fun _ : Fin m =>
+      pi fun _ : Fin n => gaussianReal 0 (a - b - c + d).toNNReal) :
         Measure (Fin m → Fin n → ℝ)))
   have hΦ : Measurable (vectorize ∘ doubleCenter : Block m n → _) := meas_vec.comp meas_dc
-  have := Measure.isProbabilityMeasure_map (μ := μ) hΦ.aemeasurable
-  have := Measure.isProbabilityMeasure_map (μ := ν) hΦ.aemeasurable
+  have := isProbabilityMeasure_map (μ := μ) hΦ.aemeasurable
+  have := isProbabilityMeasure_map (μ := ν) hΦ.aemeasurable
   have key : μ.map (vectorize ∘ doubleCenter) = ν.map (vectorize ∘ doubleCenter) := by
-    apply Measure.ext_of_charFun
+    apply ext_of_charFun
     funext t
     rw [charFun_dc, charFun_dc]
     congr 1
     rw [law_mu μ hG mean hmean _ (dc_row hm0 hn0 _), law_nu _ hτ,
       var_Zs μ hG a b c d hcov _ (dc_row hm0 hn0 _) (dc_col hm0 hn0 _)]
   have hcomp : (doubleCenter : Block m n → Block m n) = unvec ∘ (vectorize ∘ doubleCenter) := rfl
-  rw [hcomp, ← Measure.map_map meas_unvec hΦ, ← Measure.map_map meas_unvec hΦ, key]
+  rw [hcomp, ← map_map meas_unvec hΦ, ← map_map meas_unvec hΦ, key]
 
 end OMA.S_mo_269642
 
