@@ -2,7 +2,7 @@ import OMAStatements.S_mo_432359
 import Mathlib
 
 namespace MO432359
-open OMA.S_mo_432359
+open OMA.S_mo_432359 Nat Finset Metric Real Complex
 open scoped NNReal BigOperators Nat
 
 private noncomputable def coeff (n : ℕ) : ℝ :=
@@ -17,53 +17,53 @@ private theorem coeff_bound (n : ℕ) : coeff n ≤ 2 / (n ! : ℝ) := by
   split_ifs <;> gcongr <;> norm_num
 
 private theorem series (z : ℂ) :
-    HasSum (fun n : ℕ => (coeff n : ℂ) * z^n) (Complex.exp z + Complex.sin z) := by
-  rw [Complex.sin, Complex.exp_eq_exp_ℂ]
+    HasSum (fun n : ℕ => (coeff n : ℂ) * z^n) (exp z + sin z) := by
+  rw [sin, exp_eq_exp_ℂ]
   have h := (NormedSpace.expSeries_div_hasSum_exp z).add
-    ((((NormedSpace.expSeries_div_hasSum_exp (-z * Complex.I)).sub
-      (NormedSpace.expSeries_div_hasSum_exp (z * Complex.I))).mul_right Complex.I).div_const 2)
+    ((((NormedSpace.expSeries_div_hasSum_exp (-z * I)).sub
+      (NormedSpace.expSeries_div_hasSum_exp (z * I))).mul_right I).div_const 2)
   apply h.congr_fun
   intro n
-  have hI : Complex.I ^ 4 = 1 := Complex.I_pow_four
-  have hnI : (-Complex.I) ^ 4 = 1 := by rw [neg_pow, hI]; norm_num
-  have he : (-z * Complex.I)^n = (-Complex.I)^n * z^n := by rw [neg_mul, ← mul_neg, mul_comm z, mul_pow]
+  have hI : I ^ 4 = 1 := I_pow_four
+  have hnI : (-I) ^ 4 = 1 := by rw [neg_pow, hI]; norm_num
+  have he : (-z * I)^n = (-I)^n * z^n := by rw [neg_mul, ← mul_neg, mul_comm z, mul_pow]
   rw [he, mul_pow, pow_eq_pow_mod n hI, pow_eq_pow_mod n hnI]
   have hm : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
   rcases hm with hm | hm | hm | hm <;>
     have hm2 : n % 2 = (n % 4) % 2 := by omega
   all_goals
-    simp [coeff, hm2, hm, Complex.ofReal_div, pow_succ]
-    ring <;> norm_num [Complex.I_sq] <;> ring
+    simp [coeff, hm2, hm, ofReal_div, pow_succ]
+    ring <;> norm_num [I_sq] <;> ring
 
 private theorem upper (z : ℂ) (hz : ‖z‖ = 1) : objective z ≤ objective 1 := by
   have hh (n : ℕ) : ‖(coeff n : ℂ) * z^n‖ = coeff n := by
     simp [norm_pow, hz, abs_of_nonneg (coeff_nonneg n)]
-  have h₁ := Complex.hasSum_re (series 1)
-  have hc : HasSum coeff (Complex.exp 1 + Complex.sin 1).re := by
-    simpa only [one_pow, mul_one, Complex.ofReal_re] using h₁
+  have h₁ := hasSum_re (series 1)
+  have hc : HasSum coeff (exp 1 + sin 1).re := by
+    simpa only [one_pow, mul_one, ofReal_re] using h₁
   have hn := norm_tsum_le_tsum_norm
     (show Summable (fun n => ‖(coeff n : ℂ) * z^n‖) by simpa only [hh] using hc.summable)
   rw [(series z).tsum_eq] at hn
   simp_rw [hh] at hn
   rw [hc.tsum_eq] at hn
-  exact hn.trans (Complex.re_le_norm _)
+  exact hn.trans (re_le_norm _)
 
 private theorem endpoint_values :
-    objective (-1) = Real.sin 1 - Real.exp (-1) ∧ objective 1 = Real.exp 1 + Real.sin 1 := by
-  have hs := Real.sin_gt_sub_cube (show (0 : ℝ) < 1 by norm_num)
-  have he : Real.exp (-1) < 1/2 := by
-    rw [Real.exp_neg, ← one_div]
-    exact one_div_lt_one_div_of_lt (by norm_num) Real.exp_one_gt_two
-  have hn : Real.exp (-1) + Real.sin (-1) ≤ 0 := by rw [Real.sin_neg]; linarith
-  have hp : 0 ≤ Real.exp 1 + Real.sin 1 := by linarith [Real.exp_pos 1]
+    objective (-1) = sin 1 - exp (-1) ∧ objective 1 = exp 1 + sin 1 := by
+  have hs := sin_gt_sub_cube (show (0 : ℝ) < 1 by norm_num)
+  have he : exp (-1) < 1/2 := by
+    rw [exp_neg, ← one_div]
+    exact one_div_lt_one_div_of_lt (by norm_num) exp_one_gt_two
+  have hn : exp (-1) + sin (-1) ≤ 0 := by rw [sin_neg]; linarith
+  have hp : 0 ≤ exp 1 + sin 1 := by linarith [exp_pos 1]
   constructor
   · unfold objective
-    rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_exp, ← Complex.ofReal_sin,
-      ← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos hn, Real.sin_neg]
+    rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← ofReal_exp, ← ofReal_sin,
+      ← ofReal_add, norm_real, norm_eq_abs, abs_of_nonpos hn, sin_neg]
     ring
   · unfold objective
-    change ‖Complex.exp ((1 : ℝ) : ℂ) + Complex.sin ((1 : ℝ) : ℂ)‖ = _
-    rw [← Complex.ofReal_exp, ← Complex.ofReal_sin, ← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs,
+    change ‖exp ((1 : ℝ) : ℂ) + sin ((1 : ℝ) : ℂ)‖ = _
+    rw [← ofReal_exp, ← ofReal_sin, ← ofReal_add, norm_real, norm_eq_abs,
       abs_of_nonneg hp]
 
 private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
@@ -73,11 +73,11 @@ private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
       ∀ (L : ℝ≥0) (f : X → ℝ), LipschitzOnWith L f K →
       ∃ lo ∈ s, ∃ hi ∈ s, (∀ y ∈ s, f lo ≤ f y ∧ f y ≤ f hi) ∧
         ∀ x ∈ K, f lo - L * δ ≤ f x ∧ f x ≤ f hi + L * δ := by
-  obtain ⟨t, htK, htf, hcov⟩ := Metric.finite_approx_of_totallyBounded hK.totallyBounded δ hδ
+  obtain ⟨t, htK, htf, hcov⟩ := finite_approx_of_totallyBounded hK.totallyBounded δ hδ
   let s := htf.toFinset
   have hcover (x : X) (hx : x ∈ K) : ∃ y ∈ s, dist x y < δ := by
     have := hcov hx
-    simp only [Set.mem_iUnion, Metric.mem_ball] at this
+    simp only [Set.mem_iUnion, mem_ball] at this
     obtain ⟨y, hy, hxy⟩ := this
     exact ⟨y, by simpa [s] using hy, hxy⟩
   obtain ⟨x₀, hx₀⟩ := hne
@@ -85,14 +85,14 @@ private theorem net_certificate (X : Type) [MetricSpace X] (K : Set X)
   have hs : s.Nonempty := ⟨y₀, hy₀⟩
   refine ⟨s, hs, by simpa [s] using htK, hcover, ?_⟩
   intro L f hf
-  obtain ⟨lo, hlo, hmin⟩ := Finset.exists_min_image s f hs
-  obtain ⟨hi, hhi, hmax⟩ := Finset.exists_max_image s f hs
+  obtain ⟨lo, hlo, hmin⟩ := exists_min_image s f hs
+  obtain ⟨hi, hhi, hmax⟩ := exists_max_image s f hs
   refine ⟨lo, hlo, hi, hhi, fun y hy => ⟨hmin y hy, hmax y hy⟩, ?_⟩
   intro x hx
   obtain ⟨y, hy, hxy⟩ := hcover x hx
   have hyK : y ∈ K := htK (by simpa [s] using hy)
   have hd := hf.dist_le_mul x hx y hyK
-  rw [Real.dist_eq, abs_le] at hd
+  rw [dist_eq, abs_le] at hd
   have hl : (L : ℝ) * dist x y ≤ L * δ :=
     mul_le_mul_of_nonneg_left hxy.le L.coe_nonneg
   constructor <;> linarith [hmin y hy, hmax y hy]
@@ -109,8 +109,8 @@ private theorem lipschitz_modulus (E : Type) [NormedAddCommGroup E] [NormedSpace
 
 private theorem unit_norm_sub_one_sq (w : ℂ) (hw : ‖w‖ = 1) :
     ‖w - 1‖^2 = 2 * (1 - w.re) := by
-  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_sub, Complex.normSq_eq_norm_sq,
-    hw, Complex.normSq_one]
+  rw [← normSq_eq_norm_sq, normSq_sub, normSq_eq_norm_sq,
+    hw, normSq_one]
   simp
   ring
 
@@ -123,7 +123,7 @@ private theorem power_diff (w : ℂ) (hw : ‖w‖ = 1) (m : ℕ) :
     calc
       _ ≤ ‖(w^m - 1)*w‖ + ‖w - 1‖ := norm_add_le _ _
       _ ≤ (m+1 : ℕ) * ‖w - 1‖ := by
-        rw [norm_mul, hw, mul_one, Nat.cast_succ, add_mul, one_mul]
+        rw [norm_mul, hw, mul_one, cast_succ, add_mul, one_mul]
         gcongr
 
 private theorem re_power_diff (z : ℂ) (hz : ‖z‖ = 1) (m : ℕ) :
@@ -135,12 +135,12 @@ private theorem re_power_diff (z : ℂ) (hz : ‖z‖ = 1) (m : ℕ) :
   have hs : ‖w^m - 1‖^2 ≤ ((m : ℝ)*‖w - 1‖)^2 := by
     gcongr
   rw [mul_pow, unit_norm_sub_one_sq _ hwp, unit_norm_sub_one_sq _ hw] at hs
-  have hrew : (w^m).re ≤ 1 := (Complex.re_le_norm _).trans_eq hwp
+  have hrew : (w^m).re ≤ 1 := (re_le_norm _).trans_eq hwp
   have hp : z^m = (-1 : ℂ)^m * w^m := by rw [← mul_pow]; simp [w]
   have he : (z^m).re - ((-1 : ℂ)^m).re = (-1 : ℝ)^m * ((w^m).re - 1) := by
     have hneg : (-1 : ℂ)^m = (((-1 : ℝ)^m : ℝ) : ℂ) := by norm_cast
     rw [hp, hneg]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, mul_sub, mul_one]
+    simp only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, mul_sub, mul_one]
   rw [he, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_nonpos (by linarith)]
   change 2 * (1 - (w^m).re) ≤ (m : ℝ)^2 * (2 * (1 - -z.re)) at hs
   linarith
@@ -149,20 +149,20 @@ private theorem tail_coeff_bound (n : ℕ) :
     coeff (n+5) * (n+4 : ℝ)^2 ≤ (1/3 : ℝ) * (1/2 : ℝ)^n := by
   have hf : (6 : ℝ) * 2^n ≤ ( (n+3)! : ℝ) := by
     induction n with
-    | zero => norm_num [Nat.factorial]
+    | zero => norm_num [factorial]
     | succ n hn =>
-      rw [show n+1+3 = (n+3)+1 by omega, Nat.factorial_succ, Nat.cast_mul, pow_succ]
+      rw [show n+1+3 = (n+3)+1 by omega, factorial_succ, cast_mul, pow_succ]
       have hx : (2 : ℝ) ≤ ((n+3+1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ n+3+1)
       calc
         _ = 2 * (6 * 2^n) := by ring
         _ ≤ 2 * ((n+3)! : ℝ) := by gcongr
         _ ≤ _ := by gcongr
-  have hfact (k : ℕ) : 0 < (k ! : ℝ) := by exact_mod_cast Nat.factorial_pos k
+  have hfact (k : ℕ) : 0 < (k ! : ℝ) := by exact_mod_cast factorial_pos k
   calc
     _ ≤ (2 / ((n+5)! : ℝ)) * (n+4 : ℝ)^2 :=
       mul_le_mul_of_nonneg_right (coeff_bound _) (sq_nonneg _)
     _ ≤ 2 / ((n+3)! : ℝ) := by
-      rw [show n+5 = (n+3)+1+1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+      rw [show n+5 = (n+3)+1+1 by omega, factorial_succ, factorial_succ]
       push_cast
       apply (le_div_iff₀ (hfact _)).2
       rw [div_mul_eq_mul_div, div_mul_eq_mul_div]
@@ -174,22 +174,22 @@ private theorem tail_coeff_bound (n : ℕ) :
 
 private theorem projected_coeff {z : ℂ} (hz : ‖z‖ = 1) (m : ℕ) :
     (((coeff (m+1) : ℂ) * z^(m+1)) * star z).re = coeff (m+1) * (z^m).re := by
-  rw [pow_succ, mul_assoc, mul_assoc, Complex.star_def, Complex.mul_conj',
-    hz, Complex.ofReal_one, one_pow, mul_one, Complex.mul_re]
+  rw [pow_succ, mul_assoc, mul_assoc, star_def, mul_conj',
+    hz, ofReal_one, one_pow, mul_one, mul_re]
   simp
 
 private theorem projected_series {z : ℂ} (hz : ‖z‖ = 1) :
-    ((Complex.exp z + Complex.sin z) * star z).re =
+    ((exp z + sin z) * star z).re =
       2 + (3/2 : ℝ) * z.re + (z^3).re / 24 + ∑' n : ℕ, coeff (n+5) * (z^(n+4)).re := by
-  have hs := Complex.hasSum_re ((series z).mul_right (star z))
+  have hs := hasSum_re ((series z).mul_right (star z))
   rw [← hs.tsum_eq, ← hs.summable.sum_add_tsum_nat_add 5]
   have h₀ : ((((coeff 0 : ℂ) * z^0) * star z)).re = z.re := by simp [coeff]
-  have h₁ : coeff 1 = 2 := by norm_num [coeff, Nat.factorial]
-  have h₂ : coeff 2 = 1/2 := by norm_num [coeff, Nat.factorial]
-  have h₃ : coeff 3 = 0 := by norm_num [coeff, Nat.factorial]
-  have h₄ : coeff 4 = 1/24 := by norm_num [coeff, Nat.factorial]
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, h₀]
+  have h₁ : coeff 1 = 2 := by norm_num [coeff, factorial]
+  have h₂ : coeff 2 = 1/2 := by norm_num [coeff, factorial]
+  have h₃ : coeff 3 = 0 := by norm_num [coeff, factorial]
+  have h₄ : coeff 4 = 1/24 := by norm_num [coeff, factorial]
+  rw [sum_range_succ, sum_range_succ, sum_range_succ,
+    sum_range_succ, sum_range_succ, sum_range_zero, zero_add, h₀]
   rw [show (∑' n : ℕ, (((coeff (n+5) : ℂ) * z^(n+5)) * star z).re) =
       ∑' n : ℕ, coeff (n+5) * (z^(n+4)).re by
     apply tsum_congr
@@ -201,7 +201,7 @@ private theorem projected_series {z : ℂ} (hz : ‖z‖ = 1) :
 
 private theorem projected_tail_summable {z : ℂ} (hz : ‖z‖ = 1) :
     Summable (fun n : ℕ => coeff (n+5) * (z^(n+4)).re) := by
-  have hs := Complex.hasSum_re ((series z).mul_right (star z))
+  have hs := hasSum_re ((series z).mul_right (star z))
   exact (summable_nat_add_iff 5).mpr hs.summable |>.congr
     fun n => projected_coeff hz (n+4)
 
@@ -209,7 +209,7 @@ private theorem lower (z : ℂ) (hz : ‖z‖ = 1) :
     objective (-1) ≤ objective z := by
   have hneg : ‖(-1 : ℂ)‖ = 1 := by norm_num
   have hcre : 0 ≤ 1 + z.re := by
-    have h := Complex.abs_re_le_norm z
+    have h := abs_re_le_norm z
     rw [hz, abs_le] at h
     linarith [h.1]
   have htail :
@@ -237,25 +237,25 @@ private theorem lower (z : ℂ) (hz : ‖z‖ = 1) :
       _ = (coeff (n+5) * (n+4 : ℝ)^2) * (1 + z.re) := by ring
       _ ≤ g n := mul_le_mul_of_nonneg_right (tail_coeff_bound n) hcre
   have hc3 : -(1 : ℝ) ≤ (z^3).re := by
-    have hh := Complex.abs_re_le_norm (z^3)
+    have hh := abs_re_le_norm (z^3)
     rw [norm_pow, hz, one_pow, abs_le] at hh
     exact hh.1
   have hproj :
-      ((Complex.exp (-1) + Complex.sin (-1)) * star (-1 : ℂ)).re ≤
-        ((Complex.exp z + Complex.sin z) * star z).re := by
+      ((exp (-1) + sin (-1)) * star (-1 : ℂ)).re ≤
+        ((exp z + sin z) * star z).re := by
     rw [projected_series hz, projected_series hneg]
-    rw [show ((-1 : ℂ)^3).re = -1 by norm_num [Complex.neg_re],
+    rw [show ((-1 : ℂ)^3).re = -1 by norm_num [neg_re],
       show (-1 : ℂ).re = -1 by simp]
     linarith
   have hend :
-      ((Complex.exp (-1) + Complex.sin (-1)) * star (-1 : ℂ)).re = objective (-1) := by
+      ((exp (-1) + sin (-1)) * star (-1 : ℂ)).re = objective (-1) := by
     rw [endpoint_values.1]
-    rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_exp, ← Complex.ofReal_sin,
-      ← Complex.ofReal_add, show star (((-1 : ℝ) : ℂ)) = ((-1 : ℝ) : ℂ) by simp,
-      ← Complex.ofReal_mul, Complex.ofReal_re, Real.sin_neg]
+    rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, ← ofReal_exp, ← ofReal_sin,
+      ← ofReal_add, show star (((-1 : ℝ) : ℂ)) = ((-1 : ℝ) : ℂ) by simp,
+      ← ofReal_mul, ofReal_re, sin_neg]
     ring
   rw [hend] at hproj
-  refine hproj.trans ((Complex.re_le_norm _).trans_eq ?_)
+  refine hproj.trans ((re_le_norm _).trans_eq ?_)
   simp [objective, hz]
 
 end MO432359
