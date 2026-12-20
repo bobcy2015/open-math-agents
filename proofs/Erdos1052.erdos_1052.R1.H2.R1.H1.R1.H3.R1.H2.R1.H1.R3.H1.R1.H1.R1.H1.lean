@@ -16,14 +16,14 @@ private lemma prod_primeFactors_pow_add_one_eq_sum_unitaryDivisors (n : ℕ) (hn
     have hde : d * e = n := by
       have h1 : d * e = ∏ p ∈ n.primeFactors, p ^ n.factorization p := by
         rw [← prod_union disjoint_sdiff_self_right, union_sdiff_of_subset ht]
-      rw [h1, ← support_factorization]
+      rw [h1, ← Nat.support_factorization]
       exact prod_factorization_pow_eq_self hn0
     have hd_dvd : d ∣ n := ⟨e, hde.symm⟩
     have hd_pos : 0 < d := pos_of_dvd_of_pos hd_dvd hn
     have hd_le : d ≤ n := le_of_dvd hn hd_dvd
     have hcop : d.Coprime (n / d) := by
       have hdiv : n / d = e := by
-        rw [← hde, mul_div_cancel_left e hd_pos]
+        rw [← hde, Nat.mul_div_cancel_left e hd_pos]
       rw [hdiv]
       refine Coprime.prod_left fun p hp => ?_
       refine Coprime.prod_right fun q hq => ?_
@@ -61,7 +61,7 @@ private lemma prod_primeFactors_pow_add_one_eq_sum_unitaryDivisors (n : ℕ) (hn
     have hd_props : 0 < d ∧ d ∣ n ∧ d.Coprime (n / d) := by
       rcases mem_insert.mp (mem_coe.mp hd) with rfl | hd'
       · refine ⟨hn, dvd_refl d, ?_⟩
-        rw [div_self hn]
+        rw [Nat.div_self hn.ne']
         exact coprime_one_right d
       · simp only [Erdos1052.properUnitaryDivisors, mem_filter, mem_Ico] at hd'
         exact ⟨hd'.1.1, hd'.2.1, hd'.2.2⟩
@@ -72,17 +72,17 @@ private lemma prod_primeFactors_pow_add_one_eq_sum_unitaryDivisors (n : ℕ) (hn
       intro p hp
       have hp_prime : p.Prime := prime_of_mem_primeFactors hp
       have hp_dvd_d : p ∣ d := dvd_of_mem_primeFactors hp
-      have hmul : d * (n / d) = n := mul_div_cancel' hd_dvd
+      have hmul : d * (n / d) = n := Nat.mul_div_cancel' hd_dvd
       have hnd0 : n / d ≠ 0 := by
         intro h0
         rw [h0, mul_zero] at hmul
         exact hn0 hmul.symm
       have hp_ndvd : ¬ p ∣ n / d := fun h =>
-        hp_prime.not_dvd_one (hcop.gcd_eq_one ▸ dvd_gcd hp_dvd_d h)
-      rw [← hmul, factorization_mul hd0 hnd0, Finsupp.add_apply,
+        hp_prime.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hp_dvd_d h)
+      rw [← hmul, Nat.factorization_mul hd0 hnd0, Finsupp.add_apply,
         factorization_eq_zero_of_not_dvd hp_ndvd, add_zero]
     dsimp only
-    rw [prod_congr rfl fun p hp => by rw [hfac p hp], ← support_factorization]
+    rw [prod_congr rfl fun p hp => by rw [hfac p hp], ← Nat.support_factorization]
     exact prod_factorization_pow_eq_self hd0
   · intro t _
     rfl
