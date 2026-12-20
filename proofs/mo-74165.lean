@@ -155,7 +155,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_74165.main) := by
       · intro v hv
         have hplane : v 2 = 0 := by simpa [c, Circle, Fin.sum_univ_three, cons_val_two] using hv.2
         have hsphere : v 0 ^ 2 + (v 1 - 1 / 2) ^ 2 + v 2 ^ 2 = (1 / 2) ^ 2 := by
-          simpa [c, Sphere, Fin.sum_univ_three, cons_val_two] using hv.1
+          simpa [c, Sphere, Fin.sum_univ_three, Matrix.cons_val_two] using hv.1
         simp only [f, map_mul, map_sub, map_add, map_pow, map_one, eval_X]
         rw [hplane] at hsphere ⊢
         have hx : v 0 ^ 2 = v 1 - v 1 ^ 2 := by nlinarith
