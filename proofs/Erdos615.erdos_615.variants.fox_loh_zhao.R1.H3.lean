@@ -175,7 +175,7 @@ theorem OMA.solution : OMA.R_Erdos615_erdos_615_variants_fox_loh_zhao_R1.H3 := b
   filter_upwards [e1, e2, e3] with n h1 h2 h3
   set L := Real.log n with hL_def
   have hL4 : 4 ≤ L := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) h1
-  have hLexp : exp (max 1 (4 * log B)) ≤ L :=
+  have hLexp : Real.exp (max 1 (4 * Real.log B)) ≤ L :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) h1
   have hLT : T ^ 2 ≤ L := le_trans (le_max_right _ _) h1
   have hLL : max 1 (4 * log B) ≤ log L :=
