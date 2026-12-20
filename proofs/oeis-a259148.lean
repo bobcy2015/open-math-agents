@@ -126,7 +126,7 @@ lemma series_product :
   have h4 : 4 * exp (-pi) < 1 := by
     rw [exp_neg, ← div_eq_mul_inv, div_lt_one (exp_pos _)]
     linarith [add_one_lt_exp (ne_of_gt pi_pos), pi_gt_three]
-  convert transfer (exp_pos (-pi)).le h4 using 1
+  convert transfer (exp_pos (-Real.pi)).le h4 using 1
   apply tsum_congr
   intro k
   simp only [c, partialSeries, fac, OMA.S_oeis_a259148.A010815, exp_neg, exp_nat_mul,
