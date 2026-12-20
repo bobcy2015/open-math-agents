@@ -66,7 +66,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a297402.main := by
       rw [hj] at hg3; obtain ⟨c, hc⟩ := hg3; obtain ⟨d, hd⟩ := even_pow_sub_one (q := 3) (n := n) (by decide)
       rw [hd, mul_div_cancel_left _ (by omega)] at hc; exact ⟨c, by rw [hd, hc, pow_succ]; ring⟩
     have hjp : 2 ^ (j + 1) ∣ p ^ n - 1 := by
-      rcases eq_zero_or_pos j with rfl | hjpos
+      rcases Nat.eq_zero_or_pos j with rfl | hjpos
       · exact even_pow_sub_one hpodd
       · have h4 : 2 ^ 2 ∣ 3 ^ n - 1 := (pow_dvd_pow 2 (by omega : 2 ≤ j + 1)).trans hj3
         have hneven : Even n := by
