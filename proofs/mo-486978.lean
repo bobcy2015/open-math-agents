@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_486978
 import Mathlib
 
-open OMA.S_mo_486978 Complex ComplexConjugate
+open OMA.S_mo_486978 Complex ComplexConjugate Real
 
 /-!
 Following the polar-coordinate construction in the original proof by ivillar,
@@ -27,22 +27,22 @@ theorem F_id (z : ℂ) : F (AddMonoidHom.id ℝ) z = z := by
   simp [F, norm_mul_exp_arg_mul_I]
 
 section
-variable (ψ : ℝ →+ ℝ) (hψ : ψ (2 * Real.pi) = 2 * Real.pi)
+variable (ψ : ℝ →+ ℝ) (hψ : ψ (2 * pi) = 2 * pi)
 include hψ
 
-theorem exp_congr {a b : ℝ} (h : (a : Real.Angle) = b) :
+theorem exp_congr {a b : ℝ} (h : (a : Angle) = b) :
     exp ((ψ a : ℂ) * I) = exp ((ψ b : ℂ) * I) := by
   obtain ⟨k, hk⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.1 h
-  have ha : a = b + k • (2 * Real.pi) := by rw [zsmul_eq_mul]; linarith
-  have h1 : ψ a = ψ b + (k : ℝ) * (2 * Real.pi) := by
+  have ha : a = b + k • (2 * pi) := by rw [zsmul_eq_mul]; linarith
+  have h1 : ψ a = ψ b + (k : ℝ) * (2 * pi) := by
     rw [ha, map_add, map_zsmul, hψ, zsmul_eq_mul]
-  have h2 : ((ψ b + (k : ℝ) * (2 * Real.pi) : ℝ) : ℂ) * I =
-      (ψ b : ℂ) * I + (k : ℂ) * (2 * (Real.pi : ℂ) * I) := by
+  have h2 : ((ψ b + (k : ℝ) * (2 * pi) : ℝ) : ℂ) * I =
+      (ψ b : ℂ) * I + (k : ℂ) * (2 * (pi : ℂ) * I) := by
     push_cast; ring
   rw [h1, h2, exp_add, exp_int_mul_two_pi_mul_I, mul_one]
 
 omit hψ in
-theorem arg_F (_period : ψ (2 * Real.pi) = 2 * Real.pi) {z : ℂ} (hz : z ≠ 0) : (arg (F ψ z) : Real.Angle) = ψ (arg z) := by
+theorem arg_F (_period : ψ (2 * pi) = 2 * pi) {z : ℂ} (hz : z ≠ 0) : (arg (F ψ z) : Angle) = ψ (arg z) := by
   unfold F
   rw [arg_real_mul _ (norm_pos_iff.2 hz), arg_exp_mul_I, Real.Angle.coe_toIocMod]
 
@@ -51,7 +51,7 @@ theorem F_mul (z w : ℂ) : F ψ (z * w) = F ψ z * F ψ w := by
   · simp [F]
   rcases eq_or_ne w 0 with rfl | hw
   · simp [F]
-  have h' : (arg (z * w) : Real.Angle) = ((arg z + arg w : ℝ) : Real.Angle) := by
+  have h' : (arg (z * w) : Angle) = ((arg z + arg w : ℝ) : Angle) := by
     rw [arg_mul_coe_angle hz hw, Real.Angle.coe_add]
   unfold F
   rw [exp_congr ψ hψ h', map_add, norm_mul]
@@ -60,33 +60,33 @@ theorem F_mul (z w : ℂ) : F ψ (z * w) = F ψ z * F ψ w := by
   ring
 
 theorem F_ofReal (r : ℝ) : F ψ (r : ℂ) = r := by
-  have hpi : ψ Real.pi = Real.pi := by
+  have hpi : ψ pi = pi := by
     rw [two_mul, map_add] at hψ
     linarith
   rcases le_or_gt 0 r with hr | hr
-  · simp [F, arg_ofReal_of_nonneg hr, Real.norm_of_nonneg hr]
-  · simp [F, arg_ofReal_of_neg hr, hpi, Real.norm_of_nonpos hr.le, exp_pi_mul_I]
+  · simp [F, arg_ofReal_of_nonneg hr, norm_of_nonneg hr]
+  · simp [F, arg_ofReal_of_neg hr, hpi, norm_of_nonpos hr.le, exp_pi_mul_I]
 
 theorem F_neg (z : ℂ) : F ψ (-z) = -F ψ z := by
   have h : F ψ (-1) = -1 := by simpa using F_ofReal ψ hψ (-1)
   simpa [h] using F_mul ψ hψ (-1) z
 
 omit hψ in
-theorem F_one (_period : ψ (2 * Real.pi) = 2 * Real.pi) : F ψ 1 = 1 := by simp [F]
+theorem F_one (_period : ψ (2 * pi) = 2 * pi) : F ψ 1 = 1 := by simp [F]
 
 theorem F_real_mul (r : ℝ) (z : ℂ) : F ψ ((r : ℂ) * z) = r * F ψ z := by
   rw [F_mul ψ hψ, F_ofReal ψ hψ]
 
 theorem F_conj (z : ℂ) : F ψ (conj z) = conj (F ψ z) := by
-  have h' : (arg (conj z) : Real.Angle) = ((-arg z : ℝ) : Real.Angle) := by
+  have h' : (arg (conj z) : Angle) = ((-arg z : ℝ) : Angle) := by
     rw [arg_conj_coe_angle, Real.Angle.coe_neg]
   unfold F
-  rw [exp_congr ψ hψ h', map_neg, Complex.norm_conj, map_mul, Complex.conj_ofReal,
-    ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I]
+  rw [exp_congr ψ hψ h', map_neg, norm_conj, map_mul, conj_ofReal,
+    ← exp_conj, map_mul, conj_ofReal, conj_I]
   push_cast
   simp only [mul_neg, neg_mul]
 
-theorem F_comp (φ : ℝ →+ ℝ) (hφ : φ (2 * Real.pi) = 2 * Real.pi) (z : ℂ) :
+theorem F_comp (φ : ℝ →+ ℝ) (hφ : φ (2 * pi) = 2 * pi) (z : ℂ) :
     F ψ (F φ z) = F (ψ.comp φ) z := by
   rcases eq_or_ne z 0 with rfl | hz
   · simp [F]
@@ -96,8 +96,8 @@ theorem F_comp (φ : ℝ →+ ℝ) (hφ : φ (2 * Real.pi) = 2 * Real.pi) (z : �
 
 end
 
-theorem exists_ell : ∃ ℓ : ℝ →ₗ[ℚ] ℚ, ℓ 1 = 1 ∧ ℓ Real.pi = 0 := by
-  have hv : (1 : ℝ) ∉ Submodule.span ℚ {Real.pi} := by
+theorem exists_ell : ∃ ℓ : ℝ →ₗ[ℚ] ℚ, ℓ 1 = 1 ∧ ℓ pi = 0 := by
+  have hv : (1 : ℝ) ∉ Submodule.span ℚ {pi} := by
     intro h
     obtain ⟨q, hq⟩ := Submodule.mem_span_singleton.1 h
     rw [Rat.smul_def] at hq
@@ -105,7 +105,7 @@ theorem exists_ell : ∃ ℓ : ℝ →ₗ[ℚ] ℚ, ℓ 1 = 1 ∧ ℓ Real.pi = 
     rw [Rat.cast_inv]
     exact eq_inv_of_mul_eq_one_right hq
   obtain ⟨f, hf1, hfker⟩ := Submodule.exists_le_ker_of_notMem hv
-  have hpi : f Real.pi = 0 :=
+  have hpi : f pi = 0 :=
     LinearMap.mem_ker.1 (hfker (Submodule.mem_span_singleton_self _))
   refine ⟨(f 1)⁻¹ • f, ?_, ?_⟩
   · simp [hf1]
@@ -121,14 +121,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_486978.main := by
     rw [show (2 : ℝ) = 1+1 by norm_num, map_add, hℓ1]
     norm_num
   let ψ : ℝ →+ ℝ :=
-    { toFun := fun x => x + (ℓ x : ℝ) * (Real.pi - 2)
+    { toFun := fun x => x + (ℓ x : ℝ) * (pi - 2)
       map_zero' := by simp
       map_add' := by intro x y; simp only [map_add, Rat.cast_add]; ring }
-  have hψa (x : ℝ) : ψ x = x + (ℓ x : ℝ) * (Real.pi - 2) := rfl
-  have hψ : ψ (2 * Real.pi) = 2 * Real.pi := by simp [two_mul, map_add, hψa Real.pi, hℓπ]
+  have hψa (x : ℝ) : ψ x = x + (ℓ x : ℝ) * (pi - 2) := rfl
+  have hψ : ψ (2 * pi) = 2 * pi := by simp [two_mul, map_add, hψa pi, hℓπ]
   have invol : ψ.comp ψ = AddMonoidHom.id ℝ := by
     ext x
-    have h := ℓ.map_smul (ℓ x) (Real.pi - 2)
+    have h := ℓ.map_smul (ℓ x) (pi - 2)
     rw [Rat.smul_def, map_sub, hℓπ, hℓtwo] at h
     simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply, hψa, map_add, h, smul_eq_mul,
       Rat.cast_add, Rat.cast_mul, Rat.cast_sub, Rat.cast_zero, Rat.cast_ofNat]
@@ -145,10 +145,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_486978.main := by
       · simp only [F_zero, zero_add, cancel]
       · simp only [F_neg ψ hψ, add_neg_cancel, F_zero]
     · intro r u v
-      simp only [Complex.real_smul, F_real_mul ψ hψ, ← mul_add]
+      simp only [real_smul, F_real_mul ψ hψ, ← mul_add]
     · intro r s u
-      simp only [Complex.real_smul, F_real_mul ψ hψ, ← add_mul]
-      rw [← Complex.ofReal_add, F_real_mul ψ hψ, cancel]
+      simp only [real_smul, F_real_mul ψ hψ, ← add_mul]
+      rw [← ofReal_add, F_real_mul ψ hψ, cancel]
   · intro T u v
     obtain ⟨a, ha | ha⟩ := linear_isometry_complex T
     · subst ha
@@ -165,22 +165,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_486978.main := by
       rw [← hh, cancel]
     have hexp : ∀ θ : ℝ, F ψ (exp ((θ : ℂ) * I)) = exp ((ψ θ : ℂ) * I) := by
       intro θ
-      have hθ : (arg (exp ((θ : ℂ) * I)) : Real.Angle) = θ := by
+      have hθ : (arg (exp ((θ : ℂ) * I)) : Angle) = θ := by
         rw [arg_exp_mul_I, Real.Angle.coe_toIocMod]
       rw [F, exp_congr ψ hψ hθ, norm_exp_ofReal_mul_I]
       simp
     have hsum : ∀ θ : ℝ, exp ((θ : ℂ) * I) + exp (((-θ : ℝ) : ℂ) * I) =
-        ((2 * Real.cos θ : ℝ) : ℂ) := by
+        ((2 * cos θ : ℝ) : ℂ) := by
       intro θ
       push_cast
-      rw [Complex.two_cos]
+      rw [two_cos]
     rw [hexp, hexp, map_neg, hsum, hsum, F_ofReal ψ hψ] at key
     rw [hψa, hℓ1, Rat.cast_one, one_mul,
-      show 1 + (Real.pi - 2) = Real.pi - 1 by ring, Real.cos_pi_sub] at key
-    have hc : Real.cos 1 = 0 := by
-      have := Complex.ofReal_injective key
+      show 1 + (pi - 2) = pi - 1 by ring, cos_pi_sub] at key
+    have hc : cos 1 = 0 := by
+      have := ofReal_injective key
       linarith
-    have hpos : 0 < Real.cos 1 := by
-      apply Real.cos_pos_of_mem_Ioo
-      constructor <;> linarith [Real.pi_gt_three]
+    have hpos : 0 < cos 1 := by
+      apply cos_pos_of_mem_Ioo
+      constructor <;> linarith [pi_gt_three]
     linarith
