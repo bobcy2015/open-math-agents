@@ -90,7 +90,7 @@ lemma airyExpansion (n m : ℕ) (hn : (m : ℤ) = (n : ℤ) - 1) (hm : (m : ℝ)
   | succ i ih =>
     rw [iteratedDeriv_succ]
     have hy' := isOpen_Ioi.mem_nhds hy
-    have h := HasDerivAt.fun_sum (u := range (i + 1)) (fun j hj =>
+    have h := HasDerivAt.fun_sum (u := Finset.range (i + 1)) (fun j hj =>
       airyTermDeriv n m hm u i j (airyRecurrence n i j : ℝ) hy
         ((hu j (by have := Finset.mem_range.mp hj; omega)).differentiableAt
           (isOpen_Ioi.mem_nhds (show rpow y ((n : ℝ) / (m : ℝ)) ∈ Ioi (0 : ℝ) from
@@ -194,10 +194,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
     dsimp only [S, negIteratedDeriv]
     rw [hnum]
     ring
-  have hsum : (-1 : ℝ)^m * (∑ k ∈ Icc 1 m, T k) = -(F * (∑ k ∈ Icc 1 m, S k)) := by
-    rw [mul_sum, mul_sum, ← sum_neg_distrib]
-    exact sum_congr rfl hS
-  have hderiv : negIteratedDeriv m ψ y = F * (negIteratedDeriv m u x - ∑ k ∈ Icc 1 m, S k) := by
+  have hsum : (-1 : ℝ)^m * (∑ k ∈ Finset.Icc 1 m, T k) = -(F * (∑ k ∈ Finset.Icc 1 m, S k)) := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl hS
+  have hderiv : negIteratedDeriv m ψ y = F * (negIteratedDeriv m u x - ∑ k ∈ Finset.Icc 1 m, S k) := by
     change (-1 : ℝ)^m * iteratedDeriv m ψ y = _
     rw [hex, mul_add, hsum, hlead]
     ring
@@ -207,7 +207,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
       field_simp
     rw [← mul_pow, ha, one_pow]
   have hpot : F * (((m : ℝ) / (n : ℝ))^m * u x) = y * ψ y := by
-    change y * rpow y b * a^m * (((m : ℝ) / (n : ℝ))^m * u x) = y * (rpow y b * u x)
+    change y * Real.rpow y b * a^m * (((m : ℝ) / (n : ℝ))^m * u x) = y * (Real.rpow y b * u x)
     calc
       _ = y * rpow y b * (a^m * ((m : ℝ) / (n : ℝ))^m) * u x := by ring
       _ = _ := by rw [hpow, mul_one, mul_assoc]
