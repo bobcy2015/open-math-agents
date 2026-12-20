@@ -1,16 +1,16 @@
 import OMAStatements.S_mo_47858
 
 namespace OMA.S_mo_47858
-open Matrix Polynomial Finset
+open Matrix Polynomial Finset Nat SimpleGraph Int
 
 private lemma integral_characteristic {n : ℕ} (G : SimpleGraph (Fin n)) :
-    ∃ P : ℤ[X], P.Monic ∧ P.map (Int.castRingHom ℝ) = characteristic G := by
+    ∃ P : ℤ[X], P.Monic ∧ P.map (castRingHom ℝ) = characteristic G := by
   classical
-  refine ⟨(G.lapMatrix ℤ).charpoly, Matrix.charpoly_monic _, ?_⟩
-  rw [← Matrix.charpoly_map,characteristic]
+  refine ⟨(G.lapMatrix ℤ).charpoly, charpoly_monic _, ?_⟩
+  rw [← charpoly_map,characteristic]
   congr 1
   ext i j
-  simp [SimpleGraph.lapMatrix, SimpleGraph.degMatrix, SimpleGraph.adjMatrix,
+  simp [lapMatrix, degMatrix, adjMatrix,
     diagonal_apply]
 
 private lemma negative_next {n : ℕ} (G : SimpleGraph (Fin n)) :
@@ -18,21 +18,21 @@ private lemma negative_next {n : ℕ} (G : SimpleGraph (Fin n)) :
   classical
   refine ⟨G.edgeFinset.card, ?_⟩
   change -(G.lapMatrix ℝ).charpoly.nextCoeff = _
-  rw [← Matrix.trace_eq_neg_charpoly_nextCoeff]
+  rw [← trace_eq_neg_charpoly_nextCoeff]
   change (∑ i, ((G.lapMatrix ℝ) i i)) = _
-  simp only [SimpleGraph.lapMatrix, Matrix.sub_apply, SimpleGraph.degMatrix, diagonal_apply_eq,
-    SimpleGraph.adjMatrix_apply]
+  simp only [lapMatrix, sub_apply, degMatrix, diagonal_apply_eq,
+    adjMatrix_apply]
   simp_rw [if_neg (G.loopless.irrefl _),sub_zero]
   exact_mod_cast G.sum_degrees_eq_twice_card_edges
 
 private lemma integral_real_rational (P : ℤ[X]) (hm : P.Monic) (r : ℚ)
-    (hr : (P.map (Int.castRingHom ℝ)).eval (r:ℝ)=0) : ∃ u : ℤ, (r:ℝ) = u := by
+    (hr : (P.map (castRingHom ℝ)).eval (r:ℝ)=0) : ∃ u : ℤ, (r:ℝ) = u := by
   have h : IsIntegral ℤ r := by
     refine ⟨P,hm,?_⟩
     apply (Rat.castHom ℝ).injective
-    rw [Polynomial.hom_eval₂,map_zero]
-    rw [show (Rat.castHom ℝ).comp (algebraMap ℤ ℚ) = Int.castRingHom ℝ from Subsingleton.elim _ _]
-    exact (Polynomial.eval_map ..).symm.trans hr
+    rw [hom_eval₂,map_zero]
+    rw [show (Rat.castHom ℝ).comp (algebraMap ℤ ℚ) = castRingHom ℝ from Subsingleton.elim _ _]
+    exact (eval_map ..).symm.trans hr
   obtain ⟨u,hu⟩ := (IsIntegrallyClosed.isIntegral_iff (R := ℤ) (K := ℚ)).mp h
   exact ⟨u, by rw [←hu]; simp⟩
 
@@ -50,22 +50,22 @@ private lemma integer_replacement {n : ℕ} (G H : SimpleGraph (Fin n)) (a b : �
   constructor
   · exact ⟨l-k, by simpa [d] using hd⟩
   intro hab
-  have hd0 : d ≠ 0 := by intro he; rw [he,Int.cast_zero] at hd; exact hab (sub_eq_zero.mp hd).symm
+  have hd0 : d ≠ 0 := by intro he; rw [he,cast_zero] at hd; exact hab (sub_eq_zero.mp hd).symm
   obtain ⟨P,hmP,hP⟩ := integral_characteristic G
   obtain ⟨Q,_,hQ⟩ := integral_characteristic H
-  let T : ℚ[X] := C ((d:ℚ)⁻¹) * (P-Q).map (Int.castRingHom ℚ)
+  let T : ℚ[X] := C ((d:ℚ)⁻¹) * (P-Q).map (castRingHom ℚ)
   have hT : T.map (Rat.castHom ℝ) = R := by
-    have hdiff : P.map (Int.castRingHom ℝ) - Q.map (Int.castRingHom ℝ) = C (d:ℝ)*R := by
+    have hdiff : P.map (castRingHom ℝ) - Q.map (castRingHom ℝ) = C (d:ℝ)*R := by
       rw [hP,hQ,hg,hh,← hd,C_sub]
       ring
-    simp only [T,Polynomial.map_mul,Polynomial.map_C,Polynomial.map_sub,Polynomial.map_map,
+    simp only [T,map_mul,map_C,map_sub,map_map,
       map_inv₀,map_intCast]
-    rw [show (Rat.castHom ℝ).comp (Int.castRingHom ℚ) = Int.castRingHom ℝ from Subsingleton.elim _ _,
+    rw [show (Rat.castHom ℝ).comp (castRingHom ℚ) = castRingHom ℝ from Subsingleton.elim _ _,
       hdiff,←mul_assoc,←C_mul,inv_mul_cancel₀ (by exact_mod_cast hd0),C_1,one_mul]
   let r : ℚ := T.nextCoeff + 2*k
   have hr : (r:ℝ) = a := by
-    have ht := congrArg Polynomial.nextCoeff hT
-    rw [Polynomial.nextCoeff_map (Rat.castHom ℝ).injective] at ht
+    have ht := congrArg nextCoeff hT
+    rw [nextCoeff_map (Rat.castHom ℝ).injective] at ht
     change (T.nextCoeff:ℝ) = R.nextCoeff at ht
     dsimp [r]
     push_cast
@@ -87,18 +87,18 @@ private lemma path_triangle :
     calc
       _ = ∑ j : Fin 3, (if (pathGraph 3).Adj i j then (1:ℕ) else 0) :=
         (pathGraph 3).degree_eq_sum_if_adj i
-      _ = _ := by rw [Fin.sum_univ_three]; fin_cases i <;> norm_num [pathGraph_adj,SimpleGraph.top_adj,Fin.ext_iff,Fin.isValue]
+      _ = _ := by rw [Fin.sum_univ_three]; fin_cases i <;> norm_num [pathGraph_adj,top_adj,Fin.ext_iff,Fin.isValue]
   have dk (i : Fin 3) (ft : Fintype ((completeGraph (Fin 3)).neighborSet i)) :
-      @SimpleGraph.degree _ (completeGraph (Fin 3)) i ft = 2 := by
-    have hn := SimpleGraph.complete_graph_degree (V:=Fin 3) i
+      @degree _ (completeGraph (Fin 3)) i ft = 2 := by
+    have hn := complete_graph_degree (V:=Fin 3) i
     convert hn using 1
     · congr 1
       exact Subsingleton.elim _ _
     · decide
   constructor <;>
-    norm_num [characteristic,Matrix.charpoly,Matrix.det_fin_three,Matrix.charmatrix_apply,
-      SimpleGraph.lapMatrix,SimpleGraph.degMatrix,diagonal_apply,SimpleGraph.adjMatrix_apply,
-      dp,dk,pathGraph_adj,SimpleGraph.top_adj,Fin.ext_iff,Fin.isValue,map_ofNat] <;> ring
+    norm_num [characteristic,charpoly,det_fin_three,charmatrix_apply,
+      lapMatrix,degMatrix,diagonal_apply,adjMatrix_apply,
+      dp,dk,pathGraph_adj,top_adj,Fin.ext_iff,Fin.isValue,map_ofNat] <;> ring
 end OMA.S_mo_47858
 namespace OMA.S_mo_47858
 open Finset Matrix Polynomial
@@ -133,7 +133,7 @@ private lemma prefix_action {N : ℕ} (p : ℕ) (hp : p≤N) (f : ℕ→ℝ) (i 
   by_cases hi : i.val<p
   · simp only [mulVec,dotProduct,cliqueProjection,hi,if_true,sub_mul,ite_mul,one_mul,zero_mul,
       sum_sub_distrib,sum_ite_eq,mem_univ]
-    rw [←trunc_sum hp f,Finset.mul_sum]
+    rw [←trunc_sum hp f,mul_sum]
     congr 1
     apply sum_congr rfl
     intro j _
@@ -148,7 +148,7 @@ private lemma prefix_contrast {N : ℕ} (j p : ℕ) (hp : p≤N) (hp0 : 0<p) (i 
     by_cases hi : i.val<p
     · simp [hi]
     · simp [hi,contrast,show ¬i.val<j by omega,show i.val≠j by omega]
-  · have hj' := Nat.le_of_not_gt hj
+  · have hj' := le_of_not_gt hj
     simp only [hj,if_false,hj',if_true]
     by_cases hi : i.val<p
     · simp [hi,contrast,show i.val<j by omega,ne_of_gt (Nat.cast_pos.mpr hp0 : (0:ℝ)<p)]
@@ -181,7 +181,7 @@ private lemma modes_orthog_lt {N : ℕ} (i j : Fin N) (hij : i<j) :
         intro l _
         by_cases h : l.val ≤ i.val
         · rw [show contrast j.val l.val = 1 by
-                exact if_pos (Nat.lt_of_le_of_lt h hij),mul_one]
+                exact if_pos (lt_of_le_of_lt h hij),mul_one]
         · rw [show contrast i.val l.val = 0 by
                 simp [contrast,show ¬(l.val < i.val) by omega,show l.val≠i.val by omega],zero_mul]
       _ = 0 := by rw [Fin.sum_univ_eq_sum_range (contrast i.val),contrast_prefix,if_neg (by omega)]
@@ -203,20 +203,20 @@ private lemma modes_unit (N : ℕ) : IsUnit (modes N) := by
     apply sum_pos'
     · intro l _
       exact mul_self_nonneg _
-    · let l : Fin N := ⟨0,Nat.zero_lt_of_lt i.isLt⟩
+    · let l : Fin N := ⟨0,zero_lt_of_lt i.isLt⟩
       refine ⟨l,mem_univ _,?_⟩
       have h : modes N l i=1 := by
         by_cases hi : i.val=0
         · simp [modes,hi]
-        · simp [modes,hi,contrast,l,Nat.pos_of_ne_zero hi]
+        · simp [modes,hi,contrast,l,pos_of_ne_zero hi]
       simp [h]
   have hdet : D.det≠0 := by
     calc
-      D.det = (diagonal (fun i => D i i)).det := congrArg Matrix.det hgram
+      D.det = (diagonal (fun i => D i i)).det := congrArg det hgram
       _ = ∏ i, D i i := det_diagonal
       _ ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => (hd i).ne'
   change (Mᵀ * M).det ≠ 0 at hdet
-  rw [Matrix.det_mul,Matrix.det_transpose] at hdet
+  rw [det_mul,det_transpose] at hdet
   exact (M.isUnit_iff_isUnit_det).mpr (isUnit_iff_ne_zero.mpr (mul_ne_zero_iff.mp hdet).1)
 
 end OMA.S_mo_47858
@@ -231,7 +231,7 @@ private lemma tail_sum (f : ℕ→ℝ) (a b : ℕ) :
   | succ b ih =>
     rw [sum_range_succ,ih]
     by_cases ha : a≤b
-    · simp [ha,ha.trans (Nat.le_succ b)]
+    · simp [ha,ha.trans (le_succ b)]
     · by_cases h : a=b+1
       · simp [h]
       · simp [ha,show ¬a≤b+1 by omega]
@@ -245,7 +245,7 @@ private lemma weighted (n : ℕ) (v : Fin n → ℝ) (hv : Antitone v) (hpos : �
   have hc (k : ℕ) : 0≤c k := by
     dsimp [c,f]
     split_ifs with h h' h'
-    · exact sub_nonneg.mpr (hv (show (⟨k,h⟩ : Fin n) ≤ ⟨k+1,h'⟩ from Nat.le_succ k))
+    · exact sub_nonneg.mpr (hv (show (⟨k,h⟩ : Fin n) ≤ ⟨k+1,h'⟩ from le_succ k))
     · simpa using (hpos ⟨k,h⟩).le
     · omega
     · simp
@@ -253,7 +253,7 @@ private lemma weighted (n : ℕ) (v : Fin n → ℝ) (hv : Antitone v) (hpos : �
     ∑ k ∈ range n, c k • cliqueProjection (k+2)
   refine ⟨L,?_,?_,?_,?_⟩
   · ext i j
-    simp only [L,transpose_apply,Matrix.sum_apply,Matrix.smul_apply,smul_eq_mul]
+    simp only [L,transpose_apply,sum_apply,smul_apply,smul_eq_mul]
     exact sum_congr rfl fun k _ => by
       congr 1
       simp only [cliqueProjection]
@@ -261,10 +261,10 @@ private lemma weighted (n : ℕ) (v : Fin n → ℝ) (hv : Antitone v) (hpos : �
   · intro i j hij
     have hn : 0<n := by
       by_contra! hz
-      obtain rfl := Nat.eq_zero_of_le_zero hz
+      obtain rfl := eq_zero_of_le_zero hz
       exact hij (Fin.ext (by have := i.isLt; have := j.isLt; omega))
-    simp only [L,Matrix.sum_apply,Matrix.smul_apply,smul_eq_mul]
-    apply Finset.sum_neg'
+    simp only [L,sum_apply,smul_apply,smul_eq_mul]
+    apply sum_neg'
     · intro k _
       apply mul_nonpos_of_nonneg_of_nonpos (hc k)
       unfold cliqueProjection
@@ -280,23 +280,23 @@ private lemma weighted (n : ℕ) (v : Fin n → ℝ) (hv : Antitone v) (hpos : �
       positivity
   · intro i
     have ho : L *ᵥ (fun _ => (1:ℝ)) = 0 := by
-      rw [show L = _ from rfl, Matrix.sum_mulVec]
+      rw [show L = _ from rfl, sum_mulVec]
       apply sum_eq_zero
       intro k hk
-      rw [Matrix.smul_mulVec,prefix_const _ (by have := mem_range.mp hk; omega) (by omega),smul_zero]
-    simpa [Matrix.mulVec,dotProduct] using congrFun ho i
+      rw [smul_mulVec,prefix_const _ (by have := mem_range.mp hk; omega) (by omega),smul_zero]
+    simpa [mulVec,dotProduct] using congrFun ho i
   · let M := modes (n+1)
     let w (j : Fin (n+1)) := if j.val=0 then 0 else f (j.val-1)
     have hLM : L*M = M*diagonal w := by
       ext i j
-      rw [Matrix.mul_diagonal]
+      rw [mul_diagonal]
       change (L *ᵥ (fun s => modes (n+1) s j)) i = modes (n+1) i j * w j
       by_cases hj : j.val=0
-      · simp only [modes,hj,w,if_true,mul_zero,L,Matrix.sum_mulVec,Finset.sum_apply]
+      · simp only [modes,hj,w,if_true,mul_zero,L,sum_mulVec,sum_apply]
         apply sum_eq_zero
         intro k hk
-        rw [Matrix.smul_mulVec,prefix_const _ (by have := mem_range.mp hk; omega) (by omega),smul_zero,Pi.zero_apply]
-      · simp only [modes,hj,w,if_false,L,Matrix.sum_mulVec,Finset.sum_apply,Matrix.smul_mulVec,Pi.smul_apply,smul_eq_mul]
+        rw [smul_mulVec,prefix_const _ (by have := mem_range.mp hk; omega) (by omega),smul_zero,Pi.zero_apply]
+      · simp only [modes,hj,w,if_false,L,sum_mulVec,sum_apply,smul_mulVec,Pi.smul_apply,smul_eq_mul]
         calc
           _ = ∑ k ∈ range n, (if j.val-1 ≤ k then f k-f (k+1) else 0) * contrast j.val i.val := by
             apply sum_congr rfl
@@ -304,14 +304,14 @@ private lemma weighted (n : ℕ) (v : Fin n → ℝ) (hv : Antitone v) (hpos : �
             rw [prefix_contrast _ _ (by have := mem_range.mp hk; omega) (by omega)]
             dsimp [c]
             split_ifs <;> first | omega | simp
-          _ = _ := by rw [←Finset.sum_mul,tail_sum,if_pos (by have := j.isLt; omega)]; simp [f,mul_comm]
+          _ = _ := by rw [←sum_mul,tail_sum,if_pos (by have := j.isLt; omega)]; simp [f,mul_comm]
     obtain ⟨U,hU⟩ := modes_unit (n+1)
     have hchar : L.charpoly = (diagonal w).charpoly := by
       have hLM' : L*(U:Matrix (Fin (n+1)) (Fin (n+1)) ℝ) = (U:Matrix (Fin (n+1)) (Fin (n+1)) ℝ)*diagonal w := by simpa only [hU] using hLM
       have hL : L= (U:Matrix (Fin (n+1)) (Fin (n+1)) ℝ) * diagonal w * (U:Matrix (Fin (n+1)) (Fin (n+1)) ℝ)⁻¹ := by
-        rw [←hLM',Matrix.mul_assoc,Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp U.isUnit),mul_one]
-      rw [hL,Matrix.charpoly_units_conj]
-    rw [hchar,Matrix.charpoly_diagonal,Fin.prod_univ_succ]
+        rw [←hLM',mul_assoc,mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp U.isUnit),mul_one]
+      rw [hL,charpoly_units_conj]
+    rw [hchar,charpoly_diagonal,Fin.prod_univ_succ]
     simp [w,f]
 
 end OMA.S_mo_47858
