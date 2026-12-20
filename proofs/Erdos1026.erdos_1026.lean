@@ -21,6 +21,9 @@ namespace Erdos1026Proof
 
 open Erdos1026 Filter MeasureTheory Set Function Nat Finset Measure Real ENNReal
 
+abbrev ofr := ofr
+abbrev mf := mf
+
 private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     (hx : Injective x) (hx_pos : ∀ i, 0 < x i) :
     ∃ S ∈ monotonicSubsequenceSums x, (1 / sqrt (n : ℝ)) * (∑ i, x i) ≤ S := by
@@ -36,13 +39,13 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     Finset.univ.filter (fun I => i ∈ I ∧ (∀ k ∈ I, k ≤ i) ∧ AntitoneOn x ↑I)
   have hinc_mem_sing : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ incSets i := by
     intro i
-    simp only [incSets, mem_filter, mem_univ, true_and, mem_singleton,
-      forall_eq, le_refl, coe_singleton]
+    simp only [incSets, mf, Finset.mem_univ, true_and, Finset.mem_singleton,
+      forall_eq, le_refl, Finset.coe_singleton]
     exact fun a ha b hb _ => by simp_all
   have hdec_mem_sing : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ decSets i := by
     intro i
-    simp only [decSets, mem_filter, mem_univ, true_and, mem_singleton,
-      forall_eq, le_refl, coe_singleton]
+    simp only [decSets, mf, Finset.mem_univ, true_and, Finset.mem_singleton,
+      forall_eq, le_refl, Finset.coe_singleton]
     exact fun a ha b hb _ => by simp_all
   have hinc_ne : ∀ i : Fin n, ((incSets i).image (fun I => ∑ k ∈ I, x k)).Nonempty :=
     fun i => ⟨x i, Finset.mem_image.mpr ⟨{i}, hinc_mem_sing i, by simp⟩⟩
@@ -53,12 +56,12 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   have hA_mem : ∀ i : Fin n, A i ∈ monotonicSubsequenceSums x := by
     intro i
     rcases Finset.mem_image.mp (max'_mem _ (hinc_ne i)) with ⟨I, hI, hsum⟩
-    have hI' := (Finset.mem_filter.mp hI).2
+    have hI' := (mf.mp hI).2
     exact ⟨I, Or.inl hI'.2.2, hsum⟩
   have hB_mem : ∀ i : Fin n, B i ∈ monotonicSubsequenceSums x := by
     intro i
     rcases Finset.mem_image.mp (max'_mem _ (hdec_ne i)) with ⟨I, hI, hsum⟩
-    have hI' := (Finset.mem_filter.mp hI).2
+    have hI' := (mf.mp hI).2
     exact ⟨I, Or.inr hI'.2.2, hsum⟩
   have hx_le_A : ∀ i : Fin n, x i ≤ A i := fun i =>
     le_max' _ _ (Finset.mem_image.mpr ⟨{i}, hinc_mem_sing i, by simp⟩)
@@ -67,10 +70,10 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   have hA_step : ∀ {i j : Fin n}, i < j → x i < x j → A i ≤ A j - x j := by
     intro i j hij hxij
     rcases Finset.mem_image.mp (max'_mem _ (hinc_ne i)) with ⟨I, hI, hsum⟩
-    rcases (Finset.mem_filter.mp hI).2 with ⟨hiI, hIle, hImono⟩
+    rcases (mf.mp hI).2 with ⟨hiI, hIle, hImono⟩
     have hj_not : j ∉ I := fun hjI => not_lt_of_ge (hIle j hjI) hij
     have hI'_mem : insert j I ∈ incSets j := by
-      refine Finset.mem_filter.mpr ⟨mem_univ _, mem_insert_self j I, ?_, ?_⟩
+      refine mf.mpr ⟨Finset.mem_univ _, mem_insert_self j I, ?_, ?_⟩
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hkI
         · exact le_rfl
@@ -92,10 +95,10 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   have hB_step : ∀ {i j : Fin n}, i < j → x j < x i → B i ≤ B j - x j := by
     intro i j hij hxji
     rcases Finset.mem_image.mp (max'_mem _ (hdec_ne i)) with ⟨I, hI, hsum⟩
-    rcases (Finset.mem_filter.mp hI).2 with ⟨hiI, hIle, hIanti⟩
+    rcases (mf.mp hI).2 with ⟨hiI, hIle, hIanti⟩
     have hj_not : j ∉ I := fun hjI => not_lt_of_ge (hIle j hjI) hij
     have hI'_mem : insert j I ∈ decSets j := by
-      refine Finset.mem_filter.mpr ⟨mem_univ _, mem_insert_self j I, ?_, ?_⟩
+      refine mf.mpr ⟨Finset.mem_univ _, mem_insert_self j I, ?_, ?_⟩
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hkI
         · exact le_rfl
@@ -119,9 +122,9 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   let M_B : ℝ := (Finset.univ.image B).max' (huniv_ne.image B)
   let M : ℝ := max M_A M_B
   have hA_le_M : ∀ i : Fin n, A i ≤ M := fun i =>
-    le_trans (le_max' _ _ (mem_image_of_mem A (mem_univ i))) (le_max_left _ _)
+    le_trans (le_max' _ _ (mem_image_of_mem A (Finset.mem_univ i))) (le_max_left _ _)
   have hB_le_M : ∀ i : Fin n, B i ≤ M := fun i =>
-    le_trans (le_max' _ _ (mem_image_of_mem B (mem_univ i))) (le_max_right _ _)
+    le_trans (le_max' _ _ (mem_image_of_mem B (Finset.mem_univ i))) (le_max_right _ _)
   have hM_nonneg : 0 ≤ M := by
     let i0 : Fin n := ⟨0, hn_pos⟩
     linarith [hx_pos i0, hx_le_A i0, hA_le_M i0]
@@ -143,7 +146,7 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     fun _ _ => measurableSet_Ioc.prod measurableSet_Ioc
   have hR_sub : (⋃ i ∈ (univ : Finset (Fin n)), R i) ⊆ Ioc 0 M ×ˢ Ioc 0 M := by
     intro p hp
-    simp only [mem_iUnion, mem_univ, exists_prop, true_and] at hp
+    simp only [Set.mem_iUnion, Finset.mem_univ, exists_prop, true_and] at hp
     rcases hp with ⟨i, ⟨hu1, hu2⟩, ⟨hv1, hv2⟩⟩
     exact ⟨⟨by linarith [hx_le_A i], le_trans hu2 (hA_le_M i)⟩,
       ⟨by linarith [hx_le_B i], le_trans hv2 (hB_le_M i)⟩⟩
@@ -161,25 +164,25 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     rcases lt_or_gt_of_ne hij with hlt | hgt
     · exact haux hlt
     · exact (haux hgt).symm
-  have hR_vol : ∀ i : Fin n, volume (R i) = ENNReal.ofReal (x i ^ 2) := by
+  have hR_vol : ∀ i : Fin n, volume (R i) = ofr (x i ^ 2) := by
     intro i
-    change volume (Ioc (A i - x i) (A i) ×ˢ Ioc (B i - x i) (B i)) = ENNReal.ofReal (x i ^ 2)
+    change volume (Ioc (A i - x i) (A i) ×ˢ Ioc (B i - x i) (B i)) = ofr (x i ^ 2)
     rw [volume_eq_prod, prod_prod, volume_Ioc, volume_Ioc,
-      _root_.sub_sub_cancel, sub_sub_cancel, ← ofReal_mul (hx_pos i).le, sq]
-  have hbox_vol : volume (Ioc 0 M ×ˢ Ioc 0 M) = ENNReal.ofReal (M ^ 2) := by
+      _root_.sub_sub_cancel, _root_.sub_sub_cancel, ← ENNReal.ofReal_mul (hx_pos i).le, sq]
+  have hbox_vol : volume (Ioc 0 M ×ˢ Ioc 0 M) = ofr (M ^ 2) := by
     rw [volume_eq_prod, prod_prod, volume_Ioc,
-      sub_zero, ← ofReal_mul hM_nonneg, sq]
-  have hvol_le : ∑ i : Fin n, ENNReal.ofReal (x i ^ 2) ≤ ENNReal.ofReal (M ^ 2) := by
+      sub_zero, ← ENNReal.ofReal_mul hM_nonneg, sq]
+  have hvol_le : ∑ i : Fin n, ofr (x i ^ 2) ≤ ofr (M ^ 2) := by
     calc
-      ∑ i : Fin n, ofReal (x i ^ 2) = ∑ i ∈ univ, volume (R i) := by
+      ∑ i : Fin n, ofr (x i ^ 2) = ∑ i ∈ univ, volume (R i) := by
         simp [hR_vol]
       _ = volume (⋃ i ∈ (univ : Finset (Fin n)), R i) :=
         (measure_biUnion_finset hR_disj hR_meas).symm
       _ ≤ volume (Ioc 0 M ×ˢ Ioc 0 M) := measure_mono hR_sub
-      _ = ofReal (M ^ 2) := hbox_vol
+      _ = ofr (M ^ 2) := hbox_vol
   have hsum_sq_le : ∑ i : Fin n, x i ^ 2 ≤ M ^ 2 := by
-    rw [← ofReal_sum_of_nonneg (fun i _ => sq_nonneg (x i))] at hvol_le
-    exact (ofReal_le_ofReal_iff (sq_nonneg M)).mp hvol_le
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => sq_nonneg (x i))] at hvol_le
+    exact (ENNReal.ofReal_le_ofReal_iff (sq_nonneg M)).mp hvol_le
   have hcs : (∑ i : Fin n, x i) ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, x i ^ 2 := by
     simpa using sq_sum_le_card_mul_sum_sq (s := (univ : Finset (Fin n))) (f := x)
   have hsq_bound : (∑ i : Fin n, x i) ^ 2 ≤ (sqrt (n : ℝ) * M) ^ 2 := by
@@ -227,7 +230,7 @@ private lemma one_mem_upperBounds_admissibleConstants :
   let key : Fin (k ^ 2) → ℕ := fun i => k * (i.val / k) + (k - 1 - i.val % k)
   have hkey_lt : ∀ i : Fin (k ^ 2), key i < k ^ 2 := by
     intro i
-    have hq : i.val / k < k := div_lt_of_lt_mul (by simpa [sq] using i.isLt)
+    have hq : i.val / k < k := Nat.div_lt_of_lt_mul (by simpa [sq] using i.isLt)
     have hr : k - 1 - i.val % k < k := by omega
     have hmul : k * (i.val / k + 1) ≤ k * k := mul_le_mul_left k hq
     dsimp only [key]
@@ -317,7 +320,7 @@ private lemma one_mem_upperBounds_admissibleConstants :
       have hsub : I.image (fun i : Fin (k ^ 2) => i.val / k) ⊆ range k := by
         intro q hq
         rcases Finset.mem_image.mp hq with ⟨i, _, rfl⟩
-        exact Finset.mem_range.mpr (div_lt_of_lt_mul (by simpa [sq] using i.isLt))
+        exact Finset.mem_range.mpr (Nat.div_lt_of_lt_mul (by simpa [sq] using i.isLt))
       calc
         I.card = (I.image (fun i : Fin (k ^ 2) => i.val / k)).card :=
           (Finset.card_image_of_injOn hinj).symm
