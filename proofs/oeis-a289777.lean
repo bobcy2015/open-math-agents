@@ -13,7 +13,7 @@ lemma power_eq (n k : ℕ) (t : ℝ) (ht : t = 2 * π * k / n) :
     power n k = ‖∑ j ∈ indices n, exp (((j:ℝ)*t : ℝ) * I)‖^2 := by
   rw [Complex.sq_norm,normSq_apply,re_sum,im_sum]
   have angle (j : ℕ) : (j:ℝ)*t = 2 * π * j * k / n := by rw [ht]; ring
-  simp only [exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,angle,
+  simp [exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,angle,
     indices,Finset.sum_filter,power,pow_two]
 
 lemma pair_norm (t : ℝ) (j : ℕ) :
@@ -118,14 +118,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a289777.main) := by
   have hmp : (0:ℝ) < m := by linarith
   have htl : π/4 ≤ t := by
     apply (le_div_iff₀ hmp).mpr
-    nlinarith [mul_nonneg Real.pi_pos.le (show 0 ≤ (k:ℝ)-m/4 by linarith)]
+    linarith [mul_nonneg Real.pi_pos.le (show 0 ≤ (k:ℝ)-m/4 by linarith)]
   have htu : t ≤ 3*π/4 := by
     apply (div_le_iff₀ hmp).mpr
-    nlinarith [mul_nonneg Real.pi_pos.le (show 0 ≤ 3*(m:ℝ)/4-k by linarith)]
+    linarith [mul_nonneg Real.pi_pos.le (show 0 ≤ 3*(m:ℝ)/4-k by linarith)]
   have bound (u : ℝ) (h₁ : π/4 ≤ u) (h₂ : u ≤ π) : cos u < 3/4 := by
     have hh := cos_le_cos_of_nonneg_of_le_pi (show 0 ≤ π/4 by positivity) h₂ h₁
     rw [cos_pi_div_four] at hh
-    nlinarith [sq_sqrt (by norm_num : (0:ℝ) ≤ 2),sqrt_nonneg 2]
+    linarith [sq_sqrt (by norm_num : (0:ℝ) ≤ 2),sqrt_nonneg 2]
   have hc : |cos t| < 3/4 := by
     apply abs_lt.mpr
     have hh := bound (π-t) (by linarith) (by linarith [pi_pos])
@@ -136,4 +136,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a289777.main) := by
   rw [Nat.add_sub_cancel,nyquist (by omega)] at hh
   change _ ≤ power (2*m) k at hh
   rw [power_eq _ _ t (by dsimp [t]; push_cast; ring)] at hh
-  nlinarith [norm_nonneg (∑ j ∈ indices (2*m), exp (((j:ℝ)*t : ℝ) * I))]
+  linarith [norm_nonneg (∑ j ∈ indices (2*m), exp (((j:ℝ)*t : ℝ) * Complex.I))]
