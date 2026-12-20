@@ -12,7 +12,7 @@ need `#0 = 2` in a prefix of length 1, or make `√3` rational), which gives the
 
 namespace OMA.P284371
 
-open OMA.S_oeis_a284371
+open OMA.S_oeis_a284371 Nat List Real
 
 def S (v : List ℕ) : List ℕ := v.flatMap sigma
 
@@ -22,10 +22,10 @@ lemma sigma_ne {y : ℕ} (h : y ≠ 0) : sigma y = [1, 0, 0, 1] := by
   | succ y => rfl
 
 lemma S_cons (y : ℕ) (v : List ℕ) : S (y :: v) = sigma y ++ S v := by
-  simp [S, List.flatMap_cons]
+  simp [S, flatMap_cons]
 
 lemma S_append (u v : List ℕ) : S (u ++ v) = S u ++ S v := by
-  simp [S, List.flatMap_append]
+  simp [S, flatMap_append]
 
 lemma iter_succ (k : ℕ) : iter (k + 1) = S (iter k) := by
   simp only [iter, S]
@@ -40,22 +40,22 @@ lemma counts_S (v : List ℕ) :
     rw [S_cons]
     by_cases hy : y = 0
     · subst hy
-      simp only [sigma, List.count_append, List.length_append, List.count_cons,
-        List.length_cons, List.count_nil, List.length_nil]
+      simp only [sigma, count_append, length_append, count_cons,
+        length_cons, count_nil, length_nil]
       simp
       omega
     · rw [sigma_ne hy]
-      simp only [List.count_append, List.length_append, List.count_cons,
-        List.length_cons, List.count_nil, List.length_nil]
+      simp only [count_append, length_append, count_cons,
+        length_cons, count_nil, length_nil]
       simp [hy]
       omega
 
-noncomputable def Dv (v : List ℕ) : ℝ := (v.count 0 : ℝ) * ((3 + Real.sqrt 3) / 2) - v.length
+noncomputable def Dv (v : List ℕ) : ℝ := (v.count 0 : ℝ) * ((3 + sqrt 3) / 2) - v.length
 
 lemma Dv_append (u v : List ℕ) : Dv (u ++ v) = Dv u + Dv v := by
-  simp only [Dv, List.count_append, List.length_append]; push_cast; ring
+  simp only [Dv, count_append, length_append]; push_cast; ring
 
-lemma Dv_S (v : List ℕ) : Dv (S v) = (1 - Real.sqrt 3) * Dv v := by
+lemma Dv_S (v : List ℕ) : Dv (S v) = (1 - sqrt 3) * Dv v := by
   obtain ⟨h1, h2⟩ := counts_S v
   have e1 : ((S v).count 0 : ℝ) = 2 * v.length - 2 * v.count 0 := by
     have : (((S v).count 0 + 2 * v.count 0 : ℕ) : ℝ) = ((2 * v.length : ℕ) : ℝ) := by rw [h1]
@@ -63,7 +63,7 @@ lemma Dv_S (v : List ℕ) : Dv (S v) = (1 - Real.sqrt 3) * Dv v := by
   have e2 : ((S v).length : ℝ) = 4 * v.length - 3 * v.count 0 := by
     have : (((S v).length + 3 * v.count 0 : ℕ) : ℝ) = ((4 * v.length : ℕ) : ℝ) := by rw [h2]
     push_cast at this; linarith
-  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h3 : sqrt 3 ^ 2 = 3 := sq_sqrt (by norm_num)
   simp only [Dv]
   rw [e1, e2]
   linear_combination ((v.count 0 : ℝ) / 2) * h3
@@ -78,19 +78,19 @@ lemma decomp (v : List ℕ) (j : ℕ) (hj : j < (S v).length) :
     rw [S_cons] at hj ⊢
     by_cases hsmall : j < (sigma y).length
     · refine ⟨0, j, by simp, by simpa using hsmall, ?_, ?_⟩
-      · rw [List.take_append_of_le_length hsmall.le]
+      · rw [take_append_of_le_length hsmall.le]
         simp [S]
-      · simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hsmall]
+      · simp [getD_eq_getElem?_getD, getElem?_append_left hsmall]
     · push Not at hsmall
       obtain ⟨j', rfl⟩ : ∃ j', j = (sigma y).length + j' := ⟨j - (sigma y).length, by omega⟩
-      have hj' : j' < (S v).length := by rw [List.length_append] at hj; omega
+      have hj' : j' < (S v).length := by rw [length_append] at hj; omega
       obtain ⟨m, r, h1, h2, h3, h4⟩ := ih j' hj'
       refine ⟨m + 1, r, by simp; omega, by simpa using h2, ?_, ?_⟩
-      · rw [List.take_append, List.take_of_length_le (l := sigma y) (by omega),
-          Nat.add_sub_cancel_left, h3]
-        simp [S_cons, List.append_assoc]
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega),
-          Nat.add_sub_cancel_left, ← List.getD_eq_getElem?_getD, h4]
+      · rw [take_append, take_of_length_le (l := sigma y) (by omega),
+          add_sub_cancel_left, h3]
+        simp [S_cons, append_assoc]
+      · rw [getD_eq_getElem?_getD, getElem?_append_right (by omega),
+          add_sub_cancel_left, ← getD_eq_getElem?_getD, h4]
         simp
 
 lemma iter_head (k : ℕ) : ∃ t, iter k = 1 :: t := by
@@ -104,8 +104,8 @@ lemma iter_head (k : ℕ) : ∃ t, iter k = 1 :: t := by
 lemma count_lt_length (k : ℕ) : (iter k).count 0 < (iter k).length := by
   obtain ⟨t, ht⟩ := iter_head k
   rw [ht]
-  simp only [List.count_cons, List.length_cons]
-  have := List.count_le_length (a := 0) (l := t)
+  simp only [count_cons, length_cons]
+  have := count_le_length (a := 0) (l := t)
   simp
   omega
 
@@ -129,14 +129,14 @@ lemma iter_prefix (k : ℕ) : iter k <+: iter (k + 1) := by
     rw [S_append, ← iter_succ k]
 
 lemma iter_prefix_le {i K : ℕ} (h : i ≤ K) : iter i <+: iter K := by
-  induction K, h using Nat.le_induction with
-  | base => exact List.prefix_refl _
+  induction K, h using le_induction with
+  | base => exact prefix_refl _
   | succ K _ ih => exact ih.trans (iter_prefix K)
 
 lemma getD_of_prefix {u w : List ℕ} (h : u <+: w) {j : ℕ} (hj : j < u.length) :
     u.getD j 0 = w.getD j 0 := by
   obtain ⟨t, rfl⟩ := h
-  simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
+  simp [getD_eq_getElem?_getD, getElem?_append_left hj]
 
 lemma A_eq {i K : ℕ} (h1 : 1 ≤ i) (h2 : i ≤ K) : A284369 i = (iter K).getD (i - 1) 0 := by
   unfold A284369
@@ -145,20 +145,20 @@ lemma A_eq {i K : ℕ} (h1 : 1 ≤ i) (h2 : i ≤ K) : A284369 i = (iter K).getD
 /-! ### The invariant -/
 
 def good (x : ℕ) (d : ℝ) : Prop :=
-  if x = 0 then -(2 + Real.sqrt 3) ≤ d ∧ d ≤ (3 + Real.sqrt 3) / 2
-  else -(1 + Real.sqrt 3) ≤ d ∧ d ≤ 2 + Real.sqrt 3
+  if x = 0 then -(2 + sqrt 3) ≤ d ∧ d ≤ (3 + sqrt 3) / 2
+  else -(1 + sqrt 3) ≤ d ∧ d ≤ 2 + sqrt 3
 
 lemma disc (k : ℕ) : ∀ j < (iter k).length,
     good ((iter k).getD j 0) (Dv ((iter k).take j)) := by
-  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hs1 : 1 < Real.sqrt 3 := by
-    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hs2 : Real.sqrt 3 < 2 := by
-    rw [show (2 : ℝ) = Real.sqrt 4 by
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hm : (0:ℝ) ≤ Real.sqrt 3 - 1 := by linarith
+  have h3 : sqrt 3 ^ 2 = 3 := sq_sqrt (by norm_num)
+  have hs1 : 1 < sqrt 3 := by
+    rw [show (1 : ℝ) = sqrt 1 by simp]
+    exact sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hs2 : sqrt 3 < 2 := by
+    rw [show (2 : ℝ) = sqrt 4 by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]]
+    exact sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hm : (0:ℝ) ≤ sqrt 3 - 1 := by linarith
   induction k with
   | zero =>
     intro j hj
@@ -176,12 +176,12 @@ lemma disc (k : ℕ) : ∀ j < (iter k).length,
     generalize Dv ((iter k).take m) = d at hIH ⊢
     by_cases hy : y = 0
     · subst hy
-      simp only [sigma, List.length_cons, List.length_nil] at hr
+      simp only [sigma, length_cons, length_nil] at hr
       obtain rfl : r = 0 := by omega
       simp only [good, if_true] at hIH
       obtain ⟨hL, hU⟩ := hIH
-      simp only [good, sigma, List.take_zero, List.getD_cons_zero]
-      simp only [show (1:ℕ) ≠ 0 by omega, if_false, Dv, List.count_nil, List.length_nil]
+      simp only [good, sigma, take_zero, getD_cons_zero]
+      simp only [show (1:ℕ) ≠ 0 by omega, if_false, Dv, count_nil, length_nil]
       push_cast
       constructor
       · nlinarith [mul_nonneg hm (sub_nonneg.mpr hU)]
@@ -189,7 +189,7 @@ lemma disc (k : ℕ) : ∀ j < (iter k).length,
     · rw [sigma_ne hy] at hr ⊢
       simp only [good, hy, if_false] at hIH
       obtain ⟨hL, hU⟩ := hIH
-      simp only [List.length_cons, List.length_nil] at hr
+      simp only [length_cons, length_nil] at hr
       have hA := mul_nonneg hm (sub_nonneg.mpr hU)
       have hB := mul_nonneg hm (sub_nonneg.mpr hL)
       interval_cases r
@@ -210,7 +210,7 @@ lemma letters (k : ℕ) : ∀ x ∈ iter k, x = 0 ∨ x = 1 := by
   | succ k =>
     rw [iter_succ]
     intro x hx
-    simp only [S, List.mem_flatMap] at hx
+    simp only [S, mem_flatMap] at hx
     obtain ⟨y, -, hy⟩ := hx
     by_cases h0 : y = 0
     · subst h0; simp [sigma] at hy; right; exact hy
@@ -225,19 +225,19 @@ lemma count01 (l : List ℕ) (h : ∀ x ∈ l, x = 0 ∨ x = 1) : l.count 0 + l.
     rcases hx with rfl | rfl <;> simp <;> omega
 
 lemma count_eq (b K q : ℕ) (hq : q ≤ K) :
-    Nat.count (fun i => 1 ≤ i ∧ A284369 i = b) (q + 1) = ((iter K).take q).count b := by
+    count (fun i => 1 ≤ i ∧ A284369 i = b) (q + 1) = ((iter K).take q).count b := by
   induction q with
-  | zero => simp [Nat.count_succ]
+  | zero => simp [count_succ]
   | succ q ih =>
-    rw [Nat.count_succ, ih (by omega)]
+    rw [count_succ, ih (by omega)]
     have hlen := length_iter K
     have hA := A_eq (i := q + 1) (K := K) (by omega) hq
-    simp only [Nat.add_sub_cancel] at hA
-    rw [List.take_add_one, List.count_append]
+    simp only [add_sub_cancel] at hA
+    rw [take_add_one, count_append]
     have hq' : q < (iter K).length := by omega
-    rw [List.getElem?_eq_getElem hq']
+    rw [getElem?_eq_getElem hq']
     have hg : (iter K).getD q 0 = (iter K)[q] := by
-      simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hq']
+      simp [getD_eq_getElem?_getD, getElem?_eq_getElem hq']
     by_cases h0 : (iter K)[q] = b
     · have : A284369 (q + 1) = b := by rw [hA, hg, h0]
       simp [this, h0]
@@ -252,21 +252,21 @@ lemma ones_grow (k : ℕ) : 2 ^ k ≤ (iter k).count 1 := by
   | succ k ih =>
     rw [iter_succ]
     obtain ⟨h1, h2⟩ := counts_S (iter k)
-    have := List.count_le_length (a := 0) (l := iter k)
+    have := count_le_length (a := 0) (l := iter k)
     have := ih (count01 (iter k) (letters k))
     rw [pow_succ]
     omega
 
 lemma infinite_ones : (setOf (fun i => 1 ≤ i ∧ A284369 i = 1)).Infinite := by
   intro hfin
-  obtain ⟨c, hc⟩ : ∃ c, ∀ N, Nat.count (fun i => 1 ≤ i ∧ A284369 i = 1) N ≤ c :=
-    ⟨_, fun N => Nat.count_le_card hfin N⟩
+  obtain ⟨c, hc⟩ : ∃ c, ∀ N, count (fun i => 1 ≤ i ∧ A284369 i = 1) N ≤ c :=
+    ⟨_, fun N => count_le_card hfin N⟩
   have hpre : iter c <+: iter ((iter c).length) :=
     iter_prefix_le (by have := length_iter c; omega)
   have heq := count_eq 1 ((iter c).length) ((iter c).length) (le_refl _)
   rw [← List.prefix_iff_eq_take.mp hpre] at heq
   have hz := ones_grow c
-  have h2 : c < 2 ^ c := Nat.lt_two_pow_self
+  have h2 : c < 2 ^ c := lt_two_pow_self
   have := hc ((iter c).length + 1)
   omega
 
@@ -276,32 +276,32 @@ open OMA.S_oeis_a284371 OMA.P284371 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a284371.main := by
   intro n hn
   have hinf := infinite_ones
-  have hPp := Nat.nth_mem_of_infinite hinf (n - 1)
-  have hcnt := Nat.count_nth_of_infinite hinf (n - 1)
-  set p := Nat.nth (fun i => 1 ≤ i ∧ OMA.S_oeis_a284371.A284369 i = 1) (n - 1) with hp
+  have hPp := nth_mem_of_infinite hinf (n - 1)
+  have hcnt := count_nth_of_infinite hinf (n - 1)
+  set p := nth (fun i => 1 ≤ i ∧ OMA.S_oeis_a284371.A284369 i = 1) (n - 1) with hp
   obtain ⟨hp1, hp0⟩ := hPp
   have hrel := count_eq 1 p (p - 1) (by omega)
-  rw [Nat.sub_add_cancel hp1, hcnt] at hrel
+  rw [sub_add_cancel hp1, hcnt] at hrel
   have hlen := length_iter p
   have hnext : (iter p).getD (p - 1) 0 = 1 := hp0
   have hd := disc p (p - 1) (by omega)
   rw [hnext] at hd
   simp only [good, show (1:ℕ) ≠ 0 by omega, if_false, Dv] at hd
-  have h01 := count01 ((iter p).take (p - 1)) (fun x hx => letters p x (List.mem_of_mem_take hx))
-  rw [List.length_take, min_eq_left (by omega)] at hd h01
-  have hzle := List.count_le_length (a := 0) (l := (iter p).take (p - 1))
-  rw [List.length_take, min_eq_left (by omega)] at hzle
+  have h01 := count01 ((iter p).take (p - 1)) (fun x hx => letters p x (mem_of_mem_take hx))
+  rw [length_take, min_eq_left (by omega)] at hd h01
+  have hzle := count_le_length (a := 0) (l := (iter p).take (p - 1))
+  rw [length_take, min_eq_left (by omega)] at hzle
   generalize ((iter p).take (p - 1)).count 0 = z at hd h01 hzle
   rw [← hrel] at h01
-  set s := Real.sqrt 3 with hs
-  have h3 : s ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  set s := sqrt 3 with hs
+  have h3 : s ^ 2 = 3 := sq_sqrt (by norm_num)
   have hs1 : 1 < s := by
-    rw [hs, show (1 : ℝ) = Real.sqrt 1 by simp]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    rw [hs, show (1 : ℝ) = sqrt 1 by simp]
+    exact sqrt_lt_sqrt (by norm_num) (by norm_num)
   have hs2 : s < 2 := by
-    rw [hs, show (2 : ℝ) = Real.sqrt 4 by
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    rw [hs, show (2 : ℝ) = sqrt 4 by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]]
+    exact sqrt_lt_sqrt (by norm_num) (by norm_num)
   obtain ⟨L, hL⟩ : ∃ L, L = p - 1 := ⟨_, rfl⟩
   rw [← hL] at hd h01 hzle
   have hpL : (p : ℝ) = L + 1 := by
@@ -309,7 +309,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a284371.main := by
     rw [this]; push_cast; ring
   have hnz : (n : ℝ) = L + 1 - z := by
     have : n = L + 1 - z := by omega
-    rw [this, Nat.cast_sub (by omega)]; push_cast; ring
+    rw [this, cast_sub (by omega)]; push_cast; ring
   set d := (z : ℝ) * ((3 + s) / 2) - (L : ℝ) with hdd
   have hne : d ≠ 2 + s := by
     intro h
