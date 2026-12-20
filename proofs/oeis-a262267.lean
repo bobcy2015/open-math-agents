@@ -15,12 +15,12 @@ open OMA.S_oeis_a262267 in Nat Finset PowerSeries Complex
 theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
   have hrow : ∀ x y z : Fin 2, (5 ∣ 4 * (x : ℕ) + 2 * (y : ℕ) + (z : ℕ) ↔ y = 0 ∧ z = x) := by
     decide
-  have hcount : ∀ N : ℕ, ((range N).filter (fun m => 5 ∣ m)).card = (N + 4) / 5 := by
+  have hcount : ∀ N : ℕ, ((Finset.range N).filter (fun m => 5 ∣ m)).card = (N + 4) / 5 := by
     intro N
     induction N with
     | zero => simp
     | succ k ih =>
-      rw [range_add_one, filter_insert]
+      rw [Finset.range_add_one, Finset.filter_insert]
       by_cases hk : 5 ∣ k
       · rw [if_pos hk, card_insert_of_notMem
           (show k ∉ (range k).filter (fun m => 5 ∣ m) by simp), ih]
@@ -43,7 +43,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
         simp [hc]
     have step1 : a n = (Finset.univ.filter (fun b : Fin (n + 2) → Fin 2 => 5 ∣ V b)).card := by
       unfold a
-      refine card_bij' (fun (M : Fin (n + 2) → Fin 3 → Fin 2) _ => fun r => M r 0)
+      refine Finset.card_bij' (fun (M : Fin (n + 2) → Fin 3 → Fin 2) _ => fun r => M r 0)
         (fun (b : Fin (n + 2) → Fin 2) _ => fun (r : Fin (n + 2)) (c : Fin 3) =>
           if c = 1 then (0 : Fin 2) else b r) ?_ ?_ ?_ ?_
       · intro M hM
@@ -98,8 +98,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
       rw [finFunctionFinEquiv_apply, hV]
       exact Fintype.sum_bijective Fin.rev Fin.rev_bijective _ _ (fun i => by simp only [hrev])
     have step2 : (Finset.univ.filter (fun b : Fin (n + 2) → Fin 2 => 5 ∣ V b)).card =
-        ((range (2 ^ (n + 2))).filter (fun m => 5 ∣ m)).card := by
-      refine card_bij' (fun b _ => (F b : ℕ))
+        ((Finset.range (2 ^ (n + 2))).filter (fun m => 5 ∣ m)).card := by
+      refine Finset.card_bij' (fun b _ => (F b : ℕ))
         (fun m hm => F.symm ⟨m, Finset.mem_range.mp (Finset.mem_filter.mp hm).1⟩) ?_ ?_ ?_ ?_
       · intro b hb
         have h5 : 5 ∣ (F b : ℕ) := by
@@ -151,10 +151,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
   have a2 : a 2 = 4 := (hA 2).trans (by norm_num)
   have a3 : a 3 = 7 := (hA 3).trans (by norm_num)
   have a4 : a 4 = 13 := (hA 4).trans (by norm_num)
-  have hI4 : I ^ 4 = 1 := by
-    rw [show I ^ 4 = (I ^ 2) ^ 2 by ring, I_sq]
+  have hI4 : Complex.I ^ 4 = 1 := by
+    rw [show Complex.I ^ 4 = (Complex.I ^ 2) ^ 2 by ring, Complex.I_sq]
     norm_num
-  have hIp : ∀ k r : ℕ, I ^ (4 * k + r) = I ^ r := by
+  have hIp : ∀ k r : ℕ, Complex.I ^ (4 * k + r) = Complex.I ^ r := by
     intro k r
     rw [pow_add, pow_mul, hI4, one_pow, one_mul]
   have hnIp : ∀ k r : ℕ, (-I) ^ (4 * k + r) = (-I) ^ r := by
