@@ -27,7 +27,7 @@ theorem sq_not_dvd_lcm {q : ℕ} (hq : q.Prime) (s : Finset ℕ) (h0 : ∀ x ∈
       rw [Ne, Finset.lcm_eq_zero_iff]
       intro hm
       exact h0 0 (mem_insert_of_mem (by simpa using hm)) rfl
-    have hl : Nat.lcm (id x) (s.lcm id) = Nat.lcm x (s.lcm id) := rfl
+    have hl : GCDMonoid.lcm (id x) (s.lcm id) = Nat.lcm x (s.lcm id) := rfl
     rw [hl] at hd
     have hne : Nat.lcm x (s.lcm id) ≠ 0 := Nat.lcm_ne_zero hx0 hs0
     have hf := (hq.pow_dvd_iff_le_factorization hne).mp hd
