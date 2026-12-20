@@ -77,7 +77,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
         rw [hsub_eq, ← sum_neg_distrib, sum_div]
         refine sum_congr rfl fun r _ => ?_
         ring
-      simp only [sum_apply, Pi.smul_apply, smul_eq_mul]
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
       rw [hsum_sub]
       have : ∑ r ∈ univ.filter (fun r : Fin k => r < r0), w (e r) * v (t (e r)) j =
           -(w (e r0) * v (t (e r0)) j) := by linarith
@@ -99,7 +99,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
     have hcard_eq : (piece r0).card =
         ∑ t' : Rest → A, (univ.filter (fun a : A =>
           v a ∈ Submodule.span ℝ (range (fun r : {r : Fin k // r < r0} =>
-            v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩))))).card := by
+            v (t' ⟨e r.1, fun h => (_root_.ne_of_lt r.2) (e.injective h)⟩))))).card := by
       have h1 : (piece r0).card = ((piece r0).map split.toEmbedding).card :=
         (card_map _).symm
       rw [h1]
@@ -227,7 +227,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
       _ < ∑ _r0 : Fin k, ((δ / (k : ℝ)) * (Fintype.card A : ℝ) ^ k) :=
           sum_lt_sum_of_nonempty hne_k (fun r0 _ => hpiece_lt r0)
       _ = (k : ℝ) * ((δ / (k : ℝ)) * (Fintype.card A : ℝ) ^ k) := by
-          rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+          rw [sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       _ = δ * (Fintype.card A : ℝ) ^ k := by
           have hk0 : (k : ℝ) ≠ 0 := cast_ne_zero.mpr hkpos.ne'
           field_simp [hk0]
