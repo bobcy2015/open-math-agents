@@ -161,10 +161,10 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
       exact (mem_filter.mp h2).2 (mem_filter.mp h1).2
     have hunion : A ∪ B = univ := by
       ext x
-      simp only [A, B, mem_union, mem_filter, mem_univ, true_and, iff_true]
+      simp only [A, B, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
       exact em (x.val < n / 2)
     have hsum : A.card + B.card = n := by
-      rw [← card_union_of_disjoint hdisj, hunion, card_univ, Fintype.card_fin]
+      rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
     omega
   rw [hAcard, hBcard]
   set q := n / 2 with hq_def
