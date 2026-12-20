@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a183625
 
 namespace A183625Proof
 
-open OMA.S_oeis_a183625
+open OMA.S_oeis_a183625 Nat Finset List Subtype
 
 private abbrev q0 := Fin 3 → Fin 3
 
@@ -24,16 +24,16 @@ private def q4 {n : ℕ} (l : List q0) (h : l.length = n) : Fin n → q0 :=
   fun i => l.get (i.cast h.symm)
 
 private theorem q5 {n : ℕ} (l : List q0) (h : l.length = n) :
-    List.ofFn (q4 l h) = l := by
+    ofFn (q4 l h) = l := by
   subst n
-  exact List.ofFn_get l
+  exact ofFn_get l
 
 private def q6 (n : ℕ) :
-    {l : List q0 // l.length = n ∧ IsSolution l} ≃ {x : Fin n → q0 // IsSolution (List.ofFn x)} where
+    {l : List q0 // l.length = n ∧ IsSolution l} ≃ {x : Fin n → q0 // IsSolution (ofFn x)} where
   toFun l := ⟨q4 l.val l.prop.1, by rw [q5]; exact l.prop.2⟩
-  invFun x := ⟨List.ofFn x.val, List.length_ofFn, x.prop⟩
-  left_inv l := Subtype.ext (q5 l.val l.prop.1)
-  right_inv x := Subtype.ext (List.ofFn_injective (q5 (List.ofFn x.val) List.length_ofFn))
+  invFun x := ⟨ofFn x.val, length_ofFn, x.prop⟩
+  left_inv l := ext (q5 l.val l.prop.1)
+  right_inv x := ext (ofFn_injective (q5 (ofFn x.val) length_ofFn))
 
 private theorem q7 {n : ℕ} (f : (Fin (n+1) → q0) → ℕ) :
     (∑ x, f x) = ∑ r : q0, ∑ x : Fin n → q0, f (Fin.cons r x) := by
@@ -42,10 +42,10 @@ private theorem q7 {n : ℕ} (f : (Fin (n+1) → q0) → ℕ) :
 
 private noncomputable def q8 (n : ℕ) (r : q0) : ℕ := by
   classical
-  exact ∑ x : Fin n → q0, if IsSolution (r :: List.ofFn x) then 1 else 0
+  exact ∑ x : Fin n → q0, if IsSolution (r :: ofFn x) then 1 else 0
 
 private theorem q9 (r s : q0) (l : List q0) :
-    IsSolution (r :: s :: l) ↔ q1 r s ∧ IsSolution (s :: l) := List.isChain_cons_cons
+    IsSolution (r :: s :: l) ↔ q1 r s ∧ IsSolution (s :: l) := isChain_cons_cons
 
 private theorem q10 (n : ℕ) (r : q0) : q8 n r = (q2 r)^n := by
   classical
@@ -54,18 +54,18 @@ private theorem q10 (n : ℕ) (r : q0) : q8 n r = (q2 r)^n := by
   | succ n ih =>
     unfold q8
     rw [q7]
-    simp only [List.ofFn_cons, q9, ite_and,
-      Finset.sum_ite_irrel, Finset.sum_const_zero]
+    simp only [ofFn_cons, q9, ite_and,
+      sum_ite_irrel, sum_const_zero]
     change (∑ s : q0, if q1 r s then q8 n s else 0) = _
     simp only [ih]
     calc
       _ = ∑ s : q0, if q1 r s then (q2 r)^n else 0 := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro s _
         by_cases h : q1 r s <;> simp [h, q3 r s]
       _ = (q2 r)^(n+1) := by
-        rw [← Finset.sum_filter]
-        simp [q2, pow_succ, Nat.mul_comm]
+        rw [← sum_filter]
+        simp [q2, pow_succ, mul_comm]
 
 private theorem q11 : ∀ r : q0, q2 r = 1 ∨ q2 r = 2 ∨ q2 r = 3 := by
   decide +kernel
@@ -77,19 +77,19 @@ private theorem q12 :
 
 theorem q13 (n : ℕ) : a n = 12 + 12 * 2^n + 3 * 3^n := by
   classical
-  rw [a, Nat.card_congr (q6 (n+1)), Nat.card_eq_fintype_card, Fintype.card_subtype,
-    Finset.card_filter, q7]
-  simp only [List.ofFn_cons]
+  rw [a, card_congr (q6 (n+1)), card_eq_fintype_card, Fintype.card_subtype,
+    card_filter, q7]
+  simp only [ofFn_cons]
   change (∑ r : q0, q8 n r) = _
   simp only [q10]
   calc
     _ = ∑ r : q0, ((if q2 r = 1 then 1 else 0) +
           (if q2 r = 2 then 1 else 0) * 2^n + (if q2 r = 3 then 1 else 0) * 3^n) := by
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro r _
       rcases q11 r with h | h | h <;> simp [h]
     _ = _ := by
-      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul,
+      rw [sum_add_distrib, sum_add_distrib, ← sum_mul, ← sum_mul,
         q12.1, q12.2.1, q12.2.2]
 
 end A183625Proof
@@ -98,7 +98,7 @@ open OMA.S_oeis_a183625 PowerSeries A183625Proof in
 theorem OMA.solution :
     type_of% @OMA.S_oeis_a183625.main := by
   have recZ (k : ℕ) : (a (k+3) : ℤ) = 6*a (k+2) - 11*a (k+1) + 6*a k := by
-    simp only [q13, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, pow_add]
+    simp only [q13, cast_add, cast_mul, cast_pow, cast_ofNat, pow_add]
     ring
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
@@ -124,5 +124,5 @@ theorem OMA.solution :
       change (a (k+4) : ℚ) = 6*a (k+3) - 11*a (k+2) + 6*a (k+1) at hr
       linarith
   · intro n _
-    simp only [q13, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, pow_add]
+    simp only [q13, cast_add, cast_mul, cast_pow, cast_ofNat, pow_add]
     ring
