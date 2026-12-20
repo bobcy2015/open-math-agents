@@ -32,7 +32,7 @@ lemma c_zero_right (B d : ℕ) : c B d 0 = 1 := by simp [c, b_at_zero]
 
 private lemma geometric_stride (s : ℕ) (hs : s ≠ 0) :
     (1 - X ^ s) *
-      mk (fun r => if s ∣ r then (1 : ℤ) else 0) = 1 := by
+      PowerSeries.mk (fun r => if s ∣ r then (1 : ℤ) else 0) = 1 := by
   have expand_eq : expand s hs (mk 1 : PowerSeries ℤ) =
       mk (fun r => if s ∣ r then (1 : ℤ) else 0) := by
     ext r
@@ -57,7 +57,7 @@ lemma b_sub_step (B : ℕ) (hB : 0 < B) (d N : ℕ) (hN : B ^ (d + 1) ≤ N) :
 lemma c_step (B : ℕ) (hB : 0 < B) (d q : ℕ) :
     c B (d + 1) (q + 1) = c B (d + 1) q + c B d (B * (q + 1)) := by
   have hle : B ^ (d + 1) ≤ B ^ (d + 1) * (q + 1) :=
-    le_mul_of_pos_right _ (succ_pos q)
+    Nat.le_mul_of_pos_right _ (succ_pos q)
   have h := b_sub_step B hB d (B ^ (d + 1) * (q + 1)) hle
   have hsub : B ^ (d + 1) * (q + 1) - B ^ (d + 1) = B ^ (d + 1) * q := by
     rw [mul_add, mul_one, add_sub_cancel]
@@ -117,7 +117,7 @@ lemma c_conv (B : ℕ) (hB : 0 < B) : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 �
           rw [succ_sub_succ_eq_sub, ← mul_sub]
           have hst := c_step B hB r v'
           have hsub : c B (r + 1) (v' + 1) - c B (r + 1) v' = c B r (B * (v' + 1)) := by linarith
-          rw [hsub, show u * B ^ (r + 1) = B * u * B ^ r by rw [pow_succ']; ring,
+          rw [hsub, show u * B ^ (r + 1) = B * u * B ^ r by rw [_root_.pow_succ']; ring,
             show B * (v' + 1) + 1 - 1 = B * (v' + 1) by omega]
         rw [sum_congr rfl hterm, ihd (B * u) (B * (v' + 1) + 1) (by have := mul_pos hB (show 0 < u by omega); omega) (by omega)]
         congr 1
@@ -142,7 +142,7 @@ theorem kernel_mul (B : ℕ) (hB : 0 < B)
     (u v : ℕ) (hu : 0 < u) (hv : 0 < v) (i j : ℕ) :
     ltMatMul (kernel B u) (kernel B v) i j = kernel B (u + v) i j := by
   by_cases h : j ≤ i
-  · obtain ⟨d, rfl⟩ := exists_eq_add_of_le h
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
     unfold ltMatMul
     rw [show j + d + 1 = j + (d + 1) by omega, sum_range_add]
     have hz : ∑ k ∈ range j, kernel B u (j + d) k * kernel B v k j = 0 := by
@@ -198,7 +198,7 @@ theorem unique_shift (M T : ℕ → ℕ → ℤ) (B : ℕ)
     (ms : ∀ i j, ltMatPow M B i j = M (i+1) (j+1))
     (ts : ∀ i j, ltMatPow T B i j = T (i+1) (j+1)) : M = T := by
   funext i j
-  induction i using strong_induction_on generalizing j with
+  induction i using Nat.strong_induction_on generalizing j with
   | h i ih =>
     cases i with
     | zero => exact initial j
