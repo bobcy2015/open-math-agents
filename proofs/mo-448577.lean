@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_448577
 
-open MeasureTheory Set Real
+open MeasureTheory Real
 open scoped Interval
 
 namespace DoubleWell
