@@ -47,7 +47,7 @@ theorem antidiagLenA223719 {n : ℕ} (A : Fin n → Fin 2 → Fin 3) (d : ℕ) :
       else none).isSome)).map Fin.val_injective
   rw [← length_map (f := Fin.val), ← toFinset_card_of_nodup hnd]
   refine card_le_card fun x hx => ?_
-  simp only [mem_toFinset, mem_map, mem_filter] at hx
+  simp only [mem_toFinset, List.mem_map, List.mem_filter] at hx
   obtain ⟨i, ⟨-, hi⟩, rfl⟩ := hx
   simp at hi
   simp only [mem_insert, mem_singleton]
@@ -287,7 +287,7 @@ theorem genFunA223719 :
           X ^ 8) := by
   set P : ℕ → ℚ := fun n => if n = 0 then (0 : ℚ) else (a n : ℚ) with hP
   have key : mk P * (1 - X) ^ 9 =
-      C 1 * (mk P * X ^ 0) - C 9 * (mk P * X ^ 1) +
+      C 1 * (PowerSeries.mk P * X ^ 0) - C 9 * (mk P * X ^ 1) +
         C 36 * (mk P * X ^ 2) - C 84 * (mk P * X ^ 3) +
         C 126 * (mk P * X ^ 4) - C 126 * (mk P * X ^ 5) +
         C 84 * (mk P * X ^ 6) - C 36 * (mk P * X ^ 7) +
