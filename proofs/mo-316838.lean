@@ -26,7 +26,7 @@ theorem inter_finite (u1 u2 z : V) (h1 : u1 ≠ 0) (h2 : u2 ≠ 0) (hz2 : z ∈ 
     rcases hst with h | h
     · exact ⟨rfl, h⟩
     · exact absurd h h2
-  set W : Submodule ℝ V := Submodule.span ℝ (Set.range ![u1, u2]) with hWdef
+  set W : Submodule ℝ V := Submodule.span ℝ (range ![u1, u2]) with hWdef
   have hW : Module.finrank ℝ W = 2 := by
     rw [hWdef, finrank_span_eq_card hli]; simp
   have hWo : Module.finrank ℝ Wᗮ = 1 := by
@@ -34,7 +34,7 @@ theorem inter_finite (u1 u2 z : V) (h1 : u1 ≠ 0) (h2 : u2 ≠ 0) (hz2 : z ∈ 
     rw [hW, finrank_euclideanSpace_fin] at this
     omega
   obtain ⟨w, hw0, hw⟩ := finrank_eq_one_iff'.1 hWo
-  have hwV : (w : V) ≠ 0 := fun h => hw0 (Subtype.ext h)
+  have hwV : (w : V) ≠ 0 := fun h => hw0 (ext h)
   have hwn : ‖(w : V)‖ ≠ 0 := norm_ne_zero_iff.2 hwV
   have hsub : circ u1 ∩ circ u2 ⊆ {(‖(w : V)‖⁻¹) • (w : V), -((‖(w : V)‖⁻¹) • (w : V))} := by
     intro y hy
@@ -51,7 +51,7 @@ theorem inter_finite (u1 u2 z : V) (h1 : u1 ≠ 0) (h2 : u2 ≠ 0) (hz2 : z ∈ 
       · intro c a _ ha; rw [real_inner_smul_left, ha, mul_zero]
     obtain ⟨c, hc⟩ := hw ⟨y, hyW⟩
     have hy' : y = c • (w : V) := by
-      have := congrArg Subtype.val hc
+      have := congrArg val hc
       simpa using this.symm
     have hn : |c| * ‖(w : V)‖ = 1 := by
       have := hy.1.1
@@ -61,10 +61,10 @@ theorem inter_finite (u1 u2 z : V) (h1 : u1 ≠ 0) (h2 : u2 ≠ 0) (hz2 : z ∈ 
       field_simp; linarith
     rcases abs_cases c with ⟨hc1, _⟩ | ⟨hc1, _⟩
     · left; rw [hy', ← hc', hc1]
-    · right; rw [hy', ← hc', hc1, neg_smul, neg_neg]; exact Set.mem_singleton _
-  exact (Set.toFinite _).subset hsub
+    · right; rw [hy', ← hc', hc1, neg_smul, neg_neg]; exact mem_singleton _
+  exact (toFinite _).subset hsub
 
-theorem good_dir (x : V) (hx : x ≠ 0) (D : Set V) (hD : Cardinal.mk D < Cardinal.continuum)
+theorem good_dir (x : V) (hx : x ≠ 0) (D : Set V) (hD : mk D < continuum)
     (hDx : ∀ y ∈ D, ∀ s : ℝ, y ≠ s • x) :
     ∃ u : V, u ≠ 0 ∧ inner ℝ u x = 0 ∧ ∀ y ∈ D, inner ℝ u y ≠ 0 := by
   set K : Submodule ℝ V := (ℝ ∙ x)ᗮ with hKdef
@@ -86,7 +86,7 @@ theorem good_dir (x : V) (hx : x ≠ 0) (D : Set V) (hD : Cardinal.mk D < Cardin
       intro k hk
       have hs := bK.sum_repr ⟨k, hk⟩
       have hk' : k = (bK.repr ⟨k, hk⟩ 0) • a + (bK.repr ⟨k, hk⟩ 1) • b := by
-        have := congrArg Subtype.val hs
+        have := congrArg val hs
         simp only [Fin.sum_univ_two, Submodule.coe_add, Submodule.coe_smul] at this
         rw [hadef, hbdef, this]
       rw [hk', inner_add_left, real_inner_smul_left, real_inner_smul_left, hay, hby]
@@ -101,17 +101,17 @@ theorem good_dir (x : V) (hx : x ≠ 0) (D : Set V) (hD : Cardinal.mk D < Cardin
         ext i; fin_cases i <;> rfl
       rw [e]; exact bK.linearIndependent
     have h' : (1 : ℝ) • bK 0 + t • bK 1 = 0 := by
-      apply Subtype.ext
+      apply ext
       simpa [hadef, hbdef] using h
     have := (LinearIndependent.pair_iff.1 hli) 1 t h'
     exact one_ne_zero this.1
   set T : Set ℝ := (fun y => -(inner ℝ a y) / inner ℝ b y) '' D with hTdef
-  have hT : T ≠ Set.univ := by
+  have hT : T ≠ univ := by
     intro hT
-    have h1 : Cardinal.mk T ≤ Cardinal.mk D := Cardinal.mk_image_le
-    rw [hT, Cardinal.mk_univ, Cardinal.mk_real] at h1
+    have h1 : mk T ≤ mk D := mk_image_le
+    rw [hT, mk_univ, mk_real] at h1
     exact absurd hD (not_lt.2 h1)
-  obtain ⟨t, ht⟩ := (Set.ne_univ_iff_exists_notMem T).1 hT
+  obtain ⟨t, ht⟩ := (ne_univ_iff_exists_notMem T).1 hT
   refine ⟨a + t • b, hne t, ?_, ?_⟩
   · rw [inner_add_left, real_inner_smul_left, hmemK, hmemK]; ring
   · intro y hy h0
@@ -126,18 +126,18 @@ theorem good_dir (x : V) (hx : x ≠ 0) (D : Set V) (hD : Cardinal.mk D < Cardin
       linarith
 
 
-open Cardinal Set
+open Cardinal Set Classical Subtype
 
-theorem mk_V : Cardinal.mk V = Cardinal.continuum := by
-  rw [Cardinal.mk_congr (WithLp.equiv 2 (Fin 3 → ℝ))]
-  simp only [Cardinal.mk_pi, Cardinal.mk_real, Cardinal.prod_const, Cardinal.mk_fin, Cardinal.lift_id]
-  exact Cardinal.power_nat_eq Cardinal.aleph0_le_continuum (by norm_num)
+theorem mk_V : mk V = continuum := by
+  rw [mk_congr (WithLp.equiv 2 (Fin 3 → ℝ))]
+  simp only [mk_pi, mk_real, prod_const, mk_fin, lift_id]
+  exact power_nat_eq aleph0_le_continuum (by norm_num)
 
 noncomputable abbrev ι : Type := (Cardinal.continuum.{0}).ord.ToType
 
-theorem mk_ι : Cardinal.mk ι = Cardinal.continuum := Cardinal.mk_ord_toType _
+theorem mk_ι : mk ι = continuum := mk_ord_toType _
 
-noncomputable def enum : ι ≃ V := Classical.choice (Cardinal.eq.1 (mk_ι.trans mk_V.symm))
+noncomputable def enum : ι ≃ V := choice (Cardinal.eq.1 (mk_ι.trans mk_V.symm))
 
 noncomputable def stepF (α : ι) (rec : ∀ β : ι, β < α → Option V) : Option V := by
   classical
@@ -145,7 +145,7 @@ noncomputable def stepF (α : ι) (rec : ∀ β : ι, β < α → Option V) : Op
       ∃ u : V, u ≠ 0 ∧ inner ℝ u (enum α) = 0 ∧
         ∀ y, (∃ β γ, ∃ hβ : β < α, ∃ hγ : γ < α, β ≠ γ ∧ ∃ u1 u2, rec β hβ = some u1 ∧
           rec γ hγ = some u2 ∧ y ∈ circ u1 ∧ y ∈ circ u2) → inner ℝ u y ≠ 0
-    then some (Classical.choose h.2.2) else none
+    then some (choose h.2.2) else none
 
 noncomputable def U : ι → Option V := (wellFounded_lt (α := ι)).fix stepF
 
@@ -162,7 +162,7 @@ theorem spec {α : ι} {u : V} (h : U α = some u) :
   rw [U_eq, stepF] at h
   split_ifs at h with hc
   cases h
-  obtain ⟨h1, h2, h3⟩ := Classical.choose_spec hc.2.2
+  obtain ⟨h1, h2, h3⟩ := choose_spec hc.2.2
   exact ⟨h1, h2, hc.1, hc.2.1, fun y hy => h3 y hy⟩
 
 theorem none_case {α : ι} (h : U α = none) (h1 : ‖enum α‖ = 1)
@@ -173,7 +173,7 @@ theorem none_case {α : ι} (h : U α = none) (h1 : ‖enum α‖ = 1)
   split_ifs at h with hc
   exact hc ⟨h1, h2, u, hu0, hu1, fun y hy => hu2 y hy⟩
 
-theorem Dbl_small (α : ι) : Cardinal.mk (Dbl α) < Cardinal.continuum := by
+theorem Dbl_small (α : ι) : mk (Dbl α) < continuum := by
   let Q : (Iio α × Iio α) → Set V := fun p => {y | p.1.1 < p.2.1 ∧ ∃ u1 u2, U p.1 = some u1 ∧
     U p.2 = some u2 ∧ y ∈ circ u1 ∧ y ∈ circ u2}
   have hsub : Dbl α ⊆ ⋃ p, Q p := by
@@ -208,16 +208,16 @@ theorem Dbl_small (α : ι) : Cardinal.mk (Dbl α) < Cardinal.continuum := by
     · refine Set.finite_empty.subset ?_
       rintro y ⟨hl, _⟩
       exact absurd hl hlt
-  have hIio : Cardinal.mk (Iio α) < Cardinal.continuum := Cardinal.mk_Iio_toType_ord_lt α
-  calc Cardinal.mk (Dbl α) ≤ Cardinal.mk (⋃ p, Q p) := Cardinal.mk_le_mk_of_subset hsub
-    _ ≤ Cardinal.mk (Iio α × Iio α) * ⨆ p, Cardinal.mk (Q p) := Cardinal.mk_iUnion_le _
-    _ ≤ Cardinal.mk (Iio α × Iio α) * Cardinal.aleph0 := by
+  have hIio : mk (Iio α) < continuum := mk_Iio_toType_ord_lt α
+  calc mk (Dbl α) ≤ mk (⋃ p, Q p) := mk_le_mk_of_subset hsub
+    _ ≤ mk (Iio α × Iio α) * ⨆ p, mk (Q p) := mk_iUnion_le _
+    _ ≤ mk (Iio α × Iio α) * aleph0 := by
         gcongr
         exact ciSup_le' fun p => (hQ p).lt_aleph0.le
-    _ < Cardinal.continuum := by
-        refine Cardinal.mul_lt_of_lt Cardinal.aleph0_le_continuum ?_ Cardinal.aleph0_lt_continuum
-        rw [Cardinal.mk_prod, Cardinal.lift_id]
-        exact Cardinal.mul_lt_of_lt Cardinal.aleph0_le_continuum hIio hIio
+    _ < continuum := by
+        refine mul_lt_of_lt aleph0_le_continuum ?_ aleph0_lt_continuum
+        rw [mk_prod, lift_id]
+        exact mul_lt_of_lt aleph0_le_continuum hIio hIio
 
 
 theorem covered (x : V) (hx : ‖x‖ = 1) : ∃ α u, U α = some u ∧ x ∈ circ u := by
@@ -269,7 +269,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_316838.main := by
       exact ⟨_, ⟨α, u, h, rfl⟩, hm⟩
     have hle : ¬ (3 ≤ S.encard) := by
       intro h3
-      obtain ⟨t, hts, ht3⟩ := Set.exists_subset_encard_eq h3
+      obtain ⟨t, hts, ht3⟩ := exists_subset_encard_eq h3
       obtain ⟨C1, C2, C3, h12, h13, h23, rfl⟩ := Set.encard_eq_three.1 ht3
       have m1 := hts (by simp : C1 ∈ ({C1, C2, C3} : Set _))
       have m2 := hts (by simp : C2 ∈ ({C1, C2, C3} : Set _))
