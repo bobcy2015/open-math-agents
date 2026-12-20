@@ -155,11 +155,11 @@ lemma decomp (l : List ℕ) : ∀ m, m ≤ (l.flatMap pellMorph).length →
 
 /-- Zeros among the first m letters: |m - sqrt 2 * count| ≤ 2 on every prefix of every S(K). -/
 lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
-    |(m : ℝ) - sqrt 2 * (((pellIter K).take m).count 0 : ℝ)| ≤ 2 := by
-  have hs : sqrt 2 * sqrt 2 = 2 := mul_self_sqrt (by norm_num)
-  have hs0 : 0 ≤ sqrt 2 := sqrt_nonneg 2
-  have hs1 : 1 < sqrt 2 := by nlinarith
-  have hs2 : sqrt 2 < 3 / 2 := by nlinarith
+    |(m : ℝ) - Real.sqrt 2 * (((pellIter K).take m).count 0 : ℝ)| ≤ 2 := by
+  have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := mul_self_sqrt (by norm_num)
+  have hs0 : 0 ≤ Real.sqrt 2 := sqrt_nonneg 2
+  have hs1 : 1 < Real.sqrt 2 := by nlinarith
+  have hs2 : Real.sqrt 2 < 3 / 2 := by nlinarith
   induction K with
   | zero =>
     intro m hm
@@ -189,8 +189,8 @@ lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
     have hm_real : (m : ℝ) = j + 2 * c + r := by rw [hlen]; push_cast; ring
     rw [hm_real]
     push_cast
-    have key : (j : ℝ) + 2 * c + r - sqrt 2 * (j + c + r) =
-        (1 - sqrt 2) * (((j : ℝ) - sqrt 2 * c) + r) := by
+    have key : (j : ℝ) + 2 * c + r - Real.sqrt 2 * (j + c + r) =
+        (1 - Real.sqrt 2) * (((j : ℝ) - Real.sqrt 2 * c) + r) := by
       linear_combination (-(c : ℝ)) * hs
     rw [key, abs_mul, abs_of_neg (by linarith : 1 - sqrt 2 < 0)]
     have hr' : (r : ℝ) ≤ 2 := by exact_mod_cast hr
@@ -254,14 +254,14 @@ lemma a_eq (n : ℕ) (hn : 1 ≤ n) : a n = n + ((pellIter n).take n).count 0 :=
   omega
 
 theorem sol : type_of% @OMA.S_oeis_a286667.main := by
-  have hs : sqrt 2 * sqrt 2 = 2 := mul_self_sqrt (by norm_num)
-  have hs0 : 0 ≤ sqrt 2 := sqrt_nonneg 2
-  have hs2 : sqrt 2 < 2 := by nlinarith
-  have hL : sqrt (1 / 2) = sqrt 2 / 2 := by
-    rw [show (1 : ℝ) / 2 = (sqrt 2 / 2) ^ 2 by
+  have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := mul_self_sqrt (by norm_num)
+  have hs0 : 0 ≤ Real.sqrt 2 := sqrt_nonneg 2
+  have hs2 : Real.sqrt 2 < 2 := by nlinarith
+  have hL : Real.sqrt (1 / 2) = Real.sqrt 2 / 2 := by
+    rw [show (1 : ℝ) / 2 = (Real.sqrt 2 / 2) ^ 2 by
       rw [div_pow, sq_sqrt (by norm_num)]; norm_num]
     exact sqrt_sq (by positivity)
-  have key : ∀ n : ℕ, 1 ≤ n → |(a n : ℝ) / n - (1 + sqrt (1 / 2))| ≤ 2 / n := by
+  have key : ∀ n : ℕ, 1 ≤ n → |(a n : ℝ) / n - (1 + Real.sqrt (1 / 2))| ≤ 2 / n := by
     intro n hn
     have hb := bound n n (by have := pellIter_length n; omega)
     rw [a_eq n hn, hL]
@@ -281,13 +281,13 @@ theorem sol : type_of% @OMA.S_oeis_a286667.main := by
       rw [abs_sub_comm]
       exact hb
     nlinarith [abs_nonneg (sqrt 2 * (Z : ℝ) - n)]
-  have h0 : Filter.Tendsto (fun n : ℕ => (a n : ℝ) / n - (1 + sqrt (1 / 2)))
+  have h0 : Filter.Tendsto (fun n : ℕ => (a n : ℝ) / n - (1 + Real.sqrt (1 / 2)))
       Filter.atTop (nhds 0) := by
     apply squeeze_zero_norm' _ (tendsto_const_div_atTop_nhds_zero_nat 2)
     filter_upwards [Filter.eventually_ge_atTop 1] with n hn
     rw [norm_eq_abs]
     exact key n hn
-  have h1 := h0.add_const (1 + sqrt (1 / 2))
+  have h1 := h0.add_const (1 + Real.sqrt (1 / 2))
   simpa using h1
 
 end OMA.P286667
