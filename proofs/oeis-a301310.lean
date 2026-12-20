@@ -1,18 +1,18 @@
 import OMAStatements.S_oeis_a301310
-import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Algebra.Roots
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.RingTheory.Polynomial.Pochhammer
+import Mathlib.RingTheory.Pochhammer
 import Mathlib.Tactic
 
 namespace OMA.P_oeis_a301310
 
-open Finset
+open Finset Nat Real Polynomial Int
 
 private lemma sum_range_choose (n d : ℕ) :
     ∑ k ∈ range (n + 1), k.choose d = (n + 1).choose (d + 1) := by
   induction n with
-  | zero => cases d <;> simp [Nat.choose_eq_zero_of_lt]
-  | succ n ih => rw [sum_range_succ, ih, add_comm, ← Nat.choose_succ_succ]
+  | zero => cases d <;> simp [choose_eq_zero_of_lt]
+  | succ n ih => rw [sum_range_succ, ih, add_comm, ← choose_succ_succ]
 
 private lemma hasSum_choose_23 (d : ℕ) :
     HasSum (fun n : ℕ => (2 : ℝ) ^ n * (n.choose d : ℝ) / (3 : ℝ) ^ (n + 1)) ((2 : ℝ) ^ d) := by
@@ -24,9 +24,9 @@ private lemma hasSum_choose_23 (d : ℕ) :
   | zero => simpa using h0
   | succ d ih =>
     have hs1 : Summable (fun n : ℕ => ‖(2 : ℝ) ^ n * (n.choose d : ℝ) / (3 : ℝ) ^ (n + 1)‖) :=
-      ih.summable.congr fun n => (Real.norm_of_nonneg (by positivity)).symm
+      ih.summable.congr fun n => (norm_of_nonneg (by positivity)).symm
     have hs2 : Summable (fun n : ℕ => ‖(2 : ℝ) ^ n / (3 : ℝ) ^ (n + 1)‖) :=
-      h0.summable.congr fun n => (Real.norm_of_nonneg (by positivity)).symm
+      h0.summable.congr fun n => (norm_of_nonneg (by positivity)).symm
     have hp := (hasSum_sum_range_mul_of_summable_norm hs1 hs2).mul_left 2
     rw [ih.tsum_eq, h0.tsum_eq, mul_one, ← pow_succ'] at hp
     have hsh : HasSum (fun n : ℕ => (2 : ℝ) ^ (n + 1) * ((n + 1).choose (d + 1) : ℝ) / (3 : ℝ) ^ (n + 2))
@@ -42,8 +42,8 @@ private lemma hasSum_choose_23 (d : ℕ) :
           show (3 : ℝ) ^ (k + 1) * (3 : ℝ) ^ (n - k + 1) = (3 : ℝ) ^ (n + 2) by
             rw [← pow_add]; congr 1; omega]
         congr 1
-        rw [mul_right_comm, ← pow_add, Nat.add_sub_of_le hkn]
-      rw [sum_congr rfl ht, ← sum_div, ← mul_sum, ← Nat.cast_sum, sum_range_choose, pow_succ]
+        rw [mul_right_comm, ← pow_add, add_sub_of_le hkn]
+      rw [sum_congr rfl ht, ← sum_div, ← mul_sum, ← cast_sum, sum_range_choose, pow_succ]
       ring
     simpa using (hasSum_nat_add_iff' 1
       (f := fun n : ℕ => (2 : ℝ) ^ n * (n.choose (d + 1) : ℝ) / (3 : ℝ) ^ (n + 1))).mp
@@ -57,12 +57,12 @@ private lemma hasSum_choose_add_23 {a d : ℕ} (had : a ≤ d) :
     (hasSum_choose_23 d)
   have hzero : ∑ i ∈ range a, (2 : ℝ) ^ i * (i.choose d : ℝ) / (3 : ℝ) ^ (i + 1) = 0 :=
     sum_eq_zero fun i hi => by
-      rw [Nat.choose_eq_zero_of_lt (lt_of_lt_of_le (mem_range.mp hi) had), Nat.cast_zero,
+      rw [choose_eq_zero_of_lt (lt_of_lt_of_le (mem_range.mp hi) had), cast_zero,
         mul_zero, zero_div]
   rw [hzero, sub_zero] at h1
   have h2 := h1.mul_left ((3 / 2 : ℝ) ^ a)
   rw [div_pow, show (2 : ℝ) ^ d = (2 : ℝ) ^ a * (2 : ℝ) ^ (d - a) by
-    rw [← pow_add, Nat.add_sub_of_le had], ← mul_assoc,
+    rw [← pow_add, add_sub_of_le had], ← mul_assoc,
     div_mul_cancel₀ _ (by positivity : (2 : ℝ) ^ a ≠ 0)] at h2
   refine h2.congr_fun fun n => ?_
   rw [show (3 : ℝ) ^ (n + a + 1) = (3 : ℝ) ^ a * (3 : ℝ) ^ (n + 1) by
@@ -71,16 +71,16 @@ private lemma hasSum_choose_add_23 {a d : ℕ} (had : a ≤ d) :
   field_simp [show (2 : ℝ) ^ a ≠ 0 by positivity, show (3 : ℝ) ^ a ≠ 0 by positivity]
 
 private noncomputable def evenPoly (j : ℕ) : Polynomial ℚ :=
-  Polynomial.C (2 / ((2 * j).factorial : ℚ)) * Polynomial.X *
-    ∏ i ∈ Ico 1 j, (Polynomial.X - Polynomial.C ((i : ℚ) ^ 2))
+  C (2 / ((2 * j).factorial : ℚ)) * X *
+    ∏ i ∈ Ico 1 j, (X - C ((i : ℚ) ^ 2))
 
 private lemma natDegree_evenPoly_le {j : ℕ} (hj : 1 ≤ j) : (evenPoly j).natDegree ≤ j := by
-  have h1 : (Polynomial.C (2 / ((2 * j).factorial : ℚ)) * Polynomial.X).natDegree ≤ 1 :=
-    (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
-  have h2 : (∏ i ∈ Ico 1 j, (Polynomial.X - Polynomial.C ((i : ℚ) ^ 2))).natDegree ≤ j - 1 :=
-    (Polynomial.natDegree_prod_le _ _).trans (by
-      simp only [Polynomial.natDegree_X_sub_C, sum_const, Nat.card_Ico, smul_eq_mul, mul_one, le_refl])
-  exact (Polynomial.natDegree_mul_le).trans (by omega)
+  have h1 : (C (2 / ((2 * j).factorial : ℚ)) * X).natDegree ≤ 1 :=
+    (natDegree_C_mul_le _ _).trans (by simp)
+  have h2 : (∏ i ∈ Ico 1 j, (X - C ((i : ℚ) ^ 2))).natDegree ≤ j - 1 :=
+    (natDegree_prod_le _ _).trans (by
+      simp only [natDegree_X_sub_C, sum_const, card_Ico, smul_eq_mul, mul_one, le_refl])
+  exact (natDegree_mul_le).trans (by omega)
 
 private lemma descFactorial_odd_eq (n : ℕ) : ∀ j : ℕ, 1 ≤ j → j ≤ n →
     ((n + j - 1).descFactorial (2 * j - 1) : ℚ) =
@@ -93,27 +93,27 @@ private lemma descFactorial_odd_eq (n : ℕ) : ∀ j : ℕ, 1 ≤ j → j ≤ n 
         (n + j + 1) * (n - (j + 1)) * (n + (j + 1) - 1).descFactorial (2 * (j + 1) - 1) := by
       rw [show n + (j + 2) - 1 = (n + j) + 1 by omega,
         show 2 * (j + 2) - 1 = (2 * j + 2) + 1 by omega,
-        Nat.succ_descFactorial_succ, Nat.descFactorial_succ,
+        succ_descFactorial_succ, descFactorial_succ,
         show n + j - (2 * j + 1) = n - (j + 1) by omega,
         show n + (j + 1) - 1 = n + j by omega,
         show 2 * (j + 1) - 1 = 2 * j + 1 by omega]
       ring
-    rw [hstep, Nat.cast_mul, Nat.cast_mul, ih,
+    rw [hstep, cast_mul, cast_mul, ih,
       show Ico 1 (j + 2) = insert (j + 1) (Ico 1 (j + 1)) by ext; simp; omega,
-      prod_insert (by simp), Nat.cast_sub (by omega : j + 1 ≤ n)]
+      prod_insert (by simp), cast_sub (by omega : j + 1 ≤ n)]
     push_cast; ring
 
 private lemma eval_evenPoly {j : ℕ} (hj : 1 ≤ j) (n : ℕ) :
     (evenPoly j).eval ((n : ℚ) ^ 2) =
       (((n + j).choose (2 * j) + (n + j - 1).choose (2 * j) : ℕ) : ℚ) := by
   unfold evenPoly
-  rw [Polynomial.eval_mul, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    Polynomial.eval_prod]
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
+  rw [eval_mul, eval_mul, eval_C, eval_X,
+    eval_prod]
+  simp only [eval_sub, eval_X, eval_C]
   by_cases h : n < j
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega), add_zero,
-      Nat.cast_zero]
-    rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [choose_eq_zero_of_lt (by omega), choose_eq_zero_of_lt (by omega), add_zero,
+      cast_zero]
+    rcases eq_zero_or_pos n with rfl | hn
     · simp
     · rw [prod_eq_zero (mem_Ico.mpr ⟨hn, h⟩) (sub_self _), mul_zero]
   · have hle : j ≤ n := not_lt.mp h
@@ -122,19 +122,19 @@ private lemma eval_evenPoly {j : ℕ} (hj : 1 ≤ j) (n : ℕ) :
     have hsum : ((2 * j).factorial : ℚ) *
         (((n + j).choose (2 * j) + (n + j - 1).choose (2 * j) : ℕ) : ℚ) =
         ((n + j).descFactorial (2 * j) + (n + j - 1).descFactorial (2 * j) : ℚ) := by
-      rw [Nat.cast_add, mul_add, ← Nat.cast_mul, ← Nat.cast_mul,
-        ← Nat.descFactorial_eq_factorial_mul_choose, ← Nat.descFactorial_eq_factorial_mul_choose]
+      rw [cast_add, mul_add, ← cast_mul, ← cast_mul,
+        ← descFactorial_eq_factorial_mul_choose, ← descFactorial_eq_factorial_mul_choose]
     have hdesc : ((n + j).descFactorial (2 * j) + (n + j - 1).descFactorial (2 * j) : ℚ) =
         2 * (n : ℚ) * ((n + j - 1).descFactorial (2 * j - 1) : ℚ) := by
       have h1 : (n + j).descFactorial (2 * j) =
           (n + j) * (n + j - 1).descFactorial (2 * j - 1) := by
         conv_lhs => rw [show n + j = (n + j - 1) + 1 by omega, show 2 * j = (2 * j - 1) + 1 by omega]
-        rw [Nat.succ_descFactorial_succ, show n + j - 1 + 1 = n + j by omega]
+        rw [succ_descFactorial_succ, show n + j - 1 + 1 = n + j by omega]
       have h2 : (n + j - 1).descFactorial (2 * j) =
           (n - j) * (n + j - 1).descFactorial (2 * j - 1) := by
         conv_lhs => rw [show 2 * j = (2 * j - 1) + 1 by omega]
-        rw [Nat.descFactorial_succ, show n + j - 1 - (2 * j - 1) = n - j by omega, mul_comm]
-      rw [h1, h2, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hle]
+        rw [descFactorial_succ, show n + j - 1 - (2 * j - 1) = n - j by omega, mul_comm]
+      rw [h1, h2, cast_mul, cast_mul, cast_sub hle]
       push_cast; ring
     rw [hsum, hdesc, descFactorial_odd_eq n j hj hle]
     field_simp [hfac_ne]
@@ -147,7 +147,7 @@ private lemma even_poly_expand : ∀ t u : ℕ, 1 ≤ u → ∀ Q : Polynomial �
         (((n + j).choose (2 * j) + (n + j - 1).choose (2 * j) : ℕ) : ℚ)
   | 0, u, _, Q, hdeg, hroot, _ => by
     have hQ0 : Q = 0 := by
-      apply Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' Q
+      apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero' Q
         ((range u).image (fun i : ℕ => (i : ℚ) ^ 2))
       · intro x hx
         rcases mem_image.mp hx with ⟨i, hi, rfl⟩
@@ -160,25 +160,25 @@ private lemma even_poly_expand : ∀ t u : ℕ, 1 ≤ u → ∀ Q : Polynomial �
     exact ⟨fun _ => 0, fun n => by simp [hQ0]⟩
   | t + 1, u, hu, Q, hdeg, hroot, hint => by
     obtain ⟨cu, hcu⟩ := hint u
-    let Q' : Polynomial ℚ := Q - Polynomial.C (cu : ℚ) * evenPoly u
+    let Q' : Polynomial ℚ := Q - C (cu : ℚ) * evenPoly u
     have hdeg' : Q'.natDegree < (u + 1) + t := by
-      have h1 : (Polynomial.C (cu : ℚ) * evenPoly u).natDegree ≤ u :=
-        (Polynomial.natDegree_C_mul_le _ _).trans (natDegree_evenPoly_le hu)
-      exact lt_of_le_of_lt (Polynomial.natDegree_sub_le _ _) (max_lt (by omega) (by omega))
+      have h1 : (C (cu : ℚ) * evenPoly u).natDegree ≤ u :=
+        (natDegree_C_mul_le _ _).trans (natDegree_evenPoly_le hu)
+      exact lt_of_le_of_lt (natDegree_sub_le _ _) (max_lt (by omega) (by omega))
     have hroot' : ∀ i < u + 1, Q'.eval ((i : ℚ) ^ 2) = 0 := by
       intro i hi
-      simp only [Q', Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, eval_evenPoly hu]
+      simp only [Q', eval_sub, eval_mul, eval_C, eval_evenPoly hu]
       rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hlt | rfl
-      · rw [hroot i hlt, Nat.choose_eq_zero_of_lt (by omega),
-          Nat.choose_eq_zero_of_lt (by omega), add_zero, Nat.cast_zero, mul_zero, sub_zero]
-      · rw [hcu, show i + i = 2 * i by omega, Nat.choose_self,
-          Nat.choose_eq_zero_of_lt (by omega : 2 * i - 1 < 2 * i), add_zero, Nat.cast_one,
+      · rw [hroot i hlt, choose_eq_zero_of_lt (by omega),
+          choose_eq_zero_of_lt (by omega), add_zero, cast_zero, mul_zero, sub_zero]
+      · rw [hcu, show i + i = 2 * i by omega, choose_self,
+          choose_eq_zero_of_lt (by omega : 2 * i - 1 < 2 * i), add_zero, cast_one,
           mul_one, sub_self]
     have hint' : ∀ n : ℕ, ∃ z : ℤ, Q'.eval ((n : ℚ) ^ 2) = (z : ℚ) := by
       intro n
       obtain ⟨z, hz⟩ := hint n
       refine ⟨z - cu * ((n + u).choose (2 * u) + (n + u - 1).choose (2 * u) : ℕ), ?_⟩
-      simp only [Q', Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, eval_evenPoly hu, hz]
+      simp only [Q', eval_sub, eval_mul, eval_C, eval_evenPoly hu, hz]
       push_cast; ring
     obtain ⟨c', hc'⟩ := even_poly_expand t (u + 1) (by omega) Q' hdeg' hroot' hint'
     refine ⟨fun j => if j = u then cu else c' j, fun n => ?_⟩
@@ -194,19 +194,19 @@ private lemma even_poly_expand : ∀ t u : ℕ, 1 ≤ u → ∀ Q : Polynomial �
     rw [if_neg (by have := (mem_Ico.mp hj).1; omega)]
 
 private lemma prove_a301310 (m : ℕ) (hm : 1 ≤ m) :
-    ∃ k : ℕ, HasSum (fun n : ℕ => (2 : ℝ) ^ n * (Nat.choose (n ^ 2) m : ℝ) / (3 : ℝ) ^ (n + 1))
+    ∃ k : ℕ, HasSum (fun n : ℕ => (2 : ℝ) ^ n * (choose (n ^ 2) m : ℝ) / (3 : ℝ) ^ (n + 1))
       ((10 * k : ℕ) : ℝ) := by
-  let P : Polynomial ℚ := Polynomial.C ((m.factorial : ℚ)⁻¹) * descPochhammer ℚ m
+  let P : Polynomial ℚ := C ((m.factorial : ℚ)⁻¹) * descPochhammer ℚ m
   have hP : ∀ n : ℕ, P.eval ((n : ℚ) ^ 2) = (((n ^ 2).choose m : ℕ) : ℚ) := by
     intro n
-    rw [Nat.cast_choose_eq_descPochhammer_div (K := ℚ)]
+    rw [cast_choose_eq_descPochhammer_div (K := ℚ)]
     simp [P, div_eq_inv_mul]
   have hdegP : P.natDegree ≤ m :=
-    (Polynomial.natDegree_C_mul_le _ _).trans (by rw [descPochhammer_natDegree])
+    (natDegree_C_mul_le _ _).trans (by rw [descPochhammer_natDegree])
   obtain ⟨c, hc⟩ := even_poly_expand m 1 le_rfl P (lt_of_le_of_lt hdegP (by omega))
     (fun i hi => by
       have hi0 : i = 0 := by omega
-      rw [hi0, hP 0, show 0 ^ 2 = 0 by norm_num, Nat.choose_eq_zero_of_lt hm, Nat.cast_zero])
+      rw [hi0, hP 0, show 0 ^ 2 = 0 by norm_num, choose_eq_zero_of_lt hm, cast_zero])
     (fun n => ⟨((n ^ 2).choose m : ℕ), by simpa using hP n⟩)
   let z : ℤ := ∑ j ∈ Ico 1 (1 + m), c j * ((2 : ℤ) ^ (j - 1) * (3 : ℤ) ^ (j - 1))
   have hz : HasSum (fun n : ℕ => (2 : ℝ) ^ n * ((n ^ 2).choose m : ℝ) / (3 : ℝ) ^ (n + 1))
@@ -221,7 +221,7 @@ private lemma prove_a301310 (m : ℕ) (hm : 1 ≤ m) :
       have h1 := hasSum_choose_add_23 (a := j) (d := 2 * j) (by omega)
       have h2 := hasSum_choose_add_23 (a := j - 1) (d := 2 * j) (by omega)
       refine ((h1.add h2).mul_left (c j : ℝ)).congr_fun fun n => ?_
-      rw [show n + j - 1 = n + (j - 1) by omega, Nat.cast_add, mul_add, add_div]
+      rw [show n + j - 1 = n + (j - 1) by omega, cast_add, mul_add, add_div]
     have hval : ∑ j ∈ Ico 1 (1 + m), (c j : ℝ) * ((3 : ℝ) ^ j * (2 : ℝ) ^ (2 * j - j) +
         (3 : ℝ) ^ (j - 1) * (2 : ℝ) ^ (2 * j - (j - 1))) = ((10 * z : ℤ) : ℝ) := by
       dsimp only [z]
@@ -229,7 +229,7 @@ private lemma prove_a301310 (m : ℕ) (hm : 1 ≤ m) :
       refine sum_congr rfl fun j hj => ?_
       have hj1 : 1 ≤ j := (mem_Ico.mp hj).1
       rw [show (3 : ℝ) ^ j = 3 * (3 : ℝ) ^ (j - 1) by
-          conv_lhs => rw [← Nat.sub_add_cancel hj1, pow_succ, mul_comm],
+          conv_lhs => rw [← sub_add_cancel hj1, pow_succ, mul_comm],
         show (2 : ℝ) ^ (2 * j - j) = 2 * (2 : ℝ) ^ (j - 1) by
           rw [show 2 * j - j = (j - 1) + 1 by omega, pow_succ, mul_comm],
         show (2 : ℝ) ^ (2 * j - (j - 1)) = 4 * (2 : ℝ) ^ (j - 1) by
@@ -248,8 +248,8 @@ private lemma prove_a301310 (m : ℕ) (hm : 1 ≤ m) :
   refine ⟨z.toNat, ?_⟩
   have hcast : ((10 * z.toNat : ℕ) : ℝ) = ((10 * z : ℤ) : ℝ) := by
     have : ((10 * z.toNat : ℕ) : ℤ) = 10 * z := by
-      rw [Nat.cast_mul, Int.toNat_of_nonneg (by omega)]; norm_num
-    rw [← this, Int.cast_natCast]
+      rw [cast_mul, toNat_of_nonneg (by omega)]; norm_num
+    rw [← this, cast_natCast]
   rwa [hcast]
 
 end OMA.P_oeis_a301310
