@@ -47,8 +47,8 @@ lemma dvd_centralBinom_iff (n p a : ℕ) (hp : p.Prime) (ha : 2 * n < p ^ a) :
     · intro h
       exact absurd h hp.one_lt.ne'
     · rintro ⟨i, _, h⟩
-      exact absurd h hp.pos.ne'
-  have hC : n.centralBinom ≠ 0 := (centralBinom_pos n).ne'
+      exact absurd h (by omega : ¬ p ≤ 2 * (0 / p ^ i % p))
+  have hC : n.centralBinom ≠ 0 := (Nat.centralBinom_pos n).ne'
   rw [hp.dvd_iff_one_le_factorization hC, centralBinom_eq_two_mul_choose,
     show 2 * n = n + n from two_mul n,
     factorization_choose' (n := n) (k := n) (b := a) hp
