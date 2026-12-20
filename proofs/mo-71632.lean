@@ -13,7 +13,7 @@ lemma norm_term_le {z : ℂ} {r : ℝ} (hz : ‖z‖ ≤ r) (hr : r ≤ 1) (n : 
   have hr0 : 0 ≤ r := (norm_nonneg z).trans hz
   rw [norm_pow]
   calc ‖z‖ ^ (2 ^ n) ≤ r ^ (2 ^ n) := pow_le_pow_left₀ (norm_nonneg z) hz _
-    _ ≤ r ^ n := pow_le_pow_of_le_one hr0 hr (lt_two_pow_self).le
+    _ ≤ r ^ n := pow_le_pow_of_le_one hr0 hr (Nat.lt_two_pow_self).le
 
 lemma summable_term {z : ℂ} (hz : ‖z‖ < 1) : Summable (fun n : ℕ => z ^ (2 ^ n)) :=
   Summable.of_norm_bounded (summable_geometric_of_lt_one (norm_nonneg z) hz)
@@ -41,11 +41,11 @@ lemma re_F_ge (ζ : ℂ) (hζ : ‖ζ‖ = 1) (k : ℕ) (hk : ζ ^ (2 ^ k) = 1) 
     -(k : ℝ) + L / 2 ≤ (F (t * ζ)).re := by
   set g : ℕ → ℂ := fun n => ((t : ℂ) * ζ) ^ (2 ^ n) with hg
   have hnorm : ‖(t : ℂ) * ζ‖ = t := by
-    rw [norm_mul, hζ, mul_one, norm_real, norm_eq_abs, abs_of_nonneg ht0]
+    rw [norm_mul, hζ, mul_one, norm_real, Real.norm_eq_abs, abs_of_nonneg ht0]
   have hs : Summable g := summable_term (by rw [hnorm]; exact ht1)
   have hsre : Summable (fun n => (g n).re) := by
     refine Summable.of_norm_bounded (summable_geometric_of_lt_one ht0 ht1) (fun n => ?_)
-    rw [norm_eq_abs]
+    rw [Real.norm_eq_abs]
     exact (abs_re_le_norm _).trans (norm_term_le hnorm.le ht1.le n)
   have hgn : ∀ n, k ≤ n → (g n).re = t ^ (2 ^ n) := by
     intro n hn
@@ -75,7 +75,7 @@ lemma re_F_ge (ζ : ℂ) (hζ : ‖ζ‖ = 1) (k : ℕ) (hk : ζ ^ (2 ^ k) = 1) 
     have := sum_le_sum (s := range k) (fun n _ => hle1 n)
     simpa using this
   have hB : (L : ℝ) / 2 ≤ ∑ n ∈ range L, (g (k + n)).re := by
-    have : ∀ n ∈ range L, (1 / 2 : ℝ) ≤ (g (k + n)).re := by
+    have : ∀ n ∈ Finset.range L, (1 / 2 : ℝ) ≤ (g (k + n)).re := by
       intro n hn
       rw [mem_range] at hn
       rw [hgn (k + n) (by omega)]
@@ -90,10 +90,10 @@ lemma re_F_ge (ζ : ℂ) (hζ : ‖ζ‖ = 1) (k : ℕ) (hk : ζ ^ (2 ^ k) = 1) 
 lemma exists_near (q : ℂ) (hq : ‖q‖ = 1) (ε : ℝ) (hε : 0 < ε) (M : ℝ) :
     ∃ z : ℂ, ‖z‖ < 1 ∧ ‖z - q‖ < ε ∧ M < ‖F z‖ := by
   obtain ⟨k, hk⟩ := exists_nat_gt (4 * pi / ε)
-  have hk2 : (k : ℝ) ≤ 2 ^ k := by exact_mod_cast (lt_two_pow_self).le
+  have hk2 : (k : ℝ) ≤ 2 ^ k := by exact_mod_cast (Nat.lt_two_pow_self).le
   have h2k : (0 : ℝ) < 2 ^ k := by positivity
   have hpi := pi_pos
-  have hsmall : 2 * pi / 2 ^ k < ε / 2 := by
+  have hsmall : 2 * Real.pi / 2 ^ k < ε / 2 := by
     rw [div_lt_iff₀ h2k]
     have := (div_lt_iff₀ hε).mp hk
     nlinarith
