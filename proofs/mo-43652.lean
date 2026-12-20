@@ -71,7 +71,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
   have hpdf_meas : ∀ lam : ℝ, Measurable (exponentialPDF lam) := fun lam =>
     (measurable_exponentialPDFReal lam).ennreal_ofReal
   -- independent exponential gaps have the product density
-  have hpi : ∀ lam : ℝ, 0 < lam → pi (fun _ : Fin k => expMeasure lam) =
+  have hpi : ∀ lam : ℝ, 0 < lam → Measure.pi (fun _ : Fin k => expMeasure lam) =
       (volume : Measure (Fin k → ℝ)).withDensity (fun x => ∏ i, exponentialPDF lam (x i)) := by
     intro lam hlam
     have := isProbabilityMeasure_expMeasure hlam
@@ -155,7 +155,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       ((measurable_pi_apply i).comp E.symm.measurable)) measurable_const measurable_const
   refine ⟨((volume : Measure (Fin k → ℝ)).withDensity H).map Φ, fun lam hlam => ?_⟩
   set D : (Fin k → ℝ) → ENNReal :=
-    fun d => ofReal (lam ^ k * exp (-(lam * ballVol n (d last)))) with hDdef
+    fun d => ENNReal.ofReal (lam ^ k * Real.exp (-(lam * ballVol n (d last)))) with hDdef
   have hD : Measurable D := by
     rw [hDdef]
     unfold ballVol
@@ -164,7 +164,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
     rw [← hE]
     exact E.measurable
   have hlaw : distLaw n k lam =
-      ((pi fun _ : Fin k => expMeasure lam).map partialSums).map Φ := by
+      ((Measure.pi fun _ : Fin k => expMeasure lam).map partialSums).map Φ := by
     unfold distLaw
     rw [map_map hΦ hPS]
     rfl
@@ -180,19 +180,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       unfold partialSums
       congr 1
       ext j
-      simp only [mem_Iic, mem_univ, iff_true]
+      simp only [Finset.mem_Iic, Finset.mem_univ, iff_true]
       rw [Fin.le_iff_val_le_val, hlast]
       have := j.isLt
       show j.val ≤ k - 1
       omega
     have e1 : ∀ i, exponentialPDF lam (E.symm v i) =
         (if 0 ≤ E.symm v i then 1 else 0) *
-          ofReal (lam * exp (-(lam * E.symm v i))) := by
+          ENNReal.ofReal (lam * Real.exp (-(lam * E.symm v i))) := by
       intro i
       rw [exponentialPDF_eq]
       split_ifs <;> simp
     have hprod : ∏ i, exponentialPDF lam (E.symm v i) =
-        H v * ofReal (lam ^ k * exp (-(lam * ∑ i, E.symm v i))) := by
+        H v * ENNReal.ofReal (lam ^ k * Real.exp (-(lam * ∑ i, E.symm v i))) := by
       simp_rw [e1]
       rw [prod_mul_distrib, ← ofReal_prod_of_nonneg (fun i _ => by positivity)]
       have hr : ∏ i, lam * exp (-(lam * E.symm v i)) =
