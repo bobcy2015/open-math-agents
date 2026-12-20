@@ -120,7 +120,7 @@ private lemma T_eq_word_getD (n : ℕ) (hn : 1 ≤ n) {j m : ℕ} (hj1 : 1 ≤ j
 
 private lemma take_succ_sum (L : List ℕ) (k : ℕ) (hk : k < L.length) :
     (L.take (k + 1)).sum = (L.take k).sum + L.getD k 0 := by
-  have htake : L.take (k + 1) = L.take k ++ [L[k]] := take_succ_eq_append_getElem hk
+  have htake : L.take (k + 1) = L.take k ++ [L[k]] := List.take_succ_eq_append_getElem hk
   rw [htake, sum_append, sum_singleton, getD_eq_getElem _ _ hk]
 
 private lemma sum_T_eq_take_sum (n : ℕ) (hn : 1 ≤ n) (k m : ℕ) (hkm : k ≤ m) :
@@ -212,7 +212,7 @@ private lemma sum_T_recurrence (n : ℕ) (hn : 1 ≤ n) (k : ℕ) (hk : 1 ≤ k)
     rw [sum_T_eq_take_sum n hn (k - 1) (k + 1) (by omega), ← hflat, htk1, sum_append, hflat_sum]
   have hk_val : k = n * m + (L.take m).sum + t := by omega
   have hm_le_k : m ≤ k := by
-    have : m ≤ n * m := le_mul_of_pos_left m (by omega)
+    have : m ≤ n * m := Nat.le_mul_of_pos_left m (by omega)
     omega
   have hc01 : L.getD m 0 = 0 ∨ L.getD m 0 = 1 := by
     rw [getD_eq_getElem _ _ hm_lt]
@@ -233,10 +233,10 @@ private lemma sum_T_recurrence (n : ℕ) (hn : 1 ≤ n) (k : ℕ) (hk : 1 ≤ k)
     have hs2 : ((sigma n (L.getD m 0)).take (t - 1)).sum = n := by
       have : t - 1 = n := by omega
       rw [this]; exact sigma_take_sum_le n _ n le_rfl
-    have hdiv : (∑ j ∈ Icc 1 (k - 1), T n j) / n = m + 1 := by
-      rw [hSk1, hs2, show n * m + n = n * (m + 1) by ring, mul_div_cancel_left _ (by omega)]
+    have hdiv : (∑ j ∈ Finset.Icc 1 (k - 1), T n j) / n = m + 1 := by
+      rw [hSk1, hs2, show n * m + n = n * (m + 1) by ring, Nat.mul_div_cancel_left _ (by omega)]
     have hm1_le_k : m + 1 ≤ k := by
-      have : m ≤ n * m := le_mul_of_pos_left m (by omega)
+      have : m ≤ n * m := Nat.le_mul_of_pos_left m (by omega)
       omega
     have hSm1 : (∑ j ∈ Icc 1 (m + 1), T n j) = (L.take m).sum + 1 := by
       rw [sum_T_eq_take_sum n hn (m + 1) k hm1_le_k, take_succ_sum L m hm_lt, hc1]
@@ -277,7 +277,7 @@ private lemma b_le_self (n : ℕ) : ∀ k : ℕ, b n k ≤ k := by
     unfold b bSeq
     have hlen : (bSeq n k).length = k + 1 := bSeq_length n k
     simp only [getD_eq_getElem?_getD, getElem?_append_right (by omega : (bSeq n k).length ≤ k + 1),
-      hlen, sub_self, getElem?_cons_zero, Option.getD_some]
+      hlen, Nat.sub_self, List.getElem?_cons_zero, Option.getD_some]
     omega
 
 private lemma b_succ (n : ℕ) (hn : 1 ≤ n) (k : ℕ) :
@@ -287,14 +287,14 @@ private lemma b_succ (n : ℕ) (hn : 1 ≤ n) (k : ℕ) :
   have hlen : (bSeq n k).length = k + 1 := bSeq_length n k
   simp only [getD_eq_getElem?_getD,
     getElem?_append_right (by omega : (bSeq n k).length ≤ k + 1),
-    hlen, sub_self, getElem?_cons_zero, Option.getD_some]
+    hlen, Nat.sub_self, List.getElem?_cons_zero, Option.getD_some]
   change (k + 1) - (bSeq n k).getD (b n k / n) 0 = (k + 1) - b n (b n k / n)
-  have hle : b n k / n ≤ k := le_trans (div_le_self _ _) (b_le_self n k)
+  have hle : b n k / n ≤ k := le_trans (Nat.div_le_self _ _) (b_le_self n k)
   rw [bSeq_getD_le n hle]
 
 private lemma proof_main : type_of% @OMA.S_oeis_a368281.main := by
   intro n hn k
-  induction k using strong_induction_on with
+  induction k using Nat.strong_induction_on with
   | h k ih =>
     cases k with
     | zero => simp [b_zero]
