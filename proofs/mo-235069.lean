@@ -107,7 +107,7 @@ private lemma sum_two_pow_succ (K : ℕ) :
     ∑ k ∈ range K, (2 : ℝ) ^ (k + 1) = 2 * (2 : ℝ) ^ K - 2 := by
   induction K with
   | zero => simp
-  | succ K ih => rw [sum_range_succ, ih]; ring
+  | succ K ih => rw [Finset.sum_range_succ, ih]; ring
 
 private lemma sum_half_pow_le (N : ℕ) :
     ∑ j ∈ range N, (1 / 2 : ℝ) ^ j ≤ 2 := by
@@ -115,7 +115,7 @@ private lemma sum_half_pow_le (N : ℕ) :
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [sum_range_succ, ih]; ring
+      | succ n ih => rw [Finset.sum_range_succ, ih]; ring
   rw [h_eq]
   have : (0 : ℝ) ≤ 2 * (1 / 2 : ℝ) ^ N := by positivity
   linarith
