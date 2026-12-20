@@ -11,16 +11,16 @@ Mathlib's power-series expansion homomorphism and its geometric-series identity.
 
 namespace OMA.P_oeis_a078122
 
-open OMA.S_oeis_a078122
+open OMA.S_oeis_a078122 Nat Finset PowerSeries
 
 private noncomputable def invPow3 (j : ℕ) : PowerSeries ℤ :=
-  PowerSeries.mk (fun r => if 3 ^ j ∣ r then (1 : ℤ) else 0)
+  mk (fun r => if 3 ^ j ∣ r then (1 : ℤ) else 0)
 
 private noncomputable def prodPow3 (d : ℕ) : PowerSeries ℤ :=
-  ∏ j ∈ Finset.range (d + 1), invPow3 j
+  ∏ j ∈ range (d + 1), invPow3 j
 
 private noncomputable def b (d N : ℕ) : ℤ :=
-  PowerSeries.coeff N (prodPow3 d)
+  coeff N (prodPow3 d)
 
 private noncomputable def c (d q : ℕ) : ℤ :=
   b d (3 ^ d * q)
@@ -32,45 +32,45 @@ private lemma c_zero_left (q : ℕ) : c 0 q = 1 := by
   simp [c, b_zero]
 
 private lemma b_at_zero (d : ℕ) : b d 0 = 1 := by
-  simp only [b, prodPow3, PowerSeries.coeff_zero_eq_constantCoeff, map_prod]
-  refine Finset.prod_eq_one fun j _ => ?_
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff]
+  simp only [b, prodPow3, coeff_zero_eq_constantCoeff, map_prod]
+  refine prod_eq_one fun j _ => ?_
+  rw [← coeff_zero_eq_constantCoeff]
   simp [invPow3]
 
 private lemma c_zero_right (d : ℕ) : c d 0 = 1 := by
   simp [c, b_at_zero]
 
 private lemma geometric_stride (s : ℕ) (hs : s ≠ 0) :
-    (1 - PowerSeries.X ^ s) *
-      PowerSeries.mk (fun r => if s ∣ r then (1 : ℤ) else 0) = 1 := by
-  have expand_eq : PowerSeries.expand s hs (PowerSeries.mk 1 : PowerSeries ℤ) =
-      PowerSeries.mk (fun r => if s ∣ r then (1 : ℤ) else 0) := by
+    (1 - X ^ s) *
+      mk (fun r => if s ∣ r then (1 : ℤ) else 0) = 1 := by
+  have expand_eq : expand s hs (mk 1 : PowerSeries ℤ) =
+      mk (fun r => if s ∣ r then (1 : ℤ) else 0) := by
     ext r
-    simp [PowerSeries.coeff_expand]
-  have h := congrArg (PowerSeries.expand s hs)
-    (PowerSeries.mk_one_mul_one_sub_eq_one ℤ)
-  simpa [map_mul, map_sub, PowerSeries.expand_X, expand_eq, mul_comm] using h
+    simp [coeff_expand]
+  have h := congrArg (expand s hs)
+    (mk_one_mul_one_sub_eq_one ℤ)
+  simpa [map_mul, map_sub, expand_X, expand_eq, mul_comm] using h
 
 private lemma invPow3_mul_one_sub (j : ℕ) :
-    (1 - PowerSeries.X ^ (3 ^ j)) * invPow3 j = 1 :=
+    (1 - X ^ (3 ^ j)) * invPow3 j = 1 :=
   geometric_stride (3 ^ j) (by positivity)
 
 private lemma b_sub_step (d N : ℕ) (hN : 3 ^ (d + 1) ≤ N) :
     b (d + 1) N - b (d + 1) (N - 3 ^ (d + 1)) = b d N := by
-  have hprod : (1 - PowerSeries.X ^ (3 ^ (d + 1))) * prodPow3 (d + 1) = prodPow3 d := by
-    simp only [prodPow3, Finset.prod_range_succ]
+  have hprod : (1 - X ^ (3 ^ (d + 1))) * prodPow3 (d + 1) = prodPow3 d := by
+    simp only [prodPow3, prod_range_succ]
     rw [mul_left_comm, invPow3_mul_one_sub, mul_one]
-  have hc := congr_arg (PowerSeries.coeff N) hprod
-  rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul', if_pos hN] at hc
+  have hc := congr_arg (coeff N) hprod
+  rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul', if_pos hN] at hc
   exact hc
 
 private lemma c_step (d q : ℕ) :
     c (d + 1) (q + 1) = c (d + 1) q + c d (3 * (q + 1)) := by
   have hle : 3 ^ (d + 1) ≤ 3 ^ (d + 1) * (q + 1) :=
-    Nat.le_mul_of_pos_right _ (Nat.succ_pos q)
+    le_mul_of_pos_right _ (succ_pos q)
   have h := b_sub_step d (3 ^ (d + 1) * (q + 1)) hle
   have hsub : 3 ^ (d + 1) * (q + 1) - 3 ^ (d + 1) = 3 ^ (d + 1) * q := by
-    rw [Nat.mul_add, mul_one, Nat.add_sub_cancel]
+    rw [mul_add, mul_one, add_sub_cancel]
   have h3 : 3 ^ (d + 1) * (q + 1) = 3 ^ d * (3 * (q + 1)) := by
     rw [pow_succ]; ring
   rw [hsub] at h
@@ -81,7 +81,7 @@ private lemma c_step (d q : ℕ) :
 -- Key 2-variable convolution identity:
 -- ∑_{r=0}^d c(d - r, u * 3^r - 1) * c(r, v - 1) = c(d, u + v - 1) for all d >= 0, u >= 1, v >= 1!
 private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
-    ∑ r ∈ Finset.range (d + 1), c (d - r) (u * 3 ^ r - 1) * c r (v - 1) = c d (u + v - 1) := by
+    ∑ r ∈ range (d + 1), c (d - r) (u * 3 ^ r - 1) * c r (v - 1) = c d (u + v - 1) := by
   intro d
   induction d with
   | zero =>
@@ -91,14 +91,14 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
     intro u v hu hv
     -- First prove v = 1!
     have hbase : ∀ w : ℕ, 1 ≤ w →
-        ∑ r ∈ Finset.range (d + 2), c (d + 1 - r) (w * 3 ^ r - 1) = c (d + 1) w := by
+        ∑ r ∈ range (d + 2), c (d + 1 - r) (w * 3 ^ r - 1) = c (d + 1) w := by
       intro w hw
-      rw [Finset.sum_range_succ']
-      simp only [pow_zero, mul_one, Nat.sub_zero]
-      have hshift : ∑ r ∈ Finset.range (d + 1), c (d + 1 - (r + 1)) (w * 3 ^ (r + 1) - 1) =
-          ∑ r ∈ Finset.range (d + 1), c (d - r) ((3 * w) * 3 ^ r - 1) * c r (1 - 1) := by
-        refine Finset.sum_congr rfl fun r _ => ?_
-        simp only [Nat.sub_self, c_zero_right, mul_one, Nat.succ_sub_succ_eq_sub]
+      rw [sum_range_succ']
+      simp only [pow_zero, mul_one, sub_zero]
+      have hshift : ∑ r ∈ range (d + 1), c (d + 1 - (r + 1)) (w * 3 ^ (r + 1) - 1) =
+          ∑ r ∈ range (d + 1), c (d - r) ((3 * w) * 3 ^ r - 1) * c r (1 - 1) := by
+        refine sum_congr rfl fun r _ => ?_
+        simp only [sub_self, c_zero_right, mul_one, succ_sub_succ_eq_sub]
         congr 2; rw [pow_succ']; ring
       rw [hshift, ihd (3 * w) 1 (by omega) (by omega)]
       have hstep := c_step d (w - 1)
@@ -111,32 +111,32 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
     obtain ⟨v', rfl⟩ : ∃ v', v = v' + 1 := ⟨v - 1, by omega⟩
     induction v' with
     | zero =>
-      simp only [Nat.sub_self, c_zero_right, mul_one, show u + (0 + 1) - 1 = u by omega]
+      simp only [sub_self, c_zero_right, mul_one, show u + (0 + 1) - 1 = u by omega]
       exact hbase u hu
     | succ v' ihv =>
       have hdiff :
-          (∑ r ∈ Finset.range (d + 2), c (d + 1 - r) (u * 3 ^ r - 1) * c r (v' + 1)) -
-          (∑ r ∈ Finset.range (d + 2), c (d + 1 - r) (u * 3 ^ r - 1) * c r v') =
+          (∑ r ∈ range (d + 2), c (d + 1 - r) (u * 3 ^ r - 1) * c r (v' + 1)) -
+          (∑ r ∈ range (d + 2), c (d + 1 - r) (u * 3 ^ r - 1) * c r v') =
           c d (3 * (u + v' + 1)) := by
-        rw [← Finset.sum_sub_distrib, Finset.sum_range_succ']
+        rw [← sum_sub_distrib, sum_range_succ']
         simp only [c_zero_left, mul_one, sub_self, add_zero]
-        have hterm : ∀ r ∈ Finset.range (d + 1),
+        have hterm : ∀ r ∈ range (d + 1),
             c (d + 1 - (r + 1)) (u * 3 ^ (r + 1) - 1) * c (r + 1) (v' + 1) -
             c (d + 1 - (r + 1)) (u * 3 ^ (r + 1) - 1) * c (r + 1) v' =
             c (d - r) ((3 * u) * 3 ^ r - 1) * c r ((3 * (v' + 1) + 1) - 1) := by
           intro r _
-          rw [Nat.succ_sub_succ_eq_sub, ← mul_sub]
+          rw [succ_sub_succ_eq_sub, ← mul_sub]
           have hst := c_step r v'
           have hsub : c (r + 1) (v' + 1) - c (r + 1) v' = c r (3 * (v' + 1)) := by linarith
           rw [hsub, show u * 3 ^ (r + 1) = 3 * u * 3 ^ r by rw [pow_succ']; ring,
             show 3 * (v' + 1) + 1 - 1 = 3 * (v' + 1) by omega]
-        rw [Finset.sum_congr rfl hterm, ihd (3 * u) (3 * (v' + 1) + 1) (by omega) (by omega)]
+        rw [sum_congr rfl hterm, ihd (3 * u) (3 * (v' + 1) + 1) (by omega) (by omega)]
         congr 1; omega
       have hstep := c_step d (u + v')
-      have ihv' := ihv (Nat.succ_pos v')
+      have ihv' := ihv (succ_pos v')
       have h1 : u + (v' + 1 + 1) - 1 = u + v' + 1 := by omega
       have h2 : u + (v' + 1) - 1 = u + v' := by omega
-      simp only [Nat.add_sub_cancel] at ihv' ⊢
+      simp only [add_sub_cancel] at ihv' ⊢
       rw [h2] at ihv'
       rw [h1]
       linarith
@@ -152,53 +152,53 @@ private lemma T_pow (m : ℕ) (hm : 1 ≤ m) (i j : ℕ) :
     simp only [ltMatPow, ltMatMul]
     by_cases hji : j ≤ i
     · rw [if_pos hji]
-      rw [Finset.sum_eq_single i]
+      rw [sum_eq_single i]
       · simp [T, hji]
       · intro k _ hki; simp [show i ≠ k by omega]
-      · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self i)) h
+      · intro h; exact absurd (Finset.mem_range.mpr (lt_succ_self i)) h
     · rw [if_neg hji]
-      rw [Finset.sum_eq_single i]
+      rw [sum_eq_single i]
       · simp [T, hji]
       · intro k _ hki; simp [show i ≠ k by omega]
-      · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self i)) h
+      · intro h; exact absurd (Finset.mem_range.mpr (lt_succ_self i)) h
   | succ m' ih =>
     change ltMatMul (ltMatPow T (m' + 1)) T i j = _
     simp only [ltMatMul]
     by_cases hji : j ≤ i
     · rw [if_pos hji]
-      have hsum : ∑ k ∈ Finset.range (i + 1), ltMatPow T (m' + 1) i k * T k j =
-          ∑ r ∈ Finset.range (i - j + 1),
+      have hsum : ∑ k ∈ range (i + 1), ltMatPow T (m' + 1) i k * T k j =
+          ∑ r ∈ range (i - j + 1),
             c (i - j - r) ((m' + 1) * 3 ^ (j + r) - 1) * c r (3 ^ j - 1) := by
-        have hfilt : ∑ k ∈ Finset.range (i + 1), ltMatPow T (m' + 1) i k * T k j =
-            ∑ k ∈ (Finset.range (i + 1)).filter (fun k => j ≤ k), ltMatPow T (m' + 1) i k * T k j := by
+        have hfilt : ∑ k ∈ range (i + 1), ltMatPow T (m' + 1) i k * T k j =
+            ∑ k ∈ (range (i + 1)).filter (fun k => j ≤ k), ltMatPow T (m' + 1) i k * T k j := by
           symm
-          refine Finset.sum_subset (Finset.filter_subset _ _) fun k hk hnot => ?_
-          simp only [Finset.mem_filter, not_and, not_le] at hnot
+          refine sum_subset (filter_subset _ _) fun k hk hnot => ?_
+          simp only [mem_filter, not_and, not_le] at hnot
           have hlt : k < j := hnot hk
           simp [T, show ¬(j ≤ k) by omega]
         rw [hfilt]
-        refine Finset.sum_nbij' (fun k => k - j) (fun r => j + r) ?_ ?_ ?_ ?_ ?_
-        · intro k hk; simp only [Finset.mem_filter, Finset.mem_range] at hk ⊢; omega
-        · intro r hr; simp only [Finset.mem_range, Finset.mem_filter] at hr ⊢; omega
-        · intro k hk; simp only [Finset.mem_filter] at hk; omega
+        refine sum_nbij' (fun k => k - j) (fun r => j + r) ?_ ?_ ?_ ?_ ?_
+        · intro k hk; simp only [mem_filter, mem_range] at hk ⊢; omega
+        · intro r hr; simp only [mem_range, mem_filter] at hr ⊢; omega
+        · intro k hk; simp only [mem_filter] at hk; omega
         · intro r _; omega
         · intro k hk
-          simp only [Finset.mem_filter, Finset.mem_range] at hk
-          rw [ih i k (Nat.succ_pos m'), if_pos (by omega)]
+          simp only [mem_filter, mem_range] at hk
+          rw [ih i k (succ_pos m'), if_pos (by omega)]
           simp only [T, if_pos hk.2]
           rw [show i - k = i - j - (k - j) by omega, show j + (k - j) = k by omega]
       rw [hsum]
       have hconv := c_conv (i - j) ((m' + 1) * 3 ^ j) (3 ^ j)
         (Nat.one_le_iff_ne_zero.mpr (by positivity)) (Nat.one_le_iff_ne_zero.mpr (by positivity))
-      have hrew : ∀ r ∈ Finset.range (i - j + 1),
+      have hrew : ∀ r ∈ range (i - j + 1),
           c (i - j - r) ((m' + 1) * 3 ^ (j + r) - 1) * c r (3 ^ j - 1) =
           c (i - j - r) (((m' + 1) * 3 ^ j) * 3 ^ r - 1) * c r (3 ^ j - 1) := by
         intro r _
         rw [show (m' + 1) * 3 ^ (j + r) = (m' + 1) * 3 ^ j * 3 ^ r by rw [pow_add]; ring]
-      rw [Finset.sum_congr rfl hrew, hconv,
+      rw [sum_congr rfl hrew, hconv,
         show (m' + 1) * 3 ^ j + 3 ^ j = (m' + 1 + 1) * 3 ^ j by ring]
     · rw [if_neg hji]
-      refine Finset.sum_eq_zero fun k hk => ?_
+      refine sum_eq_zero fun k hk => ?_
       have hki : k ≤ i := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       simp [T, show ¬(j ≤ k) by omega]
 
@@ -220,7 +220,7 @@ private lemma ltMatPow_agree (M N : ℕ → ℕ → ℤ) (n : ℕ)
   | succ m ih =>
     intro i j hi hj
     simp only [ltMatPow, ltMatMul]
-    refine Finset.sum_congr rfl fun k hk => ?_
+    refine sum_congr rfl fun k hk => ?_
     have hki : k ≤ i := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     rw [ih i k hi (by omega), hMN k j (by omega) hj]
 
@@ -230,7 +230,7 @@ private lemma M_eq_T (M : ℕ → ℕ → ℤ)
     (hshift : ∀ i j, ltMatPow M 3 i j = M (i + 1) (j + 1)) :
     ∀ i j, M i j = T i j := by
   intro i
-  induction i using Nat.strong_induction_on with
+  induction i using strong_induction_on with
   | h i ih =>
     intro j
     cases i with
@@ -254,14 +254,14 @@ private theorem main_proved :
       (∀ i, M i 0 = 1) →
       (∀ i j, ltMatPow M 3 i j = M (i + 1) (j + 1)) →
       ∀ n k, k < n →
-        M n k = PowerSeries.coeff (3 ^ n - 3 ^ (n - k))
-          (∏ j ∈ Finset.range (n - k + 1),
-            PowerSeries.mk (fun r => if 3 ^ j ∣ r then (1 : ℤ) else 0)) := by
+        M n k = coeff (3 ^ n - 3 ^ (n - k))
+          (∏ j ∈ range (n - k + 1),
+            mk (fun r => if 3 ^ j ∣ r then (1 : ℤ) else 0)) := by
   intro M hlt hcol0 hshift n k hkn
   rw [M_eq_T M hlt hcol0 hshift n k]
   simp only [T, if_pos (le_of_lt hkn), c, b, prodPow3, invPow3]
   have h1 : 3 ^ (n - k) * (3 ^ k - 1) = 3 ^ n - 3 ^ (n - k) := by
-    rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, show n - k + k = n by omega]
+    rw [mul_sub_left_distrib, mul_one, ← pow_add, show n - k + k = n by omega]
   rw [h1]
 
 end OMA.P_oeis_a078122
