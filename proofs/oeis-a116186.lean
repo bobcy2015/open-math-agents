@@ -70,8 +70,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
       let B := Subalgebra.algebraicClosure
         (Algebra.adjoin ℚ (Set.range ![(Real.pi : ℂ)])) ℂ
       show x ∈ B
-      have hp : (pi : ℂ) ∈ B := gen ![(pi : ℂ)] 0
-      have hI' : I ∈ B := up ![(pi : ℂ)] hI
+      have hp : (Real.pi : ℂ) ∈ B := gen ![(Real.pi : ℂ)] 0
+      have hI' : Complex.I ∈ B := up ![(Real.pi : ℂ)] hI
       have he' : exp (pi : ℂ) = algebraMap ℚ ℂ ((r ^ 2)⁻¹) := by
         rw [map_inv₀, map_pow, eq_ratCast, ← hr, ← ht, ← exp_nat_mul,
           ← exp_neg]
@@ -115,8 +115,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
     let B := Subalgebra.algebraicClosure
       (Algebra.adjoin ℚ (Set.range ![(Real.pi : ℂ), (t : ℂ)])) ℂ
     show x ∈ B
-    have hp : (pi : ℂ) ∈ B := gen ![(pi : ℂ), (t : ℂ)] 0
-    have ht' : (t : ℂ) ∈ B := gen ![(pi : ℂ), (t : ℂ)] 1
+    have hp : (Real.pi : ℂ) ∈ B := gen ![(Real.pi : ℂ), (t : ℂ)] 0
+    have ht' : (t : ℂ) ∈ B := gen ![(Real.pi : ℂ), (t : ℂ)] 1
     have hI' : I ∈ B := up ![(pi : ℂ), (t : ℂ)] hI
     have h2 : (2 : ℂ)⁻¹ ∈ B := by
       have h := isAlgebraic_algebraMap (R := ℚ) (A := ℂ) 2⁻¹
