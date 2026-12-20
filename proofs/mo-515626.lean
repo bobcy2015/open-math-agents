@@ -5,7 +5,6 @@ namespace OMA.MultiplicityProof
 open Filter PowerSeries Function Nat Finset Polynomial
 
 abbrev Series := PowerSeries ℚ
-abbrev em := Polynomial.eval_mul
 
 noncomputable def delta : Series := 1 - PowerSeries.X
 
@@ -39,7 +38,7 @@ lemma coeff_delta_pow (F : Series) (d k : ℕ) :
   induction d generalizing k with
   | zero => simp
   | succ d ih =>
-    rw [← Nat.add_assoc, Nat.add_right_comm k d 1, pow_succ, mul_assoc,
+    rw [← Nat.add_assoc, Nat.add_right_comm k d 1, pow_succ', mul_assoc,
       ← Nat.add_right_comm k d 1, coeff_delta_succ, Nat.add_right_comm k d 1,
       iterate_succ_apply', fwdDiff, ih, ih]
 
@@ -108,7 +107,7 @@ lemma order_le (F : Series) (U V : Polynomial ℚ) (m n : ℕ)
     rw [hU, hV, ← delta, ← mul_assoc, ← pow_add]
     exact congrArg (fun e => delta ^ e * F) hn
   apply hne
-  rw [hp, em, eval_pow, map_sub,
+  rw [hp, eval_mul, eval_pow, map_sub,
     map_one, eval_X, sub_self, zero_pow (by omega), zero_mul]
 
 lemma multiplicity_ne_zero (P : Polynomial ℚ) (hp : P ≠ 0) :
@@ -134,7 +133,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_515626.main := by
     ring
   have hw : W.eval 1 ≠ 0 := hWe ▸ multiplicity_ne_zero R hR
   have hu : (U * V).eval 1 ≠ 0 := by
-    rw [em, hUe, hVe]
+    rw [eval_mul, hUe, hVe]
     exact mul_ne_zero (multiplicity_ne_zero P hP) (multiplicity_ne_zero Q hQ)
   have hd : R.natDegree = P.natDegree + Q.natDegree :=
     le_antisymm (order_le (A * B) (U * V) W _ _ hUV hW hw)
@@ -142,4 +141,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_515626.main := by
   have e : W = U * V := by
     apply Polynomial.coe_injective
     rw [hW, hd, hUV]
-  exact ⟨hd, by rw [← hWe, e, em, hUe, hVe]⟩
+  exact ⟨hd, by rw [← hWe, e, eval_mul, hUe, hVe]⟩
