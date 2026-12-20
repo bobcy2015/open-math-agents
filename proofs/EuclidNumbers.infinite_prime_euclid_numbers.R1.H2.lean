@@ -15,16 +15,16 @@ primorial exactly once, but Fermat forces q squared to divide b ^ q - 1.
 theorem OMA.solution : OMA.R_EuclidNumbers_infinite_prime_euclid_numbers_R1.H2 := by
   intro n a k hk he
   unfold EuclidNumbers.Euclid at he
-  set P := ∏ i ∈ range n, i.nth Prime with hP
+  set P := ∏ i ∈ Finset.range n, i.nth Nat.Prime with hP
   have hq : k.minFac.Prime := minFac_prime (by omega)
   set q := k.minFac with hqdef
   set b := a ^ (k / q) with hbdef
   have hb : 1 + P = b ^ q := by
-    rw [he, hbdef, ← pow_mul, div_mul_cancel (minFac_dvd k)]
+    rw [he, hbdef, ← pow_mul, Nat.div_mul_cancel (Nat.minFac_dvd k)]
   clear_value P q b
   have hq2 : 2 ≤ q := hq.two_le
-  have hmono : StrictMono (nth Prime) := nth_strictMono infinite_setOfPred_prime
-  rcases eq_zero_or_pos n with rfl | hn
+  have hmono : StrictMono (nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOfPred_prime
+  rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp at hP
     subst hP
     rcases lt_or_ge b 2 with hb2 | hb2
