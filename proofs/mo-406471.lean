@@ -3,10 +3,10 @@ import OMAStatements.S_mo_406471
 -- Crux: For every separable metric space X with its Borel measurable space,
 -- every probability measure μ on X, every A : Set X and every s : ℝ≥0,
 -- if for every x ∈ A and every δ > 0 there is an r with 0 < r < δ and
--- (ENNReal.ofReal r) ^ (s : ℝ) ≤ μ (Metric.ball x r), then
+-- (ofReal r) ^ (s : ℝ) ≤ μ (ball x r), then
 -- μH[s] A ≤ (8 : ℝ≥0∞) ^ (s : ℝ).
 
-open Filter MeasureTheory MeasureTheory.Measure Set Metric TopologicalSpace
+open Filter MeasureTheory Measure Set Metric TopologicalSpace Measure Real ENNReal
 open scoped ENNReal NNReal Topology
 
 namespace OMA
@@ -15,7 +15,7 @@ private theorem hausdorff_le_of_fine_balls
     {X : Type*} [MetricSpace X] [SeparableSpace X] [MeasurableSpace X] [BorelSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] (A : Set X) (s : ℝ≥0)
     (h : ∀ x ∈ A, ∀ δ > (0 : ℝ), ∃ r ∈ Ioo 0 δ,
-      (ENNReal.ofReal r) ^ (s : ℝ) ≤ μ (ball x r)) :
+      (ofReal r) ^ (s : ℝ) ≤ μ (ball x r)) :
     μH[s] A ≤ (8 : ℝ≥0∞) ^ (s : ℝ) := by
   classical
   let δ (k : ℕ) : ℝ := 1 / ((k : ℝ) + 1)
@@ -29,21 +29,21 @@ private theorem hausdorff_le_of_fine_balls
   letI (k : ℕ) : Countable (u k) :=
     ((hdis k).countable_of_isOpen (fun _ _ => isOpen_ball)
       (fun x _ => ⟨x.val, mem_ball_self (hr k x).1⟩)).to_subtype
-  have hdiam (k : ℕ) (i : u k) : ediam (C k i) ≤ 8 * ENNReal.ofReal (r k i) := by
+  have hdiam (k : ℕ) (i : u k) : ediam (C k i) ≤ 8 * ofReal (r k i) := by
     calc
-      ediam (C k i) ≤ 2 * ENNReal.ofReal (4 * r k i) := by
+      ediam (C k i) ≤ 2 * ofReal (4 * r k i) := by
         dsimp [C]
-        rw [← Metric.eball_ofReal]
-        exact Metric.ediam_eball_le
-      _ = 8 * ENNReal.ofReal (r k i) := by
-        rw [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 4)]
+        rw [← eball_ofReal]
+        exact ediam_eball_le
+      _ = 8 * ofReal (r k i) := by
+        rw [ofReal_mul (by norm_num : (0 : ℝ) ≤ 4)]
         norm_num [← mul_assoc]
-  have ht : Tendsto (fun k => 8 * ENNReal.ofReal (δ k)) atTop (𝓝 0) := by
+  have ht : Tendsto (fun k => 8 * ofReal (δ k)) atTop (𝓝 0) := by
     have htδ : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa using ENNReal.Tendsto.const_mul (a := 8) (ENNReal.tendsto_ofReal htδ) (Or.inr ENNReal.ofNat_ne_top)
+    simpa using ENNReal.Tendsto.const_mul (a := 8) (tendsto_ofReal htδ) (Or.inr ofNat_ne_top)
   have hH := hausdorffMeasure_le_liminf_tsum (s : ℝ) A _ ht C
     (Eventually.of_forall fun k i =>
-      (hdiam k i).trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal (hr k i).2.le) _))
+      (hdiam k i).trans (mul_le_mul_right (ofReal_le_ofReal (hr k i).2.le) _))
     (Eventually.of_forall fun k x hx => by
       obtain ⟨i, hi, hsub⟩ := hcover k ⟨x, hx⟩ (mem_univ _)
       exact mem_iUnion.2 ⟨⟨i, hi⟩, hsub (mem_ball_self (hr k ⟨x, hx⟩).1)⟩)
@@ -56,14 +56,14 @@ private theorem hausdorff_le_of_fine_balls
   calc
     (∑' i, ediam (C k i) ^ (s : ℝ)) ≤
         ∑' i, (8 : ℝ≥0∞) ^ (s : ℝ) * μ (B k i) := by
-      refine ENNReal.tsum_le_tsum fun i => ?_
+      refine tsum_le_tsum fun i => ?_
       calc
-        ediam (C k i) ^ (s : ℝ) ≤ (8 * ENNReal.ofReal (r k i)) ^ (s : ℝ) :=
-          ENNReal.rpow_le_rpow (hdiam k i) s.coe_nonneg
-        _ = (8 : ℝ≥0∞) ^ (s : ℝ) * (ENNReal.ofReal (r k i)) ^ (s : ℝ) :=
-          ENNReal.mul_rpow_of_nonneg _ _ s.coe_nonneg
+        ediam (C k i) ^ (s : ℝ) ≤ (8 * ofReal (r k i)) ^ (s : ℝ) :=
+          rpow_le_rpow (hdiam k i) s.coe_nonneg
+        _ = (8 : ℝ≥0∞) ^ (s : ℝ) * (ofReal (r k i)) ^ (s : ℝ) :=
+          mul_rpow_of_nonneg _ _ s.coe_nonneg
         _ ≤ (8 : ℝ≥0∞) ^ (s : ℝ) * μ (B k i) := mul_le_mul_right (hmass k i) _
-    _ = (8 : ℝ≥0∞) ^ (s : ℝ) * ∑' i, μ (B k i) := ENNReal.tsum_mul_left
+    _ = (8 : ℝ≥0∞) ^ (s : ℝ) * ∑' i, μ (B k i) := tsum_mul_left
     _ ≤ (8 : ℝ≥0∞) ^ (s : ℝ) := by simpa only [mul_one] using
       (mul_le_mul_right hsum ((8 : ℝ≥0∞) ^ (s : ℝ)))
 
@@ -72,56 +72,56 @@ private theorem le_dimH_of_uniform_balls
     {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     (μ : Measure X) (A : Set X) (s : ℝ≥0) (hA : 0 < μ A)
     {δ : ℝ} (hδ : 0 < δ)
-    (h : ∀ x ∈ A, ∀ r ∈ Ioo 0 δ, μ (ball x r) ≤ (ENNReal.ofReal r) ^ (s : ℝ)) :
+    (h : ∀ x ∈ A, ∀ r ∈ Ioo 0 δ, μ (ball x r) ≤ (ofReal r) ^ (s : ℝ)) :
     (s : ℝ≥0∞) ≤ dimH A := by
   have hdom : OuterMeasure.restrict A μ.toOuterMeasure ≤
       (μH[s] : Measure X).toOuterMeasure := by
-    rw [MeasureTheory.Measure.hausdorffMeasure, Measure.mkMetric_toOuterMeasure]
-    refine OuterMeasure.le_mkMetric _ _ (ENNReal.ofReal (δ / 2)) (by positivity) ?_
+    rw [MeasureTheory.hausdorffMeasure, mkMetric_toOuterMeasure]
+    refine OuterMeasure.le_mkMetric _ _ (ofReal (δ / 2)) (by positivity) ?_
     intro T hT
-    rw [OuterMeasure.restrict_apply, Measure.coe_toOuterMeasure]
+    rw [OuterMeasure.restrict_apply, coe_toOuterMeasure]
     rcases (T ∩ A).eq_empty_or_nonempty with he | ⟨x, hxT, hxA⟩
     · simp [he]
-    have hfin : ediam T ≠ ⊤ := (hT.trans_lt ENNReal.ofReal_lt_top).ne
+    have hfin : ediam T ≠ ⊤ := (hT.trans_lt ofReal_lt_top).ne
     let d := (ediam T).toReal
-    have hd : ENNReal.ofReal d = ediam T := ENNReal.ofReal_toReal hfin
+    have hd : ofReal d = ediam T := ofReal_toReal hfin
     have hdδ : d < δ := by
-      have hdle := ENNReal.toReal_mono ENNReal.ofReal_ne_top hT
-      rw [ENNReal.toReal_ofReal (by positivity)] at hdle
+      have hdle := toReal_mono ofReal_ne_top hT
+      rw [toReal_ofReal (by positivity)] at hdle
       dsimp [d]
       linarith
-    have ht : Tendsto (fun r : ℝ => (ENNReal.ofReal r) ^ (s : ℝ))
+    have ht : Tendsto (fun r : ℝ => (ofReal r) ^ (s : ℝ))
         (𝓝[>] d) (𝓝 (ediam T ^ (s : ℝ))) := by
       rw [← hd]
       have hid : Tendsto (fun r : ℝ => r) (𝓝[>] d) (𝓝 d) := nhdsWithin_le_nhds
-      exact (ENNReal.tendsto_ofReal hid).ennrpow_const _
+      exact (tendsto_ofReal hid).ennrpow_const _
     apply ge_of_tendsto ht
     filter_upwards [(nhdsGT_basis d).mem_of_mem hdδ] with r hr
-    have hrd : ediam T < ENNReal.ofReal r :=
-      hd ▸ (ENNReal.ofReal_lt_ofReal_iff_of_nonneg ENNReal.toReal_nonneg).2 hr.1
+    have hrd : ediam T < ofReal r :=
+      hd ▸ (ofReal_lt_ofReal_iff_of_nonneg toReal_nonneg).2 hr.1
     have hsub : T ∩ A ⊆ ball x r := fun y hy =>
       edist_lt_ofReal.mp ((edist_le_ediam_of_mem hy.1 hxT).trans_lt hrd)
     exact (measure_mono hsub).trans (h x hxA r ⟨ENNReal.toReal_nonneg.trans_lt hr.1, hr.2⟩)
   apply le_dimH_of_hausdorffMeasure_ne_zero
   have hh := hdom A
-  rw [OuterMeasure.restrict_apply, inter_self, Measure.coe_toOuterMeasure,
-    Measure.coe_toOuterMeasure] at hh
+  rw [OuterMeasure.restrict_apply, inter_self, coe_toOuterMeasure,
+    coe_toOuterMeasure] at hh
   exact (hA.trans_le hh).ne'
 
 
 private theorem quotient_lt_iff {m : ℝ≥0∞} (hm : m ≠ ⊤) {r : ℝ}
     (hr : 0 < r) (hr1 : r < 1) {s : ℝ≥0} (hs : 0 < s) :
-    (if m = 0 then ⊤ else ENNReal.ofReal (Real.log m.toReal / Real.log r)) < (s : ℝ≥0∞) ↔
-      (ENNReal.ofReal r) ^ (s : ℝ) < m := by
+    (if m = 0 then ⊤ else ofReal (log m.toReal / log r)) < (s : ℝ≥0∞) ↔
+      (ofReal r) ^ (s : ℝ) < m := by
   by_cases hm0 : m = 0
   · simp [hm0]
-  have hmpos : 0 < m.toReal := ENNReal.toReal_pos hm0 hm
+  have hmpos : 0 < m.toReal := toReal_pos hm0 hm
   have hspos : 0 < (s : ℝ) := by exact_mod_cast hs
-  rw [if_neg hm0, ← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_lt_ofReal_iff hspos,
-    div_lt_iff_of_neg (Real.log_neg hr hr1), ← Real.log_rpow hr,
-    Real.log_lt_log_iff (Real.rpow_pos_of_pos hr _) hmpos,
-    ENNReal.ofReal_rpow_of_pos hr]
-  exact (ENNReal.ofReal_lt_ofReal_iff hmpos).symm.trans (by rw [ENNReal.ofReal_toReal hm])
+  rw [if_neg hm0, ← ofReal_coe_nnreal, ofReal_lt_ofReal_iff hspos,
+    div_lt_iff_of_neg (log_neg hr hr1), ← log_rpow hr,
+    log_lt_log_iff (rpow_pos_of_pos hr _) hmpos,
+    ofReal_rpow_of_pos hr]
+  exact (ofReal_lt_ofReal_iff hmpos).symm.trans (by rw [ofReal_toReal hm])
 
 end OMA
 
@@ -143,7 +143,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_406471.main := by
     have hδ (k : ℕ) : 0 < δ k := by dsimp [δ]; positivity
     have hδlim : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
     let A (k : ℕ) : Set X := {x ∈ E | ∀ r ∈ Ioo 0 (δ k),
-      μ (ball x r) ≤ (ENNReal.ofReal r) ^ (t : ℝ)}
+      μ (ball x r) ≤ (ofReal r) ^ (t : ℝ)}
     have hAE : ∀ᵐ x ∂μ, x ∈ E → x ∈ ⋃ k, A k := by
       filter_upwards [ae_lt_of_lt_essInf ht₂] with x hx hxE
       unfold lowerLocalDimension at hx
@@ -186,6 +186,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_406471.main := by
           (hr.2.trans_le (min_le_right _ _)) ht).1 hlog).le⟩)
     have hdim : dimH A ≤ (t : ℝ≥0∞) :=
       dimH_le_of_hausdorffMeasure_ne_top (hbound.trans_lt
-        (ENNReal.rpow_lt_top_of_nonneg t.coe_nonneg ENNReal.ofNat_ne_top)).ne
+        (rpow_lt_top_of_nonneg t.coe_nonneg ofNat_ne_top)).ne
     exact ht₂.not_ge ((iInf₂_le (f := fun (E : Set X) (_ : 0 < μ E) => dimH E) A hA).trans hdim)
 
