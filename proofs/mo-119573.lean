@@ -21,11 +21,12 @@ postulate, with the primes of `(m, 2m]` kept instead of excluded (`centralBinom_
 
 open OMA.S_mo_119573 Set Nat Finset
 
-abbrev fr := Finset.range
-abbrev mf := Finset.mem_filter
-abbrev mr := Finset.mem_range
-abbrev ns := Nat.sqrt
-abbrev mi := Finset.mem_Ioc
+abbrev fr : ℕ → Finset ℕ := Finset.range
+abbrev mf {α : Type*} [DecidableEq α] (p : α → Prop) [DecidablePred p]
+    (s : Finset α) (a : α) : a ∈ s.filter p ↔ a ∈ s ∧ p a := Finset.mem_filter
+abbrev mr {n : ℕ} (a : ℕ) : a ∈ Finset.range n ↔ a < n := Finset.mem_range
+abbrev ns : ℕ → ℕ := Nat.sqrt
+abbrev mi {a b : ℕ} (c : ℕ) : c ∈ Finset.Ioc a b ↔ a < c ∧ c ≤ b := Finset.mem_Ioc
 
 namespace OMA.P_mo_119573
 
@@ -323,7 +324,7 @@ private theorem no_const (c : ℕ)
             rw [← pow_add]
             congr 1
             omega
-          have h2 : B ^ j ≤ B ^ K := pow_le_pow_right hBpos hj.le
+          have h2 : B ^ j ≤ B ^ K := Nat.pow_le_pow_right hBpos hj.le
           nlinarith
       _ = K * (2 * B ^ K) := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
   -- the count of primes
