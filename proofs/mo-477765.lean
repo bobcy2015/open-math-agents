@@ -7,7 +7,7 @@ open Nat Finset
 -- Upstream: formal-conjectures statements/mo-477765.lean:0 (declaration OMA.S_mo_477765.main)
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
 
-/-! Let `T` be the finite set of images `a(H)`, `a ∈ A`, and `c = |T| ≤ [G:H]`. Each image has
+/-! Let `t` be the finite set of images `a(H)`, `a ∈ A`, and `c = |t| ≤ [G:H]`. Each image has
 `|H|` elements and contains `1`, and every `x ≠ 1` lies in some image, so
 `|G| - 1 ≤ c (|H| - 1) ≤ [G:H] (|H| - 1) = |G| - [G:H]`. Hence `[G:H] ≤ 1`, i.e. `H = ⊤`. -/
 
@@ -18,56 +18,56 @@ theorem solve : type_of% @OMA.S_mo_477765.main := by
   classical
   have : Fintype G := Fintype.ofFinite G
   have : Fintype A := Fintype.ofFinite A
-  obtain ⟨sK, hsK⟩ : ∃ sK : Subgroup G → Finset G, ∀ K x, x ∈ sK K ↔ x ∈ K :=
-    ⟨fun K => Finset.univ.filter (fun x => x ∈ K), fun K x => by simp⟩
-  have hsKcard : ∀ K : Subgroup G, (sK K).card = card K := by
-    intro K
-    rw [← card_eq_finsetCard]
-    exact card_congr (Equiv.subtypeEquivRight (fun x => hsK K x))
-  obtain ⟨T, hT⟩ : ∃ T : Finset (Subgroup G),
-      ∀ K, K ∈ T ↔ ∃ a : A, H.map a.val.toMonoidHom = K :=
-    ⟨Finset.univ.image (fun a : A => H.map a.val.toMonoidHom), fun K => by simp⟩
-  have hTcard : card {K : Subgroup G // ∃ a : A, H.map a.val.toMonoidHom = K} = T.card := by
-    rw [← card_eq_finsetCard]
-    exact card_congr (Equiv.subtypeEquivRight (fun K => (hT K).symm))
-  have hcardK : ∀ a : A, card (H.map a.val.toMonoidHom) = card H := fun a =>
+  obtain ⟨s, hs⟩ : ∃ s : Subgroup G → Finset G, ∀ k x, x ∈ s k ↔ x ∈ k :=
+    ⟨fun k => Finset.univ.filter (fun x => x ∈ k), fun k x => by simp⟩
+  have hsc : ∀ k : Subgroup G, (s k).card = Nat.card k := by
+    intro k
+    rw [← Nat.card_eq_finsetCard]
+    exact Nat.card_congr (Equiv.subtypeEquivRight (fun x => hs k x))
+  obtain ⟨t, ht⟩ : ∃ t : Finset (Subgroup G),
+      ∀ k, k ∈ t ↔ ∃ a : A, H.map a.val.toMonoidHom = k :=
+    ⟨Finset.univ.image (fun a : A => H.map a.val.toMonoidHom), fun k => by simp⟩
+  have htc : Nat.card {k : Subgroup G // ∃ a : A, H.map a.val.toMonoidHom = k} = t.card := by
+    rw [← Nat.card_eq_finsetCard]
+    exact Nat.card_congr (Equiv.subtypeEquivRight (fun k => (ht k).symm))
+  have hck : ∀ a : A, Nat.card (H.map a.val.toMonoidHom) = Nat.Nat.card H := fun a =>
     Subgroup.card_map_of_injective a.val.injective
-  have key : card G - 1 ≤ T.card * (card H - 1) := by
-    have hU : (Finset.univ.erase (1 : G)).card = card G - 1 := by
+  have ke : Nat.card G - 1 ≤ t.card * (Nat.card H - 1) := by
+    have hu : (Finset.univ.erase (1 : G)).card = Nat.card G - 1 := by
       rw [card_erase_of_mem (mem_univ _), card_univ,
-        card_eq_fintype_card]
-    have hsub : Finset.univ.erase (1 : G) ⊆ T.biUnion (fun K => (sK K).erase 1) := by
+        Nat.card_eq_fintype_card]
+    have hsb : Finset.univ.erase (1 : G) ⊆ t.biUnion (fun k => (s k).erase 1) := by
       intro x hx
       rw [mem_erase] at hx
       obtain ⟨a, h, hx'⟩ := hcov x
       rw [mem_biUnion]
-      refine ⟨H.map a.val.toMonoidHom, (hT _).2 ⟨a, rfl⟩, ?_⟩
-      rw [mem_erase, hsK]
+      refine ⟨H.map a.val.toMonoidHom, (ht _).2 ⟨a, rfl⟩, ?_⟩
+      rw [mem_erase, hs]
       exact ⟨hx.1, Subgroup.mem_map.2 ⟨h.val, h.2, hx'⟩⟩
-    have hsum : ∑ K ∈ T, ((sK K).erase 1).card = T.card * (card H - 1) := by
-      rw [sum_congr rfl (g := fun _ => card H - 1), sum_const, smul_eq_mul]
-      intro K hK
-      obtain ⟨a, rfl⟩ := (hT K).1 hK
-      rw [card_erase_of_mem ((hsK _ _).2 (one_mem _)), hsKcard, hcardK]
-    calc card G - 1 = (Finset.univ.erase (1 : G)).card := hU.symm
-      _ ≤ (T.biUnion (fun K => (sK K).erase 1)).card := card_le_card hsub
-      _ ≤ ∑ K ∈ T, ((sK K).erase 1).card := card_biUnion_le
-      _ = T.card * (card H - 1) := hsum
-  have h1 : T.card * (card H - 1) ≤ H.index * (card H - 1) :=
-    mul_le_mul_right _ (hTcard ▸ hc)
-  have h2 : H.index * (card H - 1) = H.index * card H - H.index := mul_sub_one _ _
-  have h3 : H.index * card H = card G := Subgroup.index_mul_card H
-  have hG : 0 < card G := card_pos
-  have hig : H.index ≤ card G := le_of_dvd hG (Dvd.intro _ h3)
-  have hi0 : H.index ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h3
+    have hsm : ∑ k ∈ t, ((s k).erase 1).card = t.card * (Nat.card H - 1) := by
+      rw [sum_congr rfl (g := fun _ => Nat.card H - 1), sum_const, smul_eq_mul]
+      intro k hk
+      obtain ⟨a, rfl⟩ := (ht k).1 hk
+      rw [card_erase_of_mem ((hs _ _).2 (one_mem _)), hsc, hck]
+    calc Nat.card G - 1 = (Finset.univ.erase (1 : G)).card := hu.symm
+      _ ≤ (t.biUnion (fun k => (s k).erase 1)).card := card_le_card hsb
+      _ ≤ ∑ k ∈ t, ((s k).erase 1).card := card_biUnion_le
+      _ = t.card * (Nat.card H - 1) := hsm
+  have a : t.card * (Nat.card H - 1) ≤ H.index * (Nat.card H - 1) :=
+    mul_le_mul_right _ (htc ▸ hc)
+  have b : H.index * (Nat.card H - 1) = H.index * Nat.card H - H.index := mul_sub_one _ _
+  have c : H.index * Nat.card H = Nat.card G := Subgroup.index_mul_Nat.card H
+  have hg : 0 < Nat.card G := card_pos
+  have hi : H.index ≤ Nat.card G := le_of_dvd hg (Dvd.intro _ c)
+  have hz : H.index ≠ 0 := by
+    intro z
+    rw [z, zero_mul] at c
     omega
-  have h4 : card G - 1 ≤ card G - H.index := by
-    calc card G - 1 ≤ T.card * (card H - 1) := key
-      _ ≤ H.index * (card H - 1) := h1
-      _ = H.index * card H - H.index := h2
-      _ = card G - H.index := by rw [h3]
+  have d : Nat.card G - 1 ≤ Nat.card G - H.index := by
+    calc Nat.card G - 1 ≤ t.card * (Nat.card H - 1) := ke
+      _ ≤ H.index * (Nat.card H - 1) := a
+      _ = H.index * Nat.card H - H.index := b
+      _ = Nat.card G - H.index := by rw [c]
   exact Subgroup.index_eq_one.1 (by omega)
 
 end MO477765Aux
