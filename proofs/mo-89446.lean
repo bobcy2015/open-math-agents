@@ -182,12 +182,12 @@ private theorem integral_cos_orth (j k : ℕ) :
   · have hne : (4 : ℝ) ^ k ≠ 4 ^ j := by
       intro h
       exact hjk ((pow_right_injective₀ (by norm_num : (0:ℝ) < 4) (by norm_num)) h).symm
-    set c : ℝ := 2 * pi * (4 ^ k - 4 ^ j) with hc
+    set c : ℝ := 2 * Real.pi * (4 ^ k - 4 ^ j) with hc
     have hc0 : c ≠ 0 := by
       rw [hc]
       exact mul_ne_zero (by positivity) (sub_ne_zero.mpr hne)
-    have hfun : (fun t : ℝ => cos (2 * pi * 4 ^ k * t - 2 * pi * 4 ^ j * t)) =
-        fun t => cos (c * t) := by
+    have hfun : (fun t : ℝ => Real.cos (2 * Real.pi * 4 ^ k * t - 2 * Real.pi * 4 ^ j * t)) =
+        fun t => Real.cos (c * t) := by
       funext t; rw [hc]; ring_nf
     rw [hfun, intervalIntegral.integral_comp_mul_left (fun x => cos x) hc0, integral_cos]
     have hs : sin c = 0 := by
@@ -197,7 +197,7 @@ private theorem integral_cos_orth (j k : ℕ) :
     simp [hs]
 
 private theorem curve_re (n : ℕ) : (fun s => (curve n s).re) = fun s =>
-    ∑ k ∈ range (n ^ 2), (1 / n * (1 / 2) ^ k : ℝ) * cos (2 * pi * 4 ^ k * s) := by
+    ∑ k ∈ range (n ^ 2), (1 / n * (1 / 2) ^ k : ℝ) * Real.cos (2 * Real.pi * 4 ^ k * s) := by
   funext s
   unfold curve
   rw [re_sum]
@@ -205,7 +205,7 @@ private theorem curve_re (n : ℕ) : (fun s => (curve n s).re) = fun s =>
   rw [re_ofReal_mul, exp_ofReal_mul_I_re]
 
 private theorem curve_im (n : ℕ) : (fun s => (curve n s).im) = fun s =>
-    ∑ k ∈ range (n ^ 2), (1 / n * (1 / 2) ^ k : ℝ) * sin (2 * pi * 4 ^ k * s) := by
+    ∑ k ∈ range (n ^ 2), (1 / n * (1 / 2) ^ k : ℝ) * Real.sin (2 * Real.pi * 4 ^ k * s) := by
   funext s
   unfold curve
   rw [im_sum]
@@ -214,7 +214,7 @@ private theorem curve_im (n : ℕ) : (fun s => (curve n s).im) = fun s =>
 
 private theorem deriv_curve_re (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s).re) t =
     ∑ k ∈ range (n ^ 2), (1 / n * (1 / 2) ^ k : ℝ) *
-      (-sin (2 * pi * 4 ^ k * t) * (2 * pi * 4 ^ k)) := by
+      (-Real.sin (2 * Real.pi * 4 ^ k * t) * (2 * Real.pi * 4 ^ k)) := by
   rw [curve_re]
   apply HasDerivAt.deriv
   apply HasDerivAt.fun_sum
@@ -225,7 +225,7 @@ private theorem deriv_curve_re (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s)
 
 private theorem deriv_curve_im (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s).im) t =
     ∑ k ∈ range (n ^ 2), (1 / n * (1 / 2) ^ k : ℝ) *
-      (cos (2 * pi * 4 ^ k * t) * (2 * pi * 4 ^ k)) := by
+      (Real.cos (2 * Real.pi * 4 ^ k * t) * (2 * Real.pi * 4 ^ k)) := by
   rw [curve_im]
   apply HasDerivAt.deriv
   apply HasDerivAt.fun_sum
@@ -234,7 +234,7 @@ private theorem deriv_curve_im (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s)
     ((hasDerivAt_id t).const_mul (2 * pi * 4 ^ k))).const_mul (1 / n * (1 / 2) ^ k : ℝ)
   simpa only [comp_def, id, mul_one] using this
 
-private theorem area_curve (n : ℕ) (hn : 1 ≤ n) : enclosedArea (curve n) = pi := by
+private theorem area_curve (n : ℕ) (hn : 1 ≤ n) : enclosedArea (curve n) = Real.pi := by
   have hint : ∀ t, ((curve n t).re * deriv (fun s => (curve n s).im) t -
       (curve n t).im * deriv (fun s => (curve n s).re) t) =
       ∑ j ∈ range (n ^ 2), ∑ k ∈ range (n ^ 2),
@@ -297,7 +297,7 @@ end OMA.S_mo_89446
 theorem OMA.solution : type_of% @OMA.S_mo_89446.main := by
   refine ⟨OMA.S_mo_89446.curve, fun n => ⟨⟨1, fun i => ((i : ℕ) : ℝ), ?_, by simp, by simp,
     fun i => (OMA.S_mo_89446.curve_smooth n).contDiffOn⟩, OMA.S_mo_89446.curve_closed n⟩,
-    OMA.S_mo_89446.pVar_tendsto, pi, pi_pos,
+    OMA.S_mo_89446.pVar_tendsto, Real.pi, Real.pi_pos,
     Filter.eventually_atTop.2 ⟨1, fun n hn => (OMA.S_mo_89446.area_curve n hn).ge⟩⟩
   intro a b h
   show ((a : ℕ) : ℝ) < ((b : ℕ) : ℝ)
