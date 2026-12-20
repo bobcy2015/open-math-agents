@@ -74,7 +74,7 @@ theorem a_closed (m : ℕ) : OMA.S_oeis_a291561.a (m + 1) =
   field_simp
 
 theorem gamma_closed (m : ℕ) :
-    (4 : ℝ) ^ (m + 1) * Gamma ((m : ℝ) + 1 / 2) * Gamma ((m : ℝ) + 5 / 2) * (m + 1) =
+    (4 : ℝ) ^ (m + 1) * Real.Gamma ((m : ℝ) + 1 / 2) * Real.Gamma ((m : ℝ) + 5 / 2) * (m + 1) =
       3 * pi * (((2 * m + 3).factorial : ℝ) * (centralBinom m : ℝ) / (6 * 4 ^ m)) := by
   induction m with
   | zero =>
