@@ -154,7 +154,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
         have hfin : Module.finrank ℝ W ≤ Fintype.card {r : Fin k // r < r0} := by
           have h1 := finrank_span_le_card (R := ℝ) (Set.range f_gen)
           have h2 : (Set.range f_gen).toFinset.card ≤ Fintype.card {r : Fin k // r < r0} := by
-            rw [toFinset_range]
+            rw [Set.toFinset_range]
             exact card_image_le
           exact h1.trans h2
         have htop_dim : Module.finrank ℝ W = k := by
