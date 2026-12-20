@@ -11,19 +11,19 @@ import OMAStatements.S_oeis_a262267
 -- n = 0, 1, 2, 3 mod 4, which gives the closed form (I^4 = 1), and a linear recurrence that
 -- gives the g.f. by comparing coefficients.
 
-open OMA.S_oeis_a262267 in
+open OMA.S_oeis_a262267 in Nat Finset PowerSeries Complex
 theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
   have hrow : ∀ x y z : Fin 2, (5 ∣ 4 * (x : ℕ) + 2 * (y : ℕ) + (z : ℕ) ↔ y = 0 ∧ z = x) := by
     decide
-  have hcount : ∀ N : ℕ, ((Finset.range N).filter (fun m => 5 ∣ m)).card = (N + 4) / 5 := by
+  have hcount : ∀ N : ℕ, ((range N).filter (fun m => 5 ∣ m)).card = (N + 4) / 5 := by
     intro N
     induction N with
     | zero => simp
     | succ k ih =>
-      rw [Finset.range_add_one, Finset.filter_insert]
+      rw [range_add_one, filter_insert]
       by_cases hk : 5 ∣ k
-      · rw [if_pos hk, Finset.card_insert_of_notMem
-          (show k ∉ (Finset.range k).filter (fun m => 5 ∣ m) by simp), ih]
+      · rw [if_pos hk, card_insert_of_notMem
+          (show k ∉ (range k).filter (fun m => 5 ∣ m) by simp), ih]
         omega
       · rw [if_neg hk, ih]
         omega
@@ -43,7 +43,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
         simp [hc]
     have step1 : a n = (Finset.univ.filter (fun b : Fin (n + 2) → Fin 2 => 5 ∣ V b)).card := by
       unfold a
-      refine Finset.card_bij' (fun (M : Fin (n + 2) → Fin 3 → Fin 2) _ => fun r => M r 0)
+      refine card_bij' (fun (M : Fin (n + 2) → Fin 3 → Fin 2) _ => fun r => M r 0)
         (fun (b : Fin (n + 2) → Fin 2) _ => fun (r : Fin (n + 2)) (c : Fin 3) =>
           if c = 1 then (0 : Fin 2) else b r) ?_ ?_ ?_ ?_
       · intro M hM
@@ -52,10 +52,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
         have h5 : 5 ∣ V (fun r => M r 0) := by
           rw [hV]
           exact hM'.2 0
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h5⟩
+        exact Finset.mem_filter.mpr ⟨mem_univ _, h5⟩
       · intro b hb
         have hb' : 5 ∣ V b := (Finset.mem_filter.mp hb).2
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i => ?_, fun c => ?_⟩
+        refine Finset.mem_filter.mpr ⟨mem_univ _, fun i => ?_, fun c => ?_⟩
         · unfold rowVal
           refine (hrow _ _ _).mpr ⟨?_, ?_⟩
           · show (if (1 : Fin 3) = 1 then (0 : Fin 2) else b i) = 0
@@ -98,8 +98,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
       rw [finFunctionFinEquiv_apply, hV]
       exact Fintype.sum_bijective Fin.rev Fin.rev_bijective _ _ (fun i => by simp only [hrev])
     have step2 : (Finset.univ.filter (fun b : Fin (n + 2) → Fin 2 => 5 ∣ V b)).card =
-        ((Finset.range (2 ^ (n + 2))).filter (fun m => 5 ∣ m)).card := by
-      refine Finset.card_bij' (fun b _ => (F b : ℕ))
+        ((range (2 ^ (n + 2))).filter (fun m => 5 ∣ m)).card := by
+      refine card_bij' (fun b _ => (F b : ℕ))
         (fun m hm => F.symm ⟨m, Finset.mem_range.mp (Finset.mem_filter.mp hm).1⟩) ?_ ?_ ?_ ?_
       · intro b hb
         have h5 : 5 ∣ (F b : ℕ) := by
@@ -111,7 +111,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
         have h5 : 5 ∣ V (F.symm ⟨m, Finset.mem_range.mp hm'.1⟩) := by
           rw [← hF, Equiv.apply_symm_apply]
           exact hm'.2
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h5⟩
+        exact Finset.mem_filter.mpr ⟨mem_univ _, h5⟩
       · intro b _
         exact F.symm_apply_apply b
       · intro m _
@@ -151,21 +151,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
   have a2 : a 2 = 4 := (hA 2).trans (by norm_num)
   have a3 : a 3 = 7 := (hA 3).trans (by norm_num)
   have a4 : a 4 = 13 := (hA 4).trans (by norm_num)
-  have hI4 : Complex.I ^ 4 = 1 := by
-    rw [show Complex.I ^ 4 = (Complex.I ^ 2) ^ 2 by ring, Complex.I_sq]
+  have hI4 : I ^ 4 = 1 := by
+    rw [show I ^ 4 = (I ^ 2) ^ 2 by ring, I_sq]
     norm_num
-  have hIp : ∀ k r : ℕ, Complex.I ^ (4 * k + r) = Complex.I ^ r := by
+  have hIp : ∀ k r : ℕ, I ^ (4 * k + r) = I ^ r := by
     intro k r
     rw [pow_add, pow_mul, hI4, one_pow, one_mul]
-  have hnIp : ∀ k r : ℕ, (-Complex.I) ^ (4 * k + r) = (-Complex.I) ^ r := by
+  have hnIp : ∀ k r : ℕ, (-I) ^ (4 * k + r) = (-I) ^ r := by
     intro k r
-    rw [pow_add, pow_mul, show (-Complex.I) ^ 4 = Complex.I ^ 4 by ring, hI4, one_pow, one_mul]
+    rw [pow_add, pow_mul, show (-I) ^ 4 = I ^ 4 by ring, hI4, one_pow, one_mul]
   have hC : ∀ n : ℕ, (a n : ℂ) = 1 / 2 + 2 ^ (2 + n) / 5 -
-      (1 / 20 - Complex.I / 20) *
-        ((1 + 2 * Complex.I) * (-Complex.I) ^ n + (2 + Complex.I) * Complex.I ^ n) := by
+      (1 / 20 - I / 20) *
+        ((1 + 2 * I) * (-I) ^ n + (2 + I) * I ^ n) := by
     intro n
     obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 4 ∧ n = 4 * k + r :=
-      ⟨n / 4, n % 4, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 4).symm⟩
+      ⟨n / 4, n % 4, mod_lt _ (by norm_num), (div_add_mod n 4).symm⟩
     rw [hIp k r, hnIp k r]
     have hX := h16 k
     have hc := hA (4 * k + r)
@@ -173,50 +173,50 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262267.main := by
     · rw [show 2 ^ (4 * k + 0 + 2) = 2 ^ (4 * k) * 4 by ring] at hc
       have hn : 5 * a (4 * k + 0) = 2 ^ (4 * k) * 4 + 1 := by omega
       have hnC : (5 : ℂ) * (a (4 * k + 0) : ℂ) = 2 ^ (4 * k) * 4 + 1 := by exact_mod_cast hn
-      linear_combination (1 / 5 : ℂ) * hnC + (-3 / 20 : ℂ) * Complex.I_sq
+      linear_combination (1 / 5 : ℂ) * hnC + (-3 / 20 : ℂ) * I_sq
     · rw [show 2 ^ (4 * k + 1 + 2) = 2 ^ (4 * k) * 8 by ring] at hc
       have hn : 5 * a (4 * k + 1) = 2 ^ (4 * k) * 8 + 2 := by omega
       have hnC : (5 : ℂ) * (a (4 * k + 1) : ℂ) = 2 ^ (4 * k) * 8 + 2 := by exact_mod_cast hn
-      linear_combination (1 / 5 : ℂ) * hnC + ((Complex.I - 2) / 20) * Complex.I_sq
+      linear_combination (1 / 5 : ℂ) * hnC + ((I - 2) / 20) * I_sq
     · rw [show 2 ^ (4 * k + 2 + 2) = 2 ^ (4 * k) * 16 by ring] at hc
       have hn : 5 * a (4 * k + 2) = 2 ^ (4 * k) * 16 + 4 := by omega
       have hnC : (5 : ℂ) * (a (4 * k + 2) : ℂ) = 2 ^ (4 * k) * 16 + 4 := by exact_mod_cast hn
-      linear_combination (1 / 5 : ℂ) * hnC + ((6 - 3 * Complex.I ^ 2) / 20) * Complex.I_sq
+      linear_combination (1 / 5 : ℂ) * hnC + ((6 - 3 * I ^ 2) / 20) * I_sq
     · rw [show 2 ^ (4 * k + 3 + 2) = 2 ^ (4 * k) * 32 by ring] at hc
       have hn : 5 * a (4 * k + 3) = 2 ^ (4 * k) * 32 + 3 := by omega
       have hnC : (5 : ℂ) * (a (4 * k + 3) : ℂ) = 2 ^ (4 * k) * 32 + 3 := by exact_mod_cast hn
       linear_combination (1 / 5 : ℂ) * hnC +
-        ((Complex.I ^ 3 - 2 * Complex.I ^ 2 + 2) / 20) * Complex.I_sq
-  have hAD : PowerSeries.mk (fun n => (a (n + 1) : ℚ)) *
-      ((1 - PowerSeries.X) * (1 - 2 * PowerSeries.X) * (1 + PowerSeries.X ^ 2)) =
-      2 - 2 * PowerSeries.X + PowerSeries.X ^ 2 - 2 * PowerSeries.X ^ 3 := by
-    have e : PowerSeries.mk (fun n => (a (n + 1) : ℚ)) *
-        ((1 - PowerSeries.X) * (1 - 2 * PowerSeries.X) * (1 + PowerSeries.X ^ 2)) =
-        PowerSeries.mk (fun n => (a (n + 1) : ℚ))
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 *
-            (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * PowerSeries.X ^ 1)
-          + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 *
-            (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * PowerSeries.X ^ 2)
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 *
-            (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * PowerSeries.X ^ 3)
-          + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 *
-            (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * PowerSeries.X ^ 4) := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2]
+        ((I ^ 3 - 2 * I ^ 2 + 2) / 20) * I_sq
+  have hAD : mk (fun n => (a (n + 1) : ℚ)) *
+      ((1 - X) * (1 - 2 * X) * (1 + X ^ 2)) =
+      2 - 2 * X + X ^ 2 - 2 * X ^ 3 := by
+    have e : mk (fun n => (a (n + 1) : ℚ)) *
+        ((1 - X) * (1 - 2 * X) * (1 + X ^ 2)) =
+        mk (fun n => (a (n + 1) : ℚ))
+          - (C : ℚ →+* PowerSeries ℚ) 3 *
+            (mk (fun n => (a (n + 1) : ℚ)) * X ^ 1)
+          + (C : ℚ →+* PowerSeries ℚ) 3 *
+            (mk (fun n => (a (n + 1) : ℚ)) * X ^ 2)
+          - (C : ℚ →+* PowerSeries ℚ) 3 *
+            (mk (fun n => (a (n + 1) : ℚ)) * X ^ 3)
+          + (C : ℚ →+* PowerSeries ℚ) 2 *
+            (mk (fun n => (a (n + 1) : ℚ)) * X ^ 4) := by
+      rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 3,
+        map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
       ring
-    have e2 : (2 - 2 * PowerSeries.X + PowerSeries.X ^ 2 - 2 * PowerSeries.X ^ 3 :
+    have e2 : (2 - 2 * X + X ^ 2 - 2 * X ^ 3 :
         PowerSeries ℚ) =
-        (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 * PowerSeries.X ^ 1
-          + PowerSeries.X ^ 2
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 * PowerSeries.X ^ 3 := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2]
+        (C : ℚ →+* PowerSeries ℚ) 2
+          - (C : ℚ →+* PowerSeries ℚ) 2 * X ^ 1
+          + X ^ 2
+          - (C : ℚ →+* PowerSeries ℚ) 2 * X ^ 3 := by
+      rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
       ring
     rw [e, e2]
     ext m
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
-    rcases Nat.lt_or_ge m 4 with hm | hm
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_mk, coeff_C, coeff_X_pow]
+    rcases lt_or_ge m 4 with hm | hm
     · interval_cases m
       · norm_num [a1]
       · norm_num [a1, a2]
