@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1139_erdos_1139_R1
-import Mathlib
 
 -- READY step Erdos1139.erdos_1139.R1.H1 | PR 77353 | by LD (claude-code, claude-opus-5-5)
 
@@ -19,7 +18,7 @@ theorem log_le_natlog (x : ℕ) (hk : 3 ≤ log 2 x) :
   have h1' : x + 1 ≤ 2 ^ (log 2 x + 1) := h1
   have h2 : (x : ℝ) + 1 ≤ (2 : ℝ) ^ (log 2 x + 1) := by exact_mod_cast h1'
   have h3 := log_le_log hx0 h2
-  rw [log_pow] at h3
+  rw [Real.log_pow] at h3
   have h4 := log_two_lt_d9
   have h5 : (3 : ℝ) ≤ (log 2 x : ℝ) := by exact_mod_cast hk
   push_cast at h3
@@ -49,7 +48,7 @@ theorem solution : OMA.R_Erdos1139_erdos_1139_R1.H1 := by
     have huK1 : u K1 ≤ a := le_trans (le_max_left _ _) hNa
     have hlog3 : 3 ≤ log 2 a := by
       have h1 : log 2 (2 ^ 3) ≤ log 2 a := log_mono_right ha8
-      rwa [log_pow (by norm_num)] at h1
+      rwa [Nat.log_pow (by norm_num)] at h1
     set c := count (fun n ↦ 0 < n ∧ Ω n ≤ 2) (a + 1) with hc
     have hK1c : K1 < c := by
       rw [hc, lt_nth_iff_count_lt hinf]
@@ -89,7 +88,7 @@ theorem solution : OMA.R_Erdos1139_erdos_1139_R1.H1 := by
       have h2' : (u (c - 1) : ℝ) ≤ (a : ℝ) := by exact_mod_cast h2
       linarith
     have hlogpos : 0 < log (((c - 1 : ℕ) : ℝ) + 1) := by
-      apply log_pos
+      apply Real.log_pos
       have : (1 : ℝ) ≤ ((c - 1 : ℕ) : ℝ) := by exact_mod_cast hk1
       linarith
     have hlogle : log (((c - 1 : ℕ) : ℝ) + 1) ≤ log ((a : ℝ) + 1) := by
