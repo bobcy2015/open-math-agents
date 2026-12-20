@@ -22,15 +22,17 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
         3 * 4 ^ S.card ≤ 32 * ((univ : Finset (S → Fin 4)).filter (fun f => isR f L)).card := by
       intro L hL
       let SL : Finset S := univ.filter (fun p : S => (p : ℝ²) ∈ L)
-      have himg : SL.image Subtype.val = S.filter (fun p => p ∈ L) := by
-        ext x
+      have himg : SL.image Subtype.val = Finset.filter S (fun p => p ∈ L) := by
+        apply Finset.ext
+        intro x
         constructor
         · intro hx
           obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
-          exact ⟨a.property, (Finset.mem_filter.mp ha).2⟩
+          exact Finset.mem_filter.mpr ⟨a.property, (Finset.mem_filter.mp ha).2⟩
         · intro hx
-          refine Finset.mem_image.mpr ⟨⟨x, hx.1⟩, ?_, rfl⟩
-          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx.2⟩
+          obtain ⟨hxS, hxL⟩ := Finset.mem_filter.mp hx
+          refine Finset.mem_image.mpr ⟨⟨x, hxS⟩, ?_, rfl⟩
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxL⟩
       have hSL_card : SL.card = 4 := by
         have hcoe : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) =
             (↑L : Set ℝ²) ∩ (S : Set ℝ²) := by
