@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.P_mo_401037
 
-open MeasureTheory ENNReal Set OMA.S_mo_401037
+open MeasureTheory ENNReal Set OMA.S_mo_401037 Real
 
 /-- right radius -/
 noncomputable def r (x δ : ℝ) : ℝ := if x = 0 then min δ (δ ^ 2) else δ
@@ -35,11 +35,11 @@ theorem r_zero_le_sq (δ : ℝ) : r 0 δ ≤ δ ^ 2 := by
   unfold r; rw [if_pos rfl]; exact min_le_right _ _
 
 theorem lint_eq (ε : ℝ) (S : Set ℝ) :
-    ∫⁻ t in S, ‖(Set.indicator (Ioo 0 ε) (fun _ => (1 : ℝ))) t‖ₑ = volume (Ioo 0 ε ∩ S) := by
-  have h : (fun t => ‖(Set.indicator (Ioo 0 ε) (fun _ => (1 : ℝ))) t‖ₑ)
-      = Set.indicator (Ioo 0 ε) (fun _ => (1 : ℝ≥0∞)) := by
+    ∫⁻ t in S, ‖(indicator (Ioo 0 ε) (fun _ => (1 : ℝ))) t‖ₑ = volume (Ioo 0 ε ∩ S) := by
+  have h : (fun t => ‖(indicator (Ioo 0 ε) (fun _ => (1 : ℝ))) t‖ₑ)
+      = indicator (Ioo 0 ε) (fun _ => (1 : ℝ≥0∞)) := by
     ext t
-    by_cases ht : t ∈ Ioo 0 ε <;> simp [Set.indicator, ht]
+    by_cases ht : t ∈ Ioo 0 ε <;> simp [indicator, ht]
   rw [h, lintegral_indicator measurableSet_Ioo, setLIntegral_one,
     Measure.restrict_apply measurableSet_Ioo]
 
@@ -87,46 +87,46 @@ theorem OMA.solution : type_of% @OMA.S_mo_401037.main := by
       exact ⟨by linarith, by linarith⟩
     have hr := r_pos x hδ
     calc volume (starBall Bc x δ) ≤ volume (Ioo (x - 3 * δ) (x + 3 * δ)) := measure_mono hsub
-      _ = ENNReal.ofReal (x + 3 * δ - (x - 3 * δ)) := Real.volume_Ioo
-      _ ≤ ENNReal.ofReal (6 * (x + r x δ - (x - δ))) :=
-          ENNReal.ofReal_le_ofReal (by linarith)
-      _ = 6 * ENNReal.ofReal (x + r x δ - (x - δ)) := by
-          rw [ENNReal.ofReal_mul (by norm_num)]; simp
-      _ = 6 * volume (Bc x δ) := by unfold Bc; rw [Real.volume_Ioo]
+      _ = ofReal (x + 3 * δ - (x - 3 * δ)) := volume_Ioo
+      _ ≤ ofReal (6 * (x + r x δ - (x - δ))) :=
+          ofReal_le_ofReal (by linarith)
+      _ = 6 * ofReal (x + r x δ - (x - δ)) := by
+          rw [ofReal_mul (by norm_num)]; simp
+      _ = 6 * volume (Bc x δ) := by unfold Bc; rw [volume_Ioo]
   · intro C hC
     set c : ℝ := C.toReal with hc
-    have hc0 : 0 ≤ c := ENNReal.toReal_nonneg
+    have hc0 : 0 ≤ c := toReal_nonneg
     set s : ℝ := 1 / (4 * (c + 1)) with hs
     have hs0 : 0 < s := by positivity
     have hcs : c * s < 1 / 2 := by
       rw [hs, mul_one_div, div_lt_iff₀ (by positivity)]
       linarith
-    refine ⟨Set.indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ)),
+    refine ⟨indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ)),
       (locallyIntegrable_const (1 : ℝ)).indicator measurableSet_Ioo, 0, ?_⟩
-    have hM : M Bc (Set.indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ))) 0 ≤ ENNReal.ofReal s := by
+    have hM : M Bc (indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ))) 0 ≤ ofReal s := by
       unfold M
       refine iSup₂_le fun δ hδ => ?_
       unfold avg
       rw [lint_eq]
-      apply ENNReal.div_le_of_le_mul
+      apply div_le_of_le_mul
       have hr := r_pos 0 hδ
       have hsub : Ioo 0 (s ^ 2) ∩ Bc 0 δ ⊆ Ioo 0 (min (s ^ 2) (δ ^ 2)) := by
         rintro z ⟨⟨z1, z2⟩, z3, z4⟩
         exact ⟨z1, lt_min z2 (by linarith [r_zero_le_sq δ])⟩
       calc volume (Ioo 0 (s ^ 2) ∩ Bc 0 δ) ≤ volume (Ioo 0 (min (s ^ 2) (δ ^ 2))) :=
             measure_mono hsub
-        _ = ENNReal.ofReal (min (s ^ 2) (δ ^ 2) - 0) := Real.volume_Ioo
-        _ ≤ ENNReal.ofReal (s * (0 + r 0 δ - (0 - δ))) := by
-            apply ENNReal.ofReal_le_ofReal
+        _ = ofReal (min (s ^ 2) (δ ^ 2) - 0) := volume_Ioo
+        _ ≤ ofReal (s * (0 + r 0 δ - (0 - δ))) := by
+            apply ofReal_le_ofReal
             rcases le_total δ s with h | h
             · have := min_le_right (s ^ 2) (δ ^ 2)
               nlinarith
             · have := min_le_left (s ^ 2) (δ ^ 2)
               nlinarith
-        _ = ENNReal.ofReal s * volume (Bc 0 δ) := by
-            unfold Bc; rw [Real.volume_Ioo, ENNReal.ofReal_mul hs0.le]
-    have hMt : ENNReal.ofReal (1 / 2) ≤
-        Mt Bc (Set.indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ))) 0 := by
+        _ = ofReal s * volume (Bc 0 δ) := by
+            unfold Bc; rw [volume_Ioo, ofReal_mul hs0.le]
+    have hMt : ofReal (1 / 2) ≤
+        Mt Bc (indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ))) 0 := by
       have he : 0 < s ^ 2 := by positivity
       have hne : s ^ 2 / 2 ≠ 0 := by positivity
       have hB : Bc (s ^ 2 / 2) (s ^ 2) = Ioo (s ^ 2 / 2 - s ^ 2) (s ^ 2 / 2 + s ^ 2) := by
@@ -138,13 +138,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_401037.main := by
         (le_iSup_of_le hmem ?_)))
       unfold avg
       rw [lint_eq, hB, inter_eq_left.mpr (Ioo_subset_Ioo (by linarith) (by linarith)),
-        Real.volume_Ioo, Real.volume_Ioo, ← ENNReal.ofReal_div_of_pos (by linarith)]
-      apply ENNReal.ofReal_le_ofReal
+        volume_Ioo, volume_Ioo, ← ofReal_div_of_pos (by linarith)]
+      apply ofReal_le_ofReal
       rw [le_div_iff₀ (by linarith)]
       linarith
-    calc C * M Bc (Set.indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ))) 0
-        ≤ C * ENNReal.ofReal s := by gcongr
-      _ = ENNReal.ofReal (c * s) := by
-          rw [ENNReal.ofReal_mul hc0, hc, ENNReal.ofReal_toReal hC]
-      _ < ENNReal.ofReal (1 / 2) := (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr hcs
+    calc C * M Bc (indicator (Ioo 0 (s ^ 2)) (fun _ => (1 : ℝ))) 0
+        ≤ C * ofReal s := by gcongr
+      _ = ofReal (c * s) := by
+          rw [ofReal_mul hc0, hc, ofReal_toReal hC]
+      _ < ofReal (1 / 2) := (ofReal_lt_ofReal_iff (by norm_num)).mpr hcs
       _ ≤ _ := hMt
