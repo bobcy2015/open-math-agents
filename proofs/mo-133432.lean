@@ -17,7 +17,7 @@ namespace OMA.P133432
 
 open OMA.S_mo_133432 Set Function Nat Finset Matrix Polynomial
 
-abbrev dg := dg
+abbrev dg := Matrix.diagonal
 open scoped Matrix.Norms.Elementwise
 
 /-- Entry projection as a continuous `ℂ`-linear map. -/
@@ -36,7 +36,7 @@ noncomputable def traceAdjugateMulCLM {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
 @[simp]
 lemma traceAdjugateMulCLM_apply {n : ℕ} (A H : Matrix (Fin n) (Fin n) ℂ) :
     traceAdjugateMulCLM A H = Matrix.trace (Matrix.adjugate A * H) := by
-  simp only [traceAdjugateMulCLM, sum_apply, smul_apply,
+  simp only [traceAdjugateMulCLM, _root_.sum_apply, _root_.smul_apply,
     entryCLM_apply, smul_eq_mul, Matrix.trace, Matrix.diag, mul_apply]
   rw [sum_comm]
 
@@ -58,7 +58,7 @@ lemma hasFDerivAt_det {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
         (H : Matrix (Fin n) (Fin n) ℂ),
         (∑ i ∈ t, g i) H = ∑ i ∈ t, g i H := by
       intro t g H
-      induction t using induction_on with
+      induction t using Finset.induction_on with
       | empty => simp [sum_empty]
       | @insert x t hx iht =>
         rw [sum_insert hx, sum_insert hx]
@@ -68,7 +68,7 @@ lemma hasFDerivAt_det {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
         HasFDerivAt (fun M : Matrix (Fin n) (Fin n) ℂ => ∏ i ∈ s, M i (σ i))
           (∑ i ∈ s, (∏ k ∈ s.erase i, A k (σ k)) • entryCLM i (σ i)) A := by
       intro s
-      induction s using induction_on with
+      induction s using Finset.induction_on with
       | empty => simpa using hasFDerivAt_const (1 : ℂ) A
       | @insert a s ha ih =>
         have hfun1 : (fun M : Matrix (Fin n) (Fin n) ℂ => ∏ i ∈ insert a s, M i (σ i)) =
@@ -110,7 +110,7 @@ lemma hasFDerivAt_det {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     exact hprod_deriv Finset.univ
   refine hdet_deriv.congr_fderiv ?_
   ext H
-  simp only [L, Matrix.sum_apply, Matrix.smul_apply, entryCLM_apply,
+  simp only [L, _root_.sum_apply, _root_.smul_apply, entryCLM_apply,
     smul_eq_mul, traceAdjugateMulCLM_apply]
   have hH_decomp : ∀ (i : Fin n) (σ : Equiv.Perm (Fin n)),
       H i (σ i) = ∑ j : Fin n, Pi.single (M := fun _ => ℂ) j (1 : ℂ) (σ i) * H i j := by
@@ -255,7 +255,7 @@ lemma sum_fderiv_charpolyCoeffs_eq {n : ℕ} (A H : Matrix (Fin n) (Fin n) ℂ) 
   rw [← heval_eq] at hderiv_rhs
   have heq := hderiv_lhs.unique hderiv_rhs
   have happly := congrArg (fun L : Matrix (Fin n) (Fin n) ℂ →L[ℂ] ℂ => L H) heq
-  simpa [sum_apply, smul_apply, smul_eq_mul, mul_comm] using happly.symm
+  simpa [_root_.sum_apply, _root_.smul_apply, smul_eq_mul, mul_comm] using happly.symm
 
 lemma adjugate_conj_diagonal {n : ℕ} (P : Matrix (Fin n) (Fin n) ℂ) (hP : IsUnit P.det)
     (v : Fin n → ℂ) :
@@ -296,14 +296,14 @@ lemma trace_adjugate_reg_semisimple {n : ℕ} (A P H : Matrix (Fin n) (Fin n) �
       ext i j; by_cases hij : i = j <;> simp [hij]
     have h1 : t • (1 : Matrix (Fin n) (Fin n) ℂ) = P * dg (fun _ => t) * P⁻¹ := by
       rw [hdiag_t, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hPP]
-    rw [h1, ← Matrix.sub_mul, ← Matrix.mul_sub, ← dg_sub]
+    rw [h1, ← Matrix.sub_mul, ← Matrix.mul_sub, ← Matrix.diagonal_sub]
   rw [htA, adjugate_conj_diagonal P hP (fun i => t - d i)]
   have hcyc : Matrix.trace ((P * dg (fun i => ∏ j ∈ Finset.univ.erase i, (t - d j)) * P⁻¹) * H) =
       Matrix.trace (dg (fun i => ∏ j ∈ Finset.univ.erase i, (t - d j)) * (P⁻¹ * H * P)) := by
     rw [mul_assoc, mul_assoc, Matrix.trace_mul_comm P]
     simp only [mul_assoc]
   rw [hcyc]
-  simp only [Matrix.trace, Matrix.diag, dg_mul]
+  simp only [Matrix.trace, Matrix.diag, Matrix.diagonal_mul]
   refine sum_congr rfl fun i _ => mul_comm _ _
 
 lemma degree_sum_fin_lt {n : ℕ} (c : Fin n → ℂ) :
@@ -341,17 +341,17 @@ lemma fderiv_charpolyCoeffs_surjective {n : ℕ} (A P : Matrix (Fin n) (Fin n) �
         ∑ k : Fin n, fderiv ℂ (charpolyCoeffs n) A H k * (d m) ^ (k : ℕ) := by
       simp [P₁, Polynomial.eval_finsetSum]
     rw [h1, sum_fderiv_charpolyCoeffs_eq, (hasFDerivAt_eval_charpoly A (d m)).fderiv,
-      neg_apply, traceAdjugateMulCLM_apply,
+      _root_.neg_apply, traceAdjugateMulCLM_apply,
       trace_adjugate_reg_semisimple A P H d ⟨hP, hd, hA⟩ (d m), hPHP]
     rw [sum_eq_single m]
-    · simp only [dg_apply_eq, y]
+    · simp only [Matrix.diagonal_apply_eq, y]
       have hden : (∏ j ∈ Finset.univ.erase m, (d m - d j)) ≠ 0 := by
         rw [prod_ne_zero_iff]
         intro j hj
         exact sub_ne_zero.mpr (hd.ne (Finset.ne_of_mem_erase hj).symm)
       field_simp
     · intro i _ him
-      simp only [dg_apply_eq]
+      simp only [Matrix.diagonal_apply_eq]
       have h0 : ∏ j ∈ Finset.univ.erase i, (d m - d j) = 0 :=
         prod_eq_zero (Finset.mem_erase.mpr ⟨him.symm, Finset.mem_univ m⟩) (sub_self _)
       simp [h0]
@@ -404,7 +404,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_133432.main := by
   · intro P d hreg
     refine ⟨fun H t => ?_, fun H k => ?_, fderiv_charpolyCoeffs_surjective A P d hreg⟩
     · rw [(hasFDerivAt_eval_charpoly A t).fderiv]
-      simp only [neg_apply, traceAdjugateMulCLM_apply]
+      simp only [_root_.neg_apply, traceAdjugateMulCLM_apply]
       rw [trace_adjugate_reg_semisimple A P H d hreg t]
     · rcases eq_zero_or_pos n with rfl | hn
       · exact Fin.elim0 k
