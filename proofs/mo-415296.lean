@@ -12,7 +12,7 @@ private lemma separated_card_mul_le {M : Type*} [MetricSpace M] [MeasurableSpace
     (s.card : ENNReal) * V_lo ≤ X.vol univ := by
   have hdisj : (s : Set M).PairwiseDisjoint (fun x => ball x (ε / 2)) := by
     intro x hx y hy hxy
-    rw [Function.onFun, disjoint_left]
+    rw [Function.onFun, Set.disjoint_left]
     intro z hzx hzy
     rw [mem_ball] at hzx hzy
     have h1 : ε ≤ dist x y := hs x hx y hy hxy
@@ -36,7 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_415296.main := by
   have hbound : ∃ K : ℕ, ∀ s : Finset M, IsEpsSeparated ε s → s.card ≤ K := by
     have hfin : X.vol univ / V_lo < ⊤ :=
       div_lt_top X.vol_univ_lt_top.ne hV_lo.ne'
-    obtain ⟨K, hK⟩ := exists_nat_gt hfin.ne
+    obtain ⟨K, hK⟩ := ENNReal.exists_nat_gt hfin.ne
     refine ⟨K, fun s hs => ?_⟩
     have hmul := separated_card_mul_le X hlo hs
     have hdiv : (s.card : ENNReal) ≤ X.vol univ / V_lo := by
@@ -66,7 +66,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_415296.main := by
     have hp_not_mem : p ∉ s₀ := by
       intro hp
       have := hnot p hp
-      rw [dist_self] at this
+      rw [Dist.dist_self] at this
       linarith
     have hsep' : IsEpsSeparated ε (insert p s₀) := by
       intro x hx y hy hxy
@@ -74,7 +74,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_415296.main := by
       rcases Finset.mem_insert.mp hy with rfl | hy'
       · exact absurd rfl hxy
       · exact le_of_lt (hnot y hy')
-      · rw [dist_comm]; exact le_of_lt (hnot x hx')
+      · rw [Dist.dist_comm]; exact le_of_lt (hnot x hx')
       · exact hs₀_sep x hx' y hy' hxy
     have hcard' : (insert p s₀).card = m + 1 := by
       rw [card_insert_of_notMem hp_not_mem, hs₀_card]
@@ -84,7 +84,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_415296.main := by
   let S : Set ℕ := { N : ℕ | ∃ s : Finset M, s.card = N ∧ IsEpsCover ε s }
   have hS_ne : S.Nonempty := ⟨m, s₀, hs₀_card, hs₀_cover⟩
   have hmem_inf : coveringNumber M ε ∈ S := sInf_mem hS_ne
-  have hle_m : coveringNumber M ε ≤ m := sInf_le ⟨s₀, hs₀_card, hs₀_cover⟩
+  have hle_m : coveringNumber M ε ≤ m := Nat.sInf_le ⟨s₀, hs₀_card, hs₀_cover⟩
   constructor
   · obtain ⟨s, hs_card, hs_cover⟩ := hmem_inf
     have huniv : univ ⊆ ⋃ q ∈ s, closedBall q ε := by
