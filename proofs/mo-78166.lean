@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.S_mo_78166
 
-open Filter Topology
+open Filter Topology Function Real Matrix
 open scoped Matrix Matrix.Norms.Operator RightActions
 
 noncomputable section
@@ -28,10 +28,10 @@ private lemma product_zero : rotationProduct word 0 = 1 := by
 
 private lemma givens_orthogonal {n : ℕ} {i j : Fin n} (hij : i ≠ j) (θ : ℝ) :
     (givens i j θ)ᵀ * givens i j θ = 1 := by
-  let d : Matrix (Fin n) (Fin n) ℝ := Matrix.single i i 1 + Matrix.single j j 1
-  let k : Matrix (Fin n) (Fin n) ℝ := Matrix.single i j 1 - Matrix.single j i 1
-  have hd : dᵀ = d := by simp [d, Matrix.transpose_single]
-  have hk : kᵀ = -k := by simp [k, Matrix.transpose_single, neg_sub]
+  let d : Matrix (Fin n) (Fin n) ℝ := single i i 1 + single j j 1
+  let k : Matrix (Fin n) (Fin n) ℝ := single i j 1 - single j i 1
+  have hd : dᵀ = d := by simp [d, transpose_single]
+  have hk : kᵀ = -k := by simp [k, transpose_single, neg_sub]
   have dd : d * d = d := by
     simp [d, add_mul, mul_add, hij, hij.symm]
   have dk : d * k = k := by
@@ -42,15 +42,15 @@ private lemma givens_orthogonal {n : ℕ} {i j : Fin n} (hij : i ≠ j) (θ : �
   have kk : k * k = -d := by
     simp [d, k, sub_mul, mul_sub, hij, hij.symm]
     abel
-  change (1 + (Real.cos θ - 1) • d + Real.sin θ • k)ᵀ *
-      (1 + (Real.cos θ - 1) • d + Real.sin θ • k) = 1
-  rw [Matrix.transpose_add, Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_smul,
-    Matrix.transpose_smul, hd, hk, smul_neg]
-  simp only [add_mul, mul_add, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul,
+  change (1 + (cos θ - 1) • d + sin θ • k)ᵀ *
+      (1 + (cos θ - 1) • d + sin θ • k) = 1
+  rw [transpose_add, transpose_add, transpose_one, transpose_smul,
+    transpose_smul, hd, hk, smul_neg]
+  simp only [add_mul, mul_add, one_mul, mul_one, smul_mul, mul_smul,
     dd, dk, kd, kk, neg_mul, smul_neg, smul_smul]
   ext r s
-  simp only [Matrix.add_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
-  have ht := Real.sin_sq_add_cos_sq θ
+  simp only [add_apply, neg_apply, smul_apply, smul_eq_mul]
+  have ht := sin_sq_add_cos_sq θ
   linear_combination d r s * ht
 
 private lemma word_orthogonal (θ : Fin 6 → ℝ) :
@@ -59,12 +59,12 @@ private lemma word_orthogonal (θ : Fin 6 → ℝ) :
   have mul_orthogonal (A B : M) (hA : Aᵀ * A = 1) (hB : Bᵀ * B = 1) :
       (A * B)ᵀ * (A * B) = 1 := by
     calc
-      _ = Bᵀ * ((Aᵀ * A) * B) := by simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hA, Matrix.one_mul, hB]
+      _ = Bᵀ * ((Aᵀ * A) * B) := by simp only [transpose_mul, mul_assoc]
+      _ = 1 := by rw [hA, one_mul, hB]
   repeat first | apply mul_orthogonal | apply givens_orthogonal; decide
 
 private def target : M :=
-  Matrix.of fun i j => match i.val, j.val with
+  of fun i j => match i.val, j.val with
     | 0, 1 => 1
     | 1, 0 => 3/5
     | 1, 3 => 4/5
@@ -73,14 +73,14 @@ private def target : M :=
     | 3, 2 => -1
     | _, _ => 0
 
-private lemma target_mem : target ∈ Matrix.specialOrthogonalGroup (Fin 4) ℝ := by
-  rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff']
+private lemma target_mem : target ∈ specialOrthogonalGroup (Fin 4) ℝ := by
+  rw [mem_specialOrthogonalGroup_iff, mem_orthogonalGroup_iff']
   constructor
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four] <;>
-      norm_num [target, Matrix.one_apply, Fin.isValue]
-  · rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
+      simp only [mul_apply, transpose_apply, Fin.sum_univ_four] <;>
+      norm_num [target, one_apply, Fin.isValue]
+  · rw [det_succ_row_zero, Fin.sum_univ_four]
     change (-1 : ℝ)^0 * 0 * _ + (-1)^1 * 1 * _ + (-1)^2 * 0 * _ + (-1)^3 * 0 * _ = 1
     have hminor : target.submatrix Fin.succ (1 : Fin 4).succAbove =
         !![3/5, 0, 4/5; 4/5, 0, -(3/5); 0, -1, 0] := by
@@ -88,8 +88,8 @@ private lemma target_mem : target ∈ Matrix.specialOrthogonalGroup (Fin 4) ℝ 
       fin_cases i <;> fin_cases j <;> rfl
     rw [hminor]
     simp only [mul_zero, zero_mul, zero_add, add_zero, pow_one, mul_one]
-    rw [Matrix.det_succ_row_zero, Fin.sum_univ_three]
-    simp only [Matrix.det_fin_two, Matrix.submatrix_apply]
+    rw [det_succ_row_zero, Fin.sum_univ_three]
+    simp only [det_fin_two, submatrix_apply]
     change (-1 : ℝ) * ((-1)^0 * (3/5) * (0 * 0 - -(3/5) * -1) +
       (-1)^1 * 0 * _ + (-1)^2 * (4/5) * ((4/5) * -1 - 0 * 0)) = 1
     norm_num
@@ -97,10 +97,10 @@ private lemma target_mem : target ∈ Matrix.specialOrthogonalGroup (Fin 4) ℝ 
 private lemma givens_mul_entry {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     (θ : ℝ) (A : Matrix (Fin n) (Fin n) ℝ) (r s : Fin n) :
     (givens i j θ * A) r s =
-      if r = i then Real.cos θ * A i s + Real.sin θ * A j s
-      else if r = j then -Real.sin θ * A i s + Real.cos θ * A j s else A r s := by
-  simp only [givens, add_mul, Matrix.one_mul, Matrix.smul_mul, sub_mul,
-    Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+      if r = i then cos θ * A i s + sin θ * A j s
+      else if r = j then -sin θ * A i s + cos θ * A j s else A r s := by
+  simp only [givens, add_mul, one_mul, smul_mul, sub_mul,
+    add_apply, sub_apply, smul_apply, smul_eq_mul]
   by_cases hr : r = i
   · subst r
     simp [hij]
@@ -122,21 +122,21 @@ private lemma excludes_target (θ : Fin 6 → ℝ) : rotationProduct word θ ≠
     givens_mul_entry (by decide : (0 : Fin 4) ≠ 1),
     givens_mul_entry (by decide : (2 : Fin 4) ≠ 3),
     Fin.reduceEq, if_true, if_false] at a b c
-  norm_num [givens, target, Matrix.one_apply, Matrix.single_apply, Fin.isValue] at a b c
+  norm_num [givens, target, one_apply, single_apply, Fin.isValue] at a b c
   simp [Fin.reduceEq] at a b c
-  have ha : -(Real.cos (θ 2) * Real.sin (θ 3)) = 3/5 := by linear_combination a
-  have hb : Real.cos (θ 4) * Real.sin (θ 2) = 4/5 := by linear_combination b
-  have hc : -(Real.cos (θ 3) * Real.sin (θ 1)) = 4/5 := by linear_combination c
-  have hsum : (Real.cos (θ 2) * Real.cos (θ 3)) ^ 2 +
-      (Real.sin (θ 2) * Real.sin (θ 4)) ^ 2 = 0 := by
-    linear_combination Real.cos (θ 2) ^ 2 * Real.sin_sq_add_cos_sq (θ 3) +
-      Real.sin (θ 2) ^ 2 * Real.sin_sq_add_cos_sq (θ 4) +
-      Real.sin_sq_add_cos_sq (θ 2) -
-      (-(Real.cos (θ 2) * Real.sin (θ 3)) + 3/5) * ha -
-      (Real.cos (θ 4) * Real.sin (θ 2) + 4/5) * hb
-  have hzero : Real.cos (θ 2) * Real.cos (θ 3) = 0 := by
-    nlinarith [sq_nonneg (Real.cos (θ 2) * Real.cos (θ 3)),
-      sq_nonneg (Real.sin (θ 2) * Real.sin (θ 4))]
+  have ha : -(cos (θ 2) * sin (θ 3)) = 3/5 := by linear_combination a
+  have hb : cos (θ 4) * sin (θ 2) = 4/5 := by linear_combination b
+  have hc : -(cos (θ 3) * sin (θ 1)) = 4/5 := by linear_combination c
+  have hsum : (cos (θ 2) * cos (θ 3)) ^ 2 +
+      (sin (θ 2) * sin (θ 4)) ^ 2 = 0 := by
+    linear_combination cos (θ 2) ^ 2 * sin_sq_add_cos_sq (θ 3) +
+      sin (θ 2) ^ 2 * sin_sq_add_cos_sq (θ 4) +
+      sin_sq_add_cos_sq (θ 2) -
+      (-(cos (θ 2) * sin (θ 3)) + 3/5) * ha -
+      (cos (θ 4) * sin (θ 2) + 4/5) * hb
+  have hzero : cos (θ 2) * cos (θ 3) = 0 := by
+    nlinarith [sq_nonneg (cos (θ 2) * cos (θ 3)),
+      sq_nonneg (sin (θ 2) * sin (θ 4))]
   rcases mul_eq_zero.mp hzero with h2 | h3
   · rw [h2, zero_mul, neg_zero] at ha
     norm_num at ha
@@ -144,7 +144,7 @@ private lemma excludes_target (θ : Fin 6 → ℝ) : rotationProduct word θ ≠
     norm_num at hc
 
 private def angle (i j : Fin 4) : M →L[ℝ] ℝ :=
-  (Matrix.entryLinearMap ℝ ℝ i j - Matrix.entryLinearMap ℝ ℝ j i).toContinuousLinearMap
+  (entryLinearMap ℝ ℝ i j - entryLinearMap ℝ ℝ j i).toContinuousLinearMap
 
 private lemma angle_apply (i j : Fin 4) (X : M) : angle i j X = X i j - X j i := rfl
 
@@ -152,11 +152,11 @@ private def angleVector (X : M) : Fin 6 → ℝ :=
   fun k => angle (word k).1 (word k).2 X
 
 private def skewTerm (i j : Fin 4) : M →L[ℝ] M :=
-  (angle i j).smulRight (Matrix.single i j 1 - Matrix.single j i 1)
+  (angle i j).smulRight (single i j 1 - single j i 1)
 
 private def symPart : M →L[ℝ] M :=
   ContinuousLinearMap.id ℝ M +
-    (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℝ ℝ).toLinearMap.toContinuousLinearMap
+    (transposeLinearEquiv (Fin 4) (Fin 4) ℝ ℝ).toLinearMap.toContinuousLinearMap
 
 private def symmetricFactor (X : M) : M := 1 + symPart X
 
@@ -169,21 +169,21 @@ private lemma angleVector_zero : angleVector 0 = 0 := by
 
 private lemma strict_trig_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (l : E →L[ℝ] ℝ) :
-    HasStrictFDerivAt (fun X => Real.cos (l X) - 1) (0 : E →L[ℝ] ℝ) 0 ∧
-      HasStrictFDerivAt (fun X => Real.sin (l X)) l 0 := by
+    HasStrictFDerivAt (fun X => cos (l X) - 1) (0 : E →L[ℝ] ℝ) 0 ∧
+      HasStrictFDerivAt (fun X => sin (l X)) l 0 := by
   constructor
-  · have h := ((Real.hasStrictDerivAt_cos (l 0)).comp_hasStrictFDerivAt 0
+  · have h := ((hasStrictDerivAt_cos (l 0)).comp_hasStrictFDerivAt 0
       l.hasStrictFDerivAt).sub_const 1
-    simpa only [map_zero, Real.sin_zero, neg_zero, zero_smul, Function.comp_def] using h
-  · simpa only [map_zero, Real.cos_zero, one_smul, Function.comp_def] using
-      (Real.hasStrictDerivAt_sin (l 0)).comp_hasStrictFDerivAt 0 l.hasStrictFDerivAt
+    simpa only [map_zero, sin_zero, neg_zero, zero_smul, comp_def] using h
+  · simpa only [map_zero, cos_zero, one_smul, comp_def] using
+      (hasStrictDerivAt_sin (l 0)).comp_hasStrictFDerivAt 0 l.hasStrictFDerivAt
 
 private lemma strict_givens (i j : Fin 4) :
     HasStrictFDerivAt (fun X : M => givens i j (angle i j X)) (skewTerm i j) 0 := by
   let l := angle i j
   obtain ⟨hcos, hsin⟩ := strict_trig_comp l
-  let d : M := Matrix.single i i 1 + Matrix.single j j 1
-  let k : M := Matrix.single i j 1 - Matrix.single j i 1
+  let d : M := single i i 1 + single j j 1
+  let k : M := single i j 1 - single j i 1
   have heq : (0 : M →L[ℝ] ℝ).smulRight d + l.smulRight k = skewTerm i j := by
     ext X : 1
     simp [skewTerm, l, k]
@@ -216,7 +216,7 @@ private lemma strict_extended :
         (hf : HasStrictFDerivAt f f' 0 ∧ f 0 = 1)
         (hg : HasStrictFDerivAt g g' 0 ∧ g 0 = 1) :
         HasStrictFDerivAt (fun X => f X * g X) (f' + g') 0 ∧ f 0 * g 0 = 1 :=
-      ⟨strict_mul_at_one hf.1 hg.1 hf.2 hg.2, by rw [hf.2, hg.2, Matrix.one_mul]⟩
+      ⟨strict_mul_at_one hf.1 hg.1 hf.2 hg.2, by rw [hf.2, hg.2, one_mul]⟩
     have rot (i j : Fin 4) :
         HasStrictFDerivAt (fun X : M => givens i j (angle i j X)) (skewTerm i j) 0 ∧
           givens i j (angle i j 0) = 1 :=
@@ -237,18 +237,18 @@ private lemma symmetricFactor_cancel {X Q : M} (hQ : Qᵀ * Q = 1)
     (h : extendedProduct X = Q) (hdet : (symmetricFactor X + 1).det ≠ 0) :
     rotationProduct word (angleVector X) = Q := by
   have hsym : (symmetricFactor X)ᵀ = symmetricFactor X := by
-    simp [symmetricFactor, symPart, Matrix.transpose_add]
+    simp [symmetricFactor, symPart, transpose_add]
     abel
   have hh := hQ
-  rw [← h, extendedProduct, Matrix.transpose_mul, hsym] at hh
+  rw [← h, extendedProduct, transpose_mul, hsym] at hh
   have hsq : symmetricFactor X * symmetricFactor X = 1 := by
     calc
       _ = symmetricFactor X * (((rotationProduct word (angleVector X))ᵀ *
               rotationProduct word (angleVector X)) * symmetricFactor X) := by
-        rw [word_orthogonal, Matrix.one_mul]
-      _ = 1 := by simpa only [Matrix.mul_assoc] using hh
+        rw [word_orthogonal, one_mul]
+      _ = 1 := by simpa only [mul_assoc] using hh
   have hu : IsUnit (symmetricFactor X + 1) :=
-    (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet)
+    (isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet)
   have hS : symmetricFactor X = 1 := by
     apply hu.mul_left_cancel
     simp [add_mul, hsq, add_comm]
@@ -256,7 +256,7 @@ private lemma symmetricFactor_cancel {X Q : M} (hQ : Qᵀ * Q = 1)
 
 private lemma locally_onto :
     Filter.map (rotationProduct word) (𝓝 0) =
-      𝓝[↑(Matrix.specialOrthogonalGroup (Fin 4) ℝ)] 1 := by
+      𝓝[↑(specialOrthogonalGroup (Fin 4) ℝ)] 1 := by
   have hcont : Continuous (rotationProduct word) := by
     change Continuous (fun θ => rotationProduct word θ)
     simp only [product_eq, givens]
@@ -273,11 +273,11 @@ private lemma locally_onto :
       have hne : ∀ᶠ θ : Fin 6 → ℝ in 𝓝 0, (rotationProduct word θ).det ≠ -1 :=
         hdet.continuousAt.eventually_ne (by norm_num [product_zero])
       filter_upwards [hne] with θ hθ
-      rw [SetLike.mem_coe, Matrix.mem_specialOrthogonalGroup_iff,
-        Matrix.mem_orthogonalGroup_iff']
+      rw [SetLike.mem_coe, mem_specialOrthogonalGroup_iff,
+        mem_orthogonalGroup_iff']
       refine ⟨word_orthogonal θ, ?_⟩
-      have hd := congrArg Matrix.det (word_orthogonal θ)
-      rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at hd
+      have hd := congrArg det (word_orthogonal θ)
+      rw [det_mul, det_transpose, det_one] at hd
       have hp : ((rotationProduct word θ).det - 1) * ((rotationProduct word θ).det + 1) = 0 := by
         linear_combination hd
       rcases mul_eq_zero.mp hp with h | h
@@ -312,7 +312,7 @@ private lemma locally_onto :
     filter_upwards [mem_nhdsWithin_of_mem_nhds hi, self_mem_nhdsWithin] with Q hQ hmem
     rcases hQ with ⟨X, ⟨hX, hdetX⟩, hXQ⟩
     exact ⟨angleVector X, hX, symmetricFactor_cancel
-      ((Matrix.mem_orthogonalGroup_iff' (Fin 4) ℝ).1
+      ((mem_orthogonalGroup_iff' (Fin 4) ℝ).1
         (Matrix.mem_specialOrthogonalGroup_iff.1 hmem).1)
       hXQ hdetX⟩
 
