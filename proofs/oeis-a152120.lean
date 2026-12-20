@@ -168,7 +168,7 @@ theorem key_even (m : ℕ) :
     have := mem_range.mp hj
     rw [show 2 * m + 1 - j = 2 * m + 2 - (j + 1) by omega]
     exact pair_factor _ _ hN (by omega)
-  have hmid : Complex.exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
+  have hmid : Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
     rw [← Complex.exp_nat_mul]
     rw [show ((m + 1 : ℕ) : ℂ) * (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) =
       pi * I by push_cast; field_simp]
@@ -235,8 +235,8 @@ theorem gen : generating a := by
   rw [show PowerSeries.mk a * (PowerSeries.C 14 * PowerSeries.X ^ 2) =
       PowerSeries.C 14 * (PowerSeries.mk a * PowerSeries.X ^ 2) by ring,
     show PowerSeries.mk a * (PowerSeries.C 9 * PowerSeries.X ^ 4) =
-      C 9 * (mk a * X ^ 4) by ring]
-  simp only [coeff_C_mul, coeff_mul_X_pow', coeff_mk,
+      PowerSeries.C 9 * (PowerSeries.mk a * PowerSeries.X ^ 4) by ring]
+  simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
     coeff_X, coeff_one]
   rcases n with _ | _ | _ | _ | _ | n
   · simp [a0]
