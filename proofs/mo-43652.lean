@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_43652
 
-open MeasureTheory ProbabilityTheory Set Finset Real ENNReal
+open MeasureTheory ProbabilityTheory Finset Measure Matrix Real ENNReal
 
 open OMA.S_mo_43652 in
 theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
@@ -10,7 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
     unfold unitBallVol
     exact toReal_pos (Metric.measure_ball_pos volume _ one_pos).ne'
       measure_ball_lt_top.ne
-  set last : Fin k := ⟨k - 1, by omega⟩ with hlast
+  set l : Fin k := ⟨k - 1, by omega⟩ with hl
   -- the maximum likelihood computation
   have mle : ∀ t : ℝ, 0 < t → ∀ lam : ℝ, 0 < lam → lam ≠ k / t →
       lam ^ k * exp (-(lam * t)) < (k / t) ^ k * exp (-((k / t) * t)) := by
@@ -155,7 +155,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       ((measurable_pi_apply i).comp E.symm.measurable)) measurable_const measurable_const
   refine ⟨((volume : Measure (Fin k → ℝ)).withDensity H).map Φ, fun lam hlam => ?_⟩
   set D : (Fin k → ℝ) → ENNReal :=
-    fun d => ENNReal.ofReal (lam ^ k * Real.exp (-(lam * ballVol n (d last)))) with hDdef
+    fun d => ENNReal.ofReal (lam ^ k * Real.exp (-(lam * ballVol n (d l)))) with hDdef
   have hD : Measurable D := by
     rw [hDdef]
     unfold ballVol
@@ -175,13 +175,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
     have hvg : partialSums (E.symm v) = v := by
       rw [← hE]
       exact E.apply_symm_apply v
-    have hsum : v last = ∑ i, E.symm v i := by
+    have hsum : v l = ∑ i, E.symm v i := by
       conv_lhs => rw [← hvg]
       unfold partialSums
       congr 1
       ext j
       simp only [Finset.mem_Iic, Finset.mem_univ, iff_true]
-      rw [Fin.le_iff_val_le_val, hlast]
+      rw [Fin.le_iff_val_le_val, hl]
       have := j.isLt
       show j.val ≤ k - 1
       omega
@@ -202,8 +202,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       rw [hr]
     show ∏ i, exponentialPDF lam (E.symm v i) = H v * D (Φ v)
     rw [hprod]
-    by_cases hv : 0 ≤ v last
-    · have hb : ballVol n (Φ v last) = ∑ i, E.symm v i := by
+    by_cases hv : 0 ≤ v l
+    · have hb : ballVol n (Φ v l) = ∑ i, E.symm v i := by
         rw [← hsum]
         simp only [ballVol, Φ, radiusOfVolume]
         rw [rpow_inv_natCast_pow (div_nonneg hv h.le) (by omega)]
