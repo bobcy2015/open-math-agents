@@ -102,12 +102,12 @@ lemma main_sum (n : ℕ) :
     ring
   exact_mod_cast h3
 
-noncomputable def ff (n j : ℕ) : ℝ := cos ((j : ℝ) * pi / ((n : ℝ) + 3)) ^ (2 * n)
+noncomputable def ff (n j : ℕ) : ℝ := Real.cos ((j : ℝ) * pi / ((n : ℝ) + 3)) ^ (2 * n)
 
 lemma ff_symm (n i : ℕ) (hi : i ≤ n + 3) : ff n (n + 3 - i) = ff n i := by
   unfold ff
-  have : (((n + 3 - i : ℕ) : ℝ) * pi / ((n : ℝ) + 3)) = pi - (i : ℝ) * pi / ((n : ℝ) + 3) := by
-    rw [cast_sub hi]
+  have : (((n + 3 - i : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 3)) = Real.pi - (i : ℝ) * Real.pi / ((n : ℝ) + 3) := by
+    rw [Nat.cast_sub hi]
     push_cast
     field_simp
   rw [this, cos_pi_sub]
