@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a269410
 
-open Finset
+open Finset Nat PowerSeries
 
 -- Problem: A269410: Number of length-4 0..n arrays with no repeated value greater than or equal to the previous repeated value.
 -- Upstream: formal-conjectures statements/oeis-a269410.lean:0 (declaration OMA.S_oeis_a269410.main)
@@ -67,7 +67,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
       · intro h
         omega
     rw [e, card_product, card_erase_of_mem (hS n x (by omega)),
-      card_erase_of_mem (hS n y hy), card_range, Nat.add_sub_cancel]
+      card_erase_of_mem (hS n y hy), card_range, add_sub_cancel]
   have hflt : ∀ n x y, x < y → y ≤ n → fib n x y + 1 = (n + 1) * (n + 1) := by
     intro n x y hxy hy
     rw [hfib]
@@ -86,7 +86,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
       Finset.mem_product.mpr ⟨hS n x (by omega), hS n y hy⟩
     have hp : 1 ≤ (n + 1) * (n + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
     rw [e, card_erase_of_mem hmem, card_product, card_range,
-      Nat.sub_add_cancel hp]
+      sub_add_cancel hp]
   have hfgt : ∀ n x y, y < x → fib n x y = (n + 1) * (n + 1) := by
     intro n x y hxy
     rw [hfib]
@@ -139,7 +139,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
     rw [sum_add_distrib, sum_add_distrib, sum_const, sum_const,
       card_range, smul_eq_mul, smul_eq_mul, ← hsum n] at hs
     have hg := sum_range_id_mul_two (n + 1)
-    rw [Nat.add_sub_cancel] at hg
+    rw [add_sub_cancel] at hg
     linarith
   have hcfz : ∀ n : ℕ, (2 : ℤ) * (a n : ℤ) + 2 * (((n : ℤ) + 1) * (2 * (n : ℤ) + 1)) +
       ((n : ℤ) + 1) * (n : ℤ) =
@@ -204,34 +204,34 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
     have h6 := hcfz (k + 6)
     push_cast at h1 h2 h3 h4 h5 h6
     linarith
-  · have e : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - PowerSeries.X) ^ 5 =
-        PowerSeries.mk (fun n => (a n : ℚ))
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 1)
-          + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 2)
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3)
-          + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4)
-          - PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 5 := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10]
+  · have e : mk (fun n => (a n : ℚ)) * (1 - X) ^ 5 =
+        mk (fun n => (a n : ℚ))
+          - (C : ℚ →+* PowerSeries ℚ) 5 *
+            (mk (fun n => (a n : ℚ)) * X ^ 1)
+          + (C : ℚ →+* PowerSeries ℚ) 10 *
+            (mk (fun n => (a n : ℚ)) * X ^ 2)
+          - (C : ℚ →+* PowerSeries ℚ) 10 *
+            (mk (fun n => (a n : ℚ)) * X ^ 3)
+          + (C : ℚ →+* PowerSeries ℚ) 5 *
+            (mk (fun n => (a n : ℚ)) * X ^ 4)
+          - mk (fun n => (a n : ℚ)) * X ^ 5 := by
+      rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 5,
+        map_ofNat (C : ℚ →+* PowerSeries ℚ) 10]
       ring
-    have e2 : (3 * PowerSeries.X * (3 + 6 * PowerSeries.X - PowerSeries.X ^ 2) :
+    have e2 : (3 * X * (3 + 6 * X - X ^ 2) :
         PowerSeries ℚ) =
-        (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * PowerSeries.X ^ 1
-          + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 18 * PowerSeries.X ^ 2
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 3 := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 18,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
+        (C : ℚ →+* PowerSeries ℚ) 9 * X ^ 1
+          + (C : ℚ →+* PowerSeries ℚ) 18 * X ^ 2
+          - (C : ℚ →+* PowerSeries ℚ) 3 * X ^ 3 := by
+      rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 9,
+        map_ofNat (C : ℚ →+* PowerSeries ℚ) 18,
+        map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
       ring
     rw [e, e2]
     ext m
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_mk, PowerSeries.coeff_C]
-    rcases Nat.lt_or_ge m 5 with hm | hm
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_mk, coeff_C]
+    rcases lt_or_ge m 5 with hm | hm
     · interval_cases m
       · norm_num [q0]
       · norm_num [q0, q1]
