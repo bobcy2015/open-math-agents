@@ -31,7 +31,7 @@ private lemma rank_square_entries {ι : Type} [Fintype ι] (B : Matrix ι ι ℝ
   have K (i j : ι) : ∑ u : Fin d, (b u).1 i * x u j = B i j := by
     have e := congrArg (fun z : V => z.1 i) (b.sum_repr (v j))
     change (↑(∑ u, b.repr (v j) u • b u) : ι → ℝ) i = B i j at e
-    simpa only [Submodule.coe_sum, sum_apply, Submodule.coe_smul, Pi.smul_apply,
+    simpa only [Submodule.coe_sum, Finset.sum_apply, Submodule.coe_smul, Pi.smul_apply,
       smul_eq_mul, mul_comm, x] using e
   let L : Matrix ι (Fin d × Fin d) ℝ := of (fun i k => (b k.1).1 i * (b k.2).1 i)
   let R : Matrix (Fin d × Fin d) ι ℝ := of (fun k j => x k.1 j * x k.2 j)
@@ -202,7 +202,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_507197.main := by
   constructor
   · intro n _ v _
     dsimp only
-    refine ⟨OMA.S_mo_507197.rank_square_entries (circulant v),?_⟩
+    refine ⟨OMA.S_mo_507197.rank_square_entries (Matrix.circulant v),?_⟩
     intro hv
     have h := OMA.S_mo_507197.circulant_support v hv
     refine ⟨h,fun hr => le_of_mul_le_mul_left (hr.trans h) ?_⟩
