@@ -5,7 +5,7 @@ import OMAReductions.R_Erdos639_erdos_639_variants_exact_R1
 
 namespace Erdos639ExactH1
 
-open Erdos639
+open Erdos639 Set Function Nat Finset
 
 /-- C_5-induced 2-coloring on `Fin n` (`n ≤ 5`): triangle-free in both colors. -/
 private def c5Color (n : ℕ) (e : Sym2 (Fin n)) : Fin 2 :=
@@ -15,7 +15,7 @@ private def c5Color (n : ℕ) (e : Sym2 (Fin n)) : Fin 2 :=
 private lemma c5_attains (n : ℕ) (hn : n ≤ 5) :
     (uncoveredEdges (c5Color n)).ncard = n.choose 2 := by
   have hcheck : ∀ m : ℕ, m ≤ 5 →
-      ((Finset.univ : Finset (Sym2 (Fin m))).filter fun e =>
+      ((univ : Finset (Sym2 (Fin m))).filter fun e =>
         ¬e.IsDiag ∧ ∀ x y : Fin m, e = s(x, y) →
           ¬∃ z, z ≠ x ∧ z ≠ y ∧ c5Color m s(x, z) = c5Color m e ∧ c5Color m s(y, z) = c5Color m e).card =
       m.choose 2 := by
@@ -23,13 +23,13 @@ private lemma c5_attains (n : ℕ) (hn : n ≤ 5) :
     match m, hm with
     | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => decide +kernel
   have hset : uncoveredEdges (c5Color n) =
-      (((Finset.univ : Finset (Sym2 (Fin n))).filter fun e =>
+      (((univ : Finset (Sym2 (Fin n))).filter fun e =>
         ¬e.IsDiag ∧ ∀ x y : Fin n, e = s(x, y) →
           ¬∃ z, z ≠ x ∧ z ≠ y ∧ c5Color n s(x, z) = c5Color n e ∧ c5Color n s(y, z) = c5Color n e) :
         Set (Sym2 (Fin n))) := by
     ext e
     simp [uncoveredEdges]
-  rw [hset, Set.ncard_coe_finset]
+  rw [hset, ncard_coe_finset]
   exact hcheck n hn
 
 /-- Balanced bipartite coloring on `Fin n` (`n ≥ 7`): cross edges have color 1 (bipartite, hence
@@ -44,15 +44,15 @@ private lemma bipColor_mk (n : ℕ) (x y : Fin n) :
 
 private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
     (uncoveredEdges (bipColor n)).ncard = n ^ 2 / 4 := by
-  let A : Finset (Fin n) := Finset.univ.filter fun x => x.val < n / 2
-  let B : Finset (Fin n) := Finset.univ.filter fun x => ¬ (x.val < n / 2)
+  let A : Finset (Fin n) := univ.filter fun x => x.val < n / 2
+  let B : Finset (Fin n) := univ.filter fun x => ¬ (x.val < n / 2)
   let cross : Finset (Sym2 (Fin n)) := (A ×ˢ B).image fun p => s(p.1, p.2)
   have hset : uncoveredEdges (bipColor n) = (cross : Set (Sym2 (Fin n))) := by
     ext e
     induction e using Sym2.ind with
     | _ x y =>
-      simp only [uncoveredEdges, Set.mem_ofPred_eq, Sym2.mk_isDiag_iff, Finset.mem_coe, cross,
-        Finset.mem_image, Finset.mem_product, A, B, Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [uncoveredEdges, mem_ofPred_eq, Sym2.mk_isDiag_iff, mem_coe, cross,
+        mem_image, mem_product, A, B, mem_filter, mem_univ, true_and]
       constructor
       · rintro ⟨hxy, hno⟩
         by_cases hsame : (x.val < n / 2) = (y.val < n / 2)
@@ -62,48 +62,48 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
             by_cases hx : x.val < n / 2
             · have hy : y.val < n / 2 := hsame ▸ hx
               have hcardA : 3 ≤ A.card := by
-                have hsub : (Finset.univ : Finset (Fin 3)).image (fun i : Fin 3 => (⟨i.val, by omega⟩ : Fin n)) ⊆ A := by
+                have hsub : (univ : Finset (Fin 3)).image (fun i : Fin 3 => (⟨i.val, by omega⟩ : Fin n)) ⊆ A := by
                   intro w hw
-                  rcases Finset.mem_image.mp hw with ⟨i, _, rfl⟩
-                  simp only [A, Finset.mem_filter, Finset.mem_univ, true_and]; omega
-                have hinj : Function.Injective (fun i : Fin 3 => (⟨i.val, by omega⟩ : Fin n)) :=
+                  rcases mem_image.mp hw with ⟨i, _, rfl⟩
+                  simp only [A, mem_filter, mem_univ, true_and]; omega
+                have hinj : Injective (fun i : Fin 3 => (⟨i.val, by omega⟩ : Fin n)) :=
                   fun a b h => Fin.ext (Fin.mk.inj h)
-                calc 3 = ((Finset.univ : Finset (Fin 3)).image (fun i : Fin 3 => (⟨i.val, by omega⟩ : Fin n))).card := by
-                      rw [Finset.card_image_of_injective _ hinj]; simp
-                  _ ≤ A.card := Finset.card_le_card hsub
+                calc 3 = ((univ : Finset (Fin 3)).image (fun i : Fin 3 => (⟨i.val, by omega⟩ : Fin n))).card := by
+                      rw [card_image_of_injective _ hinj]; simp
+                  _ ≤ A.card := card_le_card hsub
               have hne : (A \ {x, y}).Nonempty := by
-                rw [Finset.nonempty_iff_ne_empty]
+                rw [nonempty_iff_ne_empty]
                 intro hemp
                 have hle : A.card ≤ ({x, y} : Finset (Fin n)).card :=
-                  Finset.card_le_card (Finset.sdiff_eq_empty_iff_subset.mp hemp)
-                have h2 : ({x, y} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
+                  card_le_card (sdiff_eq_empty_iff_subset.mp hemp)
+                have h2 : ({x, y} : Finset (Fin n)).card ≤ 2 := card_le_two
                 omega
               obtain ⟨z, hz⟩ := hne
-              simp only [Finset.mem_sdiff, A, Finset.mem_filter, Finset.mem_univ, true_and,
-                Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+              simp only [mem_sdiff, A, mem_filter, mem_univ, true_and,
+                mem_insert, mem_singleton, not_or] at hz
               exact ⟨z, hz.2.1, hz.2.2, by simp [hx, hz.1]⟩
             · have hy : ¬ (y.val < n / 2) := by rw [← hsame]; exact hx
               have hcardB : 3 ≤ B.card := by
-                have hsub : (Finset.univ : Finset (Fin 3)).image
+                have hsub : (univ : Finset (Fin 3)).image
                     (fun i : Fin 3 => (⟨n / 2 + i.val, by omega⟩ : Fin n)) ⊆ B := by
                   intro w hw
-                  rcases Finset.mem_image.mp hw with ⟨i, _, rfl⟩
-                  simp only [B, Finset.mem_filter, Finset.mem_univ, true_and]; omega
-                have hinj : Function.Injective (fun i : Fin 3 => (⟨n / 2 + i.val, by omega⟩ : Fin n)) :=
+                  rcases mem_image.mp hw with ⟨i, _, rfl⟩
+                  simp only [B, mem_filter, mem_univ, true_and]; omega
+                have hinj : Injective (fun i : Fin 3 => (⟨n / 2 + i.val, by omega⟩ : Fin n)) :=
                   fun a b h => Fin.ext (by have := Fin.mk.inj h; omega)
-                calc 3 = ((Finset.univ : Finset (Fin 3)).image
+                calc 3 = ((univ : Finset (Fin 3)).image
                       (fun i : Fin 3 => (⟨n / 2 + i.val, by omega⟩ : Fin n))).card := by
-                      rw [Finset.card_image_of_injective _ hinj]; simp
-                  _ ≤ B.card := Finset.card_le_card hsub
+                      rw [card_image_of_injective _ hinj]; simp
+                  _ ≤ B.card := card_le_card hsub
               have hne : (B \ {x, y}).Nonempty := by
-                rw [Finset.nonempty_iff_ne_empty]
+                rw [nonempty_iff_ne_empty]
                 intro hemp
                 have hle : B.card ≤ ({x, y} : Finset (Fin n)).card :=
-                  Finset.card_le_card (Finset.sdiff_eq_empty_iff_subset.mp hemp)
-                have h2 : ({x, y} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
+                  card_le_card (sdiff_eq_empty_iff_subset.mp hemp)
+                have h2 : ({x, y} : Finset (Fin n)).card ≤ 2 := card_le_two
                 omega
               obtain ⟨z, hz⟩ := hne
-              simp only [Finset.mem_sdiff, B, Finset.mem_filter, Finset.mem_univ, true_and,
+              simp only [mem_sdiff, B, mem_filter, mem_univ, true_and,
                 Finset.mem_insert, Finset.mem_singleton, not_or] at hz
               exact ⟨z, hz.2.1, hz.2.2, by simp [hx, hz.1]⟩
           obtain ⟨z, hzx, hzy, hzs⟩ := hex
@@ -138,8 +138,8 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
             by_cases hz : z.val < n / 2
             · simp [ha, hz] at h2
             · simp [hb, hz] at h1
-  rw [hset, Set.ncard_coe_finset]
-  have hinj : Set.InjOn (fun p : Fin n × Fin n => s(p.1, p.2)) ↑(A ×ˢ B) := by
+  rw [hset, ncard_coe_finset]
+  have hinj : InjOn (fun p : Fin n × Fin n => s(p.1, p.2)) ↑(A ×ˢ B) := by
     rintro ⟨a₁, b₁⟩ h1 ⟨a₂, b₂⟩ h2 heq
     simp only [Finset.mem_coe, Finset.mem_product, A, B, Finset.mem_filter, Finset.mem_univ,
       true_and] at h1 h2
@@ -151,7 +151,7 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
   have hAcard : A.card = n / 2 := by
     rw [← Fintype.card_fin (n / 2), ← Finset.card_univ]
     refine Finset.card_bij (fun (x : Fin n) hx => (⟨x.val, (Finset.mem_filter.mp hx).2⟩ : Fin (n / 2))) ?_ ?_ ?_
-    · intro _ _; exact Finset.mem_univ _
+    · intro _ _; exact mem_univ _
     · intro x₁ _ x₂ _ h; exact Fin.ext (Fin.mk.inj h)
     · intro i _
       exact ⟨⟨i.val, by omega⟩, by simp [A, i.isLt], Fin.ext rfl⟩
@@ -168,8 +168,8 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
     omega
   rw [hAcard, hBcard]
   set q := n / 2 with hq_def
-  have hmod : n = 2 * q + n % 2 := (Nat.div_add_mod n 2).symm
-  have hrem : n % 2 = 0 ∨ n % 2 = 1 := Nat.mod_two_eq_zero_or_one n
+  have hmod : n = 2 * q + n % 2 := (div_add_mod n 2).symm
+  have hrem : n % 2 = 0 ∨ n % 2 = 1 := mod_two_eq_zero_or_one n
   rcases hrem with h0 | h1
   · have hn_eq : n = 2 * q := by omega
     have hsub : n - q = q := by omega
