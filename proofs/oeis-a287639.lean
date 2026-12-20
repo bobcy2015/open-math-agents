@@ -86,9 +86,9 @@ theorem count_le (B : ℕ) :
 
 /-- Shifted count: `g < X` with `wt (c + g) ≤ 9` number at most `(B + 1) ^ 9` when `c + X ≤ 2 ^ B`. -/
 theorem shift_count (c X B : ℕ) (h : c + X ≤ 2 ^ B) :
-    ((range X).filter (fun g => wt (c + g) ≤ 9)).card ≤ (B + 1) ^ 9 := by
-  have hsub : ((range X).filter (fun g => wt (c + g) ≤ 9)).image (fun g => c + g) ⊆
-      (range (2 ^ B)).filter (fun s => wt s ≤ 9) := by
+    ((Finset.range X).filter (fun g => wt (c + g) ≤ 9)).card ≤ (B + 1) ^ 9 := by
+  have hsub : ((Finset.range X).filter (fun g => wt (c + g) ≤ 9)).image (fun g => c + g) ⊆
+      (Finset.range (2 ^ B)).filter (fun s => wt s ≤ 9) := by
     intro s hs
     rw [mem_image] at hs
     obtain ⟨g, hg, rfl⟩ := hs
@@ -102,7 +102,7 @@ theorem shift_count (c X B : ℕ) (h : c + X ≤ 2 ^ B) :
 -- Polynomial against exponential, with explicit numbers
 
 theorem step9 (B : ℕ) (hB : 14 ≤ B) : (B + 3) ^ 9 ≤ 2 * (B + 2) ^ 9 := by
-  have h1 : (16 * (B + 3)) ^ 9 ≤ (17 * (B + 2)) ^ 9 := pow_le_pow_left (by omega) 9
+  have h1 : (16 * (B + 3)) ^ 9 ≤ (17 * (B + 2)) ^ 9 := Nat.pow_le_pow_left (by omega) 9
   grind
 
 theorem big_pow' (d : ℕ) : 4 * (64 + d + 2) ^ 9 ≤ 2 ^ (64 + d) := by
@@ -135,7 +135,7 @@ theorem a_succ (n : ℕ) (hn : 1 ≤ n) : a (n + 1) = sInf (S (pre n)) := by
 
 theorem S_nonempty (l : List ℕ) : (S l).Nonempty := by
   let N := l.getLastD 0 + l.sum + 10
-  have hK : N < 2 ^ N := lt_two_pow_self
+  have hK : N < 2 ^ N := Nat.lt_two_pow_self
   refine ⟨2 ^ N - 1 - l.getLastD 0, ?_⟩
   rw [mem_S]
   refine ⟨by omega, ?_, ?_⟩
@@ -154,7 +154,7 @@ theorem a_succ_le (n : ℕ) (hn : 1 ≤ n) (k : ℕ) (hk : k ∈ S (pre n)) : a 
   rw [a_succ n hn]
   exact sInf_le hk
 
-theorem pre_eq_map (n : ℕ) : pre n = (range n).map (fun i => a (i + 1)) := by
+theorem pre_eq_map (n : ℕ) : pre n = (List.range n).map (fun i => a (i + 1)) := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -166,7 +166,7 @@ theorem pre_eq_map (n : ℕ) : pre n = (range n).map (fun i => a (i + 1)) := by
       simp [a_succ n hn]
 
 theorem mem_pre (n k : ℕ) : k ∈ pre n ↔ ∃ j, 1 ≤ j ∧ j ≤ n ∧ a j = k := by
-  rw [pre_eq_map, mem_map]
+  rw [pre_eq_map, List.mem_map]
   constructor
   · grind
   · rintro ⟨j, hj1, hj2, rfl⟩
@@ -199,12 +199,12 @@ theorem a_inj (i j : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j) (h : a i = a j) : i = j 
 theorem unbounded (X : ℕ) : ∃ n, 1 ≤ n ∧ X ≤ a n := by
   by_contra hcon
   push_neg at hcon
-  have hmaps : ∀ n ∈ Icc 1 (X + 1), a n ∈ range X := by grind
+  have hmaps : ∀ n ∈ Icc 1 (X + 1), a n ∈ Finset.range X := by grind
   have hinj : Set.InjOn a (Icc 1 (X + 1) : Set ℕ) := by
     intro i hi j hj hij
     rw [mem_coe, mem_Icc] at hi hj
     exact a_inj i j hi.1 hj.1 hij
-  have hcard : (Icc 1 (X + 1)).card ≤ (range X).card :=
+  have hcard : (Icc 1 (X + 1)).card ≤ (Finset.range X).card :=
     card_le_card_of_injOn a (by intro n hn; exact hmaps n hn) hinj
   rw [card_Icc, card_range] at hcard
   omega
@@ -231,7 +231,7 @@ theorem no_least_missing (m : ℕ) (hm : 1 ≤ m) (hmiss : ∀ n, 1 ≤ n → a 
     | succ M ih =>
       intro hM
       obtain ⟨T, hT1, hT⟩ := ih (by omega)
-      rcases eq_zero_or_pos M with h0 | hMpos
+      rcases Nat.eq_zero_or_pos M with h0 | hMpos
       · aesop
       · obtain ⟨j, hj1, hj⟩ := hprev M hMpos (by omega)
         refine ⟨max T j, le_trans hT1 (le_max_left T j), fun k hk1 hk2 => ?_⟩
@@ -267,7 +267,7 @@ theorem no_least_missing (m : ℕ) (hm : 1 ≤ m) (hmiss : ∀ n, 1 ≤ n → a 
   have hex : ∃ n, 1 ≤ n ∧ 2 ^ B ≤ a n := unbounded (2 ^ B)
   obtain ⟨n0, hn0, hmin⟩ : ∃ n0, (1 ≤ n0 ∧ 2 ^ B ≤ a n0) ∧
       ∀ i, i < n0 → ¬ (1 ≤ i ∧ 2 ^ B ≤ a i) :=
-    ⟨find hex, find_spec hex, fun i hi => find_min hex hi⟩
+    ⟨Nat.find hex, Nat.find_spec hex, fun i hi => Nat.find_min hex hi⟩
   have hn0_2 : 2 ≤ n0 := by grind
   obtain ⟨t, rfl⟩ : ∃ t, n0 = t + 1 := ⟨n0 - 1, by omega⟩
   have hat : a t < 2 ^ B := by grind
@@ -286,9 +286,9 @@ theorem no_least_missing (m : ℕ) (hm : 1 ≤ m) (hmiss : ∀ n, 1 ≤ n → a 
     have := a_succ_le t (by omega) g hgS
     omega
   -- counting: (K, 2 ^ B) is covered by two sets of low-weight shifts
-  have hsub : Ico (K + 1) (2 ^ B) ⊆
-      (range (2 ^ B)).filter (fun g => wt (m + g) ≤ 9) ∪
-      (range (2 ^ B)).filter (fun g => wt (a t + g) ≤ 9) := by
+  have hsub : Finset.Ico (K + 1) (2 ^ B) ⊆
+      (Finset.range (2 ^ B)).filter (fun g => wt (m + g) ≤ 9) ∪
+      (Finset.range (2 ^ B)).filter (fun g => wt (a t + g) ≤ 9) := by
     intro g hg
     rw [mem_Ico] at hg
     rw [mem_union, mem_filter, mem_filter, mem_range]
@@ -300,13 +300,13 @@ theorem no_least_missing (m : ℕ) (hm : 1 ≤ m) (hmiss : ∀ n, 1 ≤ n → a 
   have e : B + 1 + 1 = B + 2 := by omega
   rw [e] at hc1 hc2
   have hcard := card_le_card hsub
-  have hu := card_union_le ((range (2 ^ B)).filter (fun g => wt (m + g) ≤ 9))
-      ((range (2 ^ B)).filter (fun g => wt (a t + g) ≤ 9))
+  have hu := card_union_le ((Finset.range (2 ^ B)).filter (fun g => wt (m + g) ≤ 9))
+      ((Finset.range (2 ^ B)).filter (fun g => wt (a t + g) ≤ 9))
   rw [card_Ico] at hcard
   omega
 
 theorem surj (m : ℕ) : 1 ≤ m → ∃ n, 1 ≤ n ∧ a n = m := by
-  refine strong_induction_on m ?_
+  refine Nat.strong_induction_on m ?_
   intro m ih hm
   by_contra hcon
   push_neg at hcon
