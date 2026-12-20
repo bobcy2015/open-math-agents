@@ -59,7 +59,7 @@ noncomputable def gapPrimes (X h : ℕ) : Finset ℕ := by
 theorem exists_gapPrime_of_goodStart {X h m : ℕ} (hm : m ∈ goodStarts X h) :
     ∃ p ∈ gapPrimes X h, m ∈ Ico (p - h) p := by
   classical
-  obtain ⟨hmrange, ⟨hex, hempty⟩⟩ := mem_filter.mp hm
+  obtain ⟨hmrange, ⟨hex, hempty⟩⟩ := Finset.mem_filter.mp hm
   obtain ⟨hp, hpprime, hmp, hpend⟩ := hex
   let S := (Ioc m (m + h)).filter Prime
   have hSne : S.Nonempty := ⟨hp, by simp [S, hpprime, hmp, hpend]⟩
@@ -90,14 +90,14 @@ theorem goodStarts_card_le (X h : ℕ) :
   classical
   calc
     (goodStarts X h).card ≤
-        ((gapPrimes X h).biUnion fun p => Ico (p - h) p).card := by
-      apply card_le_card
+        ((gapPrimes X h).biUnion fun p => Finset.Ico (p - h) p).card := by
+      apply Finset.card_le_card
       intro m hm
       obtain ⟨p, hp, hmp⟩ := exists_gapPrime_of_goodStart hm
       exact mem_biUnion.mpr ⟨p, hp, hmp⟩
-    _ ≤ ∑ p ∈ gapPrimes X h, (Ico (p - h) p).card := card_biUnion_le
+    _ ≤ ∑ p ∈ gapPrimes X h, (Finset.Ico (p - h) p).card := Finset.card_biUnion_le
     _ ≤ ∑ _p ∈ gapPrimes X h, h := by
-      apply sum_le_sum
+      apply Finset.sum_le_sum
       intro p _
       rw [card_Ico]
       omega
@@ -109,10 +109,10 @@ theorem primeIndex_injOn : Set.InjOn primeIndex {p | Prime p} := by
 
 theorem gapPrimes_card_le_largeGapIndices (C : ℝ) (X h N : ℕ) (hN : 0 < N)
     (hrange : 2 * X + h ≤ prime N)
-    (hthreshold : ∀ p ∈ gapPrimes X h, C * log (p : ℝ) ≤ (h : ℝ)) :
+    (hthreshold : ∀ p ∈ gapPrimes X h, C * Real.log (p : ℝ) ≤ (h : ℝ)) :
     (gapPrimes X h).card ≤ (largeGapIndices C N).card := by
   classical
-  apply card_le_card_of_injOn primeIndex
+  apply Finset.card_le_card_of_injOn primeIndex
   · intro p hp
     obtain ⟨hprange, hpprime, hgap⟩ := mem_filter.mp hp
     obtain ⟨_, hpupper⟩ := mem_Ioc.mp hprange
@@ -134,16 +134,16 @@ theorem gapPrimes_card_le_largeGapIndices (C : ℝ) (X h N : ℕ) (hN : 0 < N)
     exact primeIndex_injOn (mem_filter.mp hp).2.1 (mem_filter.mp hq).2.1 h
 
 noncomputable def blockLength (lam : ℝ) (X : ℕ) : ℕ :=
-  ⌊lam * log (X : ℝ)⌋₊
+  ⌊lam * Real.log (X : ℝ)⌋₊
 
-theorem log_pos_of_two_le {X : ℕ} (hX : 2 ≤ X) : 0 < log (X : ℝ) :=
-  log_pos (by exact_mod_cast (show 1 < X by omega))
+theorem log_pos_of_two_le {X : ℕ} (hX : 2 ≤ X) : 0 < Real.log (X : ℝ) :=
+  Real.log_pos (by exact_mod_cast (show 1 < X by omega))
 
 open Filter Nat Finset Real
 
 theorem le_prime (n : ℕ) : n ≤ prime n := by
   have := add_two_le_nth_prime (n - 1)
-  change n ≤ nth Prime (n - 1)
+  change n ≤ Nat.nth Nat.Prime (n - 1)
   omega
 
 theorem tendsto_prime : Tendsto prime atTop atTop :=
@@ -151,14 +151,14 @@ theorem tendsto_prime : Tendsto prime atTop atTop :=
 
 theorem primeCounting_prime {n : ℕ} (hn : 0 < n) : primeCounting (prime n) = n := by
   rw [primeCounting_eq_primeCounting'_succ]
-  change count Prime (prime n + 1) = n
+  change Nat.count Nat.Prime (prime n + 1) = n
   rw [count_succ, if_pos (prime_isPrime n)]
   have := primeIndex_prime hn
   exact this
 
 theorem eventually_index_log_prime_le :
     ∀ᶠ n : ℕ in atTop,
-      (n : ℝ) * log (prime n : ℝ) ≤ (log 4 + 1) * (prime n : ℝ) := by
+      (n : ℝ) * Real.log (prime n : ℝ) ≤ (Real.log 4 + 1) * (prime n : ℝ) := by
   have hcheb := (tendsto_natCast_atTop_atTop.comp tendsto_prime).eventually
     (Chebyshev.eventually_primeCounting_le (by norm_num : (0 : ℝ) < 1))
   filter_upwards [hcheb, eventually_ge_atTop 1] with n hn hnpos
@@ -173,7 +173,7 @@ theorem tendsto_indexScale : Tendsto indexScale atTop atTop :=
 theorem eventually_scale_comparison :
     ∀ᶠ N : ℕ in atTop, 2 ≤ indexScale N ∧
       (N : ℝ) * log (indexScale N : ℝ) ≤
-        (6 * (log 4 + 1)) * (indexScale N : ℝ) := by
+        (6 * (Real.log 4 + 1)) * (indexScale N : ℝ) := by
   filter_upwards [eventually_index_log_prime_le,
     tendsto_indexScale.eventually (eventually_ge_atTop 2)] with N hcheb hX
   refine ⟨hX, ?_⟩
@@ -188,17 +188,17 @@ theorem eventually_scale_comparison :
     change prime N ≤ 6 * (prime N / 3)
     omega
   have hsize : (prime N : ℝ) ≤ 6 * (indexScale N : ℝ) := by exact_mod_cast hsizeN
-  have hA : 0 ≤ log 4 + 1 := by positivity
+  have hA : 0 ≤ Real.log 4 + 1 := by positivity
   calc
     (N : ℝ) * log (indexScale N : ℝ) ≤
         (N : ℝ) * log (prime N : ℝ) := mul_le_mul_of_nonneg_left hlog (cast_nonneg _)
-    _ ≤ (log 4 + 1) * (prime N : ℝ) := hcheb
-    _ ≤ (6 * (log 4 + 1)) * (indexScale N : ℝ) := by
+    _ ≤ (Real.log 4 + 1) * (prime N : ℝ) := hcheb
+    _ ≤ (6 * (Real.log 4 + 1)) * (indexScale N : ℝ) := by
       nlinarith [mul_le_mul_of_nonneg_left hsize hA]
 
 theorem blockLength_le_mul_log {lam : ℝ} (hlam : 0 ≤ lam) {X : ℕ} (hX : 2 ≤ X) :
     (blockLength lam X : ℝ) ≤ lam * log (X : ℝ) :=
-  floor_le (mul_nonneg hlam (log_pos_of_two_le hX).le)
+  Nat.floor_le (mul_nonneg hlam (log_pos_of_two_le hX).le)
 
 theorem eventually_blockLength_le (lam : ℝ) (hlam : 0 < lam) :
     ∀ᶠ X : ℕ in atTop, blockLength lam X ≤ X := by
@@ -220,7 +220,7 @@ theorem eventually_blockLength_threshold (C : ℝ) (hC : 0 < C) :
       C * log (p : ℝ) ≤ (blockLength (C + 1) X : ℝ) := by
   have hlim : Tendsto (fun X : ℕ => log (X : ℝ)) atTop atTop :=
     tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [hlim.eventually (eventually_ge_atTop (C * log 3 + 1)),
+  filter_upwards [hlim.eventually (eventually_ge_atTop (C * Real.log 3 + 1)),
     eventually_ge_atTop 2] with X hlog hX
   intro p hp hpX
   have hXpos : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
@@ -228,7 +228,7 @@ theorem eventually_blockLength_threshold (C : ℝ) (hC : 0 < C) :
     log_le_log (by exact_mod_cast hp) (by exact_mod_cast hpX)
   rw [log_mul (by norm_num) hXpos.ne'] at hupper
   have hfloor := lt_floor_add_one ((C + 1) * log (X : ℝ))
-  change (C + 1) * log (X : ℝ) < (blockLength (C + 1) X : ℝ) + 1 at hfloor
+  change (C + 1) * Real.log (X : ℝ) < (blockLength (C + 1) X : ℝ) + 1 at hfloor
   nlinarith [mul_le_mul_of_nonneg_left hupper hC.le]
 
 theorem index_bound_of_goodStarts {C delta lam A : ℝ} {X N : ℕ}
