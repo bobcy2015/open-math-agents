@@ -15,11 +15,11 @@ def weight (k m : ℕ) : ℚ :=
 
 /-- The factor of the substitution that depends only on the row variable. -/
 noncomputable def v : PowerSeries ℚ :=
-  PowerSeries.X * (PowerSeries.invOneSubPow ℚ 2).val
+  X * (invOneSubPow ℚ 2).val
 
 /-- The auxiliary series after substituting the two board variables. -/
 noncomputable def fam (k : ℕ) : PowerSeries (PowerSeries ℚ) :=
-  PowerSeries.mk fun m => PowerSeries.C (weight k m) * v ^ m
+  mk fun m => C (weight k m) * v ^ m
 
 end BesselCF
 
@@ -29,17 +29,17 @@ theorem weight_zero (k : ℕ) : weight k 0 = 1 := by
   simp [weight]
 
 theorem weight_zero_succ (m : ℕ) : weight 0 (m+1) = 0 := by
-  simp [weight, show 2*(m+1) = (2*m+1)+1 by omega, Nat.zero_ascFactorial]
+  simp [weight, show 2*(m+1) = (2*m+1)+1 by omega, zero_ascFactorial]
 
 private theorem peel_asc (k m : ℕ) :
     k.ascFactorial (m+1) = k * (k+1).ascFactorial m := by
-  rw [Nat.ascFactorial_succ, ← Nat.succ_ascFactorial]
+  rw [ascFactorial_succ, ← succ_ascFactorial]
 
 theorem weight_step (k m : ℕ) :
     weight (k+1) (m+1) - weight k (m+1) = ((k+1 : ℕ) : ℚ) * weight (k+2) m := by
   unfold weight
   rw [show 2*(m+1) = (2*m+1)+1 by omega, peel_asc k,
-    Nat.ascFactorial_succ (n := k+1) (k := 2*m+1), peel_asc (k+1), pow_succ, Nat.factorial_succ]
+    ascFactorial_succ (n := k+1) (k := 2*m+1), peel_asc (k+1), pow_succ, factorial_succ]
   push_cast
   field_simp (disch := positivity) <;> ring
 
@@ -47,36 +47,36 @@ end BesselCF
 
 namespace BesselCF
 
-open PowerSeries
+open PowerSeries Nat
 
-theorem fam_const (k : ℕ) : PowerSeries.constantCoeff (fam k) = 1 := by
-  simp [fam, PowerSeries.constantCoeff_mk, weight_zero]
+theorem fam_const (k : ℕ) : constantCoeff (fam k) = 1 := by
+  simp [fam, constantCoeff_mk, weight_zero]
 
 theorem fam_zero : fam 0 = 1 := by
-  apply PowerSeries.ext
+  apply ext
   intro m
   cases m with
   | zero => simp [fam, weight_zero]
   | succ m => simp [fam, weight_zero_succ]
 
 theorem fam_step (k : ℕ) : fam (k+1) - fam k =
-    ((k+1 : ℕ) : PowerSeries (PowerSeries ℚ)) * PowerSeries.C v *
-      PowerSeries.X * fam (k+2) := by
+    ((k+1 : ℕ) : PowerSeries (PowerSeries ℚ)) * C v *
+      X * fam (k+2) := by
   have hcast : ((k+1 : ℕ) : PowerSeries (PowerSeries ℚ)) =
-      PowerSeries.C ((k+1 : ℕ) : PowerSeries ℚ) := (map_natCast _ _).symm
-  have hshift : ((k+1 : ℕ) : PowerSeries (PowerSeries ℚ)) * PowerSeries.C v *
-      PowerSeries.X * fam (k+2) =
-      PowerSeries.X * (PowerSeries.C (((k+1 : ℕ) : PowerSeries ℚ) * v) * fam (k+2)) := by
+      C ((k+1 : ℕ) : PowerSeries ℚ) := (map_natCast _ _).symm
+  have hshift : ((k+1 : ℕ) : PowerSeries (PowerSeries ℚ)) * C v *
+      X * fam (k+2) =
+      X * (C (((k+1 : ℕ) : PowerSeries ℚ) * v) * fam (k+2)) := by
     rw [hcast, map_mul]
     ring
   rw [hshift]
-  apply PowerSeries.ext
+  apply ext
   intro m
   cases m with
-  | zero => simp [PowerSeries.coeff_zero_eq_constantCoeff_apply, fam, weight_zero]
+  | zero => simp [coeff_zero_eq_constantCoeff_apply, fam, weight_zero]
   | succ m =>
-    simp only [map_sub, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul,
-      fam, PowerSeries.coeff_mk]
+    simp only [map_sub, coeff_succ_X_mul, coeff_C_mul,
+      fam, coeff_mk]
     rw [← sub_mul, ← map_sub, weight_step, map_mul, map_natCast, pow_succ]
     ring
 
@@ -89,19 +89,19 @@ open PowerSeries OMA.S_oeis_a001498
 private theorem column_coeff (m : ℕ) :
     (mk fun n => besselCoeff n m : PowerSeries ℚ) =
       C (weight 1 m) * (X ^ m * (invOneSubPow ℚ (2 * m + 1)).val) := by
-  apply PowerSeries.ext
+  apply ext
   intro n
   rw [coeff_mk, coeff_C_mul, coeff_X_pow_mul']
   by_cases h : m ≤ n
   · rw [if_pos h, invOneSubPow_val_succ_eq_mk_add_choose, coeff_mk]
     rw [show 2 * m + (n - m) = n + m by omega]
-    have hchoose := Nat.choose_mul_factorial_mul_factorial
+    have hchoose := choose_mul_factorial_mul_factorial
       (n := n + m) (k := 2 * m) (by omega)
     rw [show n + m - 2 * m = n - m by omega] at hchoose
     have hq : (((n + m).choose (2 * m) : ℕ) : ℚ) *
         ((2 * m).factorial : ℚ) * ((n - m).factorial : ℚ) = ((n + m).factorial : ℚ) := by
       exact_mod_cast hchoose
-    rw [besselCoeff, if_pos h, weight, Nat.one_ascFactorial, ← hq]
+    rw [besselCoeff, if_pos h, weight, one_ascFactorial, ← hq]
     field_simp
   · simp [besselCoeff, h]
 
@@ -110,14 +110,14 @@ private theorem inv_square_pow (m : ℕ) :
   induction m with
   | zero => simp [invOneSubPow_zero]
   | succ m ih =>
-    rw [pow_succ, ih, Nat.mul_succ, invOneSubPow_add]
+    rw [pow_succ, ih, mul_succ, invOneSubPow_add]
     rfl
 
 theorem column_base :
     (1 - C X) * besselGF = fam 1 := by
   rw [show (1 - C X : PowerSeries (PowerSeries ℚ)) = C (1 - X) by
     rw [map_sub, map_one]]
-  apply PowerSeries.ext
+  apply ext
   intro m
   rw [coeff_C_mul, besselGF, fam, coeff_mk, coeff_mk, column_coeff, v, mul_pow, inv_square_pow]
   have hc : (1 - X) * (invOneSubPow ℚ (2 * m + 1)).val =
