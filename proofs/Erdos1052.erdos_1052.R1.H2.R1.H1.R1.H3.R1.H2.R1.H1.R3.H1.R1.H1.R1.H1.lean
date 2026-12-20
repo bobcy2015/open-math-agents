@@ -61,7 +61,7 @@ private lemma prod_primeFactors_pow_add_one_eq_sum_unitaryDivisors (n : ℕ) (hn
     have hd_props : 0 < d ∧ d ∣ n ∧ d.Coprime (n / d) := by
       rcases mem_insert.mp (mem_coe.mp hd) with rfl | hd'
       · refine ⟨hn, dvd_refl d, ?_⟩
-        rw [Nat.div_self hn.ne']
+        rw [Nat.div_self hn]
         exact coprime_one_right d
       · simp only [Erdos1052.properUnitaryDivisors, mem_filter, mem_Ico] at hd'
         exact ⟨hd'.1.1, hd'.2.1, hd'.2.2⟩
