@@ -9,7 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a246471.main := by
   obtain ⟨H, hH⟩ : ∃ H : ℕ, H = n * n.factorial := ⟨_, rfl⟩
   have hle : ∀ i, h i ≤ H := fun i => by
     rw [hh, hH]; exact mul_le_mul_right _ i.isLt.le
-  obtain ⟨q, hq⟩ : ∃ q : ℕ → ℕ, q = fun j => nth Prime (j + H + n + 1) := ⟨_, rfl⟩
+  obtain ⟨q, hq⟩ : ∃ q : ℕ → ℕ, q = fun j => nth Nat.Prime (j + H + n + 1) := ⟨_, rfl⟩
   have qp : ∀ j, (q j).Prime := fun j => by
     rw [hq]; exact prime_nth_prime _
   have qbig : ∀ j, j + H + n + 1 ≤ q j := fun j => by
