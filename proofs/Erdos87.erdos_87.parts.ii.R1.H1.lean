@@ -31,7 +31,9 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
         let N := rest.filter (fun w => G.Adj v₀ w)
         let M := rest.filter (fun w => ¬ G.Adj v₀ w)
         have hsum : N.card + M.card = m₁ + m₂ := by
-          rw [N, M, Finset.card_filter_add_card_filter_not]
+          change (rest.filter (fun w => G.Adj v₀ w)).card +
+            (rest.filter (fun w => ¬ G.Adj v₀ w)).card = m₁ + m₂
+          rw [Finset.card_filter_add_card_filter_not]
           simp [rest, Finset.card_erase_of_mem]
         by_cases hN : m₁ ≤ N.card
         · let eN : Fin N.card ≃ N := (Fintype.equivFinOfCardEq (Fintype.card_coe N)).symm
@@ -188,5 +190,4 @@ theorem OMA.solution : OMA.R_Erdos87_erdos_87_parts_ii_R1.H1 := by
     lt_of_le_of_lt hdiag_le hm_lt
   have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (by omega : 0 < M)
   rw [gt_iff_lt, one_div, inv_mul_lt_iff₀ hM_pos]
-  exact (not_le_of_gt (show (SimpleGraph.diagonalRamsey k : ℝ) <
-    (M : ℝ) * (SimpleGraph.diagonalGraphRamsey G' : ℝ) by exact_mod_cast hnat)) a✝
+  exact_mod_cast hnat
