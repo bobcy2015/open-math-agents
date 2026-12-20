@@ -38,7 +38,7 @@ lemma coeff_delta_pow (F : Series) (d k : ℕ) :
   induction d generalizing k with
   | zero => simp
   | succ d ih =>
-    rw [Nat.add_succ, pow_succ', mul_assoc, coeff_delta_succ,
+    rw [Nat.add_succ, pow_succ, mul_assoc, coeff_delta_succ,
       Function.iterate_succ_apply', fwdDiff]
     rw [show k + d + 1 = k + 1 + d by omega, ih, ih]
 
@@ -121,8 +121,8 @@ open Filter OMA.MultiplicityProof
 
 theorem OMA.solution : type_of% @OMA.S_mo_515626.main := by
   intro a b P Q R hP hQ hR hPa hQb hRab
-  let A : Series := PowerSeries.mk a
-  let B : Series := PowerSeries.mk b
+  let A : Series := PowerSeries.mk (fun n => (a n : ℚ))
+  let B : Series := PowerSeries.mk (fun n => (b n : ℚ))
   obtain ⟨U, hU, hUe⟩ := normalize P A (by simpa [A] using hPa)
   obtain ⟨V, hV, hVe⟩ := normalize Q B (by simpa [B] using hQb)
   obtain ⟨W, hW, hWe⟩ := normalize R (A * B) (by
