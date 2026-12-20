@@ -1,10 +1,10 @@
 import OMAStatements.S_mo_383125
 
-open OMA.S_mo_383125 MeasureTheory
+open OMA.S_mo_383125 MeasureTheory Set Finset Measure Matrix ENNReal
 
 lemma int_rad (g : ℝ → ℝ) : ∫ y, g y ∂rad = (g 1 + g (-1)) / 2 := by
-  have h1 : Integrable g (Measure.dirac (1 : ℝ)) := integrable_dirac (by simp)
-  have h2 : Integrable g (Measure.dirac (-1 : ℝ)) := integrable_dirac (by simp)
+  have h1 : Integrable g (dirac (1 : ℝ)) := integrable_dirac (by simp)
+  have h2 : Integrable g (dirac (-1 : ℝ)) := integrable_dirac (by simp)
   rw [rad, integral_smul_measure, integral_add_measure h1 h2, integral_dirac, integral_dirac]
   simp
   ring
@@ -23,10 +23,10 @@ lemma rad_ae : ∀ᵐ y ∂rad, y = 1 ∨ y = -1 := by
 instance rad_prob : IsProbabilityMeasure rad := by
   constructor
   rw [rad]
-  simp only [Measure.smul_apply, Measure.add_apply, Measure.dirac_apply_of_mem (Set.mem_univ _),
+  simp only [smul_apply, add_apply, dirac_apply_of_mem (mem_univ _),
     smul_eq_mul]
   rw [one_add_one_eq_two]
-  exact ENNReal.inv_mul_cancel (by simp) (by simp)
+  exact inv_mul_cancel (by simp) (by simp)
 
 
 section moments
@@ -66,24 +66,24 @@ end moments
 
 
 noncomputable def Rm {n : ℕ} (S : Finset (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => (if i = j then (if i ∈ S then 3 / 2 else 1) else 0) -
+  of fun i j => (if i = j then (if i ∈ S then 3 / 2 else 1) else 0) -
     (if i ∈ S ∧ j ∈ S then 1 / 2 else 0)
 
 lemma Rm_mulVec {n : ℕ} (S : Finset (Fin n)) (x : Fin n → ℝ) (i : Fin n) :
     (Rm S).mulVec x i = (if i ∈ S then 3 / 2 else 1) * x i -
       (if i ∈ S then (1 / 2) * ∑ j ∈ S, x j else 0) := by
-  simp only [Matrix.mulVec, dotProduct, Rm, Matrix.of_apply, sub_mul, Finset.sum_sub_distrib]
+  simp only [mulVec, dotProduct, Rm, of_apply, sub_mul, sum_sub_distrib]
   congr 1
   · simp [ite_mul]
   · by_cases hi : i ∈ S
-    · simp [hi, ite_mul, Finset.mul_sum, Finset.sum_ite_mem]
+    · simp [hi, ite_mul, mul_sum, sum_ite_mem]
     · simp [hi]
 
 lemma Rm_psd {n : ℕ} (S : Finset (Fin n)) (hS : S.card = 3) : (Rm S).PosSemidef := by
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  rw [posSemidef_iff_dotProduct_mulVec]
   constructor
   · ext i j
-    simp only [Matrix.conjTranspose_apply, Rm, Matrix.of_apply, star_trivial]
+    simp only [conjTranspose_apply, Rm, of_apply, star_trivial]
     by_cases h : i = j
     · subst h
       rfl
@@ -102,33 +102,33 @@ lemma Rm_psd {n : ℕ} (S : Finset (Fin n)) (hS : S.card = 3) : (Rm S).PosSemide
           x i ^ 2 + (if i ∈ S then ((1 / 2) * x i ^ 2 - (1 / 2) * x i * T) else 0) := by
         intro i
         by_cases hi : i ∈ S <;> simp [hi] <;> ring
-      rw [Finset.sum_congr rfl (fun i _ => hpt i), Finset.sum_add_distrib, Finset.sum_ite_mem,
-        Finset.univ_inter]
+      rw [sum_congr rfl (fun i _ => hpt i), sum_add_distrib, sum_ite_mem,
+        univ_inter]
     have h3 : ∑ i ∈ S, ((1 / 2) * x i ^ 2 - (1 / 2) * x i * T) =
         (1 / 2) * ∑ i ∈ S, x i ^ 2 - (1 / 2) * T ^ 2 := by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
+      rw [sum_sub_distrib, ← mul_sum, ← sum_mul, ← mul_sum]
       ring
     have hc : T ^ 2 ≤ 3 * ∑ i ∈ S, x i ^ 2 := by
       have := sq_sum_le_card_mul_sum_sq (s := S) (f := x)
       rw [hS] at this
       exact_mod_cast this
     have hsub : ∑ i ∈ S, x i ^ 2 ≤ ∑ i, x i ^ 2 :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S) (fun i _ _ => sq_nonneg _)
+      sum_le_sum_of_subset_of_nonneg (subset_univ S) (fun i _ _ => sq_nonneg _)
     rw [h1, h2, h3]
     linarith
 
 lemma not_surj {n : ℕ} (h3 : 3 ≤ n) :
     ¬ (∀ R : Matrix (Fin n) (Fin n) ℝ, IsCorrMatrix R → ∃ μ ∈ Pn n rad, corr μ = R) := by
   intro hall
-  obtain ⟨T, -, hcard⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n)))
+  obtain ⟨T, -, hcard⟩ := exists_subset_card_eq (s := (univ : Finset (Fin n)))
     (n := 3) (by simpa using h3)
   obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.1 hcard
   have hR : IsCorrMatrix (Rm {a, b, c}) := by
     refine ⟨Rm_psd _ hcard, fun i => ?_⟩
     by_cases hi : i ∈ ({a, b, c} : Finset (Fin n))
-    · simp only [Rm, Matrix.of_apply, if_true, hi, and_self]
+    · simp only [Rm, of_apply, if_true, hi, and_self]
       norm_num
-    · simp only [Rm, Matrix.of_apply, hi, if_true, if_false, false_and]
+    · simp only [Rm, of_apply, hi, if_true, if_false, false_and]
       norm_num
   obtain ⟨μ, hμ, hcorr⟩ := hall _ hR
   have : IsProbabilityMeasure μ := hμ.1
@@ -137,7 +137,7 @@ lemma not_surj {n : ℕ} (h3 : 3 ≤ n) :
   have hsq : ∀ x : Fin n → ℝ, (x a + x b + x c) ^ 2 =
       ∑ i ∈ ({a, b, c} : Finset (Fin n)), ∑ j ∈ ({a, b, c} : Finset (Fin n)), x i * x j := by
     intro x
-    simp [Finset.sum_insert, hab, hac, hbc]
+    simp [sum_insert, hab, hac, hbc]
     ring
   have hint : ∀ i ∈ ({a, b, c} : Finset (Fin n)), Integrable
       (fun x : Fin n → ℝ => ∑ j ∈ ({a, b, c} : Finset (Fin n)), x i * x j) μ := fun i _ =>
@@ -152,9 +152,9 @@ lemma not_surj {n : ℕ} (h3 : 3 ≤ n) :
         x i * x j ∂μ = ∑ j ∈ ({a, b, c} : Finset (Fin n)), Rm {a, b, c} i j := by
       intro i _
       rw [integral_finsetSum _ (fun j _ => intg μ i j (hμ.2 i) (hμ.2 j))]
-      exact Finset.sum_congr rfl fun j _ => e i j
-    rw [Finset.sum_congr rfl this]
-    simp [Finset.sum_insert, hab, hac, hbc, Rm]
+      exact sum_congr rfl fun j _ => e i j
+    rw [sum_congr rfl this]
+    simp [sum_insert, hab, hac, hbc, Rm]
     norm_num
   have hae : ∀ᵐ x ∂μ, (1 : ℝ) ≤ ∑ i ∈ ({a, b, c} : Finset (Fin n)),
       ∑ j ∈ ({a, b, c} : Finset (Fin n)), x i * x j := by
@@ -170,11 +170,11 @@ lemma not_surj {n : ℕ} (h3 : 3 ≤ n) :
 lemma surj_one (R : Matrix (Fin 1) (Fin 1) ℝ) (hR : IsCorrMatrix R) :
     ∃ μ ∈ Pn 1 rad, corr μ = R := by
   have hm : Measurable (fun y : ℝ => fun _ : Fin 1 => y) := measurable_pi_lambda _ fun _ => measurable_id
-  have hP : Measure.map (fun y : ℝ => fun _ : Fin 1 => y) rad ∈ Pn 1 rad := by
-    refine ⟨Measure.isProbabilityMeasure_map hm.aemeasurable, fun i => ?_⟩
-    rw [Measure.map_map (measurable_pi_apply i) hm]
+  have hP : map (fun y : ℝ => fun _ : Fin 1 => y) rad ∈ Pn 1 rad := by
+    refine ⟨isProbabilityMeasure_map hm.aemeasurable, fun i => ?_⟩
+    rw [map_map (measurable_pi_apply i) hm]
     have : ((fun x : Fin 1 → ℝ => x i) ∘ fun y : ℝ => fun _ : Fin 1 => y) = id := rfl
-    rw [this, Measure.map_id]
+    rw [this, map_id]
   refine ⟨_, hP, ?_⟩
   ext i j
   have hij : i = j := Subsingleton.elim _ _
@@ -191,30 +191,30 @@ lemma surj_two (R : Matrix (Fin 2) (Fin 2) ℝ) (hR : IsCorrMatrix R) :
   have hq := (Matrix.posSemidef_iff_dotProduct_mulVec.1 hR.1).2
   have q1 := hq ![1, 1]
   have q2 := hq ![1, -1]
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hR.2 0, hR.2 1, hherm] at q1 q2
+  simp [mulVec, dotProduct, Fin.sum_univ_two, hR.2 0, hR.2 1, hherm] at q1 q2
   set ρ := R 0 1 with hρ
   have hρ1 : -1 ≤ ρ := by linarith
   have hρ2 : ρ ≤ 1 := by linarith
   have ha : 0 ≤ (1 + ρ) / 4 := by linarith
   have hb : 0 ≤ (1 - ρ) / 4 := by linarith
-  have hsum : ENNReal.ofReal ((1 + ρ) / 4) + ENNReal.ofReal ((1 - ρ) / 4) = 2⁻¹ := by
-    rw [← ENNReal.ofReal_add ha hb]
+  have hsum : ofReal ((1 + ρ) / 4) + ofReal ((1 - ρ) / 4) = 2⁻¹ := by
+    rw [← ofReal_add ha hb]
     have : (1 + ρ) / 4 + (1 - ρ) / 4 = (2 : ℝ)⁻¹ := by ring
-    rw [this, ENNReal.ofReal_inv_of_pos (by norm_num)]
+    rw [this, ofReal_inv_of_pos (by norm_num)]
     simp
   let μ : Measure (Fin 2 → ℝ) :=
-    ENNReal.ofReal ((1 + ρ) / 4) • (Measure.dirac ![(1 : ℝ), 1] + Measure.dirac ![(-1 : ℝ), -1]) +
-    ENNReal.ofReal ((1 - ρ) / 4) • (Measure.dirac ![(1 : ℝ), -1] + Measure.dirac ![(-1 : ℝ), 1])
+    ofReal ((1 + ρ) / 4) • (dirac ![(1 : ℝ), 1] + dirac ![(-1 : ℝ), -1]) +
+    ofReal ((1 - ρ) / 4) • (dirac ![(1 : ℝ), -1] + dirac ![(-1 : ℝ), 1])
   have hprob : IsProbabilityMeasure μ := by
     constructor
-    simp only [μ, Measure.add_apply, Measure.smul_apply, Measure.dirac_apply_of_mem (Set.mem_univ _),
+    simp only [μ, add_apply, smul_apply, dirac_apply_of_mem (mem_univ _),
       smul_eq_mul]
     rw [← add_mul, hsum, one_add_one_eq_two]
-    exact ENNReal.inv_mul_cancel (by simp) (by simp)
+    exact inv_mul_cancel (by simp) (by simp)
   have hmarg : ∀ i, μ.map (fun x => x i) = rad := by
     intro i
     have hmi : Measurable (fun x : Fin 2 → ℝ => x i) := measurable_pi_apply i
-    simp only [μ, Measure.map_add _ _ hmi, Measure.map_smul, Measure.map_dirac' hmi]
+    simp only [μ, map_add _ _ hmi, map_smul, map_dirac' hmi]
     fin_cases i
     · simp only [rad]
       rw [← hsum, add_smul]
@@ -222,21 +222,21 @@ lemma surj_two (R : Matrix (Fin 2) (Fin 2) ℝ) (hR : IsCorrMatrix R) :
     · simp only [rad]
       rw [← hsum, add_smul]
       simp [add_comm]
-  have hd : ∀ v : Fin 2 → ℝ, Integrable (fun x : Fin 2 → ℝ => x 0 * x 1) (Measure.dirac v) :=
+  have hd : ∀ v : Fin 2 → ℝ, Integrable (fun x : Fin 2 → ℝ => x 0 * x 1) (dirac v) :=
     fun v => integrable_dirac (by
       simp only [enorm_mul]
-      exact ENNReal.mul_lt_top enorm_lt_top enorm_lt_top)
+      exact mul_lt_top enorm_lt_top enorm_lt_top)
   have hint01 : ∫ x, x 0 * x 1 ∂μ = ρ := by
     have h1 : Integrable (fun x : Fin 2 → ℝ => x 0 * x 1)
-        (Measure.dirac ![(1 : ℝ), 1] + Measure.dirac ![(-1 : ℝ), -1]) := (hd _).add_measure (hd _)
+        (dirac ![(1 : ℝ), 1] + dirac ![(-1 : ℝ), -1]) := (hd _).add_measure (hd _)
     have h2 : Integrable (fun x : Fin 2 → ℝ => x 0 * x 1)
-        (Measure.dirac ![(1 : ℝ), -1] + Measure.dirac ![(-1 : ℝ), 1]) := (hd _).add_measure (hd _)
+        (dirac ![(1 : ℝ), -1] + dirac ![(-1 : ℝ), 1]) := (hd _).add_measure (hd _)
     simp only [μ]
-    rw [integral_add_measure (h1.smul_measure ENNReal.ofReal_ne_top)
-      (h2.smul_measure ENNReal.ofReal_ne_top), integral_smul_measure, integral_smul_measure,
+    rw [integral_add_measure (h1.smul_measure ofReal_ne_top)
+      (h2.smul_measure ofReal_ne_top), integral_smul_measure, integral_smul_measure,
       integral_add_measure (hd _) (hd _), integral_add_measure (hd _) (hd _), integral_dirac,
       integral_dirac, integral_dirac, integral_dirac]
-    simp [ENNReal.toReal_ofReal ha, ENNReal.toReal_ofReal hb]
+    simp [toReal_ofReal ha, toReal_ofReal hb]
     ring
   have hP : μ ∈ Pn 2 rad := ⟨hprob, hmarg⟩
   have hsq : ∀ i, ∫ x, x i * x i ∂μ = 1 := fun i => by simpa [sq] using mom2 μ i (hmarg i)
