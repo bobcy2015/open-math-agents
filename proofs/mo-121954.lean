@@ -179,7 +179,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
     fun w => (ser e 3 1 (by norm_num) (by norm_num) he w).1.of_norm.hasSum
   have hEb : ∀ w, ‖E w‖ ≤ 3 * exp (1 * ‖w‖) :=
     fun w => (ser e 3 1 (by norm_num) (by norm_num) he w).2
-  have E2 : E 2 = (sqrt 2 : ℂ) := (hE 2).unique he2
+  have E2 : E 2 = (sr 2 : ℂ) := (hE 2).unique he2
   have hδ : ∀ z : ℂ, HasSum (fun m => ((if m = 1 then 1 else 0 : ℚ) : ℂ) * z ^ m) z := by
     intro z
     have h := hasSum_single (f := fun m => ((if m = 1 then 1 else 0 : ℚ) : ℂ) * z ^ m) 1
@@ -356,6 +356,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
     apply X_pow_sub_C_irreducible_of_prime prime_two
     intro b hb
     have h1 : sr 2 = |(b : ℝ)| := by
+      change Real.sqrt 2 = |(b : ℝ)|
       rw [← sqrt_sq_eq_abs]; congr 1; exact_mod_cast hb.symm
     exact irrational_sqrt_two.ne_rat |b| (by rw [h1, Rat.cast_abs])
   have hp : ∀ z : ℂ, aeval z (X ^ 2 - C 2 : ℚ[X]) = z ^ 2 - 2 := fun z => by simp
@@ -366,7 +367,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
     rw [← ofReal_pow, sq_sqrt (by norm_num)]; norm_num
   have s2' : (-(sr 2 : ℂ)) ^ 2 = 2 := by rw [neg_sq, s2]
   have sne : (sr 2 : ℂ) ≠ 0 := by
-    exact_mod_cast (sr_pos.mpr (by norm_num : (0:ℝ) < 2)).ne'
+    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2)).ne'
   have hFG : F * G = (fun z => aeval z (X ^ 2 - C 2 : ℚ[X])) * H := by
     funext z
     simp only [Pi.mul_apply, hp]
