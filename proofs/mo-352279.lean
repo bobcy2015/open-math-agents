@@ -1,7 +1,8 @@
 
-open Matrix Complex
 -- Credit: @zhibuzhibu
 import OMAStatements.S_mo_352279
+
+open Matrix Complex
 
 open scoped ComplexOrder Matrix
 
