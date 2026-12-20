@@ -166,7 +166,7 @@ theorem natDegree_P (hg : g 0 = 0) : ∀ n, (P g n).natDegree ≤ n / 2 := by
     cases n with
     | zero => simp [P_zero]
     | succ n =>
-      rcases eq_zero_or_pos n with h | h
+      rcases Nat.eq_zero_or_pos n with h | h
       · subst h; simp [P_succ, hg]
       · rw [P_succ]
         have hS : (∑ k ∈ range (n + 1), ((n.choose k : ℤ) * g k) • P g (n - k)).natDegree
@@ -221,12 +221,12 @@ theorem u_one_mod (hg : g 0 = 0) : ((u g 1 p : ℤ) : ZMod p) = (g (p - 1) : ZMo
       · refine (Polynomial.natDegree_C_mul_le _ _).trans_lt ?_
         have := Polynomial.natDegree_X_le (R := ZMod p)
         omega
-  have h1 := congrArg (fun q => coeff q 1) hzero
+  have h1 := congrArg (fun q => Polynomial.coeff q 1) hzero
   have hc : (P g p).coeff 1 = g (p - 1) := by
-    obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (sub_add_cancel hp.out.one_le).symm⟩
-    rw [hq, coeff_P_one, add_sub_cancel]
-  simp only [hD, coeff_sub, coeff_map, coeff_C_mul_X,
-    coeff_zero, hc, if_true, eq_intCast] at h1
+    obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.out.one_le).symm⟩
+    rw [hq, coeff_P_one, Nat.add_sub_cancel]
+  simp only [hD, Polynomial.coeff_sub, Polynomial.coeff_map, Polynomial.coeff_C_mul_X,
+    Polynomial.coeff_zero, hc, if_true, eq_intCast] at h1
   rw [sub_eq_zero] at h1
   exact h1.symm
 
