@@ -1,10 +1,8 @@
 import OMAStatements.S_mo_427647
 
-open OMA.S_mo_427647 MeasureTheory ProbabilityTheory Matrix Finset Measure Real ENNReal
+open OMA.S_mo_427647 MeasureTheory ProbabilityTheory Matrix Finset Real ENNReal
 open scoped ENNReal NNReal
 
-open Set Function
-open scoped Matrix
 
 lemma biased_probability : IsProbabilityMeasure biased := by
   have hm : MemLp (id : ℝ → ℝ) 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
@@ -57,12 +55,12 @@ lemma accept_law :
     congr 1
     ring
   calc
-    _ = ((sqrt (2 * pi) * sqrt 2)⁻¹ * (exp 1 * (x ^ 2 / 4))) *
-        (exp (-x ^ 2 / (2 * 2)) * exp (-(x ^ 2 / 4))) := by ring
+    _ = ((Real.sqrt (2 * Real.pi) * Real.sqrt 2)⁻¹ * (Real.exp 1 * (x ^ 2 / 4))) *
+        (Real.exp (-x ^ 2 / (2 * 2)) * Real.exp (-(x ^ 2 / 4))) := by ring
     _ = _ := by
       rw [he]
-      field_simp [show sqrt (2 * pi) ≠ 0 by positivity,
-        show sqrt 2 ≠ 0 by positivity]
+      field_simp [show Real.sqrt (2 * Real.pi) ≠ 0 by positivity,
+        show Real.sqrt 2 ≠ 0 by positivity]
 
 lemma map_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) {f : X → Y} (hf : Measurable f) {d : Y → ℝ≥0∞} (hd : Measurable d) :
@@ -94,7 +92,7 @@ lemma axes_eq (n : ℕ) (i : Fin (n + 1)) :
   rw [he]
   have hmaps : (axes n i).map e = (μ.withDensity (d ∘ e)).map e := by
     rw [hν, map_density μ e.measurable hd, hμ, biased,
-      prod_withDensity_left (by fun_prop : Measurable (fun x : ℝ => ofReal (x^2)))]
+      prod_withDensity_left (by fun_prop : Measurable (fun x : ℝ => ENNReal.ofReal (x^2)))]
   exact e.map_measurableEquiv_injective hmaps
 
 lemma quadratic {n : ℕ} (A : Mat n) (hA : A.IsHermitian) (z : Fin (n + 1) → ℝ) :
@@ -109,7 +107,7 @@ lemma quadratic {n : ℕ} (A : Mat n) (hA : A.IsHermitian) (z : Fin (n + 1) → 
     apply WithLp.ofLp_injective
     exact hA.mulVec_eigenvectorBasis i
   have hrot : A.toEuclideanLin (rotate b z) = rotate b (fun i => hA.eigenvalues i * z i) := by
-    simp only [rotate, map_sum, map_smul, hact, smul_smul, mul_comm (z _)]
+    simp only [rotate, map_sum, hact, smul_smul, mul_comm (z _)]
   change inner ℝ (rotate b z) (A.toEuclideanLin (rotate b z)) = _
   rw [hrot, ← b.repr.inner_map_map, hrepr, hrepr, EuclideanSpace.inner_eq_star_dotProduct]
   apply sum_congr rfl
@@ -136,11 +134,11 @@ lemma mixture (n : ℕ) (A : Mat n) (hA : A.PosSemidef) (htr : 0 < A.trace) :
       unfold d
       have hmA : Continuous A.toEuclideanLin := A.toEuclideanLin.continuous_of_finiteDimensional
       fun_prop
-    let μ : Measure (Fin (n + 1) → ℝ) := pi fun _ => gaussianReal 0 1
+    let μ : Measure (Fin (n + 1) → ℝ) := Measure.pi fun _ => gaussianReal 0 1
     have hstd : stdGaussian (Vec n) = μ.map (rotate b) := stdGaussian_eq_map_pi_orthonormalBasis b
     have he (z : Fin (n + 1) → ℝ) :
-        (d ∘ rotate b) z = ∑ i, w i * ofReal ((z i)^2) := by
-      simp only [d, Function.comp_apply, b, quadratic, sum_div]
+        (d ∘ rotate b) z = ∑ i, w i * ENNReal.ofReal ((z i)^2) := by
+      simp only [d, comp_apply, b, quadratic, sum_div]
       rw [ofReal_sum_of_nonneg (fun i _ =>
         div_nonneg (mul_nonneg (hA.eigenvalues_nonneg i) (sq_nonneg _)) htr.le)]
       apply sum_congr rfl
