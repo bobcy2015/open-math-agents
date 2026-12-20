@@ -5,11 +5,11 @@ namespace P134361
 
 open Filter Topology Set Function Nat Finset Metric Real Complex
 
-abbrev cpi : ℂ := Real.pi
+noncomputable def cpi : ℂ := Real.pi
 
 lemma realGamma_der (x : ℝ) (hx : 0 < x) :
     DifferentiableAt ℝ (Real.log ∘ Real.Gamma) x := by
-  refine ((differentiableAt_Gamma ?_).log (Gamma_ne_zero ?_)) <;>
+  refine ((Real.differentiableAt_Gamma ?_).log (Real.Gamma_ne_zero ?_)) <;>
     exact fun m ↦ ne_of_gt (by linarith [(cast_nonneg m : (0:ℝ) ≤ m)])
 
 lemma der_rec (x : ℝ) (hx : 0 < x) :
@@ -18,7 +18,7 @@ lemma der_rec (x : ℝ) (hx : 0 < x) :
       (Real.log ∘ Real.Gamma) x + Real.log x := by
     simp only [comp_apply, Gamma_add_one hx.ne',
       log_mul hx.ne' (Gamma_pos_of_pos hx).ne', add_comm]
-  rw [← deriv_comp_add_const, one_div, ← deriv_log,
+  rw [← deriv_comp_add_const, one_div, ← Real.deriv_log,
     ← deriv_add (realGamma_der x hx) (differentiableAt_log hx.ne')]
   apply EventuallyEq.deriv_eq
   filter_upwards [eventually_gt_nhds hx] using h_rec
@@ -295,16 +295,16 @@ lemma refl (s : ℂ) (hs : s.im ≠ 0) :
     rintro ⟨k, hk⟩
     apply hs
     have : s = 2 * k + 1 := by
-      have hpi : cpi ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+      have hpi : cpi ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
       field_simp at hk
       exact hk
     rw [this]; simp
   have hsin : sin (cpi * z) = cos (cpi * s / 2) := by
     rw [show cpi * z = cpi * s / 2 + cpi / 2 by rw [hz]; ring,
-      sin_add_pi_div_two]
+      Complex.sin_add_pi_div_two]
   have hcz : cos (cpi * z) = - sin (cpi * s / 2) := by
     rw [show cpi * z = cpi * s / 2 + cpi / 2 by rw [hz]; ring,
-      cos_add_pi_div_two]
+      Complex.cos_add_pi_div_two]
   have hF : (fun w => Complex.Gamma w * Complex.Gamma (1 - w)) =
       fun w => cpi / sin (cpi * w) := by
     funext w; exact Gamma_mul_Gamma_one_sub w
@@ -338,11 +338,11 @@ lemma refl (s : ℂ) (hs : s.im ≠ 0) :
     have hd2 : HasDerivAt (fun w => cpi / sin (cpi * w)) _ z :=
       (hasDerivAt_const z cpi).div hd1 hs0
     rw [logDeriv_apply, hd2.deriv]
-    have hpi : cpi ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    have hpi : cpi ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
     field_simp
     ring
   have := hl.symm.trans ((congrArg (fun f => logDeriv f z) hF).trans hr)
-  rw [← hz1, this, hsin, hcz, tan_eq_sin_div_cos]
+  rw [← hz1, this, hsin, hcz, Complex.tan_eq_sin_div_cos]
   ring
 
 
