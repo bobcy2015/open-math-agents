@@ -27,7 +27,7 @@ theorem source_rotation_pow (θ : ℝ) (n : ℕ) :
   push_cast
   ring
 
-private theorem coefficient_phase_full (z : ℂ) :
+theorem coefficient_phase_full (z : ℂ) :
     ∃ φ ∈ Icc (0:ℝ) (2*pi), z=(‖z‖:ℂ)*exp ((φ:ℂ)*I) := by
   have eqn := (norm_mul_exp_arg_mul_I z).symm
   by_cases hz : 0 ≤ z.arg
@@ -122,17 +122,17 @@ open scoped ENNReal
 theorem OMA.solution : OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H3_R1_H3_R1_H4_R1_H2_R1_H2_R2_H1_R1_H1_R1.H1 := by
   intro F hF hdegree hcenter
   obtain ⟨P,hP,hd,hc,hL,normP,φ,hφ,phase⟩ := EHP.shortRotation6 F hF hdegree hcenter
-  by_cases low : φ ≤ pi/6
+  by_cases low : φ ≤ Real.pi/6
   · exact ⟨P,hP,hd,hc,hL,normP,φ,⟨hφ.1,low⟩,phase⟩
-  let t := pi/6
+  let t := Real.pi/6
   let a := exp ((t:ℂ)*I)
   have ha : ‖a‖ = 1 := norm_exp_ofReal_mul_I t
   have haz : a ≠ 0 := exp_ne_zero _
   let S : ℂ[X] := C ((a^6)⁻¹) * P.comp (C a * X)
   have hpow : a^6 = -1 := by
     rw [show a^6 = _ from EHP.source_rotation_pow t 6]
-    norm_num only [cast_ofNat]
-    rw [show (6:ℝ)*t=pi by dsimp [t]; ring,exp_pi_mul_I]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (6:ℝ)*t=Real.pi by dsimp [t]; ring,exp_pi_mul_I]
   have hdS : S.natDegree = 6 := by
     simp [S,natDegree_C_mul (inv_ne_zero (pow_ne_zero _ haz)),natDegree_comp,natDegree_C_mul_X a haz,hd]
   have hS : S.Monic := by
@@ -149,7 +149,7 @@ theorem OMA.solution : OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H3_R1_H3_R1_H4_R1
     apply isometry_iff_dist_eq.mpr
     intro x y
     simp only [dist_eq_norm,←mul_sub,norm_mul,ha,one_mul]
-  have hs : Surjective (fun z : ℂ => a*z) := mul_left_surjective₀ haz
+  have hs : Function.Surjective (fun z : ℂ => a*z) := mul_left_surjective₀ haz
   have hlen (R : ℝ) :
       μH[1] (S.eval ⁻¹' (ofReal '' Icc (-(R^6)) (R^6))) =
       μH[1] (P.eval ⁻¹' (ofReal '' Icc (-(R^6)) (R^6))) := by
@@ -195,7 +195,7 @@ theorem OMA.solution : OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H3_R1_H3_R1_H4_R1
         have hxstar : star (x:ℂ) = (x:ℂ) := conj_ofReal x
         simpa only [hxstar] using congrArg (star : ℂ → ℂ) he
     have hi : Isometry (star : ℂ → ℂ) := isometry_conj
-    have hs : Surjective (star : ℂ → ℂ) := fun z => ⟨star z,star_star z⟩
+    have hs : Function.Surjective (star : ℂ → ℂ) := fun z => ⟨star z,star_star z⟩
     change μH[1] (Q.eval ⁻¹' T) = μH[1] (S.eval ⁻¹' T)
     rw [e,hi.hausdorffMeasure_preimage (Or.inr hs)]
     change μH[1] ((S.eval ⁻¹' T) ∩ range (star : ℂ → ℂ)) = μH[1] (S.eval ⁻¹' T)
