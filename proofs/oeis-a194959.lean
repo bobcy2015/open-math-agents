@@ -1,9 +1,11 @@
 import OMAStatements.S_oeis_a194959
 
+open Nat Finset List
+
 namespace OMA.S_oeis_a194959
 
 /-- closed form of row r -/
-def L (r : ℕ) : List ℕ := (List.range r).map fun j => if 2 * j + 1 ≤ r then 2 * j + 1 else 2 * (r - j)
+def L (r : ℕ) : List ℕ := (range r).map fun j => if 2 * j + 1 ≤ r then 2 * j + 1 else 2 * (r - j)
 
 theorem L_length (r : ℕ) : (L r).length = r := by simp [L]
 
@@ -11,17 +13,17 @@ theorem L_getElem? (r j : ℕ) : (L r)[j]? = if j < r then some (if 2 * j + 1 �
   by_cases h : j < r <;> simp [L, h]
 
 theorem insert_step (r : ℕ) : (L r).insertIdx ((r + 1) / 2) (r + 1) = L (r + 1) := by
-  apply List.ext_getElem?
+  apply ext_getElem?
   intro j
   rcases lt_trichotomy j ((r + 1) / 2) with h | h | h
-  · rw [List.getElem?_insertIdx_of_lt h, L_getElem?, L_getElem?]
+  · rw [getElem?_insertIdx_of_lt h, L_getElem?, L_getElem?]
     have h1 : j < r := by omega
     have h2 : j < r + 1 := by omega
     have h3 : 2 * j + 1 ≤ r := by omega
     have h4 : 2 * j + 1 ≤ r + 1 := by omega
     simp [h1, h2, h3, h4]
   · subst h
-    rw [List.getElem?_insertIdx_self, if_pos (by simp [L_length]; omega)]
+    rw [getElem?_insertIdx_self, if_pos (by simp [L_length]; omega)]
     rw [L_getElem?]
     have h2 : (r + 1) / 2 < r + 1 := by omega
     simp only [h2, if_true]
@@ -29,9 +31,9 @@ theorem insert_step (r : ℕ) : (L r).insertIdx ((r + 1) / 2) (r + 1) = L (r + 1
     split_ifs with h5
     · omega
     · omega
-  · rw [List.getElem?_insertIdx_of_gt h, L_getElem?, L_getElem?]
+  · rw [getElem?_insertIdx_of_gt h, L_getElem?, L_getElem?]
     obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
+    simp only [add_sub_cancel]
     by_cases h1 : i < r
     · have h2 : i + 1 < r + 1 := by omega
       have h3 : ¬ (2 * i + 1 ≤ r) := by omega
@@ -50,13 +52,13 @@ theorem g_eq (r : ℕ) : g r = L r := by
     have : p (n + 1) - 1 = (n + 1) / 2 := by simp [p]
     rw [this, insert_step]
 
-theorem sum_range_len (s : ℕ) : (((List.range s).map fun i => g (i + 1)).flatten).length = s * (s + 1) / 2 := by
+theorem sum_range_len (s : ℕ) : (((range s).map fun i => g (i + 1)).flatten).length = s * (s + 1) / 2 := by
   induction s with
   | zero => simp
   | succ n ih =>
-    rw [List.range_succ, List.map_append, List.flatten_append]
-    simp only [List.length_append, ih, List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
-      List.append_nil]
+    rw [range_succ, map_append, flatten_append]
+    simp only [length_append, ih, map_cons, map_nil, flatten_cons, flatten_nil,
+      append_nil]
     rw [g_eq, L_length]
     have : (n + 1) * (n + 1 + 1) = n * (n + 1) + 2 * (n + 1) := by ring
     rw [this]
@@ -67,21 +69,21 @@ theorem a_pos (s k : ℕ) (hk : 1 ≤ k) (hks : k ≤ s + 1) :
   unfold a
   obtain ⟨M, hM⟩ : ∃ M, s * (s + 1) / 2 + k = s + 1 + M := ⟨s * (s + 1) / 2 + k - (s + 1), by
     have : s + 1 ≤ s * (s + 1) / 2 + k := by
-      rcases Nat.eq_zero_or_pos s with h | h
+      rcases eq_zero_or_pos s with h | h
       · subst h; simp; omega
       · have : s * (s + 1) ≥ 2 * s := by nlinarith
         omega
     omega⟩
-  rw [show s * (s + 1) / 2 + k = s + 1 + M from hM, List.range_add, List.map_append, List.flatten_append]
-  rw [List.range_succ, List.map_append, List.flatten_append]
-  simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil, List.append_nil]
-  rw [List.append_assoc]
+  rw [show s * (s + 1) / 2 + k = s + 1 + M from hM, range_add, map_append, flatten_append]
+  rw [range_succ, map_append, flatten_append]
+  simp only [map_cons, map_nil, flatten_cons, flatten_nil, append_nil]
+  rw [append_assoc]
   have hlen := sum_range_len s
-  have hidx : s + 1 + M - 1 = (((List.range s).map fun i => g (i + 1)).flatten).length + (k - 1) := by
+  have hidx : s + 1 + M - 1 = (((range s).map fun i => g (i + 1)).flatten).length + (k - 1) := by
     rw [hlen]; omega
-  rw [hidx, List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega)]
-  simp only [Nat.add_sub_cancel_left]
-  rw [List.getElem?_append_left (by rw [g_eq, L_length]; omega), g_eq]
+  rw [hidx, getD_eq_getElem?_getD, getElem?_append_right (by omega)]
+  simp only [add_sub_cancel_left]
+  rw [getElem?_append_left (by rw [g_eq, L_length]; omega), g_eq]
 
 theorem A_eq (n k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) :
     A k (n + 1 - k) = if n + 1 ≤ 2 * k then 2 * n + 1 - 2 * k else 2 * k := by
@@ -101,46 +103,46 @@ theorem A_eq (n k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) :
     simp only [this, if_false, h]
     omega
 
-theorem geom (L : ℕ) : (∑ j ∈ Finset.range L, 2 ^ (j + 1)) + 2 = 2 ^ (L + 1) := by
+theorem geom (L : ℕ) : (∑ j ∈ range L, 2 ^ (j + 1)) + 2 = 2 ^ (L + 1) := by
   induction L with
   | zero => simp
-  | succ n ih => rw [Finset.sum_range_succ]; rw [pow_succ 2 (n + 1)]; omega
+  | succ n ih => rw [sum_range_succ]; rw [pow_succ 2 (n + 1)]; omega
 
-theorem main_proof (n : ℕ) (hn : 1 ≤ n) : ∑ k ∈ Finset.Icc 1 n, A k (n + 1 - k) * pow2 k = 2 * n - 1 := by
-  have step1 : ∑ k ∈ Finset.Icc 1 n, A k (n + 1 - k) * pow2 k =
-      ∑ k ∈ Finset.Icc 1 n, (if 2 ^ Nat.log 2 k = k then (if n + 1 ≤ 2 * k then 2 * n + 1 - 2 * k else 2 * k) else 0) := by
-    apply Finset.sum_congr rfl
+theorem main_proof (n : ℕ) (hn : 1 ≤ n) : ∑ k ∈ Icc 1 n, A k (n + 1 - k) * pow2 k = 2 * n - 1 := by
+  have step1 : ∑ k ∈ Icc 1 n, A k (n + 1 - k) * pow2 k =
+      ∑ k ∈ Icc 1 n, (if 2 ^ log 2 k = k then (if n + 1 ≤ 2 * k then 2 * n + 1 - 2 * k else 2 * k) else 0) := by
+    apply sum_congr rfl
     intro k hk
-    rw [Finset.mem_Icc] at hk
+    rw [mem_Icc] at hk
     rw [A_eq n k hk.1 hk.2]
     unfold pow2
     split_ifs <;> simp
-  rw [step1, ← Finset.sum_filter]
-  set Lg := Nat.log 2 n with hLg
-  have hfil : Finset.filter (fun k => 2 ^ Nat.log 2 k = k) (Finset.Icc 1 n) =
-      (Finset.range (Lg + 1)).image (fun j => 2 ^ j) := by
+  rw [step1, ← sum_filter]
+  set Lg := log 2 n with hLg
+  have hfil : filter (fun k => 2 ^ log 2 k = k) (Icc 1 n) =
+      (range (Lg + 1)).image (fun j => 2 ^ j) := by
     ext k
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image, Finset.mem_range]
+    simp only [mem_filter, mem_Icc, mem_image, mem_range]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3⟩
-      refine ⟨Nat.log 2 k, ?_, h3⟩
-      have := Nat.log_mono_right (b := 2) h2
+      refine ⟨log 2 k, ?_, h3⟩
+      have := log_mono_right (b := 2) h2
       omega
     · rintro ⟨j, hj, rfl⟩
-      have hlog : Nat.log 2 (2 ^ j) = j := Nat.log_pow (by norm_num) j
-      refine ⟨⟨Nat.one_le_two_pow, ?_⟩, by rw [hlog]⟩
-      calc 2 ^ j ≤ 2 ^ Lg := Nat.pow_le_pow_right (by norm_num) (by omega)
-        _ ≤ n := Nat.pow_log_le_self 2 (by omega)
-  rw [hfil, Finset.sum_image (by intro x _ y _ h; exact Nat.pow_right_injective (le_refl 2) h)]
-  rw [Finset.sum_range_succ]
-  have hle : 2 ^ Lg ≤ n := Nat.pow_log_le_self 2 (by omega)
-  have hlt : n < 2 ^ (Lg + 1) := Nat.lt_pow_succ_log_self (by norm_num) n
-  have hsum : ∑ j ∈ Finset.range Lg, (if n + 1 ≤ 2 * 2 ^ j then 2 * n + 1 - 2 * 2 ^ j else 2 * 2 ^ j) =
-      ∑ j ∈ Finset.range Lg, 2 ^ (j + 1) := by
-    apply Finset.sum_congr rfl
+      have hlog : log 2 (2 ^ j) = j := log_pow (by norm_num) j
+      refine ⟨⟨one_le_two_pow, ?_⟩, by rw [hlog]⟩
+      calc 2 ^ j ≤ 2 ^ Lg := pow_le_pow_right (by norm_num) (by omega)
+        _ ≤ n := pow_log_le_self 2 (by omega)
+  rw [hfil, sum_image (by intro x _ y _ h; exact pow_right_injective (le_refl 2) h)]
+  rw [sum_range_succ]
+  have hle : 2 ^ Lg ≤ n := pow_log_le_self 2 (by omega)
+  have hlt : n < 2 ^ (Lg + 1) := lt_pow_succ_log_self (by norm_num) n
+  have hsum : ∑ j ∈ range Lg, (if n + 1 ≤ 2 * 2 ^ j then 2 * n + 1 - 2 * 2 ^ j else 2 * 2 ^ j) =
+      ∑ j ∈ range Lg, 2 ^ (j + 1) := by
+    apply sum_congr rfl
     intro j hj
-    rw [Finset.mem_range] at hj
-    have : 2 ^ (j + 1) ≤ 2 ^ Lg := Nat.pow_le_pow_right (by norm_num) (by omega)
+    rw [mem_range] at hj
+    have : 2 ^ (j + 1) ≤ 2 ^ Lg := pow_le_pow_right (by norm_num) (by omega)
     have h2 : ¬ n + 1 ≤ 2 * 2 ^ j := by rw [pow_succ] at this; omega
     rw [if_neg h2, pow_succ]; ring
   rw [hsum]
