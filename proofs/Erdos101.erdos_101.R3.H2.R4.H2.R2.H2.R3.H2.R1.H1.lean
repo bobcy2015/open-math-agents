@@ -137,14 +137,14 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R4_H2_R2_H2_R3_H2_R1.H1 :=
       _ ≤ ∑ _i : Fin 4, 6 := sum_le_sum (fun i _ => hsupp _ (heW L i))
       _ = 24 := by simp
   let col : ↥GF → ℝ² → Fin 4 := fun L x =>
-    if h : ∃ i : Fin 4, x ∈ supp (e L i) then choose h else 0
+    if h : ∃ i : Fin 4, x ∈ supp (e L i) then Classical.choose h else 0
   have hcol : ∀ L i x, x ∈ supp (e L i) → col L x = i := by
     intro L i x hx
     have h : ∃ i : Fin 4, x ∈ supp (e L i) := ⟨i, hx⟩
-    have hspec := choose_spec h
+    have hspec := Classical.choose_spec h
     simp only [col, h, dif_pos]
     by_contra hne
-    have hne' : e L (choose h) ≠ e L i := fun h' => hne (hinj L h')
+    have hne' : e L (Classical.choose h) ≠ e L i := fun h' => hne (hinj L h')
     obtain ⟨hxB, hx'⟩ := mem_filter.mp hspec
     have := (hGF L).2 _ (heW L _) (heL L _) _ (heW L i) (heL L i) hne' x hxB hx'
     obtain ⟨-, hx2⟩ := mem_filter.mp hx
