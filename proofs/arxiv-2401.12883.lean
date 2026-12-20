@@ -25,7 +25,7 @@ import Mathlib
 
 namespace OMA.Disproof_arxiv_2401_12883
 
-open OMA.S_arxiv_2401_12883 Classical
+open OMA.S_arxiv_2401_12883 Classical Set Nat Finset SimpleGraph Subtype
 
 /-- Ordered pairs of proper colourings that differ exactly at `u`, smaller colour first. -/
 def PairsAt {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n) : Type :=
@@ -35,12 +35,12 @@ noncomputable instance {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n)
     Fintype (PairsAt G k u) := by unfold PairsAt; infer_instance
 
 noncomputable def pairsAt {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n) : ℕ :=
-  Nat.card (PairsAt G k u)
+  card (PairsAt G k u)
 
 theorem adj_iff {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (c d : ProperColoring G k) :
     (coloringGraph G k).Adj c d ↔ ∃ u, c.1 u ≠ d.1 u ∧ ∀ i, i ≠ u → c.1 i = d.1 i := by
-  show Set.ncard {i : Fin n | c.1 i ≠ d.1 i} = 1 ↔ _
-  rw [Set.ncard_eq_one]
+  show ncard {i : Fin n | c.1 i ≠ d.1 i} = 1 ↔ _
+  rw [ncard_eq_one]
   constructor
   · rintro ⟨u, hu⟩
     refine ⟨u, ?_, fun i hi => ?_⟩
@@ -51,8 +51,8 @@ theorem adj_iff {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (c d : ProperColor
       rw [hu] at this
       exact hi this
   · rintro ⟨u, hu, h⟩
-    refine ⟨u, Set.ext fun i => ?_⟩
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+    refine ⟨u, ext fun i => ?_⟩
+    simp only [mem_setOf_eq, mem_singleton_iff]
     constructor
     · intro hi; by_contra h'; exact hi (h i h')
     · rintro rfl; exact hu
@@ -60,11 +60,11 @@ theorem adj_iff {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (c d : ProperColor
 theorem pairs_eq {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) :
     pairsCount G k = ∑ u, pairsAt G k u := by
   unfold pairsCount pairsAt
-  rw [← Nat.card_sigma]
-  apply Nat.card_congr
+  rw [← card_sigma]
+  apply card_congr
   symm
   refine Equiv.ofBijective (fun q => ⟨s(q.2.1.1, q.2.1.2), ?_⟩) ⟨?_, ?_⟩
-  · rw [SimpleGraph.mem_edgeSet, adj_iff]
+  · rw [mem_edgeSet, adj_iff]
     exact ⟨q.1, ne_of_lt q.2.2.1, q.2.2.2⟩
   · rintro ⟨u, ⟨⟨c, d⟩, h1, h2⟩⟩ ⟨u', ⟨⟨c', d'⟩, h1', h2'⟩⟩ he
     simp only [Subtype.mk.injEq, Sym2.eq_iff] at he
@@ -82,7 +82,7 @@ theorem pairs_eq {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) :
   · rintro ⟨e, he⟩
     induction e using Sym2.ind with
     | h c d =>
-      rw [SimpleGraph.mem_edgeSet, adj_iff] at he
+      rw [mem_edgeSet, adj_iff] at he
       obtain ⟨u, hu, h⟩ := he
       rcases lt_or_gt_of_ne hu with hlt | hgt
       · exact ⟨⟨u, ⟨(c, d), hlt, h⟩⟩, rfl⟩
@@ -98,37 +98,37 @@ open OMA.S_arxiv_2401_12883 Classical
 
 /-- Ordered pairs `a < b` inside `T` are counted by `T.card.choose 2`. -/
 theorem card_lt_pairs {k : ℕ} (T : Finset (Fin k)) :
-    Nat.card {ab : Fin k × Fin k // ab.1 < ab.2 ∧ ab.1 ∈ T ∧ ab.2 ∈ T} = T.card.choose 2 := by
-  rw [← Finset.card_powersetCard, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  refine Finset.card_bij (fun ab _ => ({ab.1, ab.2} : Finset (Fin k))) ?_ ?_ ?_
+    card {ab : Fin k × Fin k // ab.1 < ab.2 ∧ ab.1 ∈ T ∧ ab.2 ∈ T} = T.card.choose 2 := by
+  rw [← card_powersetCard, card_eq_fintype_card, Fintype.card_subtype]
+  refine card_bij (fun ab _ => ({ab.1, ab.2} : Finset (Fin k))) ?_ ?_ ?_
   · intro ab hab
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hab
-    rw [Finset.mem_powersetCard]
-    refine ⟨?_, Finset.card_pair (ne_of_lt hab.1)⟩
+    simp only [mem_filter, mem_univ, true_and] at hab
+    rw [mem_powersetCard]
+    refine ⟨?_, card_pair (ne_of_lt hab.1)⟩
     intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    simp only [mem_insert, mem_singleton] at hx
     rcases hx with rfl | rfl
     · exact hab.2.1
     · exact hab.2.2
   · intro ab hab ab' hab' he
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hab hab'
+    simp only [mem_filter, mem_univ, true_and] at hab hab'
     have h1 : ab.1 ∈ ({ab'.1, ab'.2} : Finset (Fin k)) := by rw [← he]; simp
     have h2 : ab.2 ∈ ({ab'.1, ab'.2} : Finset (Fin k)) := by rw [← he]; simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h1 h2
+    simp only [mem_insert, mem_singleton] at h1 h2
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
     · exact absurd (h1 ▸ h2 ▸ hab.1) (lt_irrefl _)
     · exact Prod.ext h1 h2
     · exact absurd (lt_trans hab'.1 (h1 ▸ h2 ▸ hab.1)) (lt_irrefl _)
     · exact absurd (h1 ▸ h2 ▸ hab.1) (lt_irrefl _)
   · intro S hS
-    rw [Finset.mem_powersetCard, Finset.card_eq_two] at hS
+    rw [mem_powersetCard, card_eq_two] at hS
     obtain ⟨hST, x, y, hxy, rfl⟩ := hS
     rcases lt_or_gt_of_ne hxy with h | h
     · refine ⟨(x, y), ?_, rfl⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [mem_filter, mem_univ, true_and]
       exact ⟨h, hST (by simp), hST (by simp)⟩
-    · refine ⟨(y, x), ?_, Finset.pair_comm _ _⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    · refine ⟨(y, x), ?_, pair_comm _ _⟩
+      simp only [mem_filter, mem_univ, true_and]
       exact ⟨h, hST (by simp), hST (by simp)⟩
 
 section ext
@@ -171,16 +171,16 @@ theorem restr_avoid (c : ProperColoring H k) : ∀ x ∈ N, c.1 x.castSucc ≠ c
 include hclq in
 /-- The colours available at the last vertex. -/
 theorem card_avail (c : ProperColoring H' k) :
-    Nat.card {a : Fin k // ∀ x ∈ N, c.1 x ≠ a} = k - N.card := by
-  have hinj : Set.InjOn c.1 N := by
+    card {a : Fin k // ∀ x ∈ N, c.1 x ≠ a} = k - N.card := by
+  have hinj : InjOn c.1 N := by
     intro x hx y hy hxy
     by_contra hne
     exact c.2 x y (hclq x hx y hy hne) hxy
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have : (Finset.univ.filter fun a => ∀ x ∈ N, c.1 x ≠ a) = Finset.univ \ N.image c.1 := by
+  rw [card_eq_fintype_card, Fintype.card_subtype]
+  have : (Finset.univ.filter fun a => ∀ x ∈ N, c.1 x ≠ a) = univ \ N.image c.1 := by
     ext a; simp
-  rw [this, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin,
-    Finset.card_image_of_injOn hinj]
+  rw [this, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin,
+    card_image_of_injOn hinj]
 
 include hres hlast hclq in
 theorem chrom_ext : chromCount H k = chromCount H' k * (k - N.card) := by
@@ -190,37 +190,37 @@ theorem chrom_ext : chromCount H k = chromCount H' k * (k - N.card) := by
         ⟨c.1 (Fin.last n), restr_avoid H N k hlast c⟩⟩
       invFun := fun q => ⟨extC k q.1.1 q.2.1, extC_proper H H' N k hres hlast q.1 q.2.1 q.2.2⟩
       left_inv := fun c => by
-        apply Subtype.ext; funext i
+        apply ext; funext i
         induction i using Fin.lastCases <;> simp [extC]
       right_inv := fun q => by
         rcases q with ⟨c, a⟩
-        exact Sigma.subtype_ext (Subtype.ext (funext fun x => by simp [extC])) (by simp [extC]) }
-  rw [Nat.card_congr e, Nat.card_sigma]
-  simp only [card_avail H' N k hclq, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-    Nat.card_eq_fintype_card]
+        exact Sigma.subtype_ext (ext (funext fun x => by simp [extC])) (by simp [extC]) }
+  rw [card_congr e, card_sigma]
+  simp only [card_avail H' N k hclq, sum_const, card_univ, smul_eq_mul,
+    card_eq_fintype_card]
 
 include hres hlast hclq in
 theorem pairs_last : pairsAt H k (Fin.last n) = chromCount H' k * (k - N.card).choose 2 := by
   unfold pairsAt chromCount
   have e : PairsAt H k (Fin.last n) ≃ Σ c : ProperColoring H' k,
-      {ab : Fin k × Fin k // ab.1 < ab.2 ∧ ab.1 ∈ Finset.univ \ N.image c.1 ∧
-        ab.2 ∈ Finset.univ \ N.image c.1} :=
+      {ab : Fin k × Fin k // ab.1 < ab.2 ∧ ab.1 ∈ univ \ N.image c.1 ∧
+        ab.2 ∈ univ \ N.image c.1} :=
     { toFun := fun p => ⟨⟨fun x => p.1.1.1 x.castSucc, restr_proper H H' k hres p.1.1⟩,
         ⟨(p.1.1.1 (Fin.last n), p.1.2.1 (Fin.last n)), p.2.1, by
           have hag : ∀ x : Fin n, p.1.1.1 x.castSucc = p.1.2.1 x.castSucc :=
             fun x => p.2.2 _ (Fin.castSucc_ne_last x)
           refine ⟨?_, ?_⟩
-          · simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_image, true_and, not_exists,
+          · simp only [mem_sdiff, mem_univ, mem_image, true_and, not_exists,
               not_and]
             exact fun x hx => restr_avoid H N k hlast p.1.1 x hx
-          · simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_image, true_and, not_exists,
+          · simp only [mem_sdiff, mem_univ, mem_image, true_and, not_exists,
               not_and]
             intro x hx; rw [hag x]; exact restr_avoid H N k hlast p.1.2 x hx⟩⟩
       invFun := fun q => ⟨(⟨extC k q.1.1 q.2.1.1, extC_proper H H' N k hres hlast q.1 q.2.1.1
-          (by have := q.2.2.2.1; simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_image,
+          (by have := q.2.2.2.1; simp only [mem_sdiff, mem_univ, mem_image,
             true_and, not_exists, not_and] at this; exact this)⟩,
           ⟨extC k q.1.1 q.2.1.2, extC_proper H H' N k hres hlast q.1 q.2.1.2
-          (by have := q.2.2.2.2; simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_image,
+          (by have := q.2.2.2.2; simp only [mem_sdiff, mem_univ, mem_image,
             true_and, not_exists, not_and] at this; exact this)⟩),
         by simp only [extC, Fin.lastCases_last]; exact q.2.2.1,
         fun i hi => by
@@ -229,26 +229,26 @@ theorem pairs_last : pairsAt H k (Fin.last n) = chromCount H' k * (k - N.card).c
           | cast x => simp [extC]⟩
       left_inv := fun p => by
         rcases p with ⟨⟨c, d⟩, h1, h2⟩
-        apply Subtype.ext
+        apply ext
         simp only [Prod.mk.injEq]
-        refine ⟨Subtype.ext ?_, Subtype.ext ?_⟩ <;> funext i <;>
+        refine ⟨ext ?_, ext ?_⟩ <;> funext i <;>
           induction i using Fin.lastCases <;> simp [extC]
         all_goals exact h2 _ (Fin.castSucc_ne_last _)
       right_inv := fun q => by
         rcases q with ⟨c, ⟨a, b⟩, h⟩
-        exact Sigma.subtype_ext (Subtype.ext (funext fun x => by simp [extC])) (by simp [extC]) }
-  rw [Nat.card_congr e, Nat.card_sigma]
-  have hc : ∀ c : ProperColoring H' k, Nat.card {ab : Fin k × Fin k // ab.1 < ab.2 ∧
-      ab.1 ∈ Finset.univ \ N.image c.1 ∧ ab.2 ∈ Finset.univ \ N.image c.1} = (k - N.card).choose 2 := by
+        exact Sigma.subtype_ext (ext (funext fun x => by simp [extC])) (by simp [extC]) }
+  rw [card_congr e, card_sigma]
+  have hc : ∀ c : ProperColoring H' k, card {ab : Fin k × Fin k // ab.1 < ab.2 ∧
+      ab.1 ∈ univ \ N.image c.1 ∧ ab.2 ∈ univ \ N.image c.1} = (k - N.card).choose 2 := by
     intro c
     rw [card_lt_pairs]
-    have hinj : Set.InjOn c.1 N := by
+    have hinj : InjOn c.1 N := by
       intro x hx y hy hxy
       by_contra hne
       exact c.2 x y (hclq x hx y hy hne) hxy
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin,
-      Finset.card_image_of_injOn hinj]
-  simp only [hc, Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
+    rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin,
+      card_image_of_injOn hinj]
+  simp only [hc, sum_const, card_univ, smul_eq_mul, card_eq_fintype_card]
 
 end ext
 
@@ -268,17 +268,17 @@ variable {n : ℕ} (H : SimpleGraph (Fin (n + 1))) (H' : SimpleGraph (Fin n)) (N
 
 include hclq in
 theorem card_avail2 (u : Fin n) (p : PairsAt H' k u) :
-    (Finset.univ \ (N.image p.1.1.1 ∪ N.image p.1.2.1)).card =
+    (univ \ (N.image p.1.1.1 ∪ N.image p.1.2.1)).card =
       k - (N.card + if u ∈ N then 1 else 0) := by
   rcases p with ⟨⟨c, d⟩, h1, h2⟩
-  have hinj : Set.InjOn c.1 N := fun x hx y hy hxy => by
+  have hinj : InjOn c.1 N := fun x hx y hy hxy => by
     by_contra hne; exact c.2 x y (hclq x hx y hy hne) hxy
-  rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
+  rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin]
   congr 1
   by_cases hu : u ∈ N
   · have hT : N.image c.1 ∪ N.image d.1 = insert (d.1 u) (N.image c.1) := by
       ext a
-      simp only [Finset.mem_union, Finset.mem_image, Finset.mem_insert]
+      simp only [mem_union, mem_image, mem_insert]
       constructor
       · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩)
         · exact Or.inr ⟨x, hx, rfl⟩
@@ -289,42 +289,42 @@ theorem card_avail2 (u : Fin n) (p : PairsAt H' k u) :
         · exact Or.inr ⟨u, hu, rfl⟩
         · exact Or.inl ⟨x, hx, rfl⟩
     have hnot : d.1 u ∉ N.image c.1 := by
-      simp only [Finset.mem_image, not_exists, not_and]
+      simp only [mem_image, not_exists, not_and]
       intro x hx hcx
       by_cases hxu : x = u
       · subst hxu; exact (ne_of_lt h1) hcx
       · rw [h2 x hxu] at hcx
         exact d.2 x u (hclq x hx u hu hxu) hcx
-    rw [hT, Finset.card_insert_of_notMem hnot, Finset.card_image_of_injOn hinj, if_pos hu]
+    rw [hT, card_insert_of_notMem hnot, card_image_of_injOn hinj, if_pos hu]
   · have hT : N.image c.1 ∪ N.image d.1 = N.image c.1 := by
       have : N.image d.1 = N.image c.1 :=
-        Finset.image_congr (fun x hx => (h2 x (fun h => hu (h ▸ hx))).symm)
-      rw [this, Finset.union_self]
-    rw [hT, Finset.card_image_of_injOn hinj, if_neg hu, add_zero]
+        image_congr (fun x hx => (h2 x (fun h => hu (h ▸ hx))).symm)
+      rw [this, union_self]
+    rw [hT, card_image_of_injOn hinj, if_neg hu, add_zero]
 
 include hres hlast hclq in
 theorem pairs_cast (u : Fin n) :
     pairsAt H k u.castSucc = pairsAt H' k u * (k - (N.card + if u ∈ N then 1 else 0)) := by
   unfold pairsAt
   have e : PairsAt H k u.castSucc ≃ Σ p : PairsAt H' k u,
-      {a : Fin k // a ∈ Finset.univ \ (N.image p.1.1.1 ∪ N.image p.1.2.1)} :=
+      {a : Fin k // a ∈ univ \ (N.image p.1.1.1 ∪ N.image p.1.2.1)} :=
     { toFun := fun p => ⟨⟨(⟨fun x => p.1.1.1 x.castSucc, restr_proper H H' k hres p.1.1⟩,
           ⟨fun x => p.1.2.1 x.castSucc, restr_proper H H' k hres p.1.2⟩), p.2.1,
           fun i hi => p.2.2 _ (fun h => hi (Fin.castSucc_injective _ h))⟩,
         ⟨p.1.1.1 (Fin.last n), by
           have hag : p.1.1.1 (Fin.last n) = p.1.2.1 (Fin.last n) :=
             p.2.2 _ (Fin.castSucc_ne_last u).symm
-          simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union, Finset.mem_image,
+          simp only [mem_sdiff, mem_univ, mem_union, mem_image,
             true_and, not_or, not_exists, not_and]
           exact ⟨fun x hx => restr_avoid H N k hlast p.1.1 x hx,
             fun x hx => by rw [hag]; exact restr_avoid H N k hlast p.1.2 x hx⟩⟩⟩
       invFun := fun q => ⟨(⟨extC k q.1.1.1.1 q.2.1, extC_proper H H' N k hres hlast q.1.1.1 q.2.1
-            (by have := q.2.2; simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union,
-                  Finset.mem_image, true_and, not_or, not_exists, not_and] at this
+            (by have := q.2.2; simp only [mem_sdiff, mem_univ, mem_union,
+                  mem_image, true_and, not_or, not_exists, not_and] at this
                 exact this.1)⟩,
           ⟨extC k q.1.1.2.1 q.2.1, extC_proper H H' N k hres hlast q.1.1.2 q.2.1
-            (by have := q.2.2; simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union,
-                  Finset.mem_image, true_and, not_or, not_exists, not_and] at this
+            (by have := q.2.2; simp only [mem_sdiff, mem_univ, mem_union,
+                  mem_image, true_and, not_or, not_exists, not_and] at this
                 exact this.2)⟩),
         by simp only [extC, Fin.lastCases_castSucc]; exact q.1.2.1,
         fun i hi => by
@@ -335,41 +335,41 @@ theorem pairs_cast (u : Fin n) :
             exact q.1.2.2 x (fun h => hi (by rw [h]))⟩
       left_inv := fun p => by
         rcases p with ⟨⟨c, d⟩, h1, h2⟩
-        apply Subtype.ext
+        apply ext
         simp only [Prod.mk.injEq]
-        refine ⟨Subtype.ext ?_, Subtype.ext ?_⟩ <;> funext i <;>
+        refine ⟨ext ?_, ext ?_⟩ <;> funext i <;>
           induction i using Fin.lastCases <;> simp [extC]
         all_goals exact h2 _ (Fin.castSucc_ne_last u).symm
       right_inv := fun q => by
         rcases q with ⟨⟨⟨c, d⟩, h1, h2⟩, a, ha⟩
-        exact Sigma.subtype_ext (Subtype.ext (Prod.ext
-          (Subtype.ext (funext fun x => by simp [extC]))
-          (Subtype.ext (funext fun x => by simp [extC])))) (by simp [extC]) }
-  rw [Nat.card_congr e, Nat.card_sigma]
-  simp only [Nat.card_eq_finsetCard, card_avail2 H' N k hclq u]
-  simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
+        exact Sigma.subtype_ext (ext (Prod.ext
+          (ext (funext fun x => by simp [extC]))
+          (ext (funext fun x => by simp [extC])))) (by simp [extC]) }
+  rw [card_congr e, card_sigma]
+  simp only [card_eq_finsetCard, card_avail2 H' N k hclq u]
+  simp only [sum_const, card_univ, smul_eq_mul, card_eq_fintype_card]
 
 end ext2
 
 theorem chrom_zero (G : SimpleGraph (Fin 0)) (k : ℕ) : chromCount G k = 1 := by
   unfold chromCount
-  rw [Nat.card_eq_one_iff_exists]
-  exact ⟨⟨Fin.elim0, fun i => i.elim0⟩, fun c => Subtype.ext (funext fun i => i.elim0)⟩
+  rw [card_eq_one_iff_exists]
+  exact ⟨⟨Fin.elim0, fun i => i.elim0⟩, fun c => ext (funext fun i => i.elim0)⟩
 
 /-- Graph on `Fin i` in which vertex `y` is joined to each earlier vertex listed in `Ns y`. -/
 def Gr (Ns : ℕ → Finset ℕ) (i : ℕ) : SimpleGraph (Fin i) :=
-  SimpleGraph.fromRel fun x y => x.val ∈ Ns y.val
+  fromRel fun x y => x.val ∈ Ns y.val
 
 /-- The earlier neighbours of the new vertex `i`, as vertices of `Fin i`. -/
 def Nf (Ns : ℕ → Finset ℕ) (i : ℕ) : Finset (Fin i) := Finset.univ.filter fun x => x.val ∈ Ns i
 
 theorem gr_res (Ns : ℕ → Finset ℕ) (i : ℕ) (x y : Fin i) :
     (Gr Ns (i + 1)).Adj x.castSucc y.castSucc ↔ (Gr Ns i).Adj x y := by
-  simp [Gr, SimpleGraph.fromRel_adj, Fin.castSucc_inj]
+  simp [Gr, fromRel_adj, Fin.castSucc_inj]
 
 theorem gr_last (Ns : ℕ → Finset ℕ) (i : ℕ) (hwf : ∀ j < i, ∀ m ∈ Ns j, m < j) (x : Fin i) :
     (Gr Ns (i + 1)).Adj (Fin.last i) x.castSucc ↔ x ∈ Nf Ns i := by
-  simp only [Gr, SimpleGraph.fromRel_adj, Nf, Finset.mem_filter, Finset.mem_univ, true_and,
+  simp only [Gr, fromRel_adj, Nf, mem_filter, mem_univ, true_and,
     Fin.val_last, Fin.coe_castSucc]
   constructor
   · rintro ⟨-, h | h⟩
@@ -383,8 +383,8 @@ theorem gr_clq (Ns : ℕ → Finset ℕ) (i : ℕ)
     (hcl : ∀ a ∈ Ns i, ∀ b ∈ Ns i, a < b → a ∈ Ns b) :
     ∀ x ∈ Nf Ns i, ∀ y ∈ Nf Ns i, x ≠ y → (Gr Ns i).Adj x y := by
   intro x hx y hy hxy
-  simp only [Nf, Finset.mem_filter, Finset.mem_univ, true_and] at hx hy
-  simp only [Gr, SimpleGraph.fromRel_adj]
+  simp only [Nf, mem_filter, mem_univ, true_and] at hx hy
+  simp only [Gr, fromRel_adj]
   refine ⟨hxy, ?_⟩
   rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hxy) with h | h
   · exact Or.inl (hcl _ hx _ hy h)
@@ -394,12 +394,12 @@ theorem card_Nf (Ns : ℕ → Finset ℕ) (i : ℕ) (h : ∀ m ∈ Ns i, m < i) 
     (Nf Ns i).card = (Ns i).card := by
   have : (Nf Ns i).map Fin.valEmbedding = Ns i := by
     ext m
-    simp only [Finset.mem_map, Nf, Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [mem_map, Nf, mem_filter, mem_univ, true_and,
       Fin.valEmbedding_apply]
     constructor
     · rintro ⟨x, hx, rfl⟩; exact hx
     · intro hm; exact ⟨⟨m, h m hm⟩, hm, rfl⟩
-  rw [← this, Finset.card_map]
+  rw [← this, card_map]
 
 /-- Closed form for the number of proper `k`-colourings along the elimination order. -/
 def chromCl (Ns : ℕ → Finset ℕ) : ℕ → ℕ → ℕ
@@ -446,12 +446,12 @@ theorem pairs_cl (k : ℕ) : ∀ i ≤ L, ∀ u : Fin i, pairsAt (Gr Ns i) k u =
       rw [pairs_cast (Gr Ns (i + 1)) (Gr Ns i) (Nf Ns i) k (gr_res Ns i)
         (gr_last Ns i (fun j hj => hwf j (by omega))) (gr_clq Ns i (hcl i (by omega))),
         ih (by omega) u, card_Nf Ns i (hwf i (by omega))]
-      simp [pairsCl, Nat.ne_of_lt u.2, Nf]
+      simp [pairsCl, ne_of_lt u.2, Nf]
 
 include hwf hcl in
 theorem pairs_sum (k : ℕ) :
-    pairsCount (Gr Ns L) k = ∑ u ∈ Finset.range L, pairsCl Ns L u k := by
-  rw [pairs_eq, Finset.sum_congr rfl (fun u _ => pairs_cl Ns L hwf hcl k L le_rfl u)]
+    pairsCount (Gr Ns L) k = ∑ u ∈ range L, pairsCl Ns L u k := by
+  rw [pairs_eq, sum_congr rfl (fun u _ => pairs_cl Ns L hwf hcl k L le_rfl u)]
   exact Fin.sum_univ_eq_sum_range (fun u => pairsCl Ns L u k) L
 
 end cl
@@ -483,17 +483,17 @@ theorem clA : ∀ j < 8, ∀ a ∈ NsA j, ∀ b ∈ NsA j, a < b → a ∈ NsA b
 theorem clB : ∀ j < 8, ∀ a ∈ NsB j, ∀ b ∈ NsB j, a < b → a ∈ NsB b := by decide
 
 theorem poly_eq (k : ℕ) :
-    ∑ u ∈ Finset.range 8, pairsCl NsA 8 u k = ∑ u ∈ Finset.range 8, pairsCl NsB 8 u k := by
-  rcases Nat.lt_or_ge k 4 with hk | hk
+    ∑ u ∈ range 8, pairsCl NsA 8 u k = ∑ u ∈ range 8, pairsCl NsB 8 u k := by
+  rcases lt_or_ge k 4 with hk | hk
   · interval_cases k <;> decide
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 4 := ⟨k - 4, by omega⟩
     have e1 : m + 4 - 1 = m + 3 := by omega
     have e2 : m + 4 - 2 = m + 2 := by omega
     have e3 : m + 4 - 3 = m + 1 := by omega
     have e4 : m + 4 - 4 = m := by omega
-    simp [Finset.sum_range_succ, pairsCl, chromCl, NsA, NsB, e1, e2, e3, e4]
-    apply Nat.cast_injective (R := ℚ)
-    push_cast [Nat.cast_choose_two]
+    simp [sum_range_succ, pairsCl, chromCl, NsA, NsB, e1, e2, e3, e4]
+    apply cast_injective (R := ℚ)
+    push_cast [cast_choose_two]
     ring
 
 end OMA.Disproof_arxiv_2401_12883
