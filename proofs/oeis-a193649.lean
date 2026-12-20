@@ -9,7 +9,7 @@ import Mathlib
 -- 2 * a(n) = g(n) + 1, and the g.f. follows by comparison of coefficients.
 namespace OMAa193649
 
-open OMA.S_oeis_a193649 Polynomial Finset
+open OMA.S_oeis_a193649 Polynomial Finset PowerSeries Int
 
 theorem q_eval_two (k : ℕ) : (q k).eval 2 = 2 ^ (k + 1) - 1 := by
   rw [q, eval_finsetSum]
@@ -129,21 +129,21 @@ def g : ℕ → ℤ
   | n + 2 => g (n + 1) + 4 * g n
 
 theorem F_half : ∀ n : ℕ,
-    (2 : ℚ) ^ n * ((F (n + 1)).map (Int.castRingHom ℚ)).eval (1 / 2) = g n
+    (2 : ℚ) ^ n * ((F (n + 1)).map (castRingHom ℚ)).eval (1 / 2) = g n
   | 0 => by simp [F, g]
   | 1 => by simp [F, g]
   | n + 2 => by
     have h1 := F_half (n + 1)
     have h0 := F_half n
     have e : F (n + 3) = X * F (n + 2) + F (n + 1) := rfl
-    rw [e, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_X, eval_add, eval_mul, eval_X]
-    simp only [g, Int.cast_add, Int.cast_mul, Int.cast_ofNat]
+    rw [e, map_add, map_mul, map_X, eval_add, eval_mul, eval_X]
+    simp only [g, cast_add, cast_mul, cast_ofNat]
     rw [← h1, ← h0]
     ring
 
 theorem P_eval_two (n : ℕ) : (P n).eval 2 = g n := by
   have hq : (((P n).eval 2 : ℤ) : ℚ) = (2 : ℚ) ^ n *
-      ((F (n + 1)).map (Int.castRingHom ℚ)).eval (1 / 2) := by
+      ((F (n + 1)).map (castRingHom ℚ)).eval (1 / 2) := by
     rw [P, eval_finsetSum, eval_eq_sum_range' (n := n + 1)]
     · push_cast
       rw [Finset.mul_sum]
@@ -157,7 +157,7 @@ theorem P_eval_two (n : ℕ) : (P n).eval 2 = g n := by
       field_simp
       rfl
     · have := (F_deg n).1
-      have := natDegree_map_le (f := Int.castRingHom ℚ) (p := F (n + 1))
+      have := natDegree_map_le (f := castRingHom ℚ) (p := F (n + 1))
       omega
   rw [F_half] at hq
   exact_mod_cast hq
@@ -178,28 +178,28 @@ theorem two_a (n : ℕ) : 2 * a n = g n + 1 := by
   exact h
 
 theorem gf :
-    PowerSeries.mk a * ((PowerSeries.X - 1) * (4 * PowerSeries.X ^ 2 + PowerSeries.X - 1)) =
-      -((1 + PowerSeries.X) * (2 * PowerSeries.X - 1)) := by
-  have e : PowerSeries.mk a * ((PowerSeries.X - 1) * (4 * PowerSeries.X ^ 2 + PowerSeries.X - 1)) =
-      PowerSeries.C (4 : ℤ) * (PowerSeries.X ^ 3 * PowerSeries.mk a) -
-        PowerSeries.C (3 : ℤ) * (PowerSeries.X ^ 2 * PowerSeries.mk a) -
-        PowerSeries.C (2 : ℤ) * (PowerSeries.X ^ 1 * PowerSeries.mk a) + PowerSeries.mk a := by
-    rw [show PowerSeries.C (4 : ℤ) = 4 by simp, show PowerSeries.C (3 : ℤ) = 3 by simp,
-      show PowerSeries.C (2 : ℤ) = 2 by simp]
+    mk a * ((X - 1) * (4 * X ^ 2 + X - 1)) =
+      -((1 + X) * (2 * X - 1)) := by
+  have e : mk a * ((X - 1) * (4 * X ^ 2 + X - 1)) =
+      C (4 : ℤ) * (X ^ 3 * mk a) -
+        C (3 : ℤ) * (X ^ 2 * mk a) -
+        C (2 : ℤ) * (X ^ 1 * mk a) + mk a := by
+    rw [show C (4 : ℤ) = 4 by simp, show C (3 : ℤ) = 3 by simp,
+      show C (2 : ℤ) = 2 by simp]
     ring
-  have e2 : -((1 + PowerSeries.X) * (2 * PowerSeries.X - 1) : PowerSeries ℤ) =
-      PowerSeries.C (1 : ℤ) - PowerSeries.C (1 : ℤ) * PowerSeries.X ^ 1 -
-        PowerSeries.C (2 : ℤ) * PowerSeries.X ^ 2 := by
-    rw [show PowerSeries.C (2 : ℤ) = 2 by simp]
+  have e2 : -((1 + X) * (2 * X - 1) : PowerSeries ℤ) =
+      C (1 : ℤ) - C (1 : ℤ) * X ^ 1 -
+        C (2 : ℤ) * X ^ 2 := by
+    rw [show C (2 : ℤ) = 2 by simp]
     simp
     ring
   rw [e, e2]
   ext n
   simp only [map_add, map_sub]
-  rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul',
-    PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow, PowerSeries.coeff_X_pow]
+  rw [coeff_C_mul, coeff_C_mul, coeff_C_mul,
+    coeff_C_mul, coeff_C_mul,
+    coeff_X_pow_mul', coeff_X_pow_mul', coeff_X_pow_mul',
+    coeff_mk, coeff_C, coeff_X_pow, coeff_X_pow]
   have h0 := two_a 0
   have h1 := two_a 1
   have h2 := two_a 2
@@ -207,13 +207,13 @@ theorem gf :
   rcases n with _ | _ | _ | n
   · simp
     omega
-  · simp [PowerSeries.coeff_mk]
+  · simp [coeff_mk]
     omega
-  · simp [PowerSeries.coeff_mk]
+  · simp [coeff_mk]
     omega
   · rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega), PowerSeries.coeff_mk, PowerSeries.coeff_mk,
-      PowerSeries.coeff_mk, show n + 3 - 3 = n by omega, show n + 3 - 2 = n + 1 by omega,
+      if_neg (by omega), if_neg (by omega), coeff_mk, coeff_mk,
+      coeff_mk, show n + 3 - 3 = n by omega, show n + 3 - 2 = n + 1 by omega,
       show n + 3 - 1 = n + 2 by omega]
     have k0 := two_a n
     have k1 := two_a (n + 1)
