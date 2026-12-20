@@ -1,21 +1,21 @@
 import OMAStatements.S_mo_279118
 
-open OMA.S_mo_279118 Module Set Matrix MeasureTheory
+open OMA.S_mo_279118 Module Set Matrix MeasureTheory Function Finset Real ENNReal Subtype Int
 open scoped BigOperators
 
 namespace OMAAux
 
 lemma pivot {m r : ℕ} (A : Matrix (Fin m) (Fin r) ℝ)
-    (hi : Function.Injective A.mulVec) :
+    (hi : Injective A.mulVec) :
     ∃ p : Fin r → Fin m, (A.submatrix p id).det ≠ 0 := by
   classical
   have hc : A.rank = r := by
     change finrank ℝ ↥(LinearMap.range A.mulVecLin) = r
     rw [LinearMap.finrank_range_of_inj hi]
     simp
-  have hs : Submodule.span ℝ (Set.range A.row) = ⊤ := by
+  have hs : Submodule.span ℝ (range A.row) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← Matrix.rank_eq_finrank_span_row, hc]
+    rw [← rank_eq_finrank_span_row, hc]
     simp
   obtain ⟨κ, p, hp, hsp, hli⟩ := exists_linearIndependent' ℝ A.row
   letI : Fintype κ := Fintype.ofInjective p hp
@@ -29,47 +29,47 @@ lemma pivot {m r : ℕ} (A : Matrix (Fin m) (Fin r) ℝ)
     rw [Basis.mk_apply]
     rfl
   have hM : LinearIndependent ℝ M.row := hb ▸ (b.linearIndependent.comp e e.injective)
-  rw [← Matrix.det_transpose M]
+  rw [← det_transpose M]
   intro h0
   obtain ⟨x, hx, hx0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
   apply hx
   funext i
   apply (Fintype.linearIndependent_iff.mp hM) x _ i
   ext j
-  simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
-    Matrix.mulVec, dotProduct, Matrix.row_apply, Matrix.transpose_apply, mul_comm] using congrFun hx0 j
+  simpa only [sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+    mulVec, dotProduct, row_apply, transpose_apply, mul_comm] using congrFun hx0 j
 
 lemma absDetBound {r : ℕ} (A : Matrix (Fin r) (Fin r) ℝ) {K : ℝ}
     (h : ∀ i j, |A i j| ≤ K) :
     |A.det| ≤ (r.factorial : ℝ) * K ^ r := by
-  rw [Matrix.det_apply]
+  rw [det_apply]
   calc
-    _ ≤ ∑ p : Equiv.Perm (Fin r), |Equiv.Perm.sign p • ∏ i, A (p i) i| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ p : Equiv.Perm (Fin r), |Equiv.Perm.sign p • ∏ i, A (p i) i| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ _p : Equiv.Perm (Fin r), K ^ r := by
-      apply Finset.sum_le_sum
+      apply sum_le_sum
       intro p hp
       have hsgn : |((Equiv.Perm.sign p : ℤˣ) : ℝ)| = 1 := by
-        rcases Int.units_eq_one_or (Equiv.Perm.sign p) with h1 | h1 <;> simp [h1]
-      simp only [Units.smul_def, zsmul_eq_mul, abs_mul, hsgn, one_mul, Finset.abs_prod]
-      simpa using Finset.prod_le_prod (s := Finset.univ) (fun i _ => abs_nonneg (A (p i) i)) (fun i _ => h (p i) i)
+        rcases units_eq_one_or (Equiv.Perm.sign p) with h1 | h1 <;> simp [h1]
+      simp only [Units.smul_def, zsmul_eq_mul, abs_mul, hsgn, one_mul, abs_prod]
+      simpa using prod_le_prod (s := univ) (fun i _ => abs_nonneg (A (p i) i)) (fun i _ => h (p i) i)
     _ = _ := by simp [Fintype.card_perm]
 
 lemma geomFrame {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {V : Submodule ℝ E} {m r : ℕ} (v : Basis (Fin r) ℝ ↥V) (k : Fin r ≃ Fin (finrank ℝ ↥V))
     (l : Fin m → E →L[ℝ] ℝ) {K : ℝ} (hK : ∀ i, ‖l i‖ ≤ K) (p : Fin r → Fin m) :
-    |(Matrix.of (fun i j => l (p i) (v j : E)) : Matrix (Fin r) (Fin r) ℝ).det| ≤
+    |(of (fun i j => l (p i) (v j : E)) : Matrix (Fin r) (Fin r) ℝ).det| ≤
       ((r.factorial : ℝ) * K ^ r) * |(((stdOrthonormalBasis ℝ ↥V).toBasis.toMatrix v).submatrix k id).det| := by
   let o := (stdOrthonormalBasis ℝ ↥V).reindex k.symm
-  let U : Matrix (Fin r) (Fin r) ℝ := Matrix.of fun i j => l (p i) (o j : E)
+  let U : Matrix (Fin r) (Fin r) ℝ := of fun i j => l (p i) (o j : E)
   let D := ((stdOrthonormalBasis ℝ ↥V).toBasis.toMatrix v).submatrix k id
   have hD (i j) : D i j = o.toBasis.repr (v j) i := by
     simp [D, o, Basis.toMatrix_apply, Basis.repr_reindex]
-  have hprod : (Matrix.of (fun i j => l (p i) (v j : E)) : Matrix (Fin r) (Fin r) ℝ) = U * D := by
+  have hprod : (of (fun i j => l (p i) (v j : E)) : Matrix (Fin r) (Fin r) ℝ) = U * D := by
     ext i j
-    simp only [Matrix.mul_apply, U, Matrix.of_apply, hD]
+    simp only [mul_apply, U, of_apply, hD]
     conv_lhs => rw [← o.toBasis.sum_repr (v j)]
     simp [map_sum, mul_comm]
-  rw [hprod, Matrix.det_mul, abs_mul]
+  rw [hprod, det_mul, abs_mul]
   apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
   apply absDetBound
   intro i j
@@ -84,7 +84,7 @@ lemma discMap {E : Type*} [NormedAddCommGroup E] (Λ : Submodule ℤ E) [Discret
     obtain ⟨y, hy, e⟩ := x.property
     exact e ▸ y.property⟩
   exact DiscreteTopology.of_continuous_injective
-    (f := f) (continuous_subtype_val.subtype_mk _) (fun x y h => Subtype.ext (congrArg (fun z : Λ => (z : E)) h))
+    (f := f) (continuous_subtype_val.subtype_mk _) (fun x y h => ext (congrArg (fun z : Λ => (z : E)) h))
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
@@ -102,7 +102,7 @@ lemma coordFrame (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] (S : Submodule 
   let o := (stdOrthonormalBasis ℝ ↥V).toBasis
   let e := o.equivFun
   let f : (Fin (finrank ℝ ↥V) → ℝ) →ₗ[ℝ] E := V.subtype.comp e.symm.toLinearMap
-  have hf : Function.Injective f := Subtype.val_injective.comp e.symm.injective
+  have hf : Injective f := Subtype.val_injective.comp e.symm.injective
   have hr : (L : Set E) ⊆ LinearMap.range f := by
     intro x hx
     exact ⟨e ⟨x, Submodule.subset_span hx⟩, by simp [f]⟩
@@ -137,9 +137,9 @@ lemma coordFrame (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] (S : Submodule 
   let g : ↥S →ₗ[ℤ] (Fin (finrank ℝ ↥V) → ℝ) :=
     (e.toLinearMap.restrictScalars ℤ).comp (LinearMap.codRestrict (V.restrictScalars ℤ)
       (Λ.subtype.comp S.subtype) (fun x => Submodule.subset_span (show ((x : Λ) : E) ∈ L from ⟨x, x.property, rfl⟩)))
-  have hg : Function.Injective g := by
+  have hg : Injective g := by
     intro x y h
-    exact Subtype.ext (Subtype.ext (congrArg (fun z : V => (z : E)) (e.injective h)))
+    exact ext (ext (congrArg (fun z : V => (z : E)) (e.injective h)))
   have hgr : LinearMap.range g = Q := by
     ext x
     constructor
@@ -153,7 +153,7 @@ lemma coordFrame (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] (S : Submodule 
       apply e.symm.injective
       change e.symm (e _) = _
       rw [e.symm_apply_apply]
-      exact Subtype.ext h
+      exact ext h
   let q : Basis (Fin r) ℤ ↥Q := b.map ((LinearEquiv.ofInjective g hg).trans (LinearEquiv.ofEq _ _ hgr))
   let v : Basis (Fin r) ℝ ↥V := (q.ofZLatticeBasis ℝ Q).map e.symm
   let k := v.indexEquiv o
@@ -166,10 +166,10 @@ lemma coordFrame (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] (S : Submodule 
     rfl
   · change ZLattice.covolume _ _ = _
     rw [← hQ, ZLattice.covolume_eq_det Q (q.reindex k)]
-    rw [← Matrix.det_submatrix_equiv_self k, ← Matrix.det_transpose]
+    rw [← det_submatrix_equiv_self k, ← det_transpose]
     congr 2
     ext i j
-    simp only [Matrix.transpose_apply, Matrix.submatrix_apply, Matrix.of_apply, Function.comp_apply, Basis.reindex_apply,
+    simp only [transpose_apply, submatrix_apply, of_apply, comp_apply, Basis.reindex_apply,
       Equiv.symm_apply_apply, Basis.toMatrix_apply, id_eq]
     change (q j).val (k i) = (o.repr (e.symm ((q.ofZLatticeBasis ℝ Q) j))) (k i)
     rw [Basis.ofZLatticeBasis_apply]
@@ -179,7 +179,7 @@ lemma coordFrame (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] (S : Submodule 
 lemma coordsBound (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] [IsZLattice ℝ Λ] (r : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ (S : Submodule ℤ ↥Λ), finrank ℤ ↥S = r →
       ∃ B : Matrix (Fin (finrank ℤ ↥Λ)) (Fin r) ℤ,
-        Submodule.span ℤ (Set.range B.col) = S.map (Module.finBasis ℤ ↥Λ).equivFun.toLinearMap ∧
+        Submodule.span ℤ (range B.col) = S.map (Module.finBasis ℤ ↥Λ).equivFun.toLinearMap ∧
         (∃ p : Fin r → Fin (finrank ℤ ↥Λ), (B.submatrix p id).det ≠ 0) ∧
         ∀ p : Fin r → Fin (finrank ℤ ↥Λ), |((B.submatrix p id).det : ℝ)| ≤ K * intrinsicCovolume (S.map Λ.subtype) := by
   classical
@@ -191,7 +191,7 @@ lemma coordsBound (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] [IsZLattice �
   have hH : 0 < H := by dsimp [H]; positivity
   have hl : ∀ i, ‖l i‖ ≤ H := by
     intro i
-    have hh := Finset.single_le_sum (f := fun j => ‖l j‖) (fun j _ => norm_nonneg _) (Finset.mem_univ i)
+    have hh := single_le_sum (f := fun j => ‖l j‖) (fun j _ => norm_nonneg _) (mem_univ i)
     dsimp [H]
     linarith
   refine ⟨(r.factorial : ℝ) * H ^ r, by positivity, ?_⟩
@@ -199,36 +199,36 @@ lemma coordsBound (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] [IsZLattice �
   let b := Module.finBasisOfFinrankEq ℤ ↥S hS
   obtain ⟨v, k, hv, hd⟩ := coordFrame Λ S b
   let V := Submodule.span ℝ ((S.map Λ.subtype : Submodule ℤ E) : Set E)
-  let B : Matrix (Fin m) (Fin r) ℤ := Matrix.of fun i j => z.equivFun (b j : Λ) i
-  let A : Matrix (Fin m) (Fin r) ℝ := B.map (Int.castRingHom ℝ)
+  let B : Matrix (Fin m) (Fin r) ℤ := of fun i j => z.equivFun (b j : Λ) i
+  let A : Matrix (Fin m) (Fin r) ℝ := B.map (castRingHom ℝ)
   have hc (i j) : A i j = l i (v j : E) := by
     change (z.repr (b j : Λ) i : ℝ) = u.repr (v j : E) i
     rw [hv]
     exact (Basis.ofZLatticeBasis_repr_apply ℝ Λ z (b j : Λ) i).symm
-  have hA : Function.Injective A.mulVec := by
+  have hA : Injective A.mulVec := by
     let F := u.equivFun.toLinearMap.comp V.subtype
     have hEq (x : Fin r → ℝ) : A *ᵥ x = F (v.equivFun.symm x) := by
       rw [Basis.equivFun_symm_apply, map_sum]
       ext i
-      simp only [Matrix.mulVec, dotProduct, hc, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-      apply Finset.sum_congr rfl
+      simp only [mulVec, dotProduct, hc, map_smul, sum_apply, Pi.smul_apply, smul_eq_mul]
+      apply sum_congr rfl
       intro j _
       change l i (v j : E) * x j = x j * l i (v j : E)
       exact mul_comm _ _
     intro x y hxy
     rw [hEq, hEq] at hxy
-    exact v.equivFun.symm.injective (Subtype.ext (u.equivFun.injective hxy))
+    exact v.equivFun.symm.injective (ext (u.equivFun.injective hxy))
   have hdet (p : Fin r → Fin m) : ((B.submatrix p id).det : ℝ) = (A.submatrix p id).det := by
-    exact (Int.castRingHom ℝ).map_det (B.submatrix p id)
+    exact (castRingHom ℝ).map_det (B.submatrix p id)
   refine ⟨B, ?_, ?_, ?_⟩
   · have hcols : B.col = z.equivFun.toLinearMap ∘ (S.subtype ∘ b) := rfl
-    rw [hcols, Set.range_comp, ← Submodule.map_span z.equivFun.toLinearMap, Set.range_comp,
+    rw [hcols, range_comp, ← Submodule.map_span z.equivFun.toLinearMap, range_comp,
       ← Submodule.map_span S.subtype, b.span_eq, Submodule.map_top, Submodule.range_subtype]
   · obtain ⟨p, hp⟩ := pivot A hA
     exact ⟨p, fun h => hp (by rw [← hdet, h]; simp)⟩
   · intro p
     rw [hdet, hd]
-    have hmat : A.submatrix p id = Matrix.of (fun i j => l (p i) (v j : E)) := by
+    have hmat : A.submatrix p id = of (fun i j => l (p i) (v j : E)) := by
       ext i j
       exact hc (p i) j
     rw [hmat]
@@ -236,26 +236,26 @@ lemma coordsBound (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] [IsZLattice �
 
 lemma replaceRow {m r : ℕ} (B : Matrix (Fin m) (Fin r) ℤ) (p : Fin r → Fin m)
     (i : Fin m) (j : Fin r) :
-    (B * (B.submatrix p id).adjugate) i j = (B.submatrix (Function.update p j i) id).det := by
+    (B * (B.submatrix p id).adjugate) i j = (B.submatrix (update p j i) id).det := by
   let P := B.submatrix p id
-  have ht : P.transpose.adjugate = P.adjugate.transpose := (Matrix.adjugate_transpose P).symm
+  have ht : P.transpose.adjugate = P.adjugate.transpose := (adjugate_transpose P).symm
   have h := congrFun (congrArg (fun M => M *ᵥ B i) ht) j
-  rw [← Matrix.cramer_eq_adjugate_mulVec, Matrix.cramer_transpose_apply] at h
+  rw [← cramer_eq_adjugate_mulVec, cramer_transpose_apply] at h
   rw [show (B * P.adjugate) i j = (P.adjugate.transpose *ᵥ B i) j by
-    simp only [Matrix.mul_apply, Matrix.mulVec_apply, dotProduct, Matrix.row_apply, Matrix.transpose_apply, mul_comm]]
+    simp only [mul_apply, mulVec_apply, dotProduct, row_apply, transpose_apply, mul_comm]]
   rw [← h]
   congr 1
   ext k l
   by_cases he : k = j
   · subst k
-    simp [P, Matrix.updateRow_apply]
-  · simp [P, Matrix.updateRow_apply, he]
+    simp [P, updateRow_apply]
+  · simp [P, updateRow_apply, he]
 
 lemma reduceMatrix {m r : ℕ} (B : Matrix (Fin m) (Fin r) ℤ) (p : Fin r → Fin m)
     (hp : (B.submatrix p id).det ≠ 0) {D : ℝ} (hD : 0 ≤ D)
     (hB : ∀ i j, |(((B * (B.submatrix p id).adjugate) i j : ℤ) : ℝ)| ≤ D) :
     ∃ w : Sum (Fin r) (Fin r) → (Fin m → ℤ),
-      Submodule.span ℤ (Set.range w) = Submodule.span ℤ (Set.range B.col) ∧
+      Submodule.span ℤ (range w) = Submodule.span ℤ (range B.col) ∧
       ∀ k i, |(w k i : ℝ)| ≤ (r + 1 : ℝ) * D := by
   classical
   let P := B.submatrix p id
@@ -267,39 +267,39 @@ lemma reduceMatrix {m r : ℕ} (B : Matrix (Fin m) (Fin r) ℤ) (p : Fin r → F
   have hc (i : Fin m) (j : Fin r) : ∑ k, (C i k : ℝ) * t j k = (B i j : ℝ) := by
     have ha : C * P = P.det • B := by
       change (B * P.adjugate) * P = _
-      rw [Matrix.mul_assoc, Matrix.adjugate_mul, Matrix.mul_smul, Matrix.mul_one]
+      rw [mul_assoc, adjugate_mul, mul_smul, mul_one]
     have hb := congrArg (fun M : Matrix (Fin m) (Fin r) ℤ => (M i j : ℝ)) ha
     change ((∑ k, C i k * P k j : ℤ) : ℝ) = ((P.det * B i j : ℤ) : ℝ) at hb
-    push_cast only [Int.cast_sum, Int.cast_mul] at hb
-    simp only [t, ← mul_div_assoc, ← Finset.sum_div, hb]
+    push_cast only [cast_sum, cast_mul] at hb
+    simp only [t, ← mul_div_assoc, ← sum_div, hb]
     have hh : (P.det : ℝ) ≠ 0 := by exact_mod_cast hp
     field_simp
   have hsum (j : Fin r) : C *ᵥ f j = ∑ k, f j k • C.col k := by
     ext i
-    simp [Matrix.mulVec, dotProduct, mul_comm]
+    simp [mulVec, dotProduct, mul_comm]
   have hcol (j : Fin r) : C.col j = ∑ k, P.adjugate k j • B.col k := by
     ext i
-    simp [C, Matrix.mul_apply, mul_comm]
+    simp [C, mul_apply, mul_comm]
   refine ⟨w, le_antisymm ?_ ?_, ?_⟩
   · apply Submodule.span_le.mpr
     rintro _ ⟨j, rfl⟩
-    have H (j : Fin r) : C.col j ∈ Submodule.span ℤ (Set.range B.col) := by
+    have H (j : Fin r) : C.col j ∈ Submodule.span ℤ (range B.col) := by
       rw [hcol]
-      exact Submodule.sum_mem _ (fun k hk => Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self k)))
+      exact Submodule.sum_mem _ (fun k hk => Submodule.smul_mem _ _ (Submodule.subset_span (mem_range_self k)))
     cases j with
     | inl j => exact H j
     | inr j =>
       change B.col j - C *ᵥ f j ∈ _
       rw [hsum]
-      exact Submodule.sub_mem _ (Submodule.subset_span (Set.mem_range_self j))
+      exact Submodule.sub_mem _ (Submodule.subset_span (mem_range_self j))
         (Submodule.sum_mem _ (fun k hk => Submodule.smul_mem _ _ (H k)))
   · apply Submodule.span_le.mpr
     rintro _ ⟨j, rfl⟩
-    have h1 : w (Sum.inr j) ∈ Submodule.span ℤ (Set.range w) := Submodule.subset_span (Set.mem_range_self _)
-    have h2 : C *ᵥ f j ∈ Submodule.span ℤ (Set.range w) := by
+    have h1 : w (Sum.inr j) ∈ Submodule.span ℤ (range w) := Submodule.subset_span (mem_range_self _)
+    have h2 : C *ᵥ f j ∈ Submodule.span ℤ (range w) := by
       rw [hsum]
       exact Submodule.sum_mem _ (fun k hk => Submodule.smul_mem _ _
-        (Submodule.subset_span (Set.mem_range_self (f := w) (Sum.inl k))))
+        (Submodule.subset_span (mem_range_self (f := w) (Sum.inl k))))
     have h3 : w (Sum.inr j) + C *ᵥ f j = B.col j := sub_add_cancel _ _
     exact h3 ▸ Submodule.add_mem _ h1 h2
   · intro k i
@@ -310,18 +310,18 @@ lemma reduceMatrix {m r : ℕ} (B : Matrix (Fin m) (Fin r) ℤ) (p : Fin r → F
     | inr j =>
       have h1 : (w (Sum.inr j) i : ℝ) = ∑ k, (C i k : ℝ) * (t j k - (f j k : ℝ)) := by
         change (((B i j - (C *ᵥ f j) i : ℤ) : ℝ)) = _
-        simp only [Matrix.mulVec, dotProduct, Int.cast_sub, Int.cast_sum, Int.cast_mul, mul_sub, Finset.sum_sub_distrib, hc]
+        simp only [mulVec, dotProduct, cast_sub, cast_sum, cast_mul, mul_sub, sum_sub_distrib, hc]
       rw [h1]
       calc
-        _ ≤ ∑ k, |(C i k : ℝ) * (t j k - (f j k : ℝ))| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ k, |(C i k : ℝ) * (t j k - (f j k : ℝ))| := abs_sum_le_sum_abs _ _
         _ ≤ ∑ _k : Fin r, D := by
-          apply Finset.sum_le_sum
+          apply sum_le_sum
           intro k hk
           rw [abs_mul]
           have hfrac : |t j k - (f j k : ℝ)| ≤ 1 := by
-            change |Int.fract (t j k)| ≤ 1
-            rw [abs_of_nonneg (Int.fract_nonneg _)]
-            exact (Int.fract_lt_one _).le
+            change |fract (t j k)| ≤ 1
+            rw [abs_of_nonneg (fract_nonneg _)]
+            exact (fract_lt_one _).le
           exact (mul_le_mul (hB i k) hfrac (abs_nonneg _) hD).trans_eq (mul_one _)
         _ ≤ _ := by simp; linarith
 
@@ -329,7 +329,7 @@ def intCode : ℤ → ℕ
   | .ofNat n => 2 * n
   | .negSucc n => 2 * n + 1
 
-lemma intCode_inj : Function.Injective intCode := by
+lemma intCode_inj : Injective intCode := by
   intro x y h
   cases x <;> cases y <;> simp only [intCode] at h <;> congr 1 <;> omega
 
@@ -337,7 +337,7 @@ lemma intCode_le (z : ℤ) : (intCode z : ℝ) ≤ 2 * |(z : ℝ)| + 1 := by
   cases z with
   | ofNat n => simp [intCode]
   | negSucc n =>
-    have he : ((Int.negSucc n : ℤ) : ℝ) = -((n : ℝ) + 1) := by simp [← Int.neg_ofNat_succ]
+    have he : ((negSucc n : ℤ) : ℝ) = -((n : ℝ) + 1) := by simp [← neg_ofNat_succ]
     rw [he, abs_neg, abs_of_nonneg (by positivity)]
     simp [intCode]
 
@@ -347,41 +347,41 @@ lemma tupleSum (q : ENNReal) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => ℕ)).tsum_eq,
-      ENNReal.tsum_prod']
+      tsum_prod']
     simp only [Fin.prod_univ_succ, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
-    simp_rw [ENNReal.tsum_mul_left, ih]
-    rw [ENNReal.tsum_mul_right, pow_succ']
+    simp_rw [tsum_mul_left, ih]
+    rw [tsum_mul_right, pow_succ']
 
 lemma fromCode {ι : Type*} {n : ℕ} (d : ι → ℝ) (g : ι → Fin n → ℕ)
-    (hg : Function.Injective g) {C H : ℝ} (hC : 0 < C) (hH : 0 ≤ H)
+    (hg : Injective g) {C H : ℝ} (hC : 0 < C) (hH : 0 ≤ H)
     (hd : ∀ i, C ≤ d i) (hb : ∀ i j, (g i j : ℝ) ≤ H * d i + 1) :
-    HasExponentialDecay (fun τ => ∑' i, ENNReal.ofReal (Real.exp (-τ * Real.pi * d i ^ 2))) := by
-  let q := ENNReal.ofReal (Real.exp (-1))
+    HasExponentialDecay (fun τ => ∑' i, ofReal (exp (-τ * pi * d i ^ 2))) := by
+  let q := ofReal (exp (-1))
   let Q := (∑' j : ℕ, q ^ j) ^ n
   have hq : q < 1 := by
     dsimp [q]
-    rw [← ENNReal.ofReal_one]
-    exact ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Real.exp_nonneg _) |>.mpr
+    rw [← ofReal_one]
+    exact ofReal_lt_ofReal_iff_of_nonneg (exp_nonneg _) |>.mpr
       (Real.exp_lt_one_iff.mpr (by norm_num))
   have hbase : (∑' j : ℕ, q ^ j) < ⊤ := by
-    rw [ENNReal.tsum_geometric q]
+    rw [tsum_geometric q]
     exact ENNReal.inv_lt_top.mpr (tsub_pos_of_lt hq)
-  have hQ : Q ≠ ⊤ := ne_of_lt (ENNReal.pow_lt_top hbase)
-  let a := Real.pi * C ^ 2 / 2
+  have hQ : Q ≠ ⊤ := ne_of_lt (pow_lt_top hbase)
+  let a := pi * C ^ 2 / 2
   let X := (n : ℝ) * (H / C + 1 / C ^ 2)
-  let T := 1 + 2 * X / Real.pi
+  let T := 1 + 2 * X / pi
   have hT : 0 < T := by dsimp [T, X]; positivity
   have ha : 0 < a := by dsimp [a]; positivity
   refine ⟨Q.toReal + 1, a, T, by positivity, ha, hT, ?_⟩
   intro τ hτ
   have ht : 0 ≤ τ := hT.le.trans hτ
-  have hτ' : X ≤ τ * Real.pi / 2 := by
+  have hτ' : X ≤ τ * pi / 2 := by
     have hh := mul_le_mul_of_nonneg_right hτ Real.pi_pos.le
-    change (1 + 2 * X / Real.pi) * Real.pi ≤ _ at hh
-    rw [add_mul, div_mul_cancel₀ _ Real.pi_ne_zero, one_mul] at hh
-    linarith [Real.pi_pos]
-  have hterm (i : ι) : ENNReal.ofReal (Real.exp (-τ * Real.pi * d i ^ 2)) ≤
-      ENNReal.ofReal (Real.exp (-a * τ)) * ∏ j, q ^ g i j := by
+    change (1 + 2 * X / pi) * pi ≤ _ at hh
+    rw [add_mul, div_mul_cancel₀ _ pi_ne_zero, one_mul] at hh
+    linarith [pi_pos]
+  have hterm (i : ι) : ofReal (exp (-τ * pi * d i ^ 2)) ≤
+      ofReal (exp (-a * τ)) * ∏ j, q ^ g i j := by
     have hi := hd i
     have hi0 : 0 ≤ d i := hC.le.trans hi
     have hi2 : C ^ 2 ≤ d i ^ 2 := by gcongr
@@ -395,38 +395,38 @@ lemma fromCode {ι : Type*} {n : ℕ} (d : ι → ℝ) (g : ι → Fin n → ℕ
       calc
         1 ≤ d i ^ 2 / C ^ 2 := (le_div_iff₀ (by positivity)).2 (by simpa using hi2)
         _ = _ := by ring
-    have hsum : (∑ j, (g i j : ℝ)) ≤ (τ * Real.pi / 2) * d i ^ 2 := calc
-      _ ≤ ∑ _j : Fin n, (H * d i + 1) := Finset.sum_le_sum fun j _ => hb i j
+    have hsum : (∑ j, (g i j : ℝ)) ≤ (τ * pi / 2) * d i ^ 2 := calc
+      _ ≤ ∑ _j : Fin n, (H * d i + 1) := sum_le_sum fun j _ => hb i j
       _ = (n : ℝ) * (H * d i + 1) := by simp [mul_add]
       _ ≤ (n : ℝ) * (H / C * d i ^ 2 + 1 / C ^ 2 * d i ^ 2) :=
         mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) (by positivity)
       _ = X * d i ^ 2 := by dsimp [X]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_right hτ' (sq_nonneg _)
-    have hhalf : a * τ ≤ (τ * Real.pi / 2) * d i ^ 2 := by
+    have hhalf : a * τ ≤ (τ * pi / 2) * d i ^ 2 := by
       calc
-        a * τ = (τ * Real.pi / 2) * C ^ 2 := by dsimp [a]; ring
+        a * τ = (τ * pi / 2) * C ^ 2 := by dsimp [a]; ring
         _ ≤ _ := mul_le_mul_of_nonneg_left hi2 (by positivity)
-    have hprod : (∏ j, q ^ g i j) = ENNReal.ofReal (Real.exp (-(∑ j, (g i j : ℝ)))) := by
-      rw [Finset.prod_pow_eq_pow_sum]
+    have hprod : (∏ j, q ^ g i j) = ofReal (exp (-(∑ j, (g i j : ℝ)))) := by
+      rw [prod_pow_eq_pow_sum]
       dsimp only [q]
-      rw [← ENNReal.ofReal_pow (Real.exp_nonneg _), ← Real.exp_nat_mul]
+      rw [← ofReal_pow (exp_nonneg _), ← exp_nat_mul]
       simp [Nat.cast_sum]
-    rw [hprod, ← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]
-    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (by linarith))
+    rw [hprod, ← ofReal_mul (exp_nonneg _), ← exp_add]
+    exact ofReal_le_ofReal (Real.exp_le_exp.mpr (by linarith))
   calc
-    _ ≤ ∑' i, ENNReal.ofReal (Real.exp (-a * τ)) * ∏ j, q ^ g i j := ENNReal.tsum_le_tsum hterm
-    _ = ENNReal.ofReal (Real.exp (-a * τ)) * ∑' i, ∏ j, q ^ g i j := ENNReal.tsum_mul_left
-    _ ≤ ENNReal.ofReal (Real.exp (-a * τ)) * Q := by
+    _ ≤ ∑' i, ofReal (exp (-a * τ)) * ∏ j, q ^ g i j := tsum_le_tsum hterm
+    _ = ofReal (exp (-a * τ)) * ∑' i, ∏ j, q ^ g i j := tsum_mul_left
+    _ ≤ ofReal (exp (-a * τ)) * Q := by
       gcongr
       dsimp only [Q]
       rw [← tupleSum]
-      exact ENNReal.tsum_comp_le_tsum_of_injective hg _
-    _ ≤ ENNReal.ofReal (Real.exp (-a * τ)) * ENNReal.ofReal (Q.toReal + 1) := by
+      exact tsum_comp_le_tsum_of_injective hg _
+    _ ≤ ofReal (exp (-a * τ)) * ofReal (Q.toReal + 1) := by
       gcongr
       calc
-        Q = ENNReal.ofReal Q.toReal := (ENNReal.ofReal_toReal hQ).symm
-        _ ≤ _ := ENNReal.ofReal_le_ofReal (by linarith)
-    _ = _ := by rw [← ENNReal.ofReal_mul (Real.exp_nonneg _), mul_comm]
+        Q = ofReal Q.toReal := (ofReal_toReal hQ).symm
+        _ ≤ _ := ofReal_le_ofReal (by linarith)
+    _ = _ := by rw [← ofReal_mul (exp_nonneg _), mul_comm]
 
 end OMAAux
 
@@ -444,7 +444,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_279118.main := by
   let z := (Module.finBasis ℤ ↥Λ).equivFun
   obtain ⟨K, hK, hmat⟩ := coordsBound Λ r
   have hw (i : I) : ∃ w : Sum (Fin r) (Fin r) → (Fin m → ℤ),
-      Submodule.span ℤ (Set.range w) = i.val.map z.toLinearMap ∧
+      Submodule.span ℤ (range w) = i.val.map z.toLinearMap ∧
       ∀ j k, |(w j k : ℝ)| ≤ (r + 1 : ℝ) * (K * d i) := by
     obtain ⟨B, hB, ⟨p, hp⟩, hminor⟩ := hmat i.val i.property.1
     obtain ⟨w, hw, hbound⟩ := reduceMatrix B p hp (D := K * d i)
@@ -454,17 +454,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_279118.main := by
   let J := Sum (Fin r) (Fin r) × Fin m
   let e := Fintype.equivFin J
   let g (i : I) (j : Fin (Fintype.card J)) := intCode (w i (e.symm j).1 (e.symm j).2)
-  have hg : Function.Injective g := by
+  have hg : Injective g := by
     intro i j hij
     have he : w i = w j := by
       funext a b
       apply intCode_inj
       have hh := congrFun hij (e (a, b))
       simpa only [g, Equiv.symm_apply_apply] using hh
-    apply Subtype.ext
+    apply ext
     apply Submodule.map_injective_of_injective z.injective
     rw [← hw₁ i, ← hw₁ j, he]
-  change HasExponentialDecay (fun τ => ∑' i : I, ENNReal.ofReal (Real.exp (-τ * Real.pi * d i ^ 2)))
+  change HasExponentialDecay (fun τ => ∑' i : I, ofReal (exp (-τ * pi * d i ^ 2)))
   apply fromCode d g hg hC (H := 2 * (r + 1 : ℝ) * K) (by positivity) (fun i => i.property.2.2.le)
   intro i j
   change (intCode (w i (e.symm j).1 (e.symm j).2) : ℝ) ≤ _
