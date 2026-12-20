@@ -50,7 +50,7 @@ theorem key_rec (m : ℕ) (h1 : T m 1 = 1) :
   rcases k with _ | k
   · simp [R, T_zero]
   · rw [coeff_C_mul, coeff_succ_X_mul, map_add, map_sub, coeff_C_mul, coeff_succ_X_mul,
-      coeff_mul, sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (R (m + 1)) * coeff j (R m))]
+      coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (R (m + 1)) * coeff j (R m))]
     simp only [R, coeff_mk, coeff_one, succ_ne_zero, if_false, sub_zero]
     rcases k with _ | k
     · simp [T_zero, h1]; ring
@@ -93,7 +93,7 @@ theorem R_Fp (m : ℕ) : R m * Fp m = F m := by
       | zero => exact T_one_zero
       | succ m =>
         have := congrArg (coeff 1) ih
-        simp [R, Fp, F, coeff_mul, antidiagonal_succ, T_zero] at this
+        simp [R, Fp, F, coeff_mul, Finset.Nat.antidiagonal_succ, T_zero] at this
         rw [fac_div, fac_div, div_self (hf m)] at this
         push_cast at this
         linarith
@@ -121,7 +121,7 @@ noncomputable def G : PowerSeries ℚ :=
 theorem B_eq : F 4 * mk a = G := by
   ext n
   rw [mul_comm, coeff_mul,
-    sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (mk a) * coeff j (F 4)),
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (mk a) * coeff j (F 4)),
     sum_range_succ]
   simp only [F, G, coeff_mk, sub_self, add_zero]
   have ha : a n = (((n + 6).factorial : ℚ) - 5 * (n + 5).factorial
@@ -155,7 +155,7 @@ theorem G_rel : C (5 : ℚ) * (F 5 - F 4) = X * G := by
     push_cast
     ring
 
-theorem Xc : X * mk (fun n => 5 * T 5 (n + 1)) = C (5 : ℚ) * (R 5 - 1) := by
+theorem Xc : X * PowerSeries.mk (fun n => 5 * T 5 (n + 1)) = C (5 : ℚ) * (R 5 - 1) := by
   ext k
   rcases k with _ | k
   · simp [R, T_zero]
@@ -186,7 +186,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177354.main := by
     refine mul_ne_zero X_ne_zero ?_
     intro h
     have := congrArg (coeff 0) h
-    simp [OMA.A177354Proof.F, factorial_ne_zero] at this
+    simp [OMA.A177354Proof.F, Nat.factorial_ne_zero] at this
   have h := congrArg (coeff n) (mul_left_cancel₀ hne hmul)
   simp only [coeff_mk] at h
   rw [A111532, ← h]
