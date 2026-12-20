@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a198631
 
 namespace OMA.P198631
 
-open OMA.S_oeis_a198631 PowerSeries Polynomial Nat Finset
+open OMA.S_oeis_a198631 PowerSeries Polynomial
 
 noncomputable section
 
@@ -17,7 +17,7 @@ lemma dFs (k : ℕ) :
     simp [pow_two, Derivation.leibniz, E, derivative_exp, smul_eq_mul]
     ring
   have hcc : cc (k + 1) * (2 * ((k : ℚ) + 1)) = cc k := by
-    simp only [cc, pow_succ, factorial_succ, cast_mul, cast_add, cast_one]
+    simp only [cc, pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
     field_simp
   unfold F
   rw [← hcc, Derivation.leibniz, Derivation.leibniz, Derivation.leibniz_pow, hW]
@@ -29,7 +29,7 @@ lemma coeffF (n : ℕ) : ∀ k, coeff n (F k) * (n.factorial : ℚ) = T n k := b
   | zero => intro k; cases k <;> simp [F, E, cc, T, coeff_zero_eq_constantCoeff_apply]
   | succ n ih =>
     intro k
-    rw [factorial_succ, cast_mul, ← mul_assoc, cast_add, cast_one, ← coeff_derivative]
+    rw [Nat.factorial_succ, Nat.cast_mul, ← mul_assoc, Nat.cast_add, Nat.cast_one, ← coeff_derivative]
     cases k with
     | zero => simpa [F, E, cc, derivative_exp, T] using ih 0
     | succ k =>
@@ -41,24 +41,24 @@ lemma dfact (k : ℕ) :
   cases k with
   | zero => simp
   | succ k =>
-    have h := factorial_eq_mul_doubleFactorial (2 * k + 1)
-    rw [show 2 * k + 1 + 1 = 2 * (k + 1) by omega, doubleFactorial_two_mul] at h
+    have h := Nat.factorial_eq_mul_doubleFactorial (2 * k + 1)
+    rw [show 2 * k + 1 + 1 = 2 * (k + 1) by omega, Nat.doubleFactorial_two_mul] at h
     rw [show 2 * (k + 1) - 1 = 2 * k + 1 by omega, h]; ring
 
 lemma scal (k : ℕ) :
     ((2 * k - 1).doubleFactorial : ℚ) * (-1) ^ k / ((k : ℚ) + 1) * cc k =
       (catalan k : ℚ) * (-1 / 4 : ℚ) ^ k := by
-  have h := choose_mul_factorial_mul_factorial (show k ≤ 2 * k by omega)
-  rw [show 2 * k - k=k by omega, ← centralBinom_eq_two_mul_choose,
+  have h := Nat.choose_mul_factorial_mul_factorial (show k ≤ 2 * k by omega)
+  rw [show 2 * k - k=k by omega, ← Nat.centralBinom_eq_two_mul_choose,
     ← succ_mul_catalan_eq_centralBinom, ← dfact] at h
-  have h' := congrArg (cast : ℕ → ℚ) (mul_right_cancel (factorial_pos k) h)
+  have h' := congrArg (Nat.cast : ℕ → ℚ) (Nat.mul_right_cancel (Nat.factorial_pos k) h)
   push_cast at h'
   rw [show (-1 / 4 : ℚ) ^ k = (-1) ^ k / (2 ^ k * 2 ^ k) by rw [div_pow, ← mul_pow]; norm_num]
   unfold cc
   field_simp
   linear_combination - h'
 
-def P (n : ℕ) : ℚ[X] := ∑ k ∈ range (n + 1), monomial k (catalan k : ℚ)
+def P (n : ℕ) : ℚ[X] := ∑ k ∈ Finset.range (n + 1), monomial k (catalan k : ℚ)
 
 lemma coeffP (n d : ℕ) : (P n).coeff d = if d < n + 1 then (catalan d : ℚ) else 0 := by
   simp [P, finsetSum_coeff, coeff_monomial]
@@ -74,7 +74,7 @@ lemma Pdvd (n : ℕ) : X ^ (n + 1) ∣ 1 + X * P n ^ 2 - P n := by
       coeffP, if_pos hd, catalan_succ']
     push_cast
     simp only [zero_add, sub_eq_zero]
-    apply sum_congr rfl
+    apply Finset.sum_congr rfl
     intro x hx
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
     rw [coeffP, coeffP, if_pos (by omega), if_pos (by omega)]
@@ -115,7 +115,7 @@ open OMA.P198631 OMA.S_oeis_a198631 PowerSeries
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a198631.main := by
   intro n
-  have hs : G n = ∑ k ∈ range (n + 1), C (catalan k : ℚ) * z ^ k := by
+  have hs : G n = ∑ k ∈ Finset.range (n + 1), C (catalan k : ℚ) * z ^ k := by
     simp [G, P, aeval_monomial]
   calc
     r n = (n.factorial : ℚ) * coeff n (E * G n) := by
@@ -135,8 +135,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a198631.main := by
       rw [← hd, X_pow_dvd_iff] at h
       exact (sub_eq_zero.mp (by simpa only [map_sub] using h n n.lt_succ_self)).symm
     _ = _ := by
-      rw [hs, mul_sum, map_sum, mul_sum]
-      apply sum_congr rfl
+      rw [hs, Finset.mul_sum, map_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
       intro k _
       rw [← termwise, coeff_C_mul, ← coeffF n k]
       ring
