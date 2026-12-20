@@ -65,7 +65,7 @@ lemma completely_positive : OMA.S_mo_352279.IsCompletelyPositive E := by
     half_pos.le
   convert hpos using 1
   ext ⟨i, r⟩ ⟨j, c⟩
-  simpa only [of_apply, smul_apply, add_apply, liftK_block]
+  simpa only [of_apply, Matrix.smul_apply, Matrix.add_apply, liftK_block]
     using congrArg (fun A : Q => A r c)
       (kraus (of fun a b => M (i, a) (j, b)))
 
@@ -81,13 +81,13 @@ lemma adjoint (A B : Q) : (Aᴴ * E B).trace = ((E_star A)ᴴ * B).trace := by
 lemma square (A : Q) : E (E A) = ((A 0 0 + A 1 1) / 2) • (1 : Q) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [E, smul_apply, smul_eq_mul]
+    simp [E, Matrix.smul_apply, smul_eq_mul]
 
 lemma square_star (A : Q) :
     E_star (E_star A) = ((A 0 0 + A 1 1) / 2) • (1 : Q) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [E_star, smul_apply, smul_eq_mul] <;> ring
+    simp [E_star, Matrix.smul_apply, smul_eq_mul] <;> ring
 
 def rho : Q := (1 / 2 : ℂ) • (1 : Q)
 
@@ -96,10 +96,10 @@ lemma density : E_star rho = rho ∧ rho.PosDef ∧ rho.trace = 1 ∧
   refine ⟨?_, ?_, ?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [E_star, rho, smul_apply, smul_eq_mul, one_apply]
+      norm_num [E_star, rho, Matrix.smul_apply, smul_eq_mul, one_apply]
   · exact Matrix.PosDef.one.smul half_pos
   · norm_num [rho, trace, diag, Fin.sum_univ_two,
-      smul_apply, smul_eq_mul, one_apply]
+      Matrix.smul_apply, smul_eq_mul, one_apply]
   · intro B hB
     refine ⟨B 0 0 + B 1 1, ?_⟩
     have hb := square_star B
@@ -149,7 +149,7 @@ lemma U_properties : Uᴴ = U ∧ U * U = 1 ∧ (¬ ∃ c : ℂ, U = c • (1 : 
   · rintro ⟨c, hc⟩
     have h0 := congrArg (fun A : Q => A 0 0) hc
     have h1 := congrArg (fun A : Q => A 1 1) hc
-    norm_num [U, smul_apply, smul_eq_mul] at h0 h1
+    norm_num [U, Matrix.smul_apply, smul_eq_mul] at h0 h1
     have : (1 : ℂ) = -1 := h0.trans h1.symm
     norm_num at this
   · ext i j
@@ -159,7 +159,7 @@ lemma U_properties : Uᴴ = U ∧ U * U = 1 ∧ (¬ ∃ c : ℂ, U = c • (1 : 
       norm_num [V, mul_apply, Fin.sum_univ_two, one_apply]
   · rintro ⟨c, hc⟩
     have h01 := congrArg (fun A : Q => A 0 1) hc
-    norm_num [V, smul_apply, smul_eq_mul] at h01
+    norm_num [V, Matrix.smul_apply, smul_eq_mul] at h01
 
 end
 
