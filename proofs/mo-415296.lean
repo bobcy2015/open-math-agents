@@ -39,8 +39,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_415296.main := by
     obtain ⟨K, hK⟩ := ENNReal.exists_nat_gt hfin.ne
     refine ⟨K, fun s hs => ?_⟩
     have hmul := separated_card_mul_le X hlo hs
-    have hdiv : (s.card : ENNReal) ≤ X.vol univ / V_lo := by
-      rw [le_div_iff_mul_le (Or.inl hV_lo.ne') (Or.inl hV_lo_top.ne)]
+    have hdiv : (s.card : ENNReal) ≤ X.vol Set.univ / V_lo := by
+      rw [ENNReal.le_div_iff_mul_le (Or.inl hV_lo.ne') (Or.inl hV_lo_top.ne)]
       exact hmul
     have hlt : (s.card : ENNReal) < (K : ENNReal) := hdiv.trans_lt hK
     exact le_of_lt (by exact_mod_cast hlt)
@@ -87,7 +87,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_415296.main := by
   have hle_m : coveringNumber M ε ≤ m := Nat.sInf_le ⟨s₀, hs₀_card, hs₀_cover⟩
   constructor
   · obtain ⟨s, hs_card, hs_cover⟩ := hmem_inf
-    have huniv : univ ⊆ ⋃ q ∈ s, closedBall q ε := by
+    have huniv : Set.univ ⊆ ⋃ q ∈ s, Metric.closedBall q ε := by
       intro p _
       obtain ⟨q, hq, hdist⟩ := hs_cover p
       exact mem_biUnion hq hdist
