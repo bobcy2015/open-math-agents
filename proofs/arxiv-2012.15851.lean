@@ -6,6 +6,8 @@ open scoped Topology
 open Matrix
 open scoped BigOperators
 
+abbrev ca := OMA.S_arxiv_2012_15851.circleAverage
+
 abbrev OG (ι : Type) [Fintype ι] [DecidableEq ι] := orthogonalGroup ι ℝ
 
 noncomputable instance ogMeas (ι : Type) [Fintype ι] [DecidableEq ι] :
@@ -372,15 +374,15 @@ lemma expModeIntegral (m : ℤ) :
 
 lemma polyCircle (p : ℂ[X]) :
     ‖p.eval 1‖ ≤ (p.natDegree + 1 : ℝ) *
-      circleAverage (fun x => ‖p.eval (exp ((x : ℂ)*I))‖) := by
-  let S := range (p.natDegree + 1)
+      ca (fun x => ‖p.eval (exp ((x : ℂ)*I))‖) := by
+  let S := Finset.range (p.natDegree + 1)
   let Z : ℝ → ℂ := fun x => exp ((x : ℂ)*I)
   let v : ℝ → ℝ := fun x => ‖p.eval (Z x)‖
   have hv : Continuous v := by
     exact (p.continuous.comp (Complex.continuous_exp.comp
       (Complex.continuous_ofReal.mul continuous_const))).norm
   have hpi : 0 < 2*pi := by positivity
-  have hcoeff (j : ℕ) (hj : j ∈ S) : ‖p.coeff j‖ ≤ circleAverage v := by
+  have hcoeff (j : ℕ) (hj : j ∈ S) : ‖p.coeff j‖ ≤ ca v := by
     let W : ℝ → ℂ := fun x => exp (-(j : ℂ)*I*(x : ℂ))
     have hm (i : ℕ) (x : ℝ) :
         p.coeff i * Z x ^ i * W x =
@@ -424,7 +426,7 @@ lemma polyCircle (p : ℂ[X]) :
   calc
     ‖p.eval 1‖ = ‖∑ j ∈ S, p.coeff j‖ := by rw [eval_eq_sum_range]; simp [S]
     _ ≤ ∑ j ∈ S, ‖p.coeff j‖ := norm_sum_le _ _
-    _ ≤ ∑ _j ∈ S, circleAverage v := sum_le_sum hcoeff
+    _ ≤ ∑ _j ∈ S, ca v := sum_le_sum hcoeff
     _ = _ := by simp [S, v, Z]
 
 noncomputable def ogPoly {n : ℕ} (A : OG (Fin n)) : ℂ[X] :=
@@ -437,7 +439,7 @@ lemma ogPoly_eval {n : ℕ} (A : OG (Fin n)) (z : ℂ) :
   rw [ogPoly, e.map_det]
   congr 1
   ext i j
-  simp [e, RingHom.mapMatrix_apply, sub_apply, smul_apply, one_apply,
+  simp [e, RingHom.mapMatrix_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply,
     apply_ite]
   ring
 
@@ -448,7 +450,7 @@ lemma ogPoly_degree {n : ℕ} (A : OG (Fin n)) : (ogPoly A).natDegree ≤ n := b
   intro σ _
   have hh (i : Fin n) : ((1 - (X : ℂ[X]) •
         A.val.map (fun x => C (x : ℂ))) (σ i) i).natDegree ≤ 1 := by
-    simp only [sub_apply, smul_apply, map_apply, smul_eq_mul]
+    simp only [Matrix.sub_apply, Matrix.smul_apply, map_apply, smul_eq_mul]
     refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
     · simp [one_apply, apply_ite]
     · exact Polynomial.natDegree_mul_le.trans (by simp)
@@ -460,10 +462,10 @@ lemma ogPoly_degree {n : ℕ} (A : OG (Fin n)) : (ogPoly A).natDegree ≤ n := b
   rcases units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simpa [h] using hp.trans hs
 
 lemma ogAverageLower {n : ℕ} (A : OG (Fin n)) :
-    |(1-A.val).det| ≤ (n+1 : ℝ) * circleAverage (charModulus A) := by
+    |(1-A.val).det| ≤ (n+1 : ℝ) * ca (charModulus A) := by
   have h := polyCircle (ogPoly A)
   simp_rw [ogPoly_eval] at h
-  change _ ≤ _ * circleAverage (charModulus A) at h
+  change _ ≤ _ * ca (charModulus A) at h
   have he : (1 - (1 : ℂ) • A.val.map ((↑) : ℝ → ℂ)).det = ((1-A.val).det : ℂ) := by
     rw [one_smul]
     change _ = ofRealHom ((1-A.val).det)
@@ -472,7 +474,7 @@ lemma ogAverageLower {n : ℕ} (A : OG (Fin n)) :
     ext i j
     by_cases hij : i = j <;> simp [RingHom.mapMatrix_apply, sub_apply, one_apply, hij]
   rw [he, norm_real, norm_eq_abs] at h
-  have hnon : 0 ≤ circleAverage (charModulus A) := by
+  have hnon : 0 ≤ ca (charModulus A) := by
     apply div_nonneg
     · exact intervalIntegral.integral_nonneg (by positivity) (fun _ _ => norm_nonneg _)
     · positivity
@@ -521,23 +523,23 @@ lemma ogCharCont (n : ℕ) :
   exact (continuous_const.sub hc).matrix_det.norm
 
 noncomputable def ogCircleMoment (n : ℕ) : ℝ :=
-  ∫ A : OG (Fin n), circleAverage (charModulus A) ^ (4 : ℕ) ∂ogHaar (Fin n)
+  ∫ A : OG (Fin n), ca (charModulus A) ^ (4 : ℕ) ∂ogHaar (Fin n)
 
 lemma ogCircleBound (n : ℕ) : ((n : ℝ)+1)^2/720 ≤ ogCircleMoment n := by
-  have hC : Continuous (fun A : OG (Fin n) => circleAverage (charModulus A)) := by
-    unfold circleAverage
+  have hC : Continuous (fun A : OG (Fin n) => ca (charModulus A)) := by
+    unfold ca
     exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
       (ogCharCont n) continuous_const).div_const _
   have hn : (0 : ℝ) < (n : ℝ)+1 := by positivity
   have h (A : OG (Fin n)) :
-      (1-A.val).det ^ 4 ≤ ((n : ℝ)+1)^4 * circleAverage (charModulus A)^4 := by
+      (1-A.val).det ^ 4 ≤ ((n : ℝ)+1)^4 * ca (charModulus A)^4 := by
     have hh := pow_le_pow_left₀ (abs_nonneg _) (ogAverageLower A) 4
     rw [mul_pow] at hh
     rwa [show |(1-A.val).det|^4 = (1-A.val).det^4 by
       rw [show 4 = 2*2 by decide, pow_mul, pow_mul, sq_abs]] at hh
   have hi := integral_mono (ogInt (ogDetCont.pow 4)) (ogInt ((hC.pow 4).const_mul (((n : ℝ)+1)^4))) h
   change ogMoment (Fin n) ≤ (∫ A : OG (Fin n),
-    ((n : ℝ)+1)^4 * circleAverage (charModulus A)^4 ∂ogHaar (Fin n)) at hi
+    ((n : ℝ)+1)^4 * ca (charModulus A)^4 ∂ogHaar (Fin n)) at hi
   rw [integral_const_mul] at hi
   change ogMoment (Fin n) ≤ ((n : ℝ)+1)^4 * ogCircleMoment n at hi
   have hprod : ((n : ℝ)+1)^6/720 ≤ ogProd (n : ℝ) := by
@@ -554,7 +556,7 @@ lemma ogCircleBound (n : ℕ) : ((n : ℝ)+1)^2/720 ≤ ogCircleMoment n := by
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2012_15851.main) := by
   intro h
-  have hs : sqrt (4 : ℝ) = 2 := by
+  have hs : Real.sqrt (4 : ℝ) = 2 := by
     convert sqrt_sq (show (0 : ℝ) ≤ 2 by norm_num) using 1 <;> norm_num
   have ht := h (fun n => ogHaar (Fin n)) (fun n => ogProbability (Fin n))
     (fun n => ogLeft (Fin n)) 4 (by norm_num)
