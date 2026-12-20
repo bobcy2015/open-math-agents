@@ -36,17 +36,17 @@ private lemma prime_sum (T : ℕ) (hT : 2 ≤ T) (P : Finset ℕ)
       intro p hp
       have h := prime p (hP hp)
       rw [mul_comm (T/p), pow_mul]
-      exact (pow_le_pow_left (pow_log_le_self _ h.ne_zero) _).trans
-        (pow_le_pow_right h.pos (val p h))
+      exact (Nat.pow_le_pow_left (Nat.pow_log_le_self _ h.ne_zero) _).trans
+        (Nat.pow_le_pow_right h.pos (val p h))
     _ ≤ ∏ p ∈ T.factorial.primeFactors, p ^ T.factorial.factorization p := by
       apply prod_le_prod_of_subset_of_one_le' hP
       intro p hp _
-      exact pow_pos (prime p hp).pos
-    _ = T.factorial := (prod_primeFactors_pow_factorization (factorial_pos T).ne').symm
+      exact Nat.pow_pos (prime p hp).pos
+    _ = T.factorial := (Nat.prod_primeFactors_pow_factorization (Nat.factorial_pos T).ne').symm
     _ ≤ T^T := factorial_le_pow T
     _ ≤ 2^(2 * log 2 T * T) := by
-      rw [pow_mul 2 (2 * log 2 T)]
-      exact pow_le_pow_left (pow_upper T hT) _
+      rw [pow_mul 2 (2 * Nat.log 2 T)]
+      exact Nat.pow_le_pow_left (pow_upper T hT) _
 
 /-- Enough digits to absorb the logarithmic weight and an arbitrary fixed constant. -/
 private lemma ratio (p d A : ℕ) (hp : 6 ≤ p) (hd : 32 ≤ d) (ha : A ≤ d) :
@@ -85,12 +85,12 @@ private lemma weighted_count {D B T p : ℕ} (hB : 16*D + 40 ≤ B) (hT : 2 ≤ 
   have ht := lt_pow_succ_log_self hp T
   have hex := (Nat.pow_lt_pow_iff_right hp).mp (hpow.trans_lt ht)
   have hd : 16*D + 32 ≤ d := by dsimp [d]; omega
-  have hq : q ≤ T := (pow_le_pow_right (by omega : 0 < p)
-    (show d+1 ≤ log p T by dsimp [d]; omega)).trans (pow_log_le_self _ (by omega))
-  have hW : log 2 T ≤ 4 * (d+2) * L := by
-    apply (pow_le_pow_iff_right (by decide : 1 < 2)).mp
+  have hq : q ≤ T := (Nat.pow_le_pow_right (by omega : 0 < p)
+    (show d+1 ≤ Nat.log p T by dsimp [d]; omega)).trans (Nat.pow_log_le_self _ (by omega))
+  have hW : Nat.log 2 T ≤ 4 * (d+2) * L := by
+    apply (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
     calc
-      _ ≤ T := pow_log_le_self _ (by omega)
+      _ ≤ T := Nat.pow_log_le_self _ (by omega)
       _ ≤ p^(log p T+1) := ht.le
       _ ≤ (2^(2*L))^(log p T+1) := pow_le_pow_left (pow_upper p hp) _
       _ = 2^(2*(log p T+1)*L) := by rw [← pow_mul]; ring_nf
@@ -106,8 +106,8 @@ private lemma weighted_count {D B T p : ℕ} (hB : 16*D + 40 ≤ B) (hT : 2 ≤ 
   rw [mul_comm (T / p^(d+1)+1)]
   calc
     _ ≤ 2*(4*(d+2)*L)*D*(((p+1)/2)^d*(2*(T/q))) := by
-      exact mul_le_mul (mul_le_mul_right _ (mul_le_mul_left 2 hW))
-        (mul_le_mul_left _ hblocks)
+      exact Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 hW))
+        (Nat.mul_le_mul_left _ hblocks)
     _ = (16*D*(d+2)*((p+1)/2)^d)*(T/q)*L := by ring
     _ ≤ p^d*(T/q)*L := mul_le_mul_right _ (mul_le_mul_right _
         (ratio p d (16*D) (by omega) (by omega) (by omega)))
