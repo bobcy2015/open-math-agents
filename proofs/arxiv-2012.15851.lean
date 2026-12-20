@@ -7,6 +7,7 @@ open Matrix
 open scoped BigOperators
 
 abbrev ca := OMA.S_arxiv_2012_15851.circleAverage
+abbrev rp := Real.pi
 
 abbrev OG (ι : Type) [Fintype ι] [DecidableEq ι] := orthogonalGroup ι ℝ
 
@@ -278,7 +279,7 @@ lemma ogRecurrence {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [De
         congr 3
         change B.val*d + (1-a)⁻¹ • (B.val*c*b) =
           B.val * (d + (1-a)⁻¹ • (c*b))
-        rw [mul_add, mul_smul, mul_assoc]
+        rw [mul_add, Matrix.mul_smul, Matrix.mul_assoc]
       simp_rw [hval]
       rw [integral_const_mul]
       change _ * (∫ B, (fun Y : OG ι => (1-Y.val).det ^ 4) (D*B) ∂ogHaar ι) = _
@@ -359,16 +360,16 @@ lemma ogEntryFourth {ι : Type} [Fintype ι] [DecidableEq ι] (i j : ι) :
 open Polynomial
 
 lemma expModeIntegral (m : ℤ) :
-    (∫ x : ℝ in 0..(2*Real.pi), exp ((m : ℂ)*I*(x : ℂ))) =
-      if m = 0 then ((2*Real.pi : ℝ) : ℂ) else (0 : ℂ) := by
+    (∫ x : ℝ in 0..(2*rp), exp ((m : ℂ)*I*(x : ℂ))) =
+      if m = 0 then ((2*rp : ℝ) : ℂ) else (0 : ℂ) := by
   by_cases hm : m = 0
   · subst m
     simp
   · have hc : (m : ℂ)*I ≠ 0 :=
       mul_ne_zero (by exact_mod_cast hm) I_ne_zero
     rw [integral_exp_mul_complex hc, if_neg hm]
-    have he : (m : ℂ) * I * ((2 * Real.pi : ℝ) : ℂ) =
-        (m : ℂ) * (2 * (Real.pi : ℂ) * I) := by push_cast; ring
+    have he : (m : ℂ) * I * ((2 * rp : ℝ) : ℂ) =
+        (m : ℂ) * (2 * (rp : ℂ) * I) := by push_cast; ring
     rw [he, exp_int_mul_two_pi_mul_I]
     simp
 
@@ -381,14 +382,14 @@ lemma polyCircle (p : ℂ[X]) :
   have hv : Continuous v := by
     exact (p.continuous.comp (Complex.continuous_exp.comp
       (Complex.continuous_ofReal.mul continuous_const))).norm
-  have hpi : 0 < 2*Real.pi := by positivity
+  have hpi : 0 < 2*rp := by positivity
   have hcoeff (j : ℕ) (hj : j ∈ S) : ‖p.coeff j‖ ≤ ca v := by
     let W : ℝ → ℂ := fun x => exp (-(j : ℂ)*I*(x : ℂ))
     have hm (i : ℕ) (x : ℝ) :
         p.coeff i * Z x ^ i * W x =
           p.coeff i * exp (((i : ℤ) - (j : ℤ) : ℤ) * I * (x : ℂ)) := by
       unfold Z W
-      rw [← Complex.exp_nat_mul, mul_assoc, ← exp_add]
+      rw [← Complex.exp_nat_mul, mul_assoc, ← Complex.exp_add]
       push_cast
       congr 2
       ring
@@ -397,8 +398,8 @@ lemma polyCircle (p : ℂ[X]) :
           exp (((i : ℤ) - (j : ℤ) : ℤ) * I * (x : ℂ)) := by
       rw [eval_eq_sum_range, sum_mul]
       exact sum_congr rfl fun i _ => hm i x
-    have hi : (∫ x : ℝ in 0..(2*Real.pi), p.eval (Z x)*W x) =
-        p.coeff j * (2*Real.pi : ℝ) := by
+    have hi : (∫ x : ℝ in 0..(2*rp), p.eval (Z x)*W x) =
+        p.coeff j * (2*rp : ℝ) := by
       simp_rw [hex]
       rw [intervalIntegral.integral_finset_sum]
       · simp_rw [intervalIntegral.integral_const_mul, expModeIntegral, sub_eq_zero,
