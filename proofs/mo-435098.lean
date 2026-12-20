@@ -29,8 +29,8 @@ theorem sum_two (m : ℕ) (f : ℕ → ℝ) :
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, sum_range_succ, sum_range_succ,
-      ih, sum_range_succ]
+    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ,
+      ih, Finset.sum_range_succ]
     ring
 
 theorem sum_fin_two (m : ℕ) (g : Fin (2 * m) → ℝ) :
