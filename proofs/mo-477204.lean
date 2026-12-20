@@ -1,51 +1,51 @@
 import OMAStatements.S_mo_477204
 import Mathlib
 
-open OMA.S_mo_477204 in
+open OMA.S_mo_477204 in Nat Finset Int
 theorem OMA.mo477204_ti (k : ℕ) : |totientInverse k| ≤ (k : ℤ) ^ 2 := by
   unfold totientInverse
   calc |∑ d ∈ k.divisors, ArithmeticFunction.moebius d * (d : ℤ)|
       ≤ ∑ d ∈ k.divisors, |ArithmeticFunction.moebius d * (d : ℤ)| :=
-        Finset.abs_sum_le_sum_abs _ _
+        abs_sum_le_sum_abs _ _
     _ ≤ ∑ d ∈ k.divisors, (k : ℤ) := by
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro d hd
         rw [abs_mul]
         have h1 : |(ArithmeticFunction.moebius d : ℤ)| ≤ 1 := ArithmeticFunction.abs_moebius_le_one
-        have h2 : d ≤ k := Nat.divisor_le hd
+        have h2 : d ≤ k := divisor_le hd
         have h3 : (d : ℤ) ≤ k := by exact_mod_cast h2
         have h4 : |(d : ℤ)| = d := abs_of_nonneg (by positivity)
         rw [h4]
         nlinarith [abs_nonneg (ArithmeticFunction.moebius d : ℤ)]
     _ = (k.divisors.card : ℤ) * k := by simp
     _ ≤ (k : ℤ) * k := by
-        have := Nat.card_divisors_le_self k
+        have := card_divisors_le_self k
         have h : (k.divisors.card : ℤ) ≤ k := by exact_mod_cast this
         nlinarith
     _ = (k : ℤ) ^ 2 := by ring
 
 open OMA.S_mo_477204 in
 theorem OMA.mo477204_T (n : ℕ) (hn : 1 ≤ n) :
-    |∑ y ∈ Finset.Icc 1 n, ∑ x ∈ Finset.Icc 1 n,
-      totientInverse (Int.gcd (curvePolynomial x y) (n : ℤ))| ≤ (n : ℤ) ^ 4 := by
-  have hb : ∀ y ∈ Finset.Icc 1 n, ∀ x ∈ Finset.Icc 1 n,
-      |totientInverse (Int.gcd (curvePolynomial x y) (n : ℤ))| ≤ (n : ℤ) ^ 2 := by
+    |∑ y ∈ Icc 1 n, ∑ x ∈ Icc 1 n,
+      totientInverse (gcd (curvePolynomial x y) (n : ℤ))| ≤ (n : ℤ) ^ 4 := by
+  have hb : ∀ y ∈ Icc 1 n, ∀ x ∈ Icc 1 n,
+      |totientInverse (gcd (curvePolynomial x y) (n : ℤ))| ≤ (n : ℤ) ^ 2 := by
     intro y _ x _
     refine (OMA.mo477204_ti _).trans ?_
-    have hd : Int.gcd (curvePolynomial x y) (n : ℤ) ∣ n := by
-      have := Int.gcd_dvd_right (curvePolynomial x y) (n : ℤ)
+    have hd : gcd (curvePolynomial x y) (n : ℤ) ∣ n := by
+      have := gcd_dvd_right (curvePolynomial x y) (n : ℤ)
       exact_mod_cast this
-    have hle := Nat.le_of_dvd (by omega) hd
-    have : ((Int.gcd (curvePolynomial x y) (n : ℤ) : ℕ) : ℤ) ≤ n := by exact_mod_cast hle
-    have h0 : (0 : ℤ) ≤ ((Int.gcd (curvePolynomial x y) (n : ℤ) : ℕ) : ℤ) := by positivity
+    have hle := le_of_dvd (by omega) hd
+    have : ((gcd (curvePolynomial x y) (n : ℤ) : ℕ) : ℤ) ≤ n := by exact_mod_cast hle
+    have h0 : (0 : ℤ) ≤ ((gcd (curvePolynomial x y) (n : ℤ) : ℕ) : ℤ) := by positivity
     nlinarith
-  calc _ ≤ ∑ y ∈ Finset.Icc 1 n, |∑ x ∈ Finset.Icc 1 n,
-      totientInverse (Int.gcd (curvePolynomial x y) (n : ℤ))| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ y ∈ Finset.Icc 1 n, ∑ x ∈ Finset.Icc 1 n, (n : ℤ) ^ 2 := by
-        apply Finset.sum_le_sum
+  calc _ ≤ ∑ y ∈ Icc 1 n, |∑ x ∈ Icc 1 n,
+      totientInverse (gcd (curvePolynomial x y) (n : ℤ))| := abs_sum_le_sum_abs _ _
+    _ ≤ ∑ y ∈ Icc 1 n, ∑ x ∈ Icc 1 n, (n : ℤ) ^ 2 := by
+        apply sum_le_sum
         intro y hy
-        refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-        exact Finset.sum_le_sum (fun x hx => hb y hy x hx)
+        refine (abs_sum_le_sum_abs _ _).trans ?_
+        exact sum_le_sum (fun x hx => hb y hy x hx)
     _ = (n : ℤ) ^ 4 := by simp; ring
 
 open OMA.S_mo_477204 in
@@ -55,8 +55,8 @@ theorem OMA.mo477204_den (n : ℕ) (hn : 1 ≤ n) : (denominator n : ℤ) ≤ (n
   · push_cast
     have : (1 : ℤ) ≤ n := by exact_mod_cast hn
     nlinarith [pow_le_pow_left₀ (by norm_num : (0:ℤ) ≤ 1) this 4]
-  · set T : ℤ := ∑ y ∈ Finset.Icc 1 n, ∑ x ∈ Finset.Icc 1 n,
-      totientInverse (Int.gcd (curvePolynomial x y) (n : ℤ)) with hT
+  · set T : ℤ := ∑ y ∈ Icc 1 n, ∑ x ∈ Icc 1 n,
+      totientInverse (gcd (curvePolynomial x y) (n : ℤ)) with hT
     have hw : weightedSum n = (T : ℚ) / n := by
       simp [weightedSum, hT]
     have hn0 : (n : ℚ) ≠ 0 := by positivity
@@ -67,7 +67,7 @@ theorem OMA.mo477204_den (n : ℕ) (hn : 1 ≤ n) : (denominator n : ℤ) ≤ (n
     rw [hq]
     have hd := Rat.den_dvd (etaCoeff n * n) T
     have hle : ((Rat.divInt (etaCoeff n * n) T).den : ℤ) ≤ |T| :=
-      Int.le_of_dvd (abs_pos.mpr hT0) ((dvd_abs _ _).mpr hd)
+      le_of_dvd (abs_pos.mpr hT0) ((dvd_abs _ _).mpr hd)
     exact hle.trans (OMA.mo477204_T n hn)
 
 open OMA.S_mo_477204 in
