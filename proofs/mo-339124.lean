@@ -6,7 +6,7 @@ every count between zero and the total can be realized. The decoding map below
 recovers the old parts by division with remainder by the part under consideration.
 -/
 
-open OMA.S_mo_339124 Multiset Nat Finset
+open OMA.S_mo_339124 Finset
 
 private def splitPart (m y : ℕ) : Multiset ℕ :=
   if y ≤ m then {y} else
@@ -16,8 +16,8 @@ private lemma decode_small {m : ℕ} {r : Multiset ℕ} (hr : ∀ a ∈ r, a < m
     r.bind (splitPart m) = r := by
   calc
     _ = r.bind (fun y => ({y} : Multiset ℕ)) :=
-      bind_congr fun a ha => by simp [splitPart, (hr a ha).le]
-    _ = r := (bind_singleton r id).trans (Multiset.map_id r)
+      Multiset.bind_congr fun a ha => by simp [splitPart, (hr a ha).le]
+    _ = r := (Multiset.bind_singleton r id).trans (Multiset.map_id r)
 
 private def allowed (n : ℕ) (s : Finset ℕ) : Finset (Partition n) :=
   Finset.univ.filter fun p => ∀ x ∈ p.parts, x ∈ s
@@ -107,7 +107,7 @@ private lemma bridge {m n : ℕ} {s : Finset ℕ} (hm : 0 < m) (hs : s ⊆ Ico 1
     lo.card = (lo.image Nat.Partition.parts).card := (card_image_of_injective _ hinj).symm
     _ ≤ (insert {m} codes).card := card_le_card incl
     _ ≤ codes.card + 1 := card_insert_le _ _
-    _ ≤ hi.card + 1 := add_le_add_right card_image_le 1
+    _ ≤ hi.card + 1 := Nat.add_le_add_right Finset.card_image_le 1
 
 private lemma attain {n k : ℕ} (hn : 0 < n) (hk : k ≤ Fintype.card (Partition n)) :
     ∃ s ⊆ Icc 1 n, restrictedCount n s = k := by
@@ -133,7 +133,7 @@ private lemma attain {n k : ℕ} (hn : 0 < n) (hk : k ≤ Fintype.card (Partitio
           intro p
           exact mem_allowed.mpr fun _ h => Finset.mem_Icc.mpr ⟨p.parts_pos h, Nat.Partition.le_of_mem_parts h⟩
         simpa only [empty_union, zero_add, ← show (allowed n (Icc 1 n)).card =
-          restrictedCount n (Icc 1 n) from rfl, hall, card_univ] using hk
+          restrictedCount n (Icc 1 n) from rfl, hall, Finset.card_univ] using hk
     | succ t ih =>
       obtain ⟨s, hs, hlo, hhi⟩ := ih (by omega)
       have hs' : s ⊆ Icc 1 (t + 1) := fun x hx =>
@@ -162,7 +162,7 @@ private lemma attain {n k : ℕ} (hn : 0 < n) (hk : k ≤ Fintype.card (Partitio
 theorem OMA.solution : type_of% @OMA.S_mo_339124.main := by
   intro n hn
   let total := Fintype.card (Partition n)
-  obtain ⟨s, hs, hk⟩ := attain (n := n) (k := total / 2) hn (div_le_self _ _)
+  obtain ⟨s, hs, hk⟩ := attain (n := n) (k := total / 2) hn (by omega)
   refine ⟨s, hs, ?_, ?_⟩
   · rintro ⟨d, hd⟩
     change total = _ at hd
