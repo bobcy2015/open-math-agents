@@ -70,7 +70,7 @@ private lemma c_step (d q : ℕ) :
     Nat.le_mul_of_pos_right _ (succ_pos q)
   have h := b_sub_step d (3 ^ (d + 1) * (q + 1)) hle
   have hsub : 3 ^ (d + 1) * (q + 1) - 3 ^ (d + 1) = 3 ^ (d + 1) * q := by
-    rw [mul_add, mul_one, add_sub_cancel]
+    rw [Nat.mul_add, mul_one, Nat.add_sub_cancel]
   have h3 : 3 ^ (d + 1) * (q + 1) = 3 ^ d * (3 * (q + 1)) := by
     rw [pow_succ]; ring
   rw [hsub] at h
@@ -95,9 +95,9 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
       intro w hw
       rw [sum_range_succ']
       simp only [pow_zero, mul_one, sub_zero]
-      have hshift : ∑ r ∈ range (d + 1), c (d + 1 - (r + 1)) (w * 3 ^ (r + 1) - 1) =
-          ∑ r ∈ range (d + 1), c (d - r) ((3 * w) * 3 ^ r - 1) * c r (1 - 1) := by
-        refine sum_congr rfl fun r _ => ?_
+      have hshift : ∑ r ∈ Finset.range (d + 1), c (d + 1 - (r + 1)) (w * 3 ^ (r + 1) - 1) =
+          ∑ r ∈ Finset.range (d + 1), c (d - r) ((3 * w) * 3 ^ r - 1) * c r (1 - 1) := by
+        refine Finset.sum_congr rfl fun r _ => ?_
         simp only [sub_self, c_zero_right, mul_one, succ_sub_succ_eq_sub]
         congr 2; rw [pow_succ']; ring
       rw [hshift, ihd (3 * w) 1 (by omega) (by omega)]
@@ -111,7 +111,7 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
     obtain ⟨v', rfl⟩ : ∃ v', v = v' + 1 := ⟨v - 1, by omega⟩
     induction v' with
     | zero =>
-      simp only [sub_self, c_zero_right, mul_one, show u + (0 + 1) - 1 = u by omega]
+      simp only [Nat.sub_self, c_zero_right, mul_one, show u + (0 + 1) - 1 = u by omega]
       exact hbase u hu
     | succ v' ihv =>
       have hdiff :
@@ -136,7 +136,7 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
       have ihv' := ihv (succ_pos v')
       have h1 : u + (v' + 1 + 1) - 1 = u + v' + 1 := by omega
       have h2 : u + (v' + 1) - 1 = u + v' := by omega
-      simp only [add_sub_cancel] at ihv' ⊢
+      simp only [Nat.add_sub_cancel] at ihv' ⊢
       rw [h2] at ihv'
       rw [h1]
       linarith
@@ -261,7 +261,7 @@ private theorem main_proved :
   rw [M_eq_T M hlt hcol0 hshift n k]
   simp only [T, if_pos (le_of_lt hkn), c, b, prodPow3, invPow3]
   have h1 : 3 ^ (n - k) * (3 ^ k - 1) = 3 ^ n - 3 ^ (n - k) := by
-    rw [mul_sub_left_distrib, mul_one, ← pow_add, show n - k + k = n by omega]
+    rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, show n - k + k = n by omega]
   rw [h1]
 
 end OMA.P_oeis_a078122
