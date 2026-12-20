@@ -14,13 +14,13 @@ import OMAStatements.S_oeis_a281387
 
 /-- `nth` of a predicate whose set is the range of a strictly monotone function. -/
 theorem a281387_nth (p : ℕ → Prop) (f : ℕ → ℕ) (hf : StrictMono f)
-    (hp : ∀ k, p k ↔ ∃ i, f i = k) (n : ℕ) : nth p n = f n := by
+    (hp : ∀ k, p k ↔ ∃ i, f i = k) (n : ℕ) : Nat.nth p n = f n := by
   have hinf : (Set.ofPred p).Infinite :=
     Set.infinite_of_injective_forall_mem hf.injective (fun i => (hp (f i)).2 ⟨i, rfl⟩)
   have h := Nat.nth_comp_of_strictMono (p := p) (n := n) hf (fun k hk => (hp k).1 hk)
     (fun hfi => absurd hfi hinf)
-  have h3 : nth (fun i => p (f i)) n = n :=
-    nth_of_forall (fun i _ => (hp (f i)).2 ⟨i, rfl⟩)
+  have h3 : Nat.nth (fun i => p (f i)) n = n :=
+    Nat.nth_of_forall (fun i _ => (hp (f i)).2 ⟨i, rfl⟩)
   rw [h3] at h
   exact h.symm
 
@@ -45,18 +45,18 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
     · exfalso
       have e : y * y = 2 * k * y + 1 := by linarith
       have hky : 2 * k < y := by nlinarith
-      have p2 : (2 * k + 1) * y ≤ y * y := mul_le_mul_right y (show 2 * k + 1 ≤ y by omega)
+      have p2 : (2 * k + 1) * y ≤ y * y := Nat.mul_le_mul_right y (show 2 * k + 1 ≤ y by omega)
       linarith
     · have h1 : y < k * x := by
         by_contra hc
         have hc' : k * x ≤ y := not_lt.mp hc
-        have p1 : k * x * y ≤ y * y := mul_le_mul_right y hc'
-        have p2 : 3 * 3 ≤ x * x := mul_le_mul hx3 hx3
+        have p1 : k * x * y ≤ y * y := Nat.mul_le_mul_right y hc'
+        have p2 : 3 * 3 ≤ x * x := Nat.mul_le_mul hx3 hx3
         linarith
       obtain ⟨z, hz⟩ : ∃ z, z + y = k * x := ⟨k * x - y, by omega⟩
       have e1 : (z + y) * y = k * x * y := by rw [hz]
       have hzy : z * y + 5 = x ^ 2 := by linarith
-      have p3 : 3 * 3 ≤ x * x := mul_le_mul hx3 hx3
+      have p3 : 3 * 3 ≤ x * x := Nat.mul_le_mul hx3 hx3
       have hz0 : 0 < z := by
         rcases eq_zero_or_pos z with h0 | h0
         · rw [h0, zero_mul] at hzy
@@ -65,8 +65,8 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
       have hzx : z < x := by
         by_contra hc
         have hle : x ≤ z := not_lt.mp hc
-        have p1 : x * y ≤ z * y := mul_le_mul_right y hle
-        have p2 : x * x ≤ x * y := mul_le_mul_left x hxy.le
+        have p1 : x * y ≤ z * y := Nat.mul_le_mul_right y hle
+        have p2 : x * x ≤ x * y := Nat.mul_le_mul_left x hxy.le
         linarith
       have e2 : (z + y) * z = k * x * z := by rw [hz]
       have hnew : z ^ 2 + x ^ 2 = k * z * x + 5 := by linarith
@@ -129,7 +129,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       have h := hcr k
       show (c (k + 1) % 5 = 1 ∧ c (k + 2) % 5 = 4) ∨ (c (k + 1) % 5 = 4 ∧ c (k + 2) % 5 = 1)
       omega
-  have hSol : ∀ x y, Sol x y ↔ (0 < x ∧ 0 < y ∧ Coprime x y ∧ 5 < x ^ 2 ∧ y ∣ x ^ 2 - 5 ∧
+  have hSol : ∀ x y, Sol x y ↔ (0 < x ∧ 0 < y ∧ Nat.Coprime x y ∧ 5 < x ^ 2 ∧ y ∣ x ^ 2 - 5 ∧
       5 < y ^ 2 ∧ x ∣ y ^ 2 - 5) := fun _ _ => Iff.rfl
   -- every pair (c (m+1), c (m+2)) is a solution
   have hfwd : ∀ m, c (m + 1) < c (m + 2) ∧ Sol (c (m + 1)) (c (m + 2)) := by
