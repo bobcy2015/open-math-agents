@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_432787
 
-open OMA.S_mo_432787
+open OMA.S_mo_432787 Set Real Complex
 open Complex Metric MeasureTheory Filter Topology InnerProductSpace
 
 namespace OMA.P_mo_432787
@@ -9,46 +9,46 @@ lemma bound (z : ℂ) (hz : ‖z‖ ≤ 1 ∨ ‖z‖ = 2) :
     ((2 - z)⁻¹ : ℂ).re ≤ 1 := by
   rcases hz with hz | hz
   · have h := norm_sub_norm_le (2 : ℂ) z
-    rw [Complex.norm_two] at h
+    rw [norm_two] at h
     have hn : 1 ≤ ‖(2 : ℂ) - z‖ := by linarith
     have hi : ‖((2 - z)⁻¹ : ℂ)‖ ≤ 1 := by
       rw [norm_inv]
       exact inv_le_one_of_one_le₀ hn
-    exact (Complex.re_le_norm _).trans hi
+    exact (re_le_norm _).trans hi
   · by_cases he : z = 2
     · simp [he]
     have hsq : z.re * z.re + z.im * z.im = 4 := by
-      rw [← Complex.normSq_apply, Complex.normSq_eq_norm_sq, hz]
+      rw [← normSq_apply, normSq_eq_norm_sq, hz]
       norm_num
     have hpos := Complex.normSq_pos.mpr (sub_ne_zero.mpr (Ne.symm he))
-    rw [Complex.inv_re, div_le_iff₀ hpos]
-    simp only [Complex.sub_re, Complex.re_ofNat, one_mul, Complex.normSq_apply,
-      Complex.sub_im, Complex.im_ofNat] at *
-    have hre : z.re ≤ 2 := (Complex.re_le_norm z).trans_eq hz
+    rw [inv_re, div_le_iff₀ hpos]
+    simp only [sub_re, re_ofNat, one_mul, normSq_apply,
+      sub_im, im_ofNat] at *
+    have hre : z.re ≤ 2 := (re_le_norm z).trans_eq hz
     nlinarith
 
-lemma radial (r θ : ℝ) : ‖(r : ℂ) * Complex.exp (θ * I)‖ = |r| := by
-  simp [norm_mul, Complex.norm_real, Complex.norm_exp_ofReal_mul_I]
+lemma radial (r θ : ℝ) : ‖(r : ℂ) * exp (θ * I)‖ = |r| := by
+  simp [norm_mul, norm_real, norm_exp_ofReal_mul_I]
 
 lemma integrable (p r : ℝ) (hp : 0 < p) (hr : |r| ≤ 1 ∨ |r| = 2) :
-    IntegrableOn (fun θ : ℝ => ‖Complex.exp ((2 - (r : ℂ) * Complex.exp (θ * I))⁻¹)‖ ^ p)
-      (Set.Icc 0 (2 * Real.pi)) := by
+    IntegrableOn (fun θ : ℝ => ‖exp ((2 - (r : ℂ) * exp (θ * I))⁻¹)‖ ^ p)
+      (Icc 0 (2 * pi)) := by
   apply IntegrableOn.of_bound (measure_Icc_lt_top)
-    (Measurable.aestronglyMeasurable (by fun_prop)) (Real.exp p)
+    (Measurable.aestronglyMeasurable (by fun_prop)) (exp p)
   apply ae_of_all
   intro θ
-  rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _), Complex.norm_exp,
-    ← Real.exp_mul, Real.exp_le_exp]
-  have h := bound ((r : ℂ) * Complex.exp (θ * I)) (by rwa [radial])
+  rw [norm_of_nonneg (rpow_nonneg (norm_nonneg _) _), norm_exp,
+    ← exp_mul, exp_le_exp]
+  have h := bound ((r : ℂ) * exp (θ * I)) (by rwa [radial])
   nlinarith
 
 lemma no_majorant (p : ℝ) (hp : 0 < p) (h : ℂ → ℝ)
-    (hh : HarmonicOnNhd h U) (hm : ∀ z ∈ U, ‖Complex.exp ((2 - z)⁻¹)‖ ^ p ≤ h z) : False := by
+    (hh : HarmonicOnNhd h U) (hm : ∀ z ∈ U, ‖exp ((2 - z)⁻¹)‖ ^ p ≤ h z) : False := by
   let c : ℂ := (3/2 : ℝ)
-  have hc : ‖c‖ = 3/2 := by norm_num [c, Complex.norm_real]
+  have hc : ‖c‖ = 3/2 := by norm_num [c, norm_real]
   have hcu : c ∈ U := by simp [U, hc]; norm_num
   have hn (z : ℂ) (hz : z ∈ U) : 0 ≤ h z :=
-    (Real.rpow_nonneg (norm_nonneg _) _).trans (hm z hz)
+    (rpow_nonneg (norm_nonneg _) _).trans (hm z hz)
   let t : ℝ := 4 + 24 * h c / p^3
   have hnc := hn c hcu
   have ht : 4 ≤ t := by dsimp [t]; exact le_add_of_nonneg_right (by positivity)
@@ -73,7 +73,7 @@ lemma no_majorant (p : ℝ) (hp : 0 < p) (h : ℂ → ℝ)
     exact ⟨by linarith, by linarith⟩
   have hw : ‖w - c‖ = 1/2-d := by
     rw [show w - c = ((1/2-d : ℝ) : ℂ) by dsimp [w,c]; push_cast; ring,
-      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+      norm_real, norm_eq_abs, abs_of_nonneg (by linarith)]
   have hwb : w ∈ ball c R := by
     rw [mem_ball_iff_norm, hw]
     dsimp [R]; linarith
@@ -95,9 +95,9 @@ lemma no_majorant (p : ℝ) (hp : 0 < p) (h : ℂ → ℝ)
     apply ContinuousOn.div (by fun_prop) (by fun_prop)
     intro z hz
     exact pow_ne_zero _ (norm_ne_zero_iff.mpr (hne z hz))
-  have hcmp : Real.circleAverage (poissonKernel c w • h) c R ≤
-      Real.circleAverage ((4*t^2) • h) c R := by
-    apply Real.circleAverage_mono (hker.smul hcont).circleIntegrable'
+  have hcmp : circleAverage (poissonKernel c w • h) c R ≤
+      circleAverage ((4*t^2) • h) c R := by
+    apply circleAverage_mono (hker.smul hcont).circleIntegrable'
       (continuousOn_const.smul hcont).circleIntegrable'
     intro z hz
     have hz' := mem_sphere_iff_norm.mp hz
@@ -118,16 +118,16 @@ lemma no_majorant (p : ℝ) (hp : 0 < p) (h : ℂ → ℝ)
       rw [hsq] at hmul
       nlinarith [sq_nonneg (1/2-d)]
     exact mul_le_mul_of_nonneg_right hk (hn z (hsp hz))
-  rw [hpo, Real.circleAverage_smul, smul_eq_mul,
+  rw [hpo, circleAverage_smul, smul_eq_mul,
     (hh.mono (show closedBall c |R| ⊆ U by rwa [abs_of_pos hR])).circleAverage_eq] at hcmp
   have hwu := hsub (ball_subset_closedBall hwb)
-  have hwexp : ‖Complex.exp ((2 - w)⁻¹)‖ ^ p = Real.exp (t*p) := by
+  have hwexp : ‖exp ((2 - w)⁻¹)‖ ^ p = exp (t*p) := by
     rw [show (2:ℂ)-w = (d : ℂ) by dsimp [w]; push_cast; ring,
-      ← Complex.ofReal_inv, Complex.norm_exp_ofReal, ← Real.exp_mul]
+      ← ofReal_inv, norm_exp_ofReal, ← exp_mul]
     simp [d]
   have hle := hm w hwu
   rw [hwexp] at hle
-  have hex := Real.pow_div_factorial_le_exp (t*p) (show 0 ≤ t*p by positivity) 3
+  have hex := pow_div_factorial_le_exp (t*p) (show 0 ≤ t*p by positivity) 3
   norm_num at hex
   have hbig : 24 * h c < t * p^3 := by
     dsimp [t]
@@ -143,13 +143,13 @@ open OMA.P_mo_432787
 
 theorem OMA.solution : type_of% @OMA.S_mo_432787.main := by
   intro p hp
-  let G : ℂ → ℂ := fun z => Complex.exp ((2-z)⁻¹)
+  let G : ℂ → ℂ := fun z => exp ((2-z)⁻¹)
   have hd (z : ℂ) (hz : z ≠ 2) : DifferentiableAt ℂ G z := by
     dsimp [G]
     fun_prop (disch := exact sub_ne_zero.mpr hz.symm)
   have hne (z : ℂ) (hz : ‖z‖ < 2) : z ≠ 2 := by
     intro e
-    simp [e, Complex.norm_two] at hz
+    simp [e, norm_two] at hz
   refine ⟨G, G, G, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact fun z hz => (hd z (hne z hz.2)).differentiableWithinAt
   · intro z hz
@@ -167,17 +167,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_432787.main := by
       exact (hd z (hne z (by simpa using mem_ball_iff_norm.mp hz))).differentiableWithinAt
     · intro z _; rfl
     · intro z _; rfl
-  · refine ⟨(2 * Real.pi) * Real.exp p, ?_⟩
+  · refine ⟨(2 * pi) * exp p, ?_⟩
     intro r hr hr'
     have hi := integrable p r hp (Or.inl (by rw [abs_of_pos hr]; exact hr'.le))
-    have hpos : 0 ≤ 2 * Real.pi := by positivity
-    rw [← Set.uIcc_of_le hpos] at hi
+    have hpos : 0 ≤ 2 * pi := by positivity
+    rw [← uIcc_of_le hpos] at hi
     calc
-      _ ≤ ∫ θ in (0:ℝ)..(2*Real.pi), Real.exp p := by
+      _ ≤ ∫ θ in (0:ℝ)..(2*pi), exp p := by
         apply intervalIntegral.integral_mono_on hpos hi.intervalIntegrable intervalIntegrable_const
         intro θ _
-        rw [Complex.norm_exp, ← Real.exp_mul, Real.exp_le_exp]
-        have h := bound ((r:ℂ)*Complex.exp (θ*I)) (Or.inl (by rw [radial, abs_of_pos hr]; exact hr'.le))
+        rw [norm_exp, ← exp_mul, exp_le_exp]
+        have h := bound ((r:ℂ)*exp (θ*I)) (Or.inl (by rw [radial, abs_of_pos hr]; exact hr'.le))
         nlinarith
       _ = _ := by rw [intervalIntegral.integral_const]; simp
   · rintro ⟨h, hh, hm⟩
