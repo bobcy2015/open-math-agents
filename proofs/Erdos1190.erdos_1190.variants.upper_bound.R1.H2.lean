@@ -5,7 +5,7 @@ import OMAReductions.R_Erdos1190_erdos_1190_variants_upper_bound_R1
 -- H2 := ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 2 → ∀ᶠ m : ℕ in atTop, ∃ B : ℝ,     B < scaleL m ^ (-(sqrt 3 / 2) + δ) ∧ ∀ K : ℕ,       (∑ k ∈ range K, 2 * scaleL (2 ^ (k + 1) * m) ^ (-(sqrt 3 / 2) + δ / 2)) ≤ B
 
 namespace OMA.Aux
-open Filter Real Finset Nat
+open Filter Real Finset
 
 noncomputable def tt (M : ℕ) : ℝ := sqrt (log M * log (log M))
 
@@ -57,7 +57,7 @@ lemma stepA' (m k : ℕ) (hm : 16 ≤ m) (c θ : ℝ) (hc : 0 < c) (hθ0 : 0 ≤
       exp (-c * (1 - θ) * tt m) * exp (-(c * θ) * sqrt (((k:ℝ)+1) * log 2)) := by
   obtain ⟨h1, h2⟩ := stepA m k hm
   rw [← exp_add]
-  apply exp_le_exp.2
+  apply Real.exp_le_exp.2
   have a1 := mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hθ1)
   have a2 := mul_le_mul_of_nonneg_left h2 hθ0
   have : (1 - θ) * tt m + θ * sqrt (((k:ℝ)+1) * log 2) ≤ tt (2 ^ (k+1) * m) := by nlinarith
@@ -66,7 +66,7 @@ lemma stepA' (m k : ℕ) (hm : 16 ≤ m) (c θ : ℝ) (hc : 0 < c) (hθ0 : 0 ≤
 lemma stepB (a L : ℝ) (ha : 0 < a) (hL : 0 < L) :
     Summable (fun k : ℕ => exp (-a * sqrt (((k:ℝ)+1) * L))) := by
   have hs : Summable (fun k : ℕ => 1 / (((k+1 : ℕ) : ℝ)) ^ 2) :=
-    (summable_nat_add_iff 1).2 (summable_one_div_nat_pow.2 (by norm_num))
+    (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by norm_num))
   refine Summable.of_nonneg_of_le (fun k => (exp_pos _).le)
     (fun k => ?_) (hs.mul_left (24 / ((a^2 * L)^2)))
   have hk : (0:ℝ) < (k:ℝ) + 1 := by positivity
@@ -78,7 +78,7 @@ lemma stepB (a L : ℝ) (ha : 0 < a) (hL : 0 < L) :
     have : y ^ 4 = (y^2)^2 := by ring
     rw [this, hy2]; ring
   have hexp := pow_div_factorial_le_exp y hypos.le 4
-  have hf : (factorial 4 : ℝ) = 24 := by norm_num [factorial]
+  have hf : (Nat.factorial 4 : ℝ) = 24 := by norm_num [Nat.factorial]
   rw [hf] at hexp
   have hmain : exp (-y) ≤ 24 / y ^ 4 := by
     rw [le_div_iff₀ (by positivity)]
@@ -114,7 +114,7 @@ theorem main (δ : ℝ) (hδ : 0 < δ) (hδ2 : δ ≤ 1/2) :
   have hsum := stepB (δ/4) (log 2) (by positivity) hl2
   set G := ∑' k : ℕ, exp (-(δ/4) * sqrt (((k:ℝ)+1) * log 2)) with hG
   have hG0 : 0 ≤ G := tsum_nonneg (fun k => (exp_pos _).le)
-  set N1 : ℕ := ceil (exp ((8 * G / δ)^2)) + 16 with hN1
+  set N1 : ℕ := Nat.ceil (exp ((8 * G / δ)^2)) + 16 with hN1
   filter_upwards [eventually_ge_atTop N1] with m hm
   have hm16 : 16 ≤ m := by omega
   have hm0 : (0:ℝ) < m := by positivity
@@ -125,9 +125,9 @@ theorem main (δ : ℝ) (hδ : 0 < δ) (hδ2 : δ ≤ 1/2) :
     have hge := exp1_le_log16 m hm16
     have hlm : (8 * G / δ)^2 ≤ log m := by
       rw [le_log_iff_exp_le hm0]
-      have h1 := le_ceil (exp ((8 * G / δ)^2))
-      have h2 : (ceil (exp ((8 * G / δ)^2)) : ℝ) ≤ m := by
-        exact_mod_cast (by omega : ceil (exp ((8 * G / δ)^2)) ≤ m)
+      have h1 := Nat.le_ceil (exp ((8 * G / δ)^2))
+      have h2 : (Nat.ceil (exp ((8 * G / δ)^2)) : ℝ) ≤ m := by
+        exact_mod_cast (by omega : Nat.ceil (exp ((8 * G / δ)^2)) ≤ m)
       linarith
     have hlogpos : 0 < log m := lt_of_lt_of_le (exp_pos 1) hge
     have hll : 1 ≤ log (log m) := by
