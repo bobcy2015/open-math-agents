@@ -8,7 +8,7 @@ each four-point line is rainbow on `24 * 4 ^ (|S| - 4) = (3 / 32) * 4 ^ |S|` col
 4-partition `P : Fin 4 → Finset ℝ²` captures at least `(3 / 32) * |A|` rainbow lines.
 -/
 
-open EuclideanGeometry Finset Set Subtype
+open Finset
 open scoped EuclideanGeometry Classical
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3.H1 := by
@@ -37,10 +37,10 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
         have hcoe : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) =
             (↑L : Set ℝ²) ∩ (S : Set ℝ²) := by
           ext x
-          simp [mem_inter_iff, and_comm]
+          simp [Set.mem_inter_iff, and_comm]
         have hnc := (hA L hL).2
-        rw [← hcoe, ncard_coe_finset] at hnc
-        rw [← card_image_of_injective SL val_injective, himg, hnc]
+        rw [← hcoe, Set.ncard_coe_finset] at hnc
+        rw [← card_image_of_injective SL Subtype.val_injective, himg, hnc]
       have h4le : 4 ≤ S.card := by
         have hle : SL.card ≤ (univ : Finset S).card := card_le_univ SL
         simpa [hSL_card, card_univ, Fintype.card_coe] using hle
