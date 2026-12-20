@@ -3,8 +3,8 @@ import Mathlib
 
 open Finset Polynomial Filter Topology Nat Real Complex
 
-abbrev ex := ex
-abbrev sr := sr
+abbrev ex := Real.exp
+abbrev sr := Real.sqrt
 
 namespace MOX121954
 
@@ -222,7 +222,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
           rw [sum_const, card_antidiagonal, nsmul_eq_mul]; push_cast; ring
         _ ≤ 9 * 4 ^ m / (factorial m : ℝ) := by
           have h0 : m + 1 ≤ 2 ^ m := by
-            first | exact lt_two_pow_self | exact lt_two_pow m | exact lt_two_pow_self m
+            first | exact Nat.lt_two_pow_self | exact lt_two_pow m | exact Nat.lt_two_pow_self m
           have h1 : (m + 1 : ℝ) ≤ 2 ^ m := by exact_mod_cast h0
           have h2 : (4:ℝ) ^ m = 2 ^ m * 2 ^ m := by rw [← mul_pow]; norm_num
           have : (0:ℝ) ≤ 2 ^ m / (factorial m : ℝ) := by positivity
@@ -303,7 +303,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_121954.main) := by
       simp only [sum_range_one, if_pos rfl, ↓reduceIte, zero_mul, sub_zero]
       have hf : (fun n => (if n + 1 = 0 then 0 else (kk q (n + 1 - 1) : ℂ)) * w ^ (n + 1)) =
           fun n => w * ((kk q n : ℂ) * w ^ n) := by
-        funext n; simp only [add_one_ne_zero, ↓reduceIte, add_sub_cancel]; ring
+        funext n; simp only [add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]; ring
       rw [hf]; exact (hK w).mul_left w
     have hB := hA.sub ((hK w).mul_left 2)
     have hf : (fun j => (if j = 0 then 0 else (kk q (j - 1) : ℂ)) * w ^ j -
