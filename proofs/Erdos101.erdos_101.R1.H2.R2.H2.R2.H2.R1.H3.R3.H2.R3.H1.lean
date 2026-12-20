@@ -76,7 +76,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
           intro i
           let q : SL := eg.1.symm i
           refine ⟨q.1, (mem_filter.mp q.2).2, ?_⟩
-          simp only [Φ, q.2, dite_true, coe_eta]
+          simp only [Φ, q.2, dite_true, Subtype.coe_eta]
           exact eg.1.apply_symm_apply i
         · intro eg₁ _ eg₂ _ heq
           apply Prod.ext
