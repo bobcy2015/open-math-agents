@@ -32,7 +32,7 @@ private lemma accept_bounds (x : ℝ) : 0 ≤ accept x ∧ accept x ≤ 1 := by
       _ = 1 := by rw [← exp_add, ← exp_add]; simp
 
 private lemma accept_law :
-    (gaussianReal 0 2).withDensity (fun x => ofReal (accept x)) =
+    (gaussianReal 0 2).withDensity (fun x => ENNReal.ofReal (accept x)) =
         acceptanceRate • biased := by
   rw [gaussianReal_of_var_ne_zero _ (by norm_num : (2 : ℝ≥0) ≠ 0), biased,
     gaussianReal_of_var_ne_zero _ one_ne_zero,
@@ -41,8 +41,8 @@ private lemma accept_law :
     ← withDensity_smul' acceptanceRate _ (by unfold acceptanceRate; exact ofReal_ne_top)]
   congr 1
   funext x
-  change gaussianPDF 0 2 x * ofReal (accept x) =
-    acceptanceRate * (gaussianPDF 0 1 x * ofReal (x ^ 2))
+  change gaussianPDF 0 2 x * ENNReal.ofReal (accept x) =
+    acceptanceRate * (gaussianPDF 0 1 x * ENNReal.ofReal (x ^ 2))
   simp only [gaussianPDF, acceptanceRate]
   rw [← ofReal_mul' (accept_bounds x).1, ← ofReal_mul' (sq_nonneg x),
     ← ofReal_mul' (mul_nonneg (gaussianPDFReal_nonneg _ _ _) (sq_nonneg x))]
@@ -73,10 +73,10 @@ private lemma map_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   rfl
 
 private lemma axes_eq (n : ℕ) (i : Fin (n + 1)) :
-    axes n i = (pi fun _ : Fin (n + 1) => gaussianReal 0 1).withDensity
-      (fun z => ofReal ((z i)^2)) := by
-  let μ : Measure (Fin (n + 1) → ℝ) := pi fun _ => gaussianReal 0 1
-  let ν : Measure (Fin n → ℝ) := pi fun _ => gaussianReal 0 1
+    axes n i = (Measure.pi fun _ : Fin (n + 1) => gaussianReal 0 1).withDensity
+      (fun z => ENNReal.ofReal ((z i)^2)) := by
+  let μ : Measure (Fin (n + 1) → ℝ) := Measure.pi fun _ => gaussianReal 0 1
+  let ν : Measure (Fin n → ℝ) := Measure.pi fun _ => gaussianReal 0 1
   let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) i
   let d : ℝ × (Fin n → ℝ) → ℝ≥0∞ := fun z => ofReal (z.1^2)
   have hd : Measurable d := by unfold d; fun_prop
@@ -122,7 +122,7 @@ private lemma mixture (n : ℕ) (A : Mat n) (hA : A.PosSemidef) (htr : 0 < A.tra
     ∃ (b : OrthonormalBasis (Fin (n + 1)) ℝ (Vec n)) (w : Fin (n + 1) → ℝ≥0∞),
       (∑ i, w i) = 1 ∧ target A = ∑ i, w i • (axes n i).map (rotate b) := by
   let b := hA.isHermitian.eigenvectorBasis
-  let w (i : Fin (n + 1)) := ofReal (hA.isHermitian.eigenvalues i / A.trace)
+  let w (i : Fin (n + 1)) := ENNReal.ofReal (hA.isHermitian.eigenvalues i / A.trace)
   have hw (i : Fin (n + 1)) : 0 ≤ hA.isHermitian.eigenvalues i / A.trace :=
     div_nonneg (hA.eigenvalues_nonneg i) htr.le
   have htrace : A.trace = ∑ i, hA.isHermitian.eigenvalues i := by
