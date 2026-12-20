@@ -24,10 +24,10 @@ theorem sq_not_dvd_lcm {q : ℕ} (hq : q.Prime) (s : Finset ℕ) (h0 : ∀ x ∈
     intro hd
     have hx0 : x ≠ 0 := h0 x (mem_insert_self x s)
     have hs0 : s.lcm id ≠ 0 := by
-      rw [Ne, lcm_eq_zero_iff]
+      rw [Ne, Finset.lcm_eq_zero_iff]
       intro hm
       exact h0 0 (mem_insert_of_mem (by simpa using hm)) rfl
-    have hl : lcm (id x) (s.lcm id) = lcm x (s.lcm id) := rfl
+    have hl : Nat.lcm (id x) (s.Nat.lcm id) = Nat.lcm x (s.Nat.lcm id) := rfl
     rw [hl] at hd
     have hne : lcm x (s.lcm id) ≠ 0 := lcm_ne_zero hx0 hs0
     have hf := (hq.pow_dvd_iff_le_factorization hne).mp hd
@@ -50,7 +50,7 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
   have hdvdL : ∀ x ∈ Icc 1 b, x ∣ L := fun x hx => dvd_lcm (f := id) hx
   have hsub : Icc a b ⊆ Icc 1 b := Icc_subset_Icc ha le_rfl
   have hL0 : L ≠ 0 := by
-    rw [hL, Ne, lcm_eq_zero_iff]
+    rw [hL, Ne, Finset.lcm_eq_zero_iff]
     simp
   have hcL' : c ∣ L := hcL.trans (lcm_mono hsub)
   have hc0 : 0 < c := by omega
@@ -91,7 +91,7 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
       · exact hxq (by ring)
       · have : q * (k + 1 + 1) ≥ 2 * q := by nlinarith
         omega
-    have hcop : Coprime q x := (Prime.coprime_iff_not_dvd hq).mpr hnd
+    have hcop : Nat.Coprime q x := (Nat.Prime.coprime_iff_not_dvd hq).mpr hnd
     exact dvd_div_of_mul_dvd (hcop.symm.mul_dvd_of_dvd_of_dvd (hdvdL x (hsub hx))
       (hdvdL q (mem_Icc.mpr ⟨hq.one_lt.le, h2⟩)))
   have key : ∀ q, q.Prime → b / 2 < q → q ≤ b → q ∣ L / q + L / c := by
@@ -108,11 +108,11 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
           = L / q + ∑ x ∈ (Icc a b).erase q, L / x + L / c := by ring
       rw [this, hint]
       exact hnL
-    exact (dvd_add_left hS).mp h3
+    exact (Nat.dvd_add_left hS).mp h3
   have hqc : ∀ q, q.Prime → b / 2 < q → q ≤ b → q ∣ c := by
     intro q hq h1 h2
     by_contra hnc
-    have hcop : Coprime q c := (Prime.coprime_iff_not_dvd hq).mpr hnc
+    have hcop : Nat.Coprime q c := (Nat.Prime.coprime_iff_not_dvd hq).mpr hnc
     have h3 : q ∣ L / c := dvd_div_of_mul_dvd (hcop.symm.mul_dvd_of_dvd_of_dvd hcL'
       (hdvdL q (mem_Icc.mpr ⟨hq.one_lt.le, h2⟩)))
     have h4 : q ∣ L / q := (dvd_add_left h3).mp (key q hq h1 h2)
@@ -137,7 +137,7 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
   refine ⟨μ, hμ0, ?_, ?_⟩
   · have : L / P = μ * r := by
       rw [hr, hμ, mul_assoc]
-      exact mul_div_cancel_left _ hP0
+      exact Nat.mul_div_cancel_left _ hP0
     rw [this]
     exact Dvd.intro r rfl
   · intro q hq h1 h2
@@ -145,17 +145,17 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
       apply dvd_prod_of_mem
       exact mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, h2⟩, hq⟩
     obtain ⟨s, hs⟩ := hqP
-    have hPq : P / q = s := by rw [hs]; exact mul_div_cancel_left _ hq.pos
+    have hPq : P / q = s := by rw [hs]; exact Nat.mul_div_cancel_left _ hq.pos
     have hLq : L / q = s * μ * r := by
       rw [hr, hμ, hs]
       rw [show q * s * μ * r = q * (s * μ * r) by ring]
-      exact mul_div_cancel_left _ hq.pos
+      exact Nat.mul_div_cancel_left _ hq.pos
     have hLc : L / c = r := by
-      rw [hr]; exact mul_div_cancel_left _ hc0
+      rw [hr]; exact Nat.mul_div_cancel_left _ hc0
     have hk := key q hq h1 h2
     rw [hLq, hLc, show s * μ * r + r = r * (s * μ + 1) by ring] at hk
     rw [hPq]
-    rcases (Prime.dvd_mul hq).mp hk with hqr | hgood
+    rcases (Nat.Prime.dvd_mul hq).mp hk with hqr | hgood
     · exfalso
       apply hq2 q hq h1
       obtain ⟨t, ht⟩ := hqr
