@@ -28,8 +28,8 @@ private lemma adm : Admissible Hs := by
 
 private lemma step (a b : ℕ) (ha : a.Prime) (hab : a < b)
     (h : ∀ c, a < c → c < b → ¬ c.Prime) :
-    count Prime b = count Prime a + 1 := by
-  have aux : ∀ c, a + 1 ≤ c → c ≤ b → count Prime c = count Prime a + 1 := by
+    Nat.count Nat.Prime b = Nat.count Nat.Prime a + 1 := by
+  have aux : ∀ c, a + 1 ≤ c → c ≤ b → Nat.count Nat.Prime c = Nat.count Nat.Prime a + 1 := by
     intro c hc
     induction c, hc using le_induction with
     | base =>
@@ -83,7 +83,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335571.main := by
     intro m hm
     have hmH : m ∉ Hs := by
       simp only [Ms, Hs, mem_sdiff, mem_range, mem_insert,
-        mem_singleton] at hm ⊢
+        Finset.mem_singleton] at hm ⊢
       omega
     by_cases hA : Admissible (insert m Hs)
     · have h5 := (ptc _ (insert_nonempty _ _) hA).isBigO
@@ -97,7 +97,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335571.main := by
       have hle : ∀ x, count (insert m Hs) x ≤ q + 1 := by
         intro x
         unfold count
-        refine le_trans (card_le_card (t := range (q + 1)) fun n hn => ?_)
+        refine le_trans (Finset.card_le_card (t := Finset.range (q + 1)) fun n hn => ?_)
           (card_range _).le
         rw [mem_filter] at hn
         obtain ⟨d, hd, hdvd⟩ := hr n
@@ -106,7 +106,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335571.main := by
         omega
       have h6 : (fun x => (count (insert m Hs) x : ℝ)) =O[atTop] (fun _ => (1 : ℝ)) :=
         IsBigO.of_bound ((q : ℝ) + 1) (Eventually.of_forall fun x => by
-          rw [norm_natCast, norm_one, mul_one]
+          rw [Real.norm_natCast, norm_one, mul_one]
           exact_mod_cast hle x)
       exact h6.trans_isLittleO hg1
   have hG : Set.Infinite {n : ℕ | (∀ d ∈ Hs, (n + d).Prime) ∧ ∀ m ∈ Ms, ¬ (n + m).Prime} := by
@@ -114,7 +114,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335571.main := by
     have hle : ∀ x, count Hs x ≤ hfin.toFinset.card + ∑ m ∈ Ms, count (insert m Hs) x := by
       intro x
       unfold count
-      refine le_trans (card_le_card (t := hfin.toFinset ∪ Ms.biUnion fun m =>
+      refine le_trans (Finset.card_le_card (t := hfin.toFinset ∪ Ms.biUnion fun m =>
         (range (x + 1)).filter (fun n => ∀ d ∈ insert m Hs, (n + d).Prime)) ?_)
         ((card_union_le _ _).trans (add_le_add_left card_biUnion_le _))
       intro n hn
@@ -134,7 +134,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335571.main := by
         hg1).add (IsLittleO.sum hbad)
     have hc : (fun x => (count Hs x : ℝ)) =o[atTop] gg 4 := by
       refine (IsBigO.of_bound 1 (Eventually.of_forall fun x => ?_)).trans_isLittleO hsum
-      rw [norm_natCast, one_mul]
+      rw [Real.norm_natCast, one_mul]
       refine le_trans ?_ (le_abs_self _)
       exact_mod_cast hle x
     have h4 := ptc Hs ⟨0, by unfold Hs; decide⟩ adm
@@ -154,8 +154,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335571.main := by
     refine isLittleO_irrefl ?_ (hgc.trans_isLittleO hc)
     refine ((eventually_gt_atTop 1).mono fun x hx => ?_).frequently
     have hx1 : (1 : ℝ) < (x : ℝ) := by exact_mod_cast hx
-    exact (div_pos (by linarith) (pow_pos (log_pos hx1) 4)).ne'
-  refine (hG.image (f := fun n => count Prime n + 1) ?_).mono ?_
+    exact (div_pos (by linarith) (pow_pos (Real.log_pos hx1) 4)).ne'
+  refine (hG.image (f := fun n => Nat.count Nat.Prime n + 1) ?_).mono ?_
   · intro a ha b hb hab
     exact count_injective (p := Prime) (ha.1 0 (by unfold Hs; decide))
       (hb.1 0 (by unfold Hs; decide)) (succ_injective hab)
