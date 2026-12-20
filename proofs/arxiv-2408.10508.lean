@@ -63,7 +63,7 @@ theorem OMA.step_cast {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   unfold OMA.S_arxiv_2408_10508.step OMA.X
   by_cases h : G.degree v ≤ τ v
   · rw [if_pos h, if_pos h, cast_add, cast_sub h]; ring
-  · rw [if_neg h, if_neg h]; push_cast; ring
+  · rw [if_neg h, if_neg h]; simp only [Nat.sub_zero, cast_add]; ring
 
 theorem OMA.step_sum {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (τ : V → ℕ) :
@@ -402,7 +402,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2408_10508.main := by
     rw [hsum a]; exact h2
   have key := OMA.periodic G hconn
     (fun k => (OMA.S_arxiv_2408_10508.step G)^[k] ((OMA.S_arxiv_2408_10508.step G)^[a] σ))
-    (fun k => iterate_succ_apply' _ _ _) (b - a) (sub_pos_of_lt hab) hper h1' h2'
+    (fun k => iterate_succ_apply' _ _ _) (b - a) (Nat.sub_pos_of_lt hab) hper h1' h2'
   refine ⟨a, ?_, ?_⟩
   · rw [add_comm a 2, iterate_add_apply]; exact key.1
   · rw [add_comm a 1, iterate_add_apply]; exact key.2
