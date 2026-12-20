@@ -47,7 +47,7 @@ theorem cb_bound (m : ℕ) (hm : 2 < m) :
     rw [factorization_centralBinom_of_two_mul_self_lt_three_mul hm (by omega) (by omega),
       pow_zero]
   rw [hmid, mul_one]
-  apply mul_le_mul (small_part m hm0)
+  apply Nat.mul_le_mul (small_part m hm0)
   calc ∏ p ∈ Ico (m + 1) (2 * m + 1), p ^ (centralBinom m).factorization p
       = ∏ p ∈ (Ico (m + 1) (2 * m + 1)).filter Prime,
           p ^ (centralBinom m).factorization p := by
@@ -126,8 +126,8 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   have P1 := Nat.mul_le_mul_left (12 * ℓ) hexp
   have P2 := Nat.mul_le_mul_left ℓ hD
   have P3 := Nat.mul_le_mul_left (ℓ + 1) h4K
-  have P4 := mul_le_mul_left (ℓ + 1) hnm
-  have P5 := mul_le_mul_right m hℓ
+  have P4 := Nat.mul_le_mul_left (ℓ + 1) hnm
+  have P5 := Nat.mul_le_mul_right m hℓ
   have hmQ : m ≤ 12 * (ℓ + 1) * (s + 1) + 1 := by
     by_contra h
     push_neg at h
