@@ -13,7 +13,7 @@ Broadhurst-Kreimer generating function.
 
 namespace OMA.P_oeis_a340445
 
-open OMA.S_oeis_a340445 PowerSeries
+open OMA.S_oeis_a340445 PowerSeries Nat Finset
 
 theorem a_zero : a 0 = 0 := by decide
 theorem a_one : a 1 = 0 := by decide
@@ -26,54 +26,54 @@ theorem a_six : a 6 = 2 := by decide
 
 /-- The set counted by `a`. -/
 def S (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.Icc 1 n ×ˢ Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun t : ℕ × ℕ × ℕ =>
+  (Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n).filter (fun t : ℕ × ℕ × ℕ =>
     t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧ t.1 + t.2.1 + t.2.2 = n ∧ ¬ (t.1 = t.2.1 ∧ t.2.1 = t.2.2))
 
 theorem a_eq (n : ℕ) : a n = (S n).card := rfl
 
 theorem step (n : ℕ) (hn : 1 ≤ n) : a (n + 6) = a n + (n + 3) := by
-  rw [a_eq, a_eq, ← Finset.card_filter_add_card_filter_not (s := S (n + 6))
+  rw [a_eq, a_eq, ← card_filter_add_card_filter_not (s := S (n + 6))
     (fun t : ℕ × ℕ × ℕ => 3 ≤ t.1)]
   have h1 : ((S (n + 6)).filter (fun t : ℕ × ℕ × ℕ => 3 ≤ t.1)).card = (S n).card := by
-    apply Finset.card_bij' (fun t _ => (t.1 - 2, t.2.1 - 2, t.2.2 - 2))
+    apply card_bij' (fun t _ => (t.1 - 2, t.2.1 - 2, t.2.2 - 2))
       (fun t _ => (t.1 + 2, t.2.1 + 2, t.2.2 + 2))
     all_goals
       rintro ⟨x, y, z⟩ h
-      simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Prod.mk.injEq, and_true, true_and] at h ⊢
+      simp only [S, mem_filter, mem_product, mem_Icc, Prod.mk.injEq, and_true, true_and] at h ⊢
       all_goals omega
-  rw [h1, ← Finset.card_filter_add_card_filter_not
+  rw [h1, ← card_filter_add_card_filter_not
     (s := (S (n + 6)).filter (fun t : ℕ × ℕ × ℕ => ¬ 3 ≤ t.1)) (fun t : ℕ × ℕ × ℕ => t.1 = 1),
-    Finset.filter_filter, Finset.filter_filter]
+    filter_filter, filter_filter]
   have h2 : ((S (n + 6)).filter (fun t : ℕ × ℕ × ℕ => ¬ 3 ≤ t.1 ∧ t.1 = 1)).card
-      = (Finset.Icc 1 ((n + 5) / 2)).card := by
-    apply Finset.card_bij' (fun t _ => t.2.1) (fun y _ => (1, y, n + 5 - y))
+      = (Icc 1 ((n + 5) / 2)).card := by
+    apply card_bij' (fun t _ => t.2.1) (fun y _ => (1, y, n + 5 - y))
     all_goals first
       | (rintro ⟨x, y, z⟩ h
-         simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Prod.mk.injEq, and_true, true_and]
+         simp only [S, mem_filter, mem_product, mem_Icc, Prod.mk.injEq, and_true, true_and]
            at h ⊢
          all_goals omega)
       | (intro y h
-         simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Prod.mk.injEq, and_true, true_and]
+         simp only [S, mem_filter, mem_product, mem_Icc, Prod.mk.injEq, and_true, true_and]
            at h ⊢
          all_goals omega)
   have h3 : ((S (n + 6)).filter (fun t : ℕ × ℕ × ℕ => ¬ 3 ≤ t.1 ∧ ¬ t.1 = 1)).card
-      = (Finset.Icc 2 ((n + 4) / 2)).card := by
-    apply Finset.card_bij' (fun t _ => t.2.1) (fun y _ => (2, y, n + 4 - y))
+      = (Icc 2 ((n + 4) / 2)).card := by
+    apply card_bij' (fun t _ => t.2.1) (fun y _ => (2, y, n + 4 - y))
     all_goals first
       | (rintro ⟨x, y, z⟩ h
-         simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Prod.mk.injEq, and_true, true_and]
+         simp only [S, mem_filter, mem_product, mem_Icc, Prod.mk.injEq, and_true, true_and]
            at h ⊢
          all_goals omega)
       | (intro y h
-         simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Prod.mk.injEq, and_true, true_and]
+         simp only [S, mem_filter, mem_product, mem_Icc, Prod.mk.injEq, and_true, true_and]
            at h ⊢
          all_goals omega)
-  rw [h2, h3, Nat.card_Icc, Nat.card_Icc]
+  rw [h2, h3, card_Icc, card_Icc]
   omega
 
 
 theorem rec (j : ℕ) : a (j + 7) + a (j + 3) + a (j + 2) = a (j + 6) + a (j + 5) + a (j + 1) := by
-  induction j using Nat.strong_induction_on with
+  induction j using strong_induction_on with
   | _ j ih =>
     by_cases hj : j < 6
     · have e7 := step 1 (by norm_num)
@@ -89,7 +89,7 @@ theorem rec (j : ℕ) : a (j + 7) + a (j + 3) + a (j + 2) = a (j + 6) + a (j + 5
       rw [a_five] at e11
       rw [a_six] at e12
       norm_num at e7 e8 e9 e10 e11 e12
-      interval_cases j <;> simp only [Nat.reduceAdd, a_one, a_two, a_three, a_four, a_five, a_six,
+      interval_cases j <;> simp only [reduceAdd, a_one, a_two, a_three, a_four, a_five, a_six,
         e7, e8, e9, e10, e11, e12]
     · obtain ⟨i, rfl⟩ : ∃ i, j = i + 6 := ⟨j - 6, by omega⟩
       have h := ih i (by omega)
@@ -99,7 +99,7 @@ theorem rec (j : ℕ) : a (j + 7) + a (j + 3) + a (j + 2) = a (j + 6) + a (j + 5
       have s4 := step (i + 6) (by omega)
       have s5 := step (i + 5) (by omega)
       have s6 := step (i + 1) (by omega)
-      simp only [add_assoc, Nat.reduceAdd] at s1 s2 s3 s4 s5 s6 h ⊢
+      simp only [add_assoc, reduceAdd] at s1 s2 s3 s4 s5 s6 h ⊢
       omega
 
 /-- The shifted sequence `c m = a (m - 1)`, `c 0 = 0`. -/
@@ -115,7 +115,7 @@ theorem coeff_id (m : ℕ) :
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 8 := ⟨m - 8, by omega⟩
     have h' : (a (k + 7) : ℚ) + a (k + 3) + a (k + 2) = a (k + 6) + a (k + 5) + a (k + 1) := by
       exact_mod_cast rec k
-    simp (disch := omega) only [c, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
+    simp (disch := omega) only [c, add_sub_assoc, reduceSub, add_zero]
     simp (disch := omega) only [if_pos, if_neg]
     linarith
 
