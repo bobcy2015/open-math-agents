@@ -241,7 +241,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a223234.main := by
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
     rw [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega]
     exact a_rec k
-  · rw [G, eq_mul_inv_iff_mul_eq (by simp)]
+  · rw [G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
     set F' := mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
     have e1 : F' * ((1 + 3 * X) * (1 - 10 * X)) =
         F' - C (7 : ℚ) * (X ^ 1 * F') -
