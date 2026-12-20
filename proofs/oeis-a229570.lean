@@ -65,7 +65,7 @@ private lemma testPrime_spec {n : ℕ} (hn : n < 48620 ^ 2) : testPrime n = true
       have hle := mul_le_mul hge hge
       omega
     have hp := dvd_prod (mem_primes.mpr ⟨hb, hf⟩)
-    have hg := dvd_gcd (minFac_dvd n) hp
+    have hg := Nat.dvd_gcd (minFac_dvd n) hp
     rw [hc.gcd_eq_one] at hg
     exact hf.not_dvd_one hg
   · intro hp
@@ -79,13 +79,13 @@ private lemma testPrime_spec {n : ℕ} (hn : n < 48620 ^ 2) : testPrime n = true
 private def tally (c : ℕ) : ℕ := products.countP (fun n => testPrime (n + c))
 
 private lemma nth_eq_get {i : ℕ} (hi : i < primes.length) :
-    nth Prime i = primes[i] := by
+    nth Nat.Prime i = primes[i] := by
   let q : ℕ → Prop := fun n => n < 48620 ∧ n.Prime
   have hq : (ofPred q).Finite :=
     (finite_lt_nat 48620).subset fun _ hx => hx.1
   have hset : hq.toFinset = primes.toFinset := by
     ext n
-    simpa only [Set.Finite.mem_toFinset, mem_ofPred_eq, mem_toFinset] using
+    simpa only [Set.Finite.mem_toFinset, mem_ofPred_eq, List.mem_toFinset] using
       (mem_primes (n := n)).symm
   have hsorted : primes.Pairwise (· < ·) :=
     (sortedLT_range _).pairwise.filter _
@@ -101,7 +101,7 @@ private lemma nth_eq_get {i : ℕ} (hi : i < primes.length) :
     · exact fun h => ⟨h.1, h.2.2⟩
     · exact fun h => ⟨h.1, by omega, h.2⟩
   have hfull : count Prime 48620 = primes.length := by
-    rw [← hcount le_rfl, count, countP_eq_length_filter]
+    rw [← hcount le_rfl, Nat.count, countP_eq_length_filter]
     change ((range 48620).filter (fun n => decide (q n))).length =
       ((range 48620).filter primeB).length
     apply congrArg length
@@ -110,7 +110,7 @@ private lemma nth_eq_get {i : ℕ} (hi : i < primes.length) :
     have hn' := List.mem_range.mp hn
     apply Bool.eq_iff_iff.mpr
     simp [q, hn', primeB_spec (by omega : n ≤ 48620)]
-  have hb : nth Prime i < 48620 := nth_lt_of_lt_count (hfull ▸ hi)
+  have hb : nth Nat.Prime i < 48620 := nth_lt_of_lt_count (hfull ▸ hi)
   have hinf : (ofPred Prime).Infinite := infinite_setOfPred_prime
   have hmem : q (nth Prime i) := ⟨hb, nth_mem_of_infinite hinf i⟩
   have hidx : count q (nth Prime i) = i :=
@@ -124,7 +124,7 @@ private lemma products_length : products.length = 5000 := by
 
 private lemma products_get (i : ℕ) (hi : i < 5000) :
     products[i]'(by rwa [products_length]) =
-      nth Prime i * nth Prime (i + 1) := by
+      nth Nat.Prime i * nth Nat.Prime (i + 1) := by
   rw [nth_eq_get (by rw [primes_length]; omega : i < primes.length),
     nth_eq_get (by rw [primes_length]; omega : i + 1 < primes.length)]
   simp [products, getElem_tail]
@@ -152,7 +152,7 @@ private lemma tally_eq_count (c : ℕ) (hc : c < 100) :
     congrArg (countP id) hl
 
 -- The two closed checks below compare every admissible offset against 926.
-private def offsets : List ℕ := (range 100).filter fun c => 1 < c && c != 30
+private def offsets : List ℕ := (List.range 100).filter fun c => 1 < c && c != 30
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
