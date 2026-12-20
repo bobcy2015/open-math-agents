@@ -121,7 +121,7 @@ private lemma ball_packing {d : ℕ} {ι : Type} [Fintype ι]
   classical
   let V : ℝ≥0∞ := volume (ball (0 : Space (d + 1)) 1)
   have hv (y : Space (d + 1)) (s : ℝ) (hs : 0 ≤ s) :
-      volume (ball y s) = ofReal (s ^ (d + 1)) * V := by
+      volume (ball y s) = ENNReal.ofReal (s ^ (d + 1)) * V := by
     simp [V, EuclideanSpace.volume_ball, ofReal_pow hs]
   have hV0 : V ≠ 0 := (Metric.measure_ball_pos _ _ (by norm_num)).ne'
   have hVtop : V ≠ ⊤ := measure_ball_lt_top.ne
@@ -141,7 +141,7 @@ private lemma ball_packing {d : ℕ} {ι : Type} [Fintype ι]
     rcases hmem i with hv | hw
     · exact Or.inl (lt_of_le_of_lt (dist_triangle _ _ _) (by linarith))
     · exact Or.inr (lt_of_le_of_lt (dist_triangle _ _ _) (by linarith))
-  have h : (Fintype.card ι : ℝ≥0∞) * V ≤ ofReal (2 * r ^ (d + 1)) * V := by
+  have h : (Fintype.card ι : ℝ≥0∞) * V ≤ ENNReal.ofReal (2 * r ^ (d + 1)) * V := by
     calc
       _ = volume (⋃ i, ball (z i) 1) := by
         rw [measure_iUnion hd (fun _ => measurableSet_ball), tsum_fintype]
