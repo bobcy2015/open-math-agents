@@ -58,7 +58,7 @@ lemma cnt_zero (p : St) : cnt 0 p = w0 p := by
   · rw [card_eq_one]
     refine ⟨fun _ => p.1, ?_⟩
     ext x
-    simp only [mem_filter, mem_univ, true_and, mem_singleton, pt_zero]
+    simp only [mem_filter, mem_univ, true_and, Finset.mem_singleton, pt_zero]
     constructor
     · rintro ⟨h, -⟩; funext i; rw [show i = Fin.last 0 from Fin.ext (by omega)]; exact h
     · rintro rfl; exact ⟨rfl, h⟩
@@ -79,12 +79,12 @@ lemma cnt_succ (k : ℕ) (q : St) :
       rw [pt_succ, hl] at hg
       simpa [Fin.init] using hg
     · intro g hg
-      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hg ⊢
+      simp only [coe_filter, Finset.mem_univ, true_and, mem_ofPred_eq] at hg ⊢
       refine ⟨by simp, ?_⟩
       rw [pt_succ]
       simpa [Fin.init] using hg
     · intro f hf
-      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hf
+      simp only [coe_filter, Finset.mem_univ, true_and, mem_ofPred_eq] at hf
       rw [← hf.1]; exact Fin.snoc_init_self f
     · intro g _; exact Fin.init_snoc _ _
   rw [e, card_eq_sum_card_fiberwise (f := mn k) (t := (univ : Finset St)) (fun g _ => mem_univ (mn k g))]
