@@ -291,7 +291,7 @@ theorem a_v4 : a 4 = 2005080 := by
 
 theorem cl_nat : ∀ m : ℕ, (a (m + 3) : ℚ) = 840 * 31 ^ m * (23 * (m : ℚ) + 54) := by
   intro m
-  induction m using strong_induction_on with
+  induction m using Nat.strong_induction_on with
   | _ m ih =>
     rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
     · norm_num [a_v3]
