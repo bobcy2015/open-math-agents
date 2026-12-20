@@ -79,15 +79,15 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   have hmn : 2 * m ≤ n := by omega
   set K := ((Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime).card with hK
   have hsub : K ≤ ((Nat.primesLE n).filter fun q => n < 2 * q).card := by
-    apply card_le_card
+    apply Finset.card_le_card
     intro p hp
-    rw [mem_filter, mem_Ico] at hp
+    rw [Finset.mem_filter, Finset.mem_Ico] at hp
     rw [mem_filter, mem_primesLE]
     exact ⟨⟨by omega, hp.2⟩, by omega⟩
   refine lt_of_lt_of_le ?_ hsub
   by_contra hcon
   push_neg at hcon
-  have h4K : 4 * ℓ * K ≤ n := le_trans (mul_le_mul_left _ hcon) (mul_div_le n (4 * ℓ))
+  have h4K : 4 * ℓ * K ≤ n := le_trans (Nat.mul_le_mul_left _ hcon) (Nat.mul_div_le n (4 * ℓ))
   have hm2 : 2 < m := by omega
   have hcb := A7E317.cb_bound m hm2
   have h4 := four_pow_lt_mul_centralBinom m (by omega)
