@@ -10,7 +10,7 @@ namespace OAI
 
 section
 
-open scoped BigOperators
+open scoped BigOperators Nat Finset Real Complex
 
 namespace Erdos3
 
@@ -37,14 +37,14 @@ theorem expect_translate (f : H → ℂ) (x : H) : (𝔼 h, f (x + h)) = 𝔼 h,
 theorem gowersMoment_one (f : H → ℂ) :
     gowersMoment 1 f = (𝔼 x, f x) * star (𝔼 x, f x) := by
   change (𝔼 h, 𝔼 x, f x * star (f (x + h))) = _
-  rw [Finset.expect_comm]
+  rw [expect_comm]
   calc
     (𝔼 x, 𝔼 h, f x * star (f (x + h))) =
         𝔼 x, f x * star (𝔼 h, f h) := by
-      apply Finset.expect_congr rfl
+      apply expect_congr rfl
       intro x hx
-      rw [← Finset.mul_expect, expect_translate (fun h ↦ star (f h)), expect_star]
-    _ = _ := (Finset.expect_mul _ _ _).symm
+      rw [← mul_expect, expect_translate (fun h ↦ star (f h)), expect_star]
+    _ = _ := (expect_mul _ _ _).symm
 
 theorem gowersMoment_re_nonneg (j : ℕ) (f : H → ℂ) :
     0 ≤ (gowersMoment (j + 1) f).re := by
@@ -52,29 +52,29 @@ theorem gowersMoment_re_nonneg (j : ℕ) (f : H → ℂ) :
   | zero =>
     rw [gowersMoment_one]
     change 0 ≤ ((𝔼 x, f x) * starRingEnd ℂ (𝔼 x, f x)).re
-    rw [Complex.mul_conj, Complex.ofReal_re]
-    exact Complex.normSq_nonneg _
+    rw [mul_conj, ofReal_re]
+    exact normSq_nonneg _
   | succ j ih =>
     rw [gowersMoment, expect_re]
-    exact Finset.expect_nonneg (fun h _ ↦ ih (multiplicativeDerivative f h))
+    exact expect_nonneg (fun h _ ↦ ih (multiplicativeDerivative f h))
 
 noncomputable def gowersNorm (j : ℕ) (f : H → ℂ) : ℝ :=
   (gowersMoment j f).re ^ (((2 ^ j : ℕ) : ℝ)⁻¹)
 
 theorem gowersNorm_pow (j : ℕ) (f : H → ℂ) :
     gowersNorm (j + 1) f ^ (2 ^ (j + 1)) = (gowersMoment (j + 1) f).re := by
-  exact Real.rpow_inv_natCast_pow (n := 2 ^ (j + 1)) (gowersMoment_re_nonneg j f)
+  exact rpow_inv_natCast_pow (n := 2 ^ (j + 1)) (gowersMoment_re_nonneg j f)
     (pow_ne_zero _ (by norm_num))
 
 theorem gowersNorm_one (f : H → ℂ) : gowersNorm 1 f = ‖𝔼 x, f x‖ := by
   have hmoment : (gowersMoment 1 f).re = ‖𝔼 x, f x‖ ^ 2 := by
     rw [gowersMoment_one]
     change ((𝔼 x, f x) * starRingEnd ℂ (𝔼 x, f x)).re = _
-    rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+    rw [mul_conj, ofReal_re, normSq_eq_norm_sq]
   unfold gowersNorm
   rw [hmoment]
-  norm_num only [pow_one, Nat.cast_ofNat]
-  simpa using Real.pow_rpow_inv_natCast (norm_nonneg (𝔼 x : H, f x))
+  norm_num only [pow_one, cast_ofNat]
+  simpa using pow_rpow_inv_natCast (norm_nonneg (𝔼 x : H, f x))
     (by norm_num : (2 : ℕ) ≠ 0)
 
 theorem gowersNorm_derivative (j : ℕ) (f : H → ℂ) :
@@ -97,7 +97,7 @@ variable {H : Type*} [AddCommGroup H] [Fintype H]
 
 theorem mul_star_re_eq_norm_sq (z : ℂ) : (z * star z).re = ‖z‖ ^ 2 := by
   change (z * (starRingEnd ℂ) z).re = ‖z‖ ^ 2
-  rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  rw [mul_conj, ofReal_re, normSq_eq_norm_sq]
 
 end Erdos3
 
@@ -128,7 +128,7 @@ theorem addChar_sub_star (χ : AddChar H ℂ) (x y : H) :
 theorem star_finiteFourierCoeff (f : H → ℂ) (χ : AddChar H ℂ) :
     star (finiteFourierCoeff f χ) = 𝔼 x, star (f x) * χ x := by
   rw [finiteFourierCoeff, ← expect_star]
-  apply Finset.expect_congr rfl
+  apply expect_congr rfl
   intro x _
   simp only [star_mul, star_star]
   ring
@@ -138,17 +138,17 @@ theorem finiteFourier_inversion (f : H → ℂ) (x : H) :
   classical
   calc
     _ = 𝔼 y, f y * (∑ χ : AddChar H ℂ, χ (x - y)) := by
-      simp only [finiteFourierCoeff, Finset.expect_mul]
-      rw [← Finset.expect_sum_comm]
-      apply Finset.expect_congr rfl
+      simp only [finiteFourierCoeff, expect_mul]
+      rw [← expect_sum_comm]
+      apply expect_congr rfl
       intro y _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
+      rw [mul_sum]
+      apply sum_congr rfl
       intro χ _
       rw [addChar_sub_star]
       ring
     _ = 𝔼 y, if x = y then (Fintype.card H : ℂ) * f x else 0 := by
-      apply Finset.expect_congr rfl
+      apply expect_congr rfl
       intro y _
       rw [AddChar.sum_apply_eq_ite]
       by_cases hxy : x = y
@@ -157,7 +157,7 @@ theorem finiteFourier_inversion (f : H → ℂ) (x : H) :
       · simp [sub_eq_zero, hxy]
     _ = _ := by
       have hc : (Fintype.card H : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-      rw [Fintype.expect_eq_sum_div_card, Finset.sum_eq_single x]
+      rw [Fintype.expect_eq_sum_div_card, sum_eq_single x]
       · simp [hc]
       · intro y _ hy
         simp only [if_neg (Ne.symm hy)]
@@ -166,22 +166,22 @@ theorem finiteFourier_inversion (f : H → ℂ) (x : H) :
 theorem finiteFourier_inner (f g : H → ℂ) :
     (∑ χ : AddChar H ℂ, finiteFourierCoeff f χ * star (finiteFourierCoeff g χ)) =
       𝔼 x, f x * star (g x) := by
-  simp_rw [star_finiteFourierCoeff, Finset.mul_expect]
-  rw [← Finset.expect_sum_comm]
-  apply Finset.expect_congr rfl
+  simp_rw [star_finiteFourierCoeff, mul_expect]
+  rw [← expect_sum_comm]
+  apply expect_congr rfl
   intro x _
   calc
     _ = (∑ χ : AddChar H ℂ, finiteFourierCoeff f χ * χ x) * star (g x) := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
+      rw [sum_mul]
+      apply sum_congr rfl
       intro χ _
       ring
     _ = _ := by rw [finiteFourier_inversion]
 
 theorem finiteFourier_parseval (f : H → ℂ) :
     (∑ χ : AddChar H ℂ, ‖finiteFourierCoeff f χ‖ ^ 2) = 𝔼 x, ‖f x‖ ^ 2 := by
-  have h := congrArg Complex.re (finiteFourier_inner f f)
-  simpa only [Complex.re_sum, expect_re, mul_star_re_eq_norm_sq] using h
+  have h := congrArg re (finiteFourier_inner f f)
+  simpa only [re_sum, expect_re, mul_star_re_eq_norm_sq] using h
 
 end Erdos3
 
@@ -204,8 +204,8 @@ theorem finiteFourierCoeff_translate (f : G → ℂ) (a : G) (psi : AddChar G �
       intro x
       simp
     _ = star (psi a) * 𝔼 x, f x * star (psi x) := by
-      rw [Finset.mul_expect]
-      apply Finset.expect_congr rfl
+      rw [mul_expect]
+      apply expect_congr rfl
       intro x _
       rw [AddChar.map_add_eq_mul, star_mul]
       ring
@@ -253,11 +253,11 @@ theorem finiteFourierCoeff_convolution (f g : G → ℂ) (χ : AddChar G ℂ) :
     finiteFourierCoeff (finiteConvolution f g) χ = finiteFourierCoeff f χ * finiteFourierCoeff g χ := by
   calc
     _ = 𝔼 x, f x * finiteFourierCoeff (fun y => g (y - x)) χ := by
-      simp only [finiteFourierCoeff, finiteConvolution, Finset.expect_mul, Finset.mul_expect]
-      rw [Finset.expect_comm]
-      apply Finset.expect_congr rfl
+      simp only [finiteFourierCoeff, finiteConvolution, expect_mul, mul_expect]
+      rw [expect_comm]
+      apply expect_congr rfl
       intro x _
-      apply Finset.expect_congr rfl
+      apply expect_congr rfl
       intro y _
       ring
     _ = 𝔼 x, f x * (star (χ x) * finiteFourierCoeff g χ) := by
@@ -265,8 +265,8 @@ theorem finiteFourierCoeff_convolution (f g : G → ℂ) (χ : AddChar G ℂ) :
     _ = _ := by
       change (𝔼 x, f x * (star (χ x) * finiteFourierCoeff g χ)) =
         (𝔼 x, f x * star (χ x)) * finiteFourierCoeff g χ
-      rw [Finset.expect_mul]
-      apply Finset.expect_congr rfl
+      rw [expect_mul]
+      apply expect_congr rfl
       intro x _
       ring
 
@@ -283,7 +283,7 @@ theorem gowersNorm_two_fourier (f : G → ℂ) :
   let C := finiteConvolution f (fun x => star (f (-x)))
   calc
     _ = 𝔼 h, ‖𝔼 x, multiplicativeDerivative f h x‖ ^ 2 := by
-      simpa only [gowersNorm_one, Nat.zero_add, show 2 ^ 2 = 4 by norm_num,
+      simpa only [gowersNorm_one, zero_add, show 2 ^ 2 = 4 by norm_num,
         show 2 ^ 1 = 2 by norm_num] using gowersNorm_derivative 0 f
     _ = 𝔼 h, ‖C h‖ ^ 2 := by
       apply Fintype.expect_equiv (Equiv.neg G)
@@ -292,7 +292,7 @@ theorem gowersNorm_two_fourier (f : G → ℂ) :
         sub_neg_eq_add, multiplicativeDerivative]
     _ = ∑ χ : AddChar G ℂ, ‖finiteFourierCoeff C χ‖ ^ 2 := (finiteFourier_parseval C).symm
     _ = _ := by
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro χ _
       simp only [C, finiteFourierCoeff_convolution, finiteFourierCoeff_reflected_conjugate,
         norm_mul, norm_star]
@@ -312,24 +312,24 @@ theorem exists_large_fourier_of_gowers_two {G : Type*} [AddCommGroup G] [Fintype
     (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
     ∃ χ : AddChar G ℂ, gowersNorm 2 f ^ 2 ≤ ‖finiteFourierCoeff f χ‖ := by
   classical
-  obtain ⟨χ, _, hmax⟩ := Finset.exists_max_image Finset.univ
-    (fun χ : AddChar G ℂ => ‖finiteFourierCoeff f χ‖) Finset.univ_nonempty
+  obtain ⟨χ, _, hmax⟩ := exists_max_image univ
+    (fun χ : AddChar G ℂ => ‖finiteFourierCoeff f χ‖) univ_nonempty
   have hmass : (∑ ψ : AddChar G ℂ, ‖finiteFourierCoeff f ψ‖ ^ 2) ≤ 1 := by
     rw [finiteFourier_parseval]
-    apply Finset.expect_le Finset.univ_nonempty
+    apply expect_le univ_nonempty
     intro x _
     simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg (f x)) (hf x) 2
   have hfourth : gowersNorm 2 f ^ 4 ≤ ‖finiteFourierCoeff f χ‖ ^ 2 := by
     rw [gowersNorm_two_fourier]
     calc
       _ ≤ ∑ ψ : AddChar G ℂ, ‖finiteFourierCoeff f χ‖ ^ 2 * ‖finiteFourierCoeff f ψ‖ ^ 2 := by
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro ψ _
         have h := pow_le_pow_left₀ (norm_nonneg (finiteFourierCoeff f ψ))
-          (hmax ψ (Finset.mem_univ ψ)) 2
+          (hmax ψ (mem_univ ψ)) 2
         nlinarith [sq_nonneg (‖finiteFourierCoeff f ψ‖)]
       _ = ‖finiteFourierCoeff f χ‖ ^ 2 * ∑ ψ : AddChar G ℂ, ‖finiteFourierCoeff f ψ‖ ^ 2 :=
-        (Finset.mul_sum _ _ _).symm
+        (mul_sum _ _ _).symm
       _ ≤ ‖finiteFourierCoeff f χ‖ ^ 2 := by
         simpa only [mul_one] using mul_le_mul_of_nonneg_left hmass (sq_nonneg ‖finiteFourierCoeff f χ‖)
   refine ⟨χ, (sq_le_sq₀ (sq_nonneg (gowersNorm 2 f)) (norm_nonneg (finiteFourierCoeff f χ))).mp ?_⟩
@@ -346,7 +346,7 @@ namespace OAI.Erdos3
 open scoped BigOperators
 theorem mean_identity {G : Type} [Fintype G] [AddCommGroup G] (f : G → ℂ) :
     gowersNorm 2 f ^ 4 = 𝔼 h, ‖𝔼 x, f x*star (f (x+h))‖^2 := by
-  simpa only [gowersNorm_one,Nat.zero_add,show 2^2=4 by norm_num,show 2^1=2 by norm_num,multiplicativeDerivative] using gowersNorm_derivative 0 f
+  simpa only [gowersNorm_one,zero_add,show 2^2=4 by norm_num,show 2^1=2 by norm_num,multiplicativeDerivative] using gowersNorm_derivative 0 f
 
 end OAI.Erdos3
 end FourierExtraction
