@@ -71,14 +71,14 @@ theorem fpr (r : ℂ) :
   have H n p := le1 r p n
   have := normSq_nonneg
   by_cases hr : ‖r‖ ≤ 1
-  · have h : normSq r ≤ 1 := by nlinarith [sq_norm r, norm_nonneg r]
+  · have h : Complex.normSq r ≤ 1 := by nlinarith [Complex.sq_norm r, norm_nonneg r]
     obtain ⟨f, hf, hf'⟩ := qc (lin r) (revLin r) (by simp [isUnit_iff_constantCoeff, revLin])
       fun n p => by
         cases n with
         | zero => simp [En]
         | succ n => nlinarith [H n p, this (coeff n p)]
     exact ⟨revLin r, f, 1, hf, c1, hf', mul_one _, by simp [revLin, hr]⟩
-  · have h : 1 ≤ normSq r := by nlinarith [sq_norm r]
+  · have h : 1 ≤ Complex.normSq r := by nlinarith [Complex.sq_norm r]
     obtain ⟨g, hg, hg'⟩ := qc (revLin r) (lin r)
       (by simpa [isUnit_iff_constantCoeff, lin] using fun e => by simp [e] at hr)
       fun n p => by
@@ -121,7 +121,7 @@ theorem schur {f : PowerSeries ℂ} (hf : Ct f) {k : ℕ} (hk : 0 < k) :
     |(coeff k f).re| ≤ 1 - (constantCoeff f).re^2 := by
   classical
   have c (y : ℝ) := fc hf {0,k} {0,k} (fun j => if j = 0 then 1 else y)
-  simp [sum_insert, hk.ne', hk.ne, show ¬k ≤ 0 by omega] at c
+  simp [Finset.sum_insert, hk.ne', hk.ne, show ¬k ≤ 0 by omega] at c
   have := c (constantCoeff f).re
   have := c (-(constantCoeff f).re)
   rw [abs_le]
@@ -222,23 +222,23 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
   let ε : ℂ := (p.coeff 0 : ℤ)
   have e_cases : ε = 1 ∨ ε = -1 := by rcases hu with e|e <;> simp [ε,e]
   obtain ⟨d,f,g,hf,hg,hdp,hdr,hD⟩ := pp p hm
-  let u := C ε * f
+  let u := PowerSeries.C ε * f
   let D := constantCoeff d
   have hD' : D ≠ 0 := norm_pos_iff.mp (hD.symm ▸ hM)
   have df0 : D * constantCoeff f = ε := by
-    simpa only [D,ε,map_mul,constantCoeff_coe,coeff_map,coe_Int.castRingHom] using congrArg (constantCoeff (R := ℂ)) hdp
+    simpa only [D,ε,map_mul,Polynomial.constantCoeff_coe,Polynomial.coeff_map,Int.coe_castRingHom] using congrArg (constantCoeff (R := ℂ)) hdp
   have du0 : D * constantCoeff u = 1 := by
-    simp only [u,map_mul,constantCoeff_C]
+    simp only [u,map_mul,PowerSeries.constantCoeff_C]
     rw [mul_left_comm,df0]
     rcases e_cases with e|e <;> simp [e]
   have dg0 : D * constantCoeff g = 1 := by
-    simpa only [D,map_mul,constantCoeff_coe,coeff_map,coeff_zero_reverse,hm.leadingCoeff,map_one] using
+    simpa only [D,map_mul,Polynomial.constantCoeff_coe,Polynomial.coeff_map,Polynomial.coeff_zero_reverse,hm.leadingCoeff,map_one] using
       congrArg (constantCoeff (R := ℂ)) hdr
   let δ (i : ℕ) := p.coeff 0 * p.coeff i - p.reverse.coeff i
   have idt (i : ℕ) : coeff i (d * (u-g)) = (δ i : ℤ) := by
-    rw [mul_sub, show d*u = C ε * (d*f) by dsimp [u]; ring, hdp, hdr]
-    simp only [δ, ε, map_sub, coeff_C_mul, coeff_coe, coeff_map,
-      coe_Int.castRingHom]
+    rw [mul_sub, show d*u = PowerSeries.C ε * (d*f) by dsimp [u]; ring, hdp, hdr]
+    simp only [δ, ε, map_sub, PowerSeries.coeff_C_mul, Polynomial.coeff_coe, Polynomial.coeff_map,
+      Int.coe_castRingHom]
     push_cast
     ring
   have ex : ∃ k, coeff k (u-g) ≠ 0 := by
@@ -250,12 +250,12 @@ theorem mb (p : ℤ[X]) (hm : p.Monic)
     rcases hu with e|e
     · exact hpos (ext fun i => by have := hδ i; simp [δ,e,sub_eq_zero] at this; simp [this])
     · exact hneg (ext fun i => by have := hδ i; simp [δ,e,sub_eq_zero] at this; simp [this])
-  let k := find ex
-  have hk' : coeff k (u-g) ≠ 0 := find_spec ex
+  let k := Nat.find ex
+  have hk' : coeff k (u-g) ≠ 0 := Nat.find_spec ex
   have hδk : D * coeff k (u-g) = (δ k : ℤ) :=
     (fp d (u-g) k fun i hi => by
       by_contra H
-      exact (not_lt_of_ge (find_min' ex H)) hi).symm.trans (idt k)
+      exact (not_lt_of_ge (Nat.find_min' ex H)) hi).symm.trans (idt k)
   have hδne : δ k ≠ 0 := by
     intro h
     rw [h,cast_zero] at hδk
