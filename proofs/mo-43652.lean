@@ -68,7 +68,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
         (hg 0).aemeasurable hgs.aemeasurable).trans ?_
       congr 1
       exact ih (fun i => g i.succ) (fun i => hg i.succ)
-  have hpdf_meas : ∀ lam : ℝ, Measurable (exponentialPDF lam) := fun lam =>
+  have hpm : ∀ lam : ℝ, Measurable (exponentialPDF lam) := fun lam =>
     (measurable_exponentialPDFReal lam).ennreal_ofReal
   -- independent exponential gaps have the product density
   have hpi : ∀ lam : ℝ, 0 < lam → Measure.pi (fun _ : Fin k => expMeasure lam) =
@@ -84,12 +84,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       by_cases hx : x ∈ Set.univ.pi s
       · rw [indicator_of_mem hx]
         exact prod_congr rfl fun i _ =>
-          (indicator_of_mem (hx i (mem_univ i)) _).symm
+          (Set.indicator_of_mem (hx i (mem_univ i)) _).symm
       · rw [Set.indicator_of_notMem hx]
         simp only [Set.mem_pi, Set.mem_univ, true_implies, not_forall] at hx
         obtain ⟨i, hi⟩ := hx
-        exact (prod_eq_zero (mem_univ i) (indicator_of_notMem hi _)).symm
-    rw [hind, fub k _ fun i => (hpdf_meas lam).indicator (hs i)]
+        exact (prod_eq_zero (mem_univ i) (Set.indicator_of_notMem hi _)).symm
+    rw [hind, fub k _ fun i => (hpm lam).indicator (hs i)]
     refine prod_congr rfl fun i _ => ?_
     rw [lintegral_indicator (hs i), expMeasure, gammaMeasure, withDensity_apply _ (hs i)]
     rfl
@@ -169,7 +169,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
     rw [map_map hΦ hPS]
     rfl
   have hF : Measurable (fun x : Fin k → ℝ => ∏ i, exponentialPDF lam (x i)) :=
-    measurable_prod _ fun i _ => (hpdf_meas lam).comp (measurable_pi_apply i)
+    measurable_prod _ fun i _ => (hpm lam).comp (measurable_pi_apply i)
   have hpt : (fun x : Fin k → ℝ => ∏ i, exponentialPDF lam (x i)) ∘ E.symm = H * (D ∘ Φ) := by
     funext v
     have hvg : partialSums (E.symm v) = v := by
