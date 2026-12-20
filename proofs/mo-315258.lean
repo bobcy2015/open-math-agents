@@ -2,7 +2,7 @@ import OMAStatements.S_mo_315258
 
 namespace MO315258Disproof
 
-open MvPolynomial Polynomial
+open MvPolynomial Polynomial Function Finset Matrix Subtype
 
 noncomputable def f : Fin 3 → MvPolynomial (Fin 5) ℂ
   | 0 => MvPolynomial.X 0 * MvPolynomial.X 1
@@ -10,7 +10,7 @@ noncomputable def f : Fin 3 → MvPolynomial (Fin 5) ℂ
   | 2 => MvPolynomial.X 3 * MvPolynomial.X 1 + MvPolynomial.X 4 * MvPolynomial.X 2
 
 lemma surjective_of_pid (R : Type) [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
-    [Algebra ℂ R] : Function.Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
+    [Algebra ℂ R] : Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
   intro y
   by_cases h0 : y 0 = 0 ∧ y 1 = 0
   · refine ⟨![0, 1, 0, y 2, 0], ?_⟩
@@ -48,7 +48,7 @@ lemma surjective_of_pid (R : Type) [CommRing R] [IsDomain R] [IsPrincipalIdealRi
     · simp [affineMap, f, hu]
     · simp [affineMap, f, hv]
     · simp only [affineMap, f, map_add, map_mul, MvPolynomial.aeval_X,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        cons_val_zero, cons_val_one, cons_val]
       calc
         y 2 * a' * u + y 2 * b' * v = y 2 * (a' * u + b' * v) := by ring
         _ = y 2 * 1 := by rw [h1]
@@ -57,20 +57,20 @@ lemma surjective_of_pid (R : Type) [CommRing R] [IsDomain R] [IsPrincipalIdealRi
 abbrev A : Type := Polynomial ℂ
 abbrev K : Type := FractionRing A
 
-noncomputable def g : A := Polynomial.X ^ 3 - Polynomial.X
-noncomputable def P : Polynomial K := Polynomial.X ^ 2 - Polynomial.C (algebraMap A K g)
+noncomputable def g : A := X ^ 3 - X
+noncomputable def P : Polynomial K := X ^ 2 - C (algebraMap A K g)
 
 lemma g_natDegree : g.natDegree = 3 := by
   unfold g
-  rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt]
-  · exact Polynomial.natDegree_X_pow 3
-  · rw [Polynomial.natDegree_X, Polynomial.natDegree_X_pow]
+  rw [natDegree_sub_eq_left_of_natDegree_lt]
+  · exact natDegree_X_pow 3
+  · rw [natDegree_X, natDegree_X_pow]
     omega
 
 lemma g_ne_zero : g ≠ 0 := by
   intro h
   have := g_natDegree
-  rw [h, Polynomial.natDegree_zero] at this
+  rw [h, natDegree_zero] at this
   omega
 
 lemma g_eval_zero : g.eval 0 = 0 := by
@@ -93,12 +93,12 @@ lemma isUnit_of_sq_dvd_g {q : A} (hq : q * q ∣ g) : IsUnit q := by
     simp [hqr]
   have hr1 : r ^ 3 - r = 0 := by
     simpa [g] using hg_eval
-  have hg_deriv : (Polynomial.derivative g).eval r = 0 := by
+  have hg_deriv : (derivative g).eval r = 0 := by
     rw [hh]
-    simp [Polynomial.derivative_mul, hqr]
-  have hderiv_g : Polynomial.derivative g = 3 * Polynomial.X ^ 2 - 1 := by
+    simp [derivative_mul, hqr]
+  have hderiv_g : derivative g = 3 * X ^ 2 - 1 := by
     unfold g
-    simp [Polynomial.derivative_sub, Polynomial.derivative_pow]
+    simp [derivative_sub, derivative_pow]
     rfl
   have hr2 : 3 * r ^ 2 - 1 = 0 := by
     rw [hderiv_g] at hg_deriv
@@ -113,13 +113,13 @@ lemma isUnit_of_sq_dvd_g {q : A} (hq : q * q ∣ g) : IsUnit q := by
   norm_num at hr2
 
 lemma P_monic : P.Monic :=
-  Polynomial.monic_X_pow_sub_C _ (by norm_num)
+  monic_X_pow_sub_C _ (by norm_num)
 
 lemma P_ne_zero : P ≠ 0 := P_monic.ne_zero
 
 lemma P_natDegree : P.natDegree = 2 := by
   unfold P
-  exact Polynomial.natDegree_X_pow_sub_C
+  exact natDegree_X_pow_sub_C
 
 lemma P_no_root (c : K) : P.eval c ≠ 0 := by
   intro hc
@@ -140,15 +140,15 @@ lemma P_no_root (c : K) : P.eval c ≠ 0 := by
     intro hp
     rw [hp, zero_pow (by norm_num)] at heqA
     exact mul_ne_zero (pow_ne_zero 2 hq0) g_ne_zero heqA.symm
-  have hdeg := congrArg Polynomial.natDegree heqA
-  rw [Polynomial.natDegree_pow, Polynomial.natDegree_mul (pow_ne_zero 2 hq0) g_ne_zero,
-    Polynomial.natDegree_pow, g_natDegree] at hdeg
+  have hdeg := congrArg natDegree heqA
+  rw [natDegree_pow, natDegree_mul (pow_ne_zero 2 hq0) g_ne_zero,
+    natDegree_pow, g_natDegree] at hdeg
   omega
 
 lemma P_irreducible : Irreducible P := by
   refine ⟨?_, ?_⟩
   · intro hu
-    have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu
+    have h0 := natDegree_eq_zero_of_isUnit hu
     rw [P_natDegree] at h0
     omega
   · intro a b hab
@@ -157,20 +157,20 @@ lemma P_irreducible : Irreducible P := by
     have hb0 : b ≠ 0 := by
       intro h; rw [h, mul_zero] at hab; exact P_ne_zero hab
     have hdeg : a.natDegree + b.natDegree = 2 := by
-      rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, P_natDegree]
+      rw [← natDegree_mul ha0 hb0, ← hab, P_natDegree]
     by_cases ha : a.natDegree = 0
     · left
       exact Polynomial.isUnit_iff_degree_eq_zero.mpr
-        (by rw [Polynomial.degree_eq_natDegree ha0, ha]; rfl)
+        (by rw [degree_eq_natDegree ha0, ha]; rfl)
     · by_cases hb : b.natDegree = 0
       · right
         exact Polynomial.isUnit_iff_degree_eq_zero.mpr
-          (by rw [Polynomial.degree_eq_natDegree hb0, hb]; rfl)
+          (by rw [degree_eq_natDegree hb0, hb]; rfl)
       · have ha1 : a.natDegree = 1 := by omega
-        have hda : a.degree = 1 := by rw [Polynomial.degree_eq_natDegree ha0, ha1]; rfl
-        obtain ⟨r, hr⟩ := Polynomial.exists_root_of_degree_eq_one hda
+        have hda : a.degree = 1 := by rw [degree_eq_natDegree ha0, ha1]; rfl
+        obtain ⟨r, hr⟩ := exists_root_of_degree_eq_one hda
         have hPr : P.eval r = 0 := by
-          rw [hab, Polynomial.eval_mul, hr, zero_mul]
+          rw [hab, eval_mul, hr, zero_mul]
         exact False.elim (P_no_root r hPr)
 
 instance : Fact (Irreducible P) := ⟨P_irreducible⟩
@@ -182,7 +182,7 @@ local instance : IsDomain L := @instIsDomain L (inferInstance : Field L).toSemif
 noncomputable def θ : L := AdjoinRoot.root P
 
 lemma θ_sq : θ ^ 2 = algebraMap K L (algebraMap A K g) := by
-  have hroot : Polynomial.aeval θ P = 0 := by
+  have hroot : aeval θ P = 0 := by
     simp [θ, AdjoinRoot.aeval_eq]
   have : θ ^ 2 - algebraMap K L (algebraMap A K g) = 0 := by
     simpa [P] using hroot
@@ -202,13 +202,13 @@ lemma exists_repr_K (z : L) : ∃ u v : K, z = algebraMap K L u + algebraMap K L
   have hsum : ∀ (fn : Fin pb.dim → L),
       (∑ i : Fin pb.dim, fn i) = fn ⟨0, by omega⟩ + fn ⟨1, by omega⟩ := by
     intro fn
-    have hfin : (Finset.univ : Finset (Fin pb.dim)) =
+    have hfin : (univ : Finset (Fin pb.dim)) =
         {⟨0, by omega⟩, ⟨1, by omega⟩} := by
       ext ⟨i, hi⟩
-      simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, Fin.mk.injEq,
+      simp only [mem_univ, mem_insert, mem_singleton, Fin.mk.injEq,
         true_iff]
       omega
-    rw [hfin, Finset.sum_pair (by intro h; simp [Fin.mk.injEq] at h)]
+    rw [hfin, sum_pair (by intro h; simp [Fin.mk.injEq] at h)]
   rw [hsum]
   simp only [PowerBasis.basis_eq_pow, Algebra.smul_def, pow_zero, pow_one, mul_one]
   rfl
@@ -288,48 +288,48 @@ lemma integral_repr_A {z : L} (hz : IsIntegral A z) :
     rw [← hp, IsScalarTower.algebraMap_apply A K L]
     simp
   · let Q : Polynomial K :=
-      Polynomial.X ^ 2 - Polynomial.C (2 * u) * Polynomial.X +
-        Polynomial.C (u ^ 2 - v ^ 2 * algebraMap A K g)
+      X ^ 2 - C (2 * u) * X +
+        C (u ^ 2 - v ^ 2 * algebraMap A K g)
     have hQ_monic : Q.Monic := by
-      have h1 : (Polynomial.X ^ 2 - Polynomial.C (2 * u) * Polynomial.X : Polynomial K).Monic := by
-        apply Polynomial.Monic.sub_of_left (Polynomial.monic_X_pow 2)
+      have h1 : (X ^ 2 - C (2 * u) * X : Polynomial K).Monic := by
+        apply Polynomial.Monic.sub_of_left (monic_X_pow 2)
         calc
-          (Polynomial.C (2 * u) * Polynomial.X).degree ≤
-              (Polynomial.C (2 * u)).degree + Polynomial.X.degree := Polynomial.degree_mul_le _ _
-          _ ≤ 0 + 1 := add_le_add Polynomial.degree_C_le (by simp)
+          (C (2 * u) * X).degree ≤
+              (C (2 * u)).degree + Polynomial.X.degree := degree_mul_le _ _
+          _ ≤ 0 + 1 := add_le_add degree_C_le (by simp)
           _ < 2 := by norm_num
-          _ = (Polynomial.X ^ 2 : Polynomial K).degree := by simp
+          _ = (X ^ 2 : Polynomial K).degree := by simp
       apply h1.add_of_left
       calc
-        (Polynomial.C (u ^ 2 - v ^ 2 * algebraMap A K g)).degree ≤ 0 := Polynomial.degree_C_le
+        (C (u ^ 2 - v ^ 2 * algebraMap A K g)).degree ≤ 0 := degree_C_le
         _ < 2 := by norm_num
-        _ = (Polynomial.X ^ 2 - Polynomial.C (2 * u) * Polynomial.X : Polynomial K).degree := by
-          rw [Polynomial.degree_sub_eq_left_of_degree_lt]
+        _ = (X ^ 2 - C (2 * u) * X : Polynomial K).degree := by
+          rw [degree_sub_eq_left_of_degree_lt]
           · simp
           · calc
-              (Polynomial.C (2 * u) * Polynomial.X).degree ≤
-                  (Polynomial.C (2 * u)).degree + Polynomial.X.degree := Polynomial.degree_mul_le _ _
-              _ ≤ 0 + 1 := add_le_add Polynomial.degree_C_le (by simp)
+              (C (2 * u) * X).degree ≤
+                  (C (2 * u)).degree + Polynomial.X.degree := degree_mul_le _ _
+              _ ≤ 0 + 1 := add_le_add degree_C_le (by simp)
               _ < 2 := by norm_num
-              _ = (Polynomial.X ^ 2 : Polynomial K).degree := by simp
+              _ = (X ^ 2 : Polynomial K).degree := by simp
     have hQ_deg : Q.natDegree = 2 := by
-      have hlt1 : (Polynomial.C (2 * u) * Polynomial.X : Polynomial K).natDegree <
-          (Polynomial.X ^ 2 : Polynomial K).natDegree := by
-        rw [Polynomial.natDegree_X_pow]
+      have hlt1 : (C (2 * u) * X : Polynomial K).natDegree <
+          (X ^ 2 : Polynomial K).natDegree := by
+        rw [natDegree_X_pow]
         calc
-          (Polynomial.C (2 * u) * Polynomial.X).natDegree ≤
-              (Polynomial.C (2 * u)).natDegree + Polynomial.X.natDegree :=
-            Polynomial.natDegree_mul_le
-          _ = 0 + 1 := by rw [Polynomial.natDegree_C, Polynomial.natDegree_X]
+          (C (2 * u) * X).natDegree ≤
+              (C (2 * u)).natDegree + Polynomial.X.natDegree :=
+            natDegree_mul_le
+          _ = 0 + 1 := by rw [natDegree_C, natDegree_X]
           _ < 2 := by norm_num
-      have hsub_deg : (Polynomial.X ^ 2 - Polynomial.C (2 * u) * Polynomial.X : Polynomial K).natDegree = 2 := by
-        rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt hlt1, Polynomial.natDegree_X_pow]
-      rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt]
+      have hsub_deg : (X ^ 2 - C (2 * u) * X : Polynomial K).natDegree = 2 := by
+        rw [natDegree_sub_eq_left_of_natDegree_lt hlt1, natDegree_X_pow]
+      rw [natDegree_add_eq_left_of_natDegree_lt]
       · exact hsub_deg
-      · rw [hsub_deg, Polynomial.natDegree_C]
+      · rw [hsub_deg, natDegree_C]
         omega
-    have hQ_root : Polynomial.aeval (algebraMap K L u + algebraMap K L v * θ) Q = 0 := by
-      simp only [Q, map_add, map_sub, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C,
+    have hQ_root : aeval (algebraMap K L u + algebraMap K L v * θ) Q = 0 := by
+      simp only [Q, map_add, map_sub, map_mul, map_pow, aeval_X, aeval_C,
         map_ofNat]
       have hθ2 := θ_sq
       linear_combination (algebraMap K L v) ^ 2 * hθ2
@@ -344,28 +344,28 @@ lemma integral_repr_A {z : L} (hz : IsIntegral A z) :
         minpoly.natDegree_pos hzK
       have hdeg_le : (minpoly K (algebraMap K L u + algebraMap K L v * θ)).natDegree ≤ 2 := by
         rw [← hQ_deg]
-        exact Polynomial.natDegree_le_of_dvd hdvd hQ_monic.ne_zero
+        exact natDegree_le_of_dvd hdvd hQ_monic.ne_zero
       have hdeg_ne1 : (minpoly K (algebraMap K L u + algebraMap K L v * θ)).natDegree ≠ 1 := by
         intro h1
         set m := minpoly K (algebraMap K L u + algebraMap K L v * θ)
-        have hm_eq : m = Polynomial.X + Polynomial.C (m.coeff 0) := by
+        have hm_eq : m = X + C (m.coeff 0) := by
           ext i
           rcases i with _ | _ | i
-          · simp only [Polynomial.coeff_add, Polynomial.coeff_X_zero, Polynomial.coeff_C_zero,
+          · simp only [coeff_add, coeff_X_zero, coeff_C_zero,
               zero_add]
-          · rw [Polynomial.coeff_add, Polynomial.coeff_X_one, Polynomial.coeff_C,
+          · rw [coeff_add, coeff_X_one, coeff_C,
               if_neg (by omega), add_zero]
             have := hmon.leadingCoeff
-            rw [Polynomial.leadingCoeff, h1] at this
+            rw [leadingCoeff, h1] at this
             exact this
-          · rw [Polynomial.coeff_add, Polynomial.coeff_X, Polynomial.coeff_C]
+          · rw [coeff_add, coeff_X, coeff_C]
             simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, add_zero]
             rw [if_neg (by omega)]
-            exact Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
-        have hm_root : Polynomial.aeval (algebraMap K L u + algebraMap K L v * θ) m = 0 :=
+            exact coeff_eq_zero_of_natDegree_lt (by omega)
+        have hm_root : aeval (algebraMap K L u + algebraMap K L v * θ) m = 0 :=
           minpoly.aeval K _
         rw [hm_eq] at hm_root
-        simp only [map_add, Polynomial.aeval_X, Polynomial.aeval_C] at hm_root
+        simp only [map_add, aeval_X, aeval_C] at hm_root
         have hrel : algebraMap K L (u + m.coeff 0) + algebraMap K L v * θ =
             algebraMap K L 0 + algebraMap K L 0 * θ := by
           rw [map_add, map_zero, zero_mul, add_zero]
@@ -377,16 +377,16 @@ lemma integral_repr_A {z : L} (hz : IsIntegral A z) :
       have hr0 : r ≠ 0 := by
         intro h; rw [h, mul_zero] at hr; exact hQ_monic.ne_zero hr
       have hr_deg : r.natDegree = 0 := by
-        have := congrArg Polynomial.natDegree hr
-        rw [hQ_deg, Polynomial.natDegree_mul hmon.ne_zero hr0, hdeg_eq] at this
+        have := congrArg natDegree hr
+        rw [hQ_deg, natDegree_mul hmon.ne_zero hr0, hdeg_eq] at this
         omega
       have hr_lc : r.leadingCoeff = 1 := by
-        have := congrArg Polynomial.leadingCoeff hr
-        rw [hQ_monic.leadingCoeff, Polynomial.leadingCoeff_mul, hmon.leadingCoeff, one_mul] at this
+        have := congrArg leadingCoeff hr
+        rw [hQ_monic.leadingCoeff, leadingCoeff_mul, hmon.leadingCoeff, one_mul] at this
         exact this.symm
       have hr1 : r = 1 := by
-        rw [Polynomial.eq_C_of_natDegree_eq_zero hr_deg]
-        rw [Polynomial.leadingCoeff, hr_deg] at hr_lc
+        rw [eq_C_of_natDegree_eq_zero hr_deg]
+        rw [leadingCoeff, hr_deg] at hr_lc
         rw [hr_lc, map_one]
       rw [hr1, mul_one] at hr
       exact hr.symm
@@ -394,33 +394,33 @@ lemma integral_repr_A {z : L} (hz : IsIntegral A z) :
     rw [hmin_eq] at hmap
     have hcoeff1 := congrArg (fun p : Polynomial K => p.coeff 1) hmap
     have hQ1 : Q.coeff 1 = -(2 * u) := by
-      simp only [Q, Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_X_pow,
-        Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_C]
+      simp only [Q, coeff_add, coeff_sub, coeff_X_pow,
+        coeff_C_mul, coeff_X, coeff_C]
       norm_num
-    rw [hQ1, Polynomial.coeff_map] at hcoeff1
+    rw [hQ1, coeff_map] at hcoeff1
     set c₁ : A := (minpoly A (algebraMap K L u + algebraMap K L v * θ)).coeff 1
-    let p : A := Polynomial.C (-1 / 2 : ℂ) * c₁
+    let p : A := C (-1 / 2 : ℂ) * c₁
     have hp : algebraMap A K p = u := by
       have h2u : algebraMap A K c₁ = -(2 * u) := hcoeff1.symm
-      have hhalf : algebraMap A K (Polynomial.C (-1 / 2 : ℂ)) * (-2 : K) = 1 := by
-        have hA : Polynomial.C (-1 / 2 : ℂ) * (-2 : A) = 1 := by
-          rw [← map_ofNat Polynomial.C 2, ← map_neg Polynomial.C, ← map_mul]
+      have hhalf : algebraMap A K (C (-1 / 2 : ℂ)) * (-2 : K) = 1 := by
+        have hA : C (-1 / 2 : ℂ) * (-2 : A) = 1 := by
+          rw [← map_ofNat C 2, ← map_neg C, ← map_mul]
           norm_num
         have := congrArg (algebraMap A K) hA
         simpa [map_ofNat] using this
       calc
-        algebraMap A K p = algebraMap A K (Polynomial.C (-1 / 2 : ℂ)) * algebraMap A K c₁ := by
+        algebraMap A K p = algebraMap A K (C (-1 / 2 : ℂ)) * algebraMap A K c₁ := by
           simp [p]
-        _ = algebraMap A K (Polynomial.C (-1 / 2 : ℂ)) * (-(2 * u)) := by rw [h2u]
-        _ = (algebraMap A K (Polynomial.C (-1 / 2 : ℂ)) * (-2 : K)) * u := by ring
+        _ = algebraMap A K (C (-1 / 2 : ℂ)) * (-(2 * u)) := by rw [h2u]
+        _ = (algebraMap A K (C (-1 / 2 : ℂ)) * (-2 : K)) * u := by ring
         _ = 1 * u := by rw [hhalf]
         _ = u := one_mul u
     have hcoeff0 := congrArg (fun p : Polynomial K => p.coeff 0) hmap
     have hQ0 : Q.coeff 0 = u ^ 2 - v ^ 2 * algebraMap A K g := by
-      simp only [Q, Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_X_pow,
-        Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_C]
+      simp only [Q, coeff_add, coeff_sub, coeff_X_pow,
+        coeff_C_mul, coeff_X, coeff_C]
       norm_num
-    rw [hQ0, Polynomial.coeff_map] at hcoeff0
+    rw [hQ0, coeff_map] at hcoeff0
     set c₀ : A := (minpoly A (algebraMap K L u + algebraMap K L v * θ)).coeff 0
     have hv2g : v ^ 2 * algebraMap A K g = algebraMap A K (p ^ 2 - c₀) := by
       rw [map_sub, map_pow, hp]
@@ -480,15 +480,15 @@ noncomputable local instance : Algebra ℂ R :=
   Algebra.compHom R (algebraMap ℂ A)
 
 noncomputable def XR : R :=
-  ⟨algebraMap A L Polynomial.X, isIntegral_algebraMap⟩
+  ⟨algebraMap A L X, isIntegral_algebraMap⟩
 
 noncomputable def θR : R :=
-  ⟨θ, ⟨Polynomial.X ^ 2 - Polynomial.C g,
-    Polynomial.monic_X_pow_sub_C g (by norm_num), by
+  ⟨θ, ⟨X ^ 2 - C g,
+    monic_X_pow_sub_C g (by norm_num), by
       simp [θ_sq_A]⟩⟩
 
 lemma not_surjective_R :
-    ¬ Function.Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
+    ¬ Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
   intro hsurj
   obtain ⟨x, hx⟩ := hsurj ![XR, θR, 1]
   have hx0 : x 0 * x 1 = XR := by
@@ -511,63 +511,63 @@ lemma not_surjective_R :
   obtain ⟨vp, vq, hvpq⟩ := integral_repr_A (x 2).2
   obtain ⟨ap, aq, hapq⟩ := integral_repr_A (x 3).2
   obtain ⟨bp, bq, hbpq⟩ := integral_repr_A (x 4).2
-  have hduL : ((x 0 : L) * (x 1 : L)) = algebraMap A L Polynomial.X := by
-    exact congrArg Subtype.val hx0
+  have hduL : ((x 0 : L) * (x 1 : L)) = algebraMap A L X := by
+    exact congrArg val hx0
   rw [hdpq, hupq] at hduL
   have hdu_eq : algebraMap A L (dp * up + dq * uq * g) +
       algebraMap A L (dp * uq + dq * up) * θ =
-      algebraMap A L Polynomial.X + algebraMap A L 0 * θ := by
+      algebraMap A L X + algebraMap A L 0 * θ := by
     simp only [map_add, map_mul, map_zero, zero_mul, add_zero]
     have hθ2 := θ_sq_A
     linear_combination hduL - (algebraMap A L dq * algebraMap A L uq) * hθ2
   have ⟨hdu1, hdu2⟩ := unique_repr_A hdu_eq
-  have hnorm : (dp ^ 2 - dq ^ 2 * g) * (up ^ 2 - uq ^ 2 * g) = Polynomial.X ^ 2 := by
+  have hnorm : (dp ^ 2 - dq ^ 2 * g) * (up ^ 2 - uq ^ 2 * g) = X ^ 2 := by
     calc
       (dp ^ 2 - dq ^ 2 * g) * (up ^ 2 - uq ^ 2 * g)
           = (dp * up + dq * uq * g) ^ 2 - (dp * uq + dq * up) ^ 2 * g := by ring
-      _ = Polynomial.X ^ 2 - 0 ^ 2 * g := by rw [hdu1, hdu2]
-      _ = Polynomial.X ^ 2 := by ring
-  have hX2_ne : (Polynomial.X ^ 2 : A) ≠ 0 := pow_ne_zero 2 Polynomial.X_ne_zero
+      _ = X ^ 2 - 0 ^ 2 * g := by rw [hdu1, hdu2]
+      _ = X ^ 2 := by ring
+  have hX2_ne : (X ^ 2 : A) ≠ 0 := pow_ne_zero 2 X_ne_zero
   have hNd_le : (dp ^ 2 - dq ^ 2 * g).natDegree ≤ 2 := by
-    have hle := Polynomial.natDegree_le_of_dvd ⟨up ^ 2 - uq ^ 2 * g, hnorm.symm⟩ hX2_ne
-    rwa [Polynomial.natDegree_X_pow] at hle
+    have hle := natDegree_le_of_dvd ⟨up ^ 2 - uq ^ 2 * g, hnorm.symm⟩ hX2_ne
+    rwa [natDegree_X_pow] at hle
   have hdq0 : dq = 0 := by
     by_contra hdq_ne
     have hdeg_q : (dq ^ 2 * g).natDegree = 2 * dq.natDegree + 3 := by
-      rw [Polynomial.natDegree_mul (pow_ne_zero 2 hdq_ne) g_ne_zero,
-        Polynomial.natDegree_pow, g_natDegree]
+      rw [natDegree_mul (pow_ne_zero 2 hdq_ne) g_ne_zero,
+        natDegree_pow, g_natDegree]
     by_cases hdp0 : dp = 0
-    · rw [hdp0, zero_pow (by norm_num), zero_sub, Polynomial.natDegree_neg, hdeg_q] at hNd_le
+    · rw [hdp0, zero_pow (by norm_num), zero_sub, natDegree_neg, hdeg_q] at hNd_le
       omega
-    · have hdeg_p : (dp ^ 2).natDegree = 2 * dp.natDegree := Polynomial.natDegree_pow dp 2
+    · have hdeg_p : (dp ^ 2).natDegree = 2 * dp.natDegree := natDegree_pow dp 2
       have hne : (dp ^ 2).natDegree ≠ (dq ^ 2 * g).natDegree := by omega
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt hlt, hdeg_q] at hNd_le
+      · rw [natDegree_sub_eq_right_of_natDegree_lt hlt, hdeg_q] at hNd_le
         omega
-      · rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt hgt] at hNd_le
+      · rw [natDegree_sub_eq_left_of_natDegree_lt hgt] at hNd_le
         omega
-  have hdp_linL : (x 0 : L) = (x 3 : L) * algebraMap A L Polynomial.X + (x 4 : L) * θ := by
-    exact congrArg Subtype.val hd_lin
+  have hdp_linL : (x 0 : L) = (x 3 : L) * algebraMap A L X + (x 4 : L) * θ := by
+    exact congrArg val hd_lin
   rw [hdpq, hdq0, hapq, hbpq, map_zero, zero_mul, add_zero] at hdp_linL
   have hlin_eq : algebraMap A L dp + algebraMap A L 0 * θ =
-      algebraMap A L (ap * Polynomial.X + bq * g) +
-        algebraMap A L (aq * Polynomial.X + bp) * θ := by
+      algebraMap A L (ap * X + bq * g) +
+        algebraMap A L (aq * X + bp) * θ := by
     simp only [map_add, map_mul, map_zero, zero_mul, add_zero]
     have hθ2 := θ_sq_A
     linear_combination hdp_linL + algebraMap A L bq * hθ2
-  have hdp_eq : dp = ap * Polynomial.X + bq * g := (unique_repr_A hlin_eq).1
+  have hdp_eq : dp = ap * X + bq * g := (unique_repr_A hlin_eq).1
   have hdp_eval0 : dp.eval 0 = 0 := by
     rw [hdp_eq]
     simp [g_eval_zero]
   have hdvL : (x 0 : L) * (x 2 : L) = θ := by
-    exact congrArg Subtype.val hx1
+    exact congrArg val hx1
   rw [hdpq, hdq0, hvpq, map_zero, zero_mul, add_zero] at hdvL
   have hdv_eq : algebraMap A L (dp * vp) + algebraMap A L (dp * vq) * θ =
       algebraMap A L 0 + algebraMap A L 1 * θ := by
     simp only [map_mul, map_zero, map_one, zero_add, one_mul]
     linear_combination hdvL
   have hdpvq : dp * vq = 1 := (unique_repr_A hdv_eq).2
-  have heval1 := congrArg (Polynomial.eval 0) hdpvq
+  have heval1 := congrArg (eval 0) hdpvq
   simp [hdp_eval0] at heval1
 
 lemma disproof : ¬ (type_of% @OMA.S_mo_315258.main) := by
