@@ -8,8 +8,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_349136.main := by
   classical
   intro X _ _ _ _ _ ε δ hε hδ hδ1
   let p : X := Classical.choice inferInstance
-  let a := ofReal (1 - δ)
-  let b := ofReal δ
+  let a := ENNReal.ofReal (1 - δ)
+  let b := ENNReal.ofReal δ
   have ha : 0 ≤ 1 - δ := by linarith
   have hab : a + b = 1 := by
     dsimp [a, b]
@@ -49,7 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_349136.main := by
       (a • μ + b • dirac p).real s =
         (1 - δ) * μ.real s + δ * (dirac p).real s := by
     have hf (c : ℝ) (ν : Measure X) [IsProbabilityMeasure ν] :
-        (ofReal c • ν) s ≠ ∞ := by
+        (ENNReal.ofReal c • ν) s ≠ ∞ := by
       rw [smul_apply, smul_eq_mul]
       exact mul_ne_top ofReal_ne_top (measure_ne_top ν s)
     rw [measureReal_add_apply (hf _ μ) (hf _ (dirac p))]
