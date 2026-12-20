@@ -11,14 +11,14 @@ private def diffOp : ℕ → (ℤ → ℤ) → (ℤ → ℤ)
   | m + 1, f, x => diffOp m f x - diffOp m f (x - (2 * (m : ℤ) + 1))
 
 private lemma diffOp_eq_sum (m : ℕ) (f : ℤ → ℤ) (x : ℤ) :
-    diffOp m f x = ∑ S ∈ (range m).powerset,
+    diffOp m f x = ∑ S ∈ (Finset.range m).powerset,
       (-1 : ℤ) ^ S.card * f (x - ∑ i ∈ S, (2 * (i : ℤ) + 1)) := by
   induction m generalizing x with
   | zero => simp [diffOp]
   | succ m ih =>
     rw [diffOp, ih x, ih (x - (2 * (m : ℤ) + 1))]
-    have hsplit : (range (m + 1)).powerset =
-        (range m).powerset ∪ ((range m).powerset.image (insert m)) := by
+    have hsplit : (Finset.range (m + 1)).powerset =
+        (Finset.range m).powerset ∪ ((Finset.range m).powerset.image (insert m)) := by
       ext S
       simp only [mem_powerset, mem_union, mem_image]
       constructor
@@ -79,7 +79,7 @@ private lemma diffOp_smul (m : ℕ) (c : ℤ) (f : ℤ → ℤ) (x : ℤ) :
 private lemma diffOp_sum {ι : Type*} (s : Finset ι) (m : ℕ) (f : ι → ℤ → ℤ) (x : ℤ) :
     diffOp m (fun t => ∑ i ∈ s, f i t) x = ∑ i ∈ s, diffOp m (f i) x := by
   classical
-  induction s using induction_on with
+  induction s using Finset.induction_on with
   | empty =>
     simp only [sum_empty]
     induction m generalizing x with
@@ -140,7 +140,7 @@ private lemma euler_pow_totient_modEq {x : ℤ} {m : ℕ} (hm : m ≠ 0) (hcop :
   rw [← ZMod.intCast_eq_intCast_iff]
   push_cast
   have hcop_z : IsCoprime x (m : ℤ) :=
-    (isCoprime_iff_gcd_eq_one).mpr (by simpa [gcd] using hcop)
+    (isCoprime_iff_gcd_eq_one).mpr (by simpa [Int.gcd] using hcop)
   obtain ⟨a, b, hab⟩ := hcop_z
   have hab' := congr_arg (cast (R := ZMod m)) hab
   simp only [cast_add, cast_mul, cast_natCast, ZMod.natCast_self, mul_zero,
@@ -155,7 +155,7 @@ private lemma pow_modEq_of_ge {x : ℤ} {k n : ℕ} (hk : 1 ≤ k) (hn : k ≤ n
   have hk0 : k ≠ 0 := by omega
   have hprod : ∏ p ∈ k.primeFactors, (p ^ k.factorization p : ℕ) = k :=
     prod_factorization_pow_eq_self hk0
-  rw [modEq_iff_dvd]
+  rw [Int.modEq_iff_dvd]
   have hprod_z : (∏ p ∈ k.primeFactors, ((p ^ k.factorization p : ℕ) : ℤ)) = (k : ℤ) := by
     rw [← cast_prod, hprod]
   rw [← hprod_z]
@@ -208,13 +208,13 @@ private lemma pow_gauss_modEq {x : ℤ} {p n k i : ℕ} (hp : p.Prime) (hn : 1 �
           have : m < 2 ^ m := lt_two_pow_self
           have : 2 ^ m ≤ p ^ m := pow_le_pow_left hp.two_le m
           omega
-      have h2 : p ^ (k - 1) ≤ n * p ^ (k - 1) := le_mul_of_pos_left _ (by omega)
+      have h2 : p ^ (k - 1) ≤ n * p ^ (k - 1) := Nat.le_mul_of_pos_left _ (by omega)
       omega
     have hge2 : k ≤ n * p ^ k + i := by
-      have : p ^ (k - 1) ≤ p ^ k := pow_le_pow_right hp.pos (sub_le k 1)
+      have : p ^ (k - 1) ≤ p ^ k := Nat.pow_le_pow_right hp.pos (sub_le k 1)
       have : n * p ^ (k - 1) ≤ n * p ^ k := mul_le_mul_left n this
       omega
-    rw [modEq_iff_dvd]
+    rw [Int.modEq_iff_dvd]
     have h1 : ((p ^ k : ℕ) : ℤ) ∣ x ^ (n * p ^ k + i) := by
       push_cast; exact (pow_dvd_pow_of_dvd hpx k).trans (pow_dvd_pow x hge2)
     have h2 : ((p ^ k : ℕ) : ℤ) ∣ x ^ (n * p ^ (k - 1) + i) := by
@@ -224,7 +224,7 @@ private lemma pow_gauss_modEq {x : ℤ} {p n k i : ℕ} (hp : p.Prime) (hn : 1 �
       rw [totient_prime_pow hp (by omega)]
       have hpk : p ^ k = p ^ (k - 1) * p := by
         conv_lhs => rw [← sub_add_cancel hk, pow_succ]
-      have hle : p ^ (k - 1) ≤ p ^ k := pow_le_pow_right hp.pos (sub_le k 1)
+      have hle : p ^ (k - 1) ≤ p ^ k := Nat.pow_le_pow_right hp.pos (sub_le k 1)
       zify [hle, hp.one_le]
       have hpkz : (p : ℤ) ^ k = (p : ℤ) ^ (k - 1) * (p : ℤ) := by exact_mod_cast hpk
       nlinarith
@@ -262,7 +262,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a158690.main := by
     exact w_modEq_of_ge hk hn
   · intro i p n k hp hn hk
     have h1 : n * p ^ (k - 1) + i ≤ n * p ^ k + i := by
-      have := pow_le_pow_right hp.pos (sub_le k 1)
+      have := Nat.pow_le_pow_right hp.pos (sub_le k 1)
       have := mul_le_mul_left n this
       omega
     set M := n * p ^ k + i
