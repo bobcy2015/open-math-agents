@@ -101,9 +101,9 @@ private theorem segment_integral (z : ℂ) (hz : z ∈ slitPlane) :
       (fun s hs => slitPlane_ne_zero (hmem s hs))).mul continuousOn_const).intervalIntegrable
   simpa [segmentPoint] using intervalIntegral.integral_eq_sub_of_hasDerivAt hder hI
 
-private def integrand (t : ℝ) : ℝ := log t * exp (-t)
+private def integrand (t : ℝ) : ℝ := Real.log t * Real.exp (-t)
 
-private def tailIntegrand (t : ℝ) : ℝ := exp (-t) / t
+private def tailIntegrand (t : ℝ) : ℝ := Real.exp (-t) / t
 
 private theorem integrable_near : IntervalIntegrable integrand volume 0 1 := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
@@ -115,7 +115,7 @@ private theorem integrable_near : IntervalIntegrable integrand volume 0 1 := by
     exact mul_le_of_le_one_right (abs_nonneg _) (Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht.1.le))
 
 private theorem integrable_far : IntegrableOn integrand (Ioi 1) := by
-  have hmajor : IntegrableOn (fun t : ℝ => t * exp (-t)) (Ioi 0) := by
+  have hmajor : IntegrableOn (fun t : ℝ => t * Real.exp (-t)) (Ioi 0) := by
     simpa using integrableOn_rpow_mul_exp_neg_rpow (p := 1) (s := 1) (by norm_num) (by norm_num)
   refine (hmajor.mono_set (Ioi_subset_Ioi (by norm_num))).mono' ?_ ?_
   · exact (by unfold integrand; fun_prop : Measurable integrand).aestronglyMeasurable
@@ -135,10 +135,10 @@ private theorem integrable_tail : IntegrableOn tailIntegrand (Ioi 1) := by
     exact div_le_self (exp_nonneg _) ht.le
 
 private theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) : ℂ) = series 1 := by
-  let g : ℝ → ℂ := fun t => (((1 - exp (-t)) * log t : ℝ) : ℂ) + series (t : ℂ)
+  let g : ℝ → ℂ := fun t => (((1 - Real.exp (-t)) * Real.log t : ℝ) : ℂ) + series (t : ℂ)
   have hg (t : ℝ) (ht : 0 < t) : HasDerivAt g (integrand t : ℂ) t := by
-    have hexp : HasDerivAt (fun u : ℝ => 1 - exp (-u)) (exp (-t)) t := by
-      simpa using ((hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg).const_sub (1 : ℝ)
+    have hexp : HasDerivAt (fun u : ℝ => 1 - Real.exp (-u)) (exp (-t)) t := by
+      simpa using ((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg).const_sub (1 : ℝ)
     refine ((hexp.mul (hasDerivAt_log ht.ne')).ofReal_comp.add
       ((derivative_at_nonzero (t : ℂ) (by exact_mod_cast ht.ne')).comp_ofReal)).congr_deriv ?_
     simp only [integrand, ofReal_add, ofReal_mul, ofReal_sub,
@@ -146,9 +146,9 @@ private theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) :
     have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
     field_simp <;> ring
   have hg0 : Tendsto g (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have hlog : Tendsto (fun t : ℝ => t * log t) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have hlog : Tendsto (fun t : ℝ => t * Real.log t) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
       simpa [mul_comm] using tendsto_log_mul_rpow_nhdsGT_zero (r := 1) zero_lt_one
-    have hprod : Tendsto (fun t : ℝ => (1 - exp (-t)) * log t) (𝓝[>] 0) (𝓝 0) := by
+    have hprod : Tendsto (fun t : ℝ => (1 - Real.exp (-t)) * Real.log t) (𝓝[>] 0) (𝓝 0) := by
       refine squeeze_zero_norm' ?_ (by simpa using hlog.norm)
       filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht
       have ht0 : 0 < t := ht
@@ -176,10 +176,10 @@ private theorem integral_near_eq : ((∫ t in (0 : ℝ)..1, integrand t : ℝ) :
 
 private theorem integral_far_eq : (∫ t in Ioi (1 : ℝ), integrand t) =
     ∫ t in Ioi (1 : ℝ), tailIntegrand t := by
-  let g : ℝ → ℝ := fun t => -exp (-t) * log t
+  let g : ℝ → ℝ := fun t => -Real.exp (-t) * Real.log t
   have hg (t : ℝ) (ht : t ∈ Ici (1 : ℝ)) : HasDerivAt g (integrand t - tailIntegrand t) t := by
     have ht0 : t ≠ 0 := (zero_lt_one.trans_le ht).ne'
-    refine (((hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg).neg.mul
+    refine (((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg).neg.mul
       (hasDerivAt_log ht0)).congr_deriv ?_
     change -(exp (-t) * -1) * log t + (-exp (-t)) * t⁻¹ =
       log t * exp (-t) - exp (-t) / t
@@ -204,7 +204,7 @@ private theorem gamma_constant :
   have hsame : GammaIntegral =ᶠ[𝓝 (1 : ℂ)] Gamma := by
     have hpos : {s : ℂ | 0 < s.re} ∈ 𝓝 (1 : ℂ) :=
       (isOpen_lt continuous_const continuous_re).mem_nhds (by simp)
-    filter_upwards [hpos] with s hs using (Gamma_eq_integral hs).symm
+    filter_upwards [hpos] with s hs using (Complex.Gamma_eq_integral hs).symm
   have hfull : (∫ t in Ioi (0 : ℝ), (integrand t : ℂ)) = -(eulerMascheroniConstant : ℂ) := by
     simpa [integrand] using (hΓ.congr_of_eventuallyEq hsame.symm).unique hasDerivAt_Gamma_one
   have hsplit : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by ext t; constructor <;> simp <;> grind
