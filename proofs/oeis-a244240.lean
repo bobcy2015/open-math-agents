@@ -12,7 +12,7 @@ def T (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
 lemma mem_T {n : ℕ} {t : ℕ × ℕ × ℕ} :
     t ∈ T n ↔ 1 ≤ t.1 ∧ t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧ t.1 + t.2.1 + 2 * t.2.2 ≤ n ∧ t.1 ≠ 1 ∧
       t.2.1 ≠ 2 ∧ t.2.2 ≠ 3 ∧ t.1 + t.2.1 + t.2.2 + 4 ≠ n := by
-  simp only [T, mem_filter, mem_product, mem_range]
+  simp only [T, mem_filter, mem_product, Finset.mem_range]
   constructor
   · exact fun h => h.2
   · omega
@@ -233,12 +233,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a244240.main := by
       a (m + 18) - a (m + 17) := by
     intro m; simp only [a_eq]; exact rec_T m
   refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨m, rfl⟩ := exists_eq_add_of_le' hn
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
     rw [show m + 27 - 1 = m + 26 by omega, show m + 27 - 2 = m + 25 by omega,
       show m + 27 - 5 = m + 22 by omega, show m + 27 - 8 = m + 19 by omega,
       show m + 27 - 9 = m + 18 by omega, show m + 27 - 10 = m + 17 by omega]
     exact hrec m
-  · set s := mk (fun n => (a n : ℚ)) with hs
+  · set s := PowerSeries.mk (fun n => (a n : ℚ)) with hs
     have hL : s * ((X - 1) ^ 4 * (X + 1) ^ 2 * (X ^ 2 + 1) *
         (X ^ 2 + X + 1)) =
         s - s * X ^ 1 - s * X ^ 2 + 2 • (s * X ^ 5) -
