@@ -14,7 +14,7 @@ With `x = Re z`, `y = Im z`, testing the bounds on `(1 + x)^2` and `(1 - x)^2` f
 -/
 
 open scoped ComplexOrder
-open ComplexConjugate
+open ComplexConjugate Matrix ENNReal ContinuousMap Complex
 
 namespace OMA.P_mo_352834
 
@@ -22,33 +22,33 @@ open OMA.S_mo_352834
 
 /-- The point `i` of the unit circle. -/
 noncomputable def ptI : Circle where
-  val := Complex.I
+  val := I
   property := by simp [Submonoid.unitSphere]
 
-@[simp] lemma coe_ptI : ((ptI : Circle) : ℂ) = Complex.I := rfl
+@[simp] lemma coe_ptI : ((ptI : Circle) : ℂ) = I := rfl
 
 /-- `p ↦ a p(w₁) + b p(w₂)` on `P_1(𝕋)`. -/
 noncomputable def comb (a b : ℝ) (w₁ w₂ : Circle) : trigPoly 1 →ₗ[ℂ] ℂ where
   toFun p := (a : ℂ) * (p : C(Circle, ℂ)) w₁ + (b : ℂ) * (p : C(Circle, ℂ)) w₂
-  map_add' p q := by simp only [Submodule.coe_add, ContinuousMap.add_apply]; ring
+  map_add' p q := by simp only [Submodule.coe_add, add_apply]; ring
   map_smul' c p := by
-    simp only [Submodule.coe_smul, ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply]; ring
+    simp only [Submodule.coe_smul, smul_apply, smul_eq_mul, RingHom.id_apply]; ring
 
 lemma comb_apply (a b : ℝ) (w₁ w₂ : Circle) (p : trigPoly 1) :
     comb a b w₁ w₂ p = (a : ℂ) * (p : C(Circle, ℂ)) w₁ + (b : ℂ) * (p : C(Circle, ℂ)) w₂ := rfl
 
 lemma comb_re (a b : ℝ) (w₁ w₂ : Circle) (p : trigPoly 1) :
     (comb a b w₁ w₂ p).re = a * ((p : C(Circle, ℂ)) w₁).re + b * ((p : C(Circle, ℂ)) w₂).re := by
-  rw [comb_apply, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul]
+  rw [comb_apply, add_re, re_ofReal_mul, re_ofReal_mul]
 
 lemma comb_pos (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (w₁ w₂ : Circle) :
     IsPositiveFunctional (comb a b w₁ w₂) := by
   intro p hp
   have h1 := Complex.nonneg_iff.mp (hp w₁)
   have h2 := Complex.nonneg_iff.mp (hp w₂)
-  rw [Complex.nonneg_iff, comb_re]
+  rw [nonneg_iff, comb_re]
   refine ⟨by nlinarith [h1.1, h2.1], ?_⟩
-  rw [comb_apply, Complex.add_im, Complex.im_ofReal_mul, Complex.im_ofReal_mul, ← h1.2, ← h2.2]
+  rw [comb_apply, add_im, im_ofReal_mul, im_ofReal_mul, ← h1.2, ← h2.2]
   ring
 
 /-- The three functionals of the counterexample. -/
@@ -79,9 +79,9 @@ lemma key_identity (p : trigPoly 1) :
     rcases this with rfl | rfl | rfl <;> simp [monomial]
   | zero => simp
   | add x y _ _ hx hy =>
-    simp only [ContinuousMap.add_apply]; linear_combination hx + hy
+    simp only [add_apply]; linear_combination hx + hy
   | smul c x _ hx =>
-    simp only [ContinuousMap.smul_apply, smul_eq_mul]; linear_combination c * hx
+    simp only [smul_apply, smul_eq_mul]; linear_combination c * hx
 
 lemma inv_coe_eq_conj (z : Circle) : (z : ℂ)⁻¹ = conj (z : ℂ) := by
   rw [← Circle.coe_inv, Circle.coe_inv_eq_conj]
@@ -90,18 +90,18 @@ lemma inv_coe_eq_conj (z : Circle) : (z : ℂ)⁻¹ = conj (z : ℂ) := by
 noncomputable def Xf : C(Circle, ℂ) := (1/2 : ℂ) • (monomial 1 + monomial (-1))
 
 /-- `y = Im z` as an element of `C(𝕋)`. -/
-noncomputable def Yf : C(Circle, ℂ) := (-Complex.I / 2) • (monomial 1 - monomial (-1))
+noncomputable def Yf : C(Circle, ℂ) := (-I / 2) • (monomial 1 - monomial (-1))
 
 lemma Xf_apply (z : Circle) : Xf z = ((z : ℂ).re : ℂ) := by
-  simp only [Xf, ContinuousMap.smul_apply, ContinuousMap.add_apply, monomial,
-    ContinuousMap.coe_mk, zpow_one, zpow_neg_one, smul_eq_mul, inv_coe_eq_conj, Complex.add_conj]
+  simp only [Xf, smul_apply, add_apply, monomial,
+    coe_mk, zpow_one, zpow_neg_one, smul_eq_mul, inv_coe_eq_conj, add_conj]
   push_cast; ring
 
 lemma Yf_apply (z : Circle) : Yf z = ((z : ℂ).im : ℂ) := by
-  simp only [Yf, ContinuousMap.smul_apply, ContinuousMap.sub_apply, monomial,
-    ContinuousMap.coe_mk, zpow_one, zpow_neg_one, smul_eq_mul, inv_coe_eq_conj, Complex.sub_conj]
+  simp only [Yf, smul_apply, sub_apply, monomial,
+    coe_mk, zpow_one, zpow_neg_one, smul_eq_mul, inv_coe_eq_conj, sub_conj]
   push_cast
-  linear_combination (-(z : ℂ).im) * Complex.I_sq
+  linear_combination (-(z : ℂ).im) * I_sq
 
 lemma Xf_mem : Xf ∈ trigPoly 1 :=
   Submodule.smul_mem _ _ (Submodule.add_mem _ (monomial_mem (by norm_num))
@@ -116,9 +116,9 @@ lemma one_mem' : (1 : C(Circle, ℂ)) ∈ trigPoly 1 := by
   rw [← this]; exact monomial_mem (by norm_num)
 
 lemma XY_sq (z : Circle) : (Xf * Xf + Yf * Yf) z = 1 := by
-  simp only [ContinuousMap.add_apply, ContinuousMap.mul_apply, Xf_apply, Yf_apply]
+  simp only [add_apply, mul_apply, Xf_apply, Yf_apply]
   have h := Circle.normSq_coe z
-  rw [Complex.normSq_apply] at h
+  rw [normSq_apply] at h
   exact_mod_cast h
 
 /-- The elements `1`, `x`, `y` of `P_1(𝕋)`. -/
@@ -147,12 +147,12 @@ lemma ell2_Y : ell 2 YP = 1 / 2 := by
 
 lemma ratioSup_le {ℓj ℓk : trigPoly 1 →ₗ[ℂ] ℂ} {c : ℝ} (hc : 0 ≤ c)
     (h : ∀ p : trigPoly 1, (∀ z, 0 < (p : C(Circle, ℂ)) z) → (ℓj p).re ≤ c * (ℓk p).re) :
-    ratioSup ℓj ℓk ≤ ENNReal.ofReal c := by
+    ratioSup ℓj ℓk ≤ ofReal c := by
   unfold ratioSup
   refine iSup₂_le fun p hp => ?_
-  refine ENNReal.div_le_of_le_mul ?_
-  rw [← ENNReal.ofReal_mul hc]
-  exact ENNReal.ofReal_le_ofReal (h p hp)
+  refine div_le_of_le_mul ?_
+  rw [← ofReal_mul hc]
+  exact ofReal_le_ofReal (h p hp)
 
 lemma pos_re {p : trigPoly 1} (hp : ∀ z, 0 < (p : C(Circle, ℂ)) z) (w : Circle) :
     0 < ((p : C(Circle, ℂ)) w).re :=
@@ -161,37 +161,37 @@ lemma pos_re {p : trigPoly 1} (hp : ∀ z, 0 < (p : C(Circle, ℂ)) z) (w : Circ
 lemma key_re (p : trigPoly 1) :
     ((p : C(Circle, ℂ)) 1).re + ((p : C(Circle, ℂ)) (-1)).re =
       ((p : C(Circle, ℂ)) ptI).re + ((p : C(Circle, ℂ)) (-ptI)).re := by
-  have := congrArg Complex.re (key_identity p)
+  have := congrArg re (key_identity p)
   simpa using this
 
-lemma A10 : ratioSup (ell 1) (ell 0) ≤ ENNReal.ofReal (3/2) := by
+lemma A10 : ratioSup (ell 1) (ell 0) ≤ ofReal (3/2) := by
   refine ratioSup_le (by norm_num) fun p hp => ?_
-  simp only [ell, Matrix.cons_val_zero, Matrix.cons_val_one, comb_re]
+  simp only [ell, cons_val_zero, cons_val_one, comb_re]
   nlinarith [pos_re hp 1, pos_re hp (-1)]
 
-lemma A01 : ratioSup (ell 0) (ell 1) ≤ ENNReal.ofReal 2 := by
+lemma A01 : ratioSup (ell 0) (ell 1) ≤ ofReal 2 := by
   refine ratioSup_le (by norm_num) fun p hp => ?_
-  simp only [ell, Matrix.cons_val_zero, Matrix.cons_val_one, comb_re]
+  simp only [ell, cons_val_zero, cons_val_one, comb_re]
   nlinarith [pos_re hp 1, pos_re hp (-1)]
 
-lemma A20 : ratioSup (ell 2) (ell 0) ≤ ENNReal.ofReal (3/2) := by
+lemma A20 : ratioSup (ell 2) (ell 0) ≤ ofReal (3/2) := by
   refine ratioSup_le (by norm_num) fun p hp => ?_
-  simp only [ell, Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+  simp only [ell, cons_val_zero, cons_val_two, head_cons, tail_cons,
     comb_re]
   nlinarith [pos_re hp ptI, pos_re hp (-ptI), key_re p]
 
-lemma A02 : ratioSup (ell 0) (ell 2) ≤ ENNReal.ofReal 2 := by
+lemma A02 : ratioSup (ell 0) (ell 2) ≤ ofReal 2 := by
   refine ratioSup_le (by norm_num) fun p hp => ?_
-  simp only [ell, Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+  simp only [ell, cons_val_zero, cons_val_two, head_cons, tail_cons,
     comb_re]
   nlinarith [pos_re hp ptI, pos_re hp (-ptI), key_re p]
 
-lemma transfer {A : ENNReal} {c : ℝ} (hc : 0 ≤ c) (hA : A ≤ ENNReal.ofReal c) {u v : ℂ}
+lemma transfer {A : ENNReal} {c : ℝ} (hc : 0 ≤ c) (hA : A ≤ ofReal c) {u v : ℂ}
     (hv : 0 ≤ v) (h : A ≠ ⊤ → u ≤ (A.toReal : ℂ) * v) : u.re ≤ c * v.re := by
-  have hA' : A ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hA
+  have hA' : A ≠ ⊤ := ne_top_of_le_ne_top ofReal_ne_top hA
   have h1 := (Complex.le_def.mp (h hA')).1
-  rw [Complex.re_ofReal_mul] at h1
-  have h2 : A.toReal ≤ c := ENNReal.toReal_le_of_le_ofReal hc hA
+  rw [re_ofReal_mul] at h1
+  have h2 : A.toReal ≤ c := toReal_le_of_le_ofReal hc hA
   have h3 : 0 ≤ v.re := (Complex.nonneg_iff.mp hv).1
   calc u.re ≤ A.toReal * v.re := h1
     _ ≤ c * v.re := mul_le_mul_of_nonneg_right h2 h3
@@ -201,8 +201,8 @@ lemma sq_nonneg_fun (g : C(Circle, ℂ)) (hg : ∀ z, g z = (((g z).re : ℝ) : 
     ∀ z, 0 ≤ (1 + (2 * s) • g + g * g) z := by
   intro z
   have : (1 + (2 * s) • g + g * g) z = (((1 + s.re * (g z).re) ^ 2 : ℝ) : ℂ) := by
-    simp only [ContinuousMap.add_apply, ContinuousMap.one_apply, ContinuousMap.smul_apply,
-      ContinuousMap.mul_apply, smul_eq_mul]
+    simp only [add_apply, one_apply, smul_apply,
+      mul_apply, smul_eq_mul]
     rw [hg z]
     rcases hs with rfl | rfl <;> push_cast <;> simp <;> ring
   rw [this]
@@ -237,9 +237,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_352834.main) := by
     ext z
     rw [XY_sq]; rfl
   simp only [map_add, map_smul, smul_eq_mul, l01, l0X, l0Y, l11, l1X, l21, l2Y] at e1 e2 e3 e4
-  have hs := congrArg Complex.re hsum
-  simp only [Complex.add_re, Complex.one_re] at hs
-  simp only [Complex.add_re, Complex.mul_re, Complex.one_re, Complex.one_im, Complex.zero_re,
-    Complex.zero_im] at e1 e2 e3 e4
+  have hs := congrArg re hsum
+  simp only [add_re, one_re] at hs
+  simp only [add_re, mul_re, one_re, one_im, zero_re,
+    zero_im] at e1 e2 e3 e4
   norm_num at e1 e2 e3 e4
   linarith
