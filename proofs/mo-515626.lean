@@ -4,35 +4,35 @@ namespace OMA.MultiplicityProof
 
 open Filter PowerSeries Function Nat Finset Polynomial
 
-private abbrev Series := PowerSeries ℚ
+abbrev Series := PowerSeries ℚ
 
-private noncomputable def delta : Series := 1 - PowerSeries.X
+noncomputable def delta : Series := 1 - PowerSeries.X
 
-private def geometric : Series := PowerSeries.mk fun _ => 1
+def geometric : Series := PowerSeries.mk fun _ => 1
 
-private lemma coeff_delta_succ (F : Series) (n : ℕ) :
+lemma coeff_delta_succ (F : Series) (n : ℕ) :
     coeff (n + 1) (delta * F) = coeff (n + 1) F - coeff n F := by
   rw [mul_comm delta F, delta, mul_sub, mul_one, map_sub, coeff_succ_mul_X]
 
-private lemma delta_geometric : delta * geometric = 1 := by
+lemma delta_geometric : delta * geometric = 1 := by
   apply PowerSeries.ext
   intro n
   cases n with
   | zero =>
     rw [mul_comm delta geometric, delta, mul_sub, mul_one, map_sub, coeff_zero_mul_X]
-    simp [geometric, coeff_one]
+    simp [geometric, PowerSeries.coeff_one]
   | succ n =>
     rw [coeff_delta_succ]
-    simp [geometric, coeff_one]
+    simp [geometric, PowerSeries.coeff_one]
 
-private lemma coeff_geometric_mul (F : Series) (n : ℕ) :
+lemma coeff_geometric_mul (F : Series) (n : ℕ) :
     coeff n (geometric * F) = ∑ i ∈ Finset.range (n + 1), coeff i F := by
   rw [mul_comm, PowerSeries.coeff_mul,
-    sum_antidiagonal_eq_sum_range_succ
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ
       (fun i j => coeff i F * coeff j geometric)]
   simp [geometric]
 
-private lemma coeff_delta_pow (F : Series) (d k : ℕ) :
+lemma coeff_delta_pow (F : Series) (d k : ℕ) :
     coeff (k + d) (delta ^ d * F) =
       (fwdDiff 1)^[d] (fun n => coeff n F) k := by
   induction d generalizing k with
@@ -42,7 +42,7 @@ private lemma coeff_delta_pow (F : Series) (d k : ℕ) :
       Function.iterate_succ_apply', fwdDiff]
     rw [show k + d + 1 = k + 1 + d by omega, ih, ih]
 
-private lemma diff_eval (P : Polynomial ℚ) (F : Series) {N : ℕ}
+lemma diff_eval (P : Polynomial ℚ) (F : Series) {N : ℕ}
     (h : ∀ k ≥ N, coeff k F = P.eval (k : ℚ)) (d : ℕ) :
     ∀ k ≥ N, (fwdDiff 1)^[d] (fun n => coeff n F) k =
       (fwdDiff 1)^[d] (fun x => P.eval x) (k : ℚ) := by
@@ -53,7 +53,7 @@ private lemma diff_eval (P : Polynomial ℚ) (F : Series) {N : ℕ}
     simp only [iterate_succ_apply', fwdDiff]
     rw [ih (k + 1) (by omega), ih k hk, cast_add, cast_one]
 
-private lemma normalize (P : Polynomial ℚ) (F : Series)
+lemma normalize (P : Polynomial ℚ) (F : Series)
     (h : ∀ᶠ k : ℕ in atTop, P.eval (k : ℚ) =
       ∑ i ∈ range (k + 1), coeff i F) :
     ∃ U : Polynomial ℚ, (U : Series) = delta ^ P.natDegree * F ∧
@@ -96,7 +96,7 @@ private lemma normalize (P : Polynomial ℚ) (F : Series)
       _ = coeff k (geometric * (U : Series)) := (coeff_geometric_mul _ _).symm
       _ = OMA.S_mo_515626.multiplicity P := by rw [hg, hc k hl]
 
-private lemma order_le (F : Series) (U V : Polynomial ℚ) (m n : ℕ)
+lemma order_le (F : Series) (U V : Polynomial ℚ) (m n : ℕ)
     (hU : (U : Series) = delta ^ m * F) (hV : (V : Series) = delta ^ n * F)
     (hne : V.eval 1 ≠ 0) : n ≤ m := by
   by_contra! hlt
@@ -110,7 +110,7 @@ private lemma order_le (F : Series) (U V : Polynomial ℚ) (m n : ℕ)
   rw [hp, eval_mul, eval_pow, eval_sub,
     eval_one, eval_X, sub_self, zero_pow (by omega), zero_mul]
 
-private lemma multiplicity_ne_zero (P : Polynomial ℚ) (hp : P ≠ 0) :
+lemma multiplicity_ne_zero (P : Polynomial ℚ) (hp : P ≠ 0) :
     OMA.S_mo_515626.multiplicity P ≠ 0 := by
   exact mul_ne_zero (Nat.cast_ne_zero.mpr (factorial_ne_zero _))
     (Polynomial.leadingCoeff_ne_zero.mpr hp)
