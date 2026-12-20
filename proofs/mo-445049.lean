@@ -12,14 +12,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_445049.main) := by
     exact unbounded 1 zero_lt_one B hb
   intro δ hδ B bound
   let t := min δ 1 / 2
-  have ht : 0 < t := half_pos (lt_min hδ zero_lt_one)
+  have ht := half_pos (lt_min hδ zero_lt_one)
   have ht1 : t < 1 := by dsimp [t]; linarith [min_le_right δ (1 : ℝ)]
   have htδ : t < δ := by dsimp [t]; linarith [min_le_left δ (1 : ℝ)]
   obtain ⟨n, hn⟩ := exists_nat_gt (exp ((B : ℝ) / t) + 1)
-  have hn0 : (0 : ℝ) < n := by linarith [exp_pos (B / t)]
-  have hlog : (B : ℝ) < t * log n := by
-    have := (lt_log_iff_exp_lt hn0).2 (show exp ((B : ℝ) / t) < n by linarith)
-    exact (div_lt_iff₀ ht).mp this |> fun h => by linarith
+  have hn0 : (0 : ℝ) < n := by linarith [Real.exp_pos (B / t)]
+  have hlog := (div_lt_iff₀ ht).mp
+    ((Real.lt_log_iff_exp_lt hn0).2 (show Real.exp ((B : ℝ) / t) < n by linarith)) |>
+      fun h => by linarith
   let X := Option (Fin n)
   let p : X → ℝ := fun x => x.elim 1 (fun _ => 0)
   let q : X → ℝ := fun x => x.elim (1 - t) (fun _ => t / n)
@@ -35,7 +35,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_445049.main) := by
         | some a => exact (div_pos ht hn0).le
       · simpa [q, X, Fintype.sum_option, nsmul_eq_mul, hmass] using hasSum_fintype q
     · intro x
-      have hsum : (∑ y : X, K x y) = 1 := Fintype.sum_ite_eq x (fun _ => (1 : ℝ))
+      have hsum := Fintype.sum_ite_eq x (fun _ => (1 : ℝ))
       exact ⟨fun y => by dsimp [K]; split <;> norm_num, hsum ▸ hasSum_fintype (K x)⟩
     · simpa [tsum_fintype, X, Fintype.sum_option, p, q, abs_of_pos ht,
         abs_of_pos (div_pos ht hn0), nsmul_eq_mul, hmass] using htδ
@@ -60,13 +60,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_445049.main) := by
   simp only [X, Fintype.sum_option, p, q, Option.elim, negMulLog_one,
     negMulLog_zero, sum_const_zero, add_zero, sum_const,
     card_univ, Fintype.card_fin, nsmul_eq_mul, ofReal_zero, zero_add] at hbound
-  have hterm : (n : ℝ) * negMulLog (t / n) =
-      negMulLog t + t * log n := by
-    simp only [negMulLog_def, log_div ht.ne' hn0.ne']
+  have hterm : (n : ℝ) * Real.negMulLog (t / n) =
+      Real.negMulLog t + t * Real.log n := by
+    simp only [Real.negMulLog_def, Real.log_div ht.ne' hn0.ne']
     field_simp
     <;> ring
   rw [hterm] at hbound
-  have hreal : negMulLog (1 - t) + (negMulLog t + t * log n) ≤ (B : ℝ) := (ofReal_le_ofReal_iff B.2).mp
-    (show ofReal _ ≤ ofReal (B : ℝ) from by simpa using hbound)
-  linarith [negMulLog_nonneg ht.le ht1.le,
+  have hreal := (ENNReal.ofReal_le_ofReal_iff B.2).mp
+    (show ENNReal.ofReal _ ≤ ENNReal.ofReal (B : ℝ) from by simpa using hbound)
+  linarith [Real.negMulLog_nonneg ht.le ht1.le,
     negMulLog_nonneg (show 0 ≤ 1 - t by linarith) (show 1 - t ≤ 1 by linarith)]
