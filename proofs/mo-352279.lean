@@ -1,3 +1,5 @@
+
+open Matrix Complex
 -- Credit: @zhibuzhibu
 import OMAStatements.S_mo_352279
 
@@ -14,20 +16,20 @@ def E : Q →ₗ[ℂ] Q where
     (A 0 0 - A 1 1) / 2, (A 0 0 + A 1 1) / 2]
   map_add' A B := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.add_apply] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [add_apply] <;> ring
   map_smul' c A := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply, smul_eq_mul] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [smul_apply, smul_eq_mul] <;> ring
 
 def E_star : Q →ₗ[ℂ] Q where
   toFun A := !![(A 0 0 + A 0 1 + A 1 0 + A 1 1) / 2, 0;
     0, (A 0 0 - A 0 1 - A 1 0 + A 1 1) / 2]
   map_add' A B := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.add_apply] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [add_apply] <;> ring
   map_smul' c A := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply, smul_eq_mul] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [smul_apply, smul_eq_mul] <;> ring
 
 def K₀ : Q := !![1, 1; 0, 0]
 def K₁ : Q := !![0, 0; 1, -1]
@@ -36,8 +38,8 @@ lemma kraus (A : Q) :
     E A = (1 / 2 : ℂ) • (K₀ᴴ * A * K₀ + K₁ᴴ * A * K₁) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [E, K₀, K₁, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul] <;> ring
+    simp [E, K₀, K₁, mul_apply, Fin.sum_univ_two,
+      conjTranspose_apply, smul_apply, smul_eq_mul] <;> ring
 
 def liftK (k : ℕ) (K : Q) :
     Matrix (Fin k × Fin 2) (Fin k × Fin 2) ℂ :=
@@ -47,13 +49,13 @@ lemma liftK_block (k : ℕ)
     (M : Matrix (Fin k × Fin 2) (Fin k × Fin 2) ℂ)
     (K : Q) (i j : Fin k) (r c : Fin 2) :
     ((liftK k K)ᴴ * M * liftK k K) (i, r) (j, c) =
-      (Kᴴ * (Matrix.of fun a b => M (i, a) (j, b)) * K) r c := by
-  simp [liftK, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      (Kᴴ * (of fun a b => M (i, a) (j, b)) * K) r c := by
+  simp [liftK, mul_apply, conjTranspose_apply,
     Fintype.sum_prod_type, apply_ite, ite_mul,
     add_mul, Finset.sum_add_distrib]
 
 lemma half_pos : (0 : ℂ) < 1 / 2 := by
-  norm_num [Complex.lt_def, Complex.div_re, Complex.div_im]
+  norm_num [lt_def, div_re, div_im]
 
 lemma completely_positive : OMA.S_mo_352279.IsCompletelyPositive E := by
   intro k M hM
@@ -62,29 +64,29 @@ lemma completely_positive : OMA.S_mo_352279.IsCompletelyPositive E := by
     half_pos.le
   convert hpos using 1
   ext ⟨i, r⟩ ⟨j, c⟩
-  simpa only [Matrix.of_apply, Matrix.smul_apply, Matrix.add_apply, liftK_block]
+  simpa only [of_apply, smul_apply, add_apply, liftK_block]
     using congrArg (fun A : Q => A r c)
-      (kraus (Matrix.of fun a b => M (i, a) (j, b)))
+      (kraus (of fun a b => M (i, a) (j, b)))
 
 lemma unital : E 1 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [E, Matrix.one_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [E, one_apply]
 
 lemma adjoint (A B : Q) : (Aᴴ * E B).trace = ((E_star A)ᴴ * B).trace := by
-  simp [E, E_star, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-    Fin.sum_univ_two, Matrix.conjTranspose_apply, map_ofNat]
+  simp [E, E_star, trace, diag, mul_apply,
+    Fin.sum_univ_two, conjTranspose_apply, map_ofNat]
   ring
 
 lemma square (A : Q) : E (E A) = ((A 0 0 + A 1 1) / 2) • (1 : Q) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [E, Matrix.smul_apply, smul_eq_mul]
+    simp [E, smul_apply, smul_eq_mul]
 
 lemma square_star (A : Q) :
     E_star (E_star A) = ((A 0 0 + A 1 1) / 2) • (1 : Q) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [E_star, Matrix.smul_apply, smul_eq_mul] <;> ring
+    simp [E_star, smul_apply, smul_eq_mul] <;> ring
 
 def rho : Q := (1 / 2 : ℂ) • (1 : Q)
 
@@ -93,10 +95,10 @@ lemma density : E_star rho = rho ∧ rho.PosDef ∧ rho.trace = 1 ∧
   refine ⟨?_, ?_, ?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [E_star, rho, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
+      norm_num [E_star, rho, smul_apply, smul_eq_mul, one_apply]
   · exact Matrix.PosDef.one.smul half_pos
-  · norm_num [rho, Matrix.trace, Matrix.diag, Fin.sum_univ_two,
-      Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
+  · norm_num [rho, trace, diag, Fin.sum_univ_two,
+      smul_apply, smul_eq_mul, one_apply]
   · intro B hB
     refine ⟨B 0 0 + B 1 1, ?_⟩
     have hb := square_star B
@@ -139,24 +141,24 @@ lemma U_properties : Uᴴ = U ∧ U * U = 1 ∧ (¬ ∃ c : ℂ, U = c • (1 : 
   rw [image_U]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [U, Matrix.conjTranspose_apply]
+    fin_cases i <;> fin_cases j <;> simp [U, conjTranspose_apply]
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [U, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+      norm_num [U, mul_apply, Fin.sum_univ_two, one_apply]
   · rintro ⟨c, hc⟩
     have h0 := congrArg (fun A : Q => A 0 0) hc
     have h1 := congrArg (fun A : Q => A 1 1) hc
-    norm_num [U, Matrix.smul_apply, smul_eq_mul] at h0 h1
+    norm_num [U, smul_apply, smul_eq_mul] at h0 h1
     have : (1 : ℂ) = -1 := h0.trans h1.symm
     norm_num at this
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [V, Matrix.conjTranspose_apply]
+    fin_cases i <;> fin_cases j <;> simp [V, conjTranspose_apply]
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [V, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+      norm_num [V, mul_apply, Fin.sum_univ_two, one_apply]
   · rintro ⟨c, hc⟩
     have h01 := congrArg (fun A : Q => A 0 1) hc
-    norm_num [V, Matrix.smul_apply, smul_eq_mul] at h01
+    norm_num [V, smul_apply, smul_eq_mul] at h01
 
 end
 
