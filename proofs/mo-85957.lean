@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_85957
 import Mathlib
 
-open OMA.S_mo_85957
+open OMA.S_mo_85957 Function Nat Finset List Matrix Subtype Complex
 
 namespace MO85957
 
@@ -12,7 +12,7 @@ lemma accept_spec {G : Type} [Group G] [Fintype G] [DecidableEq G] {t : ℕ}
         ∀ g ∈ H, (∀ i ∈ l, g ∈ K i) → g = 1 := by
   induction n generalizing H B with
   | zero =>
-    simp [tableAccept, Finset.subset_iff]
+    simp [tableAccept, subset_iff]
   | succ n ih =>
     simp only [tableAccept, Bool.or_eq_true, decide_eq_true_eq]
     constructor
@@ -20,7 +20,7 @@ lemma accept_spec {G : Type} [Group G] [Fintype G] [DecidableEq G] {t : ℕ}
       · exact ⟨[], by simp, by simp, fun g hg _ => Finset.mem_singleton.mp (h hg)⟩
       · obtain ⟨l, hl, hc, hp⟩ := (ih _ _).mp h
         refine ⟨i :: l, by simpa using hl, ?_, ?_⟩
-        · simp only [List.map_cons, List.sum_cons]
+        · simp only [map_cons, sum_cons]
           omega
         · intro g hg hk
           exact hp g (Finset.mem_inter.mpr ⟨hg, hk i (by simp)⟩)
@@ -30,8 +30,8 @@ lemma accept_spec {G : Type} [Group G] [Fintype G] [DecidableEq G] {t : ℕ}
       | nil =>
         exact Or.inl (fun g hg => Finset.mem_singleton.mpr (hp g hg (by simp)))
       | cons i l =>
-        simp only [List.length_cons] at hl
-        simp only [List.map_cons, List.sum_cons] at hc
+        simp only [length_cons] at hl
+        simp only [map_cons, sum_cons] at hc
         refine Or.inr ⟨i, by omega, (ih _ _).mpr ⟨l, by omega, by omega, ?_⟩⟩
         intro g hg hk
         obtain ⟨hH, hK⟩ := Finset.mem_inter.mp hg
@@ -60,7 +60,7 @@ lemma blocks_kernel {G : Type} [Group G] {t : ℕ} (R : Fin t → Action G)
     simp
   | cons i l ih =>
     change ((R i).act g).prodCongr ((Action.blocks R l).act g) = 1 ↔ _
-    rw [List.forall_mem_cons, ← ih]
+    rw [forall_mem_cons, ← ih]
     constructor
     · intro h
       constructor
@@ -86,7 +86,7 @@ lemma equivalent_kernel {G : Type} [Group G] {A B : Action G}
     simpa [h] using he g v
 
 lemma faithful_criterion {G M : Type} [Group G] [Monoid M] (f : G →* M)
-    (h : ∀ x, f x = 1 → x = 1) : Function.Injective f := by
+    (h : ∀ x, f x = 1 → x = 1) : Injective f := by
   intro x y he
   have hh : f (x * y⁻¹) = 1 := by
     rw [map_mul, he, ← map_mul, mul_inv_cancel, map_one]
@@ -116,7 +116,7 @@ lemma cayley (G : Type) [Group G] (B : ℕ) :
       have hu : f.toHomUnits x = 1 := e.injective (hx.trans e.map_one.symm)
       have hf : f x = 1 := congrArg Units.val hu
       let E : Matrix (Fin d) (Fin d) ℂ ≃ₐ[ℂ] Module.End ℂ (Fin d → ℂ) :=
-        Matrix.toLinAlgEquiv'
+        toLinAlgEquiv'
       change E (M x) = 1 at hf
       exact E.injective (hf.trans E.map_one.symm)
   · rintro ⟨A, hA, hf⟩
@@ -134,122 +134,122 @@ lemma cayley (G : Type) [Group G] (B : ℕ) :
     exact hh
 
 lemma card_half {G : Type} [Group G] [Fintype G] {J H : Subgroup G}
-    (h : J ≤ H) (hne : J ≠ H) : 2 * Nat.card J ≤ Nat.card H := by
+    (h : J ≤ H) (hne : J ≠ H) : 2 * card J ≤ card H := by
   classical
   let : Fintype J := Fintype.ofFinite J
   let : Fintype H := Fintype.ofFinite H
-  have hlt : Nat.card J < Nat.card H := by
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+  have hlt : card J < card H := by
+    rw [card_eq_fintype_card, card_eq_fintype_card]
     apply Fintype.card_lt_of_injective_not_surjective (Subgroup.inclusion h)
     · intro a b hab
-      exact Subtype.ext (congrArg (fun z : H => (z : G)) hab)
+      exact ext (congrArg (fun z : H => (z : G)) hab)
     · intro hs
       apply hne
       refine le_antisymm h (fun x hx => ?_)
       obtain ⟨y, hy⟩ := hs ⟨x, hx⟩
-      have hh : (y : G) = x := congrArg Subtype.val hy
+      have hh : (y : G) = x := congrArg val hy
       exact hh ▸ y.property
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le h
   have h2 : 2 ≤ k := by
     by_contra! hh
     interval_cases k <;> simp_all
   rw [hk, mul_comm 2]
-  exact Nat.mul_le_mul_left _ h2
+  exact mul_le_mul_left _ h2
 
 lemma prune {G : Type} [Group G] [Fintype G] {t : ℕ}
     (R : Fin t → Action G) (d : Fin t → ℕ) (l : List (Fin t))
     (H : Subgroup G)
     (hf : ∀ g ∈ H, (∀ i ∈ l, (R i).act g = 1) → g = 1) :
-    ∃ s : List (Fin t), 2 ^ s.length ≤ Nat.card H ∧ (s.map d).sum ≤ (l.map d).sum ∧
+    ∃ s : List (Fin t), 2 ^ s.length ≤ card H ∧ (s.map d).sum ≤ (l.map d).sum ∧
       ∀ g ∈ H, (∀ i ∈ s, (R i).act g = 1) → g = 1 := by
   classical
   induction l generalizing H with
   | nil =>
     exact ⟨[], by
-      change 1 ≤ Nat.card H
-      exact Nat.card_pos (α := H), le_rfl, hf⟩
+      change 1 ≤ card H
+      exact card_pos (α := H), le_rfl, hf⟩
   | cons i l ih =>
     let J := H ⊓ (R i).act.ker
     have hj : J ≤ H := inf_le_left
     have hh : ∀ g ∈ J, (∀ j ∈ l, (R j).act g = 1) → g = 1 := by
       intro g hg hg'
       apply hf g (hj hg)
-      rw [List.forall_mem_cons]
+      rw [forall_mem_cons]
       exact ⟨hg.2, hg'⟩
     obtain ⟨s, hs, hc, hp⟩ := ih J hh
     by_cases h : J = H
     · rw [h] at hs hp
-      exact ⟨s, hs, by simp only [List.map_cons, List.sum_cons]; omega, hp⟩
+      exact ⟨s, hs, by simp only [map_cons, sum_cons]; omega, hp⟩
     · refine ⟨i :: s, ?_, ?_, ?_⟩
-      · simp only [List.length_cons, pow_succ]
+      · simp only [length_cons, pow_succ]
         calc
-          2 ^ s.length * 2 ≤ Nat.card J * 2 := Nat.mul_le_mul_right _ hs
-          _ ≤ Nat.card H := by rw [mul_comm]; exact card_half hj h
-      · simpa only [List.map_cons, List.sum_cons] using Nat.add_le_add_left hc (d i)
+          2 ^ s.length * 2 ≤ card J * 2 := mul_le_mul_right _ hs
+          _ ≤ card H := by rw [mul_comm]; exact card_half hj h
+      · simpa only [map_cons, sum_cons] using add_le_add_left hc (d i)
       · intro g hg hg'
-        rw [List.forall_mem_cons] at hg'
+        rw [forall_mem_cons] at hg'
         exact hp g ⟨hg, hg'.1⟩ hg'.2
 
-lemma certificates (t h : ℕ) : Nat.card (Certificate t h) ≤ (t+1)^h := by
+lemma certificates (t h : ℕ) : card (Certificate t h) ≤ (t+1)^h := by
   let f : Certificate t h → (Fin h → Option (Fin t)) := fun l i => l.val[i.val]?
-  have hf : Function.Injective f := by
+  have hf : Injective f := by
     intro l m he
-    apply Subtype.ext
-    apply List.ext_getElem?
+    apply ext
+    apply ext_getElem?
     intro i
     by_cases hi : i < h
     · exact congrFun he ⟨i, hi⟩
     · have h₁ : l.val.length ≤ i := by have := l.property; omega
       have h₂ : m.val.length ≤ i := by have := m.property; omega
-      rw [List.getElem?_eq_none h₁, List.getElem?_eq_none h₂]
-  simpa [Nat.card_eq_fintype_card, Fintype.card_fun] using Nat.card_le_card_of_injective f hf
+      rw [getElem?_eq_none h₁, getElem?_eq_none h₂]
+  simpa [card_eq_fintype_card, Fintype.card_fun] using card_le_card_of_injective f hf
 
 lemma unitary_trace (d : ℕ) (U : Matrix (Fin d) (Fin d) ℂ)
     (hu : U.conjTranspose * U = 1) : U.trace = (d : ℂ) ↔ U = 1 := by
   constructor
   · intro ht
-    have hc (i : Fin d) : ∑ k, Complex.normSq (U k i) = 1 := by
+    have hc (i : Fin d) : ∑ k, normSq (U k i) = 1 := by
       have hh := congrArg (fun M : Matrix (Fin d) (Fin d) ℂ => M i i) hu
-      simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply_eq] at hh
-      have aux (z : ℂ) : star z * z = (Complex.normSq z : ℂ) := by
+      simp only [mul_apply, conjTranspose_apply, one_apply_eq] at hh
+      have aux (z : ℂ) : star z * z = (normSq z : ℂ) := by
         rw [mul_comm]
-        exact Complex.mul_conj z
+        exact mul_conj z
       simp only [aux] at hh
-      simpa only [Complex.re_sum, Complex.ofReal_re, Complex.one_re] using congrArg Complex.re hh
-    have hn (i : Fin d) : Complex.normSq (U i i) ≤ 1 := by
+      simpa only [re_sum, ofReal_re, one_re] using congrArg re hh
+    have hn (i : Fin d) : normSq (U i i) ≤ 1 := by
       rw [← hc i]
-      exact Finset.single_le_sum (fun j _ => Complex.normSq_nonneg (U j i)) (Finset.mem_univ i)
+      exact single_le_sum (fun j _ => normSq_nonneg (U j i)) (mem_univ i)
     have hle (i : Fin d) : (U i i).re ≤ 1 := by
       have h := hn i
-      rw [Complex.normSq_apply] at h
+      rw [normSq_apply] at h
       by_contra! hh
       nlinarith [sq_nonneg (U i i).im, sq_nonneg ((U i i).re - 1)]
     have hs : ∑ i, (U i i).re = ∑ _i : Fin d, (1 : ℝ) := by
-      simpa [Matrix.trace, Matrix.diag, Complex.re_sum] using congrArg Complex.re ht
+      simpa [trace, diag, re_sum] using congrArg re ht
     have hre (i : Fin d) : (U i i).re = 1 := by
       by_contra h
       have hl := lt_of_le_of_ne (hle i) h
       have hh : ∑ i, (U i i).re < ∑ _i : Fin d, (1 : ℝ) :=
-        Finset.sum_lt_sum (fun j _ => hle j) ⟨i, Finset.mem_univ i, hl⟩
+        sum_lt_sum (fun j _ => hle j) ⟨i, mem_univ i, hl⟩
       exact (ne_of_lt hh) hs
     have hdiag (i : Fin d) : U i i = 1 := by
-      apply Complex.ext
+      apply ext
       · simpa using hre i
       · have h := hn i
-        rw [Complex.normSq_apply, hre i] at h
-        simp only [Complex.one_im]
+        rw [normSq_apply, hre i] at h
+        simp only [one_im]
         nlinarith [sq_nonneg (U i i).im]
     ext i j
     by_cases hij : i = j
     · subst j
       simpa using hdiag i
-    · rw [Matrix.one_apply_ne hij]
-      have h := Finset.sum_erase_add Finset.univ (fun k => Complex.normSq (U k j))
-        (Finset.mem_univ j)
-      rw [hc j, hdiag j, Complex.normSq_one] at h
-      have hz : ∑ k ∈ Finset.univ.erase j, Complex.normSq (U k j) = 0 := by linarith
+    · rw [one_apply_ne hij]
+      have h := sum_erase_add univ (fun k => normSq (U k j))
+        (mem_univ j)
+      rw [hc j, hdiag j, normSq_one] at h
+      have hz : ∑ k ∈ Finset.univ.erase j, normSq (U k j) = 0 := by linarith
       exact Complex.normSq_eq_zero.mp
-        ((Finset.sum_eq_zero_iff_of_nonneg (fun k _ => Complex.normSq_nonneg (U k j))).mp
+        ((sum_eq_zero_iff_of_nonneg (fun k _ => normSq_nonneg (U k j))).mp
           hz i (by simp [hij]))
   · rintro rfl
     simp
@@ -277,9 +277,9 @@ lemma faithful_lists (G : Type) [Group G] [Fintype G] [DecidableEq G] (t : ℕ)
     obtain ⟨s, hs, hc', hp⟩ := prune R d l ⊤ hk
     have hs' : 2 ^ s.length ≤ Fintype.card G := by
       exact hs.trans (by
-        rw [← Nat.card_eq_fintype_card]
-        exact Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
-    refine ⟨s, (Nat.le_log2 (Fintype.card_ne_zero)).mpr hs', hc'.trans hc, ?_⟩
+        rw [← card_eq_fintype_card]
+        exact card_le_card_of_injective val val_injective)
+    refine ⟨s, (le_log2 (Fintype.card_ne_zero)).mpr hs', hc'.trans hc, ?_⟩
     exact fun g hg => hp g (Subgroup.mem_top g) (fun i hi => (hK i g).mp (hg i hi))
   · rintro ⟨l, _, hl, hk⟩
     refine ⟨Action.blocks R l, (blocks_degree R d hd l).le.trans hl, ?_⟩
