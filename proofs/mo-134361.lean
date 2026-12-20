@@ -283,28 +283,28 @@ lemma slit_of_im (w : ℂ) (hw : w.im ≠ 0) : w ∈ slitPlane :=
 
 lemma refl (s : ℂ) (hs : s.im ≠ 0) :
     digamma ((1 + s) / 2) - digamma ((1 - s) / 2) =
-      pi * tan (pi * s / 2) := by
+      Complex.pi * tan (Complex.pi * s / 2) := by
   set z := (1 + s) / 2 with hz
   have hz1 : 1 - z = (1 - s) / 2 := by rw [hz]; ring
   have hzi : z.im ≠ 0 := by simp [hz]; exact hs
   have hzi' : (1 - z).im ≠ 0 := by simp; exact hzi
-  have hcos : cos (pi * s / 2) ≠ 0 := by
-    rw [Ne, cos_eq_zero_iff]
+  have hcos : cos (Complex.pi * s / 2) ≠ 0 := by
+    rw [Ne, Complex.cos_eq_zero_iff]
     rintro ⟨k, hk⟩
     apply hs
     have : s = 2 * k + 1 := by
-      have hpi : (pi : ℂ) ≠ 0 := by exact_mod_cast pi_ne_zero
+      have hpi : (Complex.pi : ℂ) ≠ 0 := by exact_mod_cast Complex.pi_ne_zero
       field_simp at hk
       exact hk
     rw [this]; simp
-  have hsin : sin (pi * z) = cos (pi * s / 2) := by
-    rw [show (pi : ℂ) * z = pi * s / 2 + pi / 2 by rw [hz]; ring,
+  have hsin : sin (Complex.pi * z) = cos (Complex.pi * s / 2) := by
+    rw [show (Complex.pi : ℂ) * z = Complex.pi * s / 2 + Complex.pi / 2 by rw [hz]; ring,
       sin_add_pi_div_two]
-  have hcz : cos (pi * z) = - sin (pi * s / 2) := by
-    rw [show (pi : ℂ) * z = pi * s / 2 + pi / 2 by rw [hz]; ring,
+  have hcz : cos (Complex.pi * z) = - sin (Complex.pi * s / 2) := by
+    rw [show (Complex.pi : ℂ) * z = Complex.pi * s / 2 + Complex.pi / 2 by rw [hz]; ring,
       cos_add_pi_div_two]
   have hF : (fun w => Gamma w * Gamma (1 - w)) =
-      fun w => (pi : ℂ) / sin (pi * w) := by
+      fun w => (Complex.pi : ℂ) / sin (Complex.pi * w) := by
     funext w; exact Gamma_mul_Gamma_one_sub w
   have hG1 := differentiableAt_Gamma z (nonreal_ok z hzi)
   have hG2 := differentiableAt_Gamma (1 - z) (nonreal_ok _ hzi')
@@ -325,18 +325,18 @@ lemma refl (s : ℂ) (hs : s.im ≠ 0) :
         simpa using this
       rw [hd, digamma_def]; ring
     rw [this, digamma_def]; ring
-  have hr : logDeriv (fun w => (pi : ℂ) / sin (pi * w)) z =
-      - pi * cos (pi * z) / sin (pi * z) := by
-    have hs0 : sin (pi * z) ≠ 0 := by rw [hsin]; exact hcos
-    have hd1 : HasDerivAt (fun w => sin (pi * w))
-        (cos (pi * z) * pi) z := by
-      have := (hasDerivAt_sin (pi * z)).comp z
-        ((hasDerivAt_id z).const_mul (pi : ℂ))
+  have hr : logDeriv (fun w => (Complex.pi : ℂ) / sin (Complex.pi * w)) z =
+      - Complex.pi * cos (Complex.pi * z) / sin (Complex.pi * z) := by
+    have hs0 : sin (Complex.pi * z) ≠ 0 := by rw [hsin]; exact hcos
+    have hd1 : HasDerivAt (fun w => sin (Complex.pi * w))
+        (cos (Complex.pi * z) * Complex.pi) z := by
+      have := (hasDerivAt_sin (Complex.pi * z)).comp z
+        ((hasDerivAt_id z).const_mul (Complex.pi : ℂ))
       simpa [comp_def] using this
-    have hd2 : HasDerivAt (fun w => (pi : ℂ) / sin (pi * w)) _ z :=
-      (hasDerivAt_const z (pi : ℂ)).div hd1 hs0
+    have hd2 : HasDerivAt (fun w => (Complex.pi : ℂ) / sin (Complex.pi * w)) _ z :=
+      (hasDerivAt_const z (Complex.pi : ℂ)).div hd1 hs0
     rw [logDeriv_apply, hd2.deriv]
-    have hpi : (pi : ℂ) ≠ 0 := by exact_mod_cast pi_ne_zero
+    have hpi : (Complex.pi : ℂ) ≠ 0 := by exact_mod_cast Complex.pi_ne_zero
     field_simp
     ring
   have := hl.symm.trans ((congrArg (fun f => logDeriv f z) hF).trans hr)
@@ -384,9 +384,9 @@ lemma re_term (s : ℂ) (hs : s.re = 1 / 2) (n : ℕ) :
 
 lemma zero_props (s : ℂ) (hs : s.im ≠ 0) (h0 : OMA.S_mo_134361.expression s = 0) :
     s.re = 1 / 2 ∧ HasSum (fun n : ℕ => fr n (s.im ^ 2))
-      (2 * log pi + 2 * eulerMascheroniConstant) := by
+      (2 * Real.log Real.pi + 2 * eulerMascheroniConstant) := by
   have hsum : digamma (s / 2) + digamma ((1 - s) / 2) =
-      2 * ((log pi : ℝ) : ℂ) := by
+      2 * ((Real.log Real.pi : ℝ) : ℂ) := by
     have := refl s hs
     unfold OMA.S_mo_134361.expression at h0
     linear_combination (-2) * h0 - this
@@ -395,7 +395,7 @@ lemma zero_props (s : ℂ) (hs : s.im ≠ 0) (h0 : OMA.S_mo_134361.expression s 
   have hAB := (series _ (slit_of_im _ hi1)).add (series _ (slit_of_im _ hi2))
   have hval : digamma (s / 2) - digamma 1 +
       (digamma ((1 - s) / 2) - digamma 1) =
-      (((2 * log pi + 2 * eulerMascheroniConstant) : ℝ) : ℂ) := by
+      (((2 * Real.log Real.pi + 2 * eulerMascheroniConstant) : ℝ) : ℂ) := by
     rw [digamma_one]; push_cast; linear_combination hsum
   rw [hval] at hAB
   have hIm := Complex.imCLM.hasSum hAB
@@ -450,8 +450,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_134361.main := by
     · exact absurd (hasSum_lt (fun n => (fr_lt n _ _ (sq_nonneg _) h).le)
         (fr_lt 0 _ _ (sq_nonneg _) h) hS hT) (lt_irrefl _)
   rcases sq_eq_sq_iff_eq_or_eq_neg.1 hsq with h | h
-  · left; exact ext (by rw [hres, hret]) h
-  · right; apply ext
+  · left; exact Complex.ext (by rw [hres, hret]) h
+  · right; apply Complex.ext
     · simp [hres, hret]
     · simp [h]
 
