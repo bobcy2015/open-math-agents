@@ -53,9 +53,7 @@ lemma airyTermDeriv (n m : ℕ) (hm : (m : ℝ) ≠ 0) (u : ℝ → ℝ)
     push_cast
     field_simp
     ring
-  have hp : rpow y (e + (a - 1)) = rpow y e * rpow y (a - 1) :=
-    rpow_add hy _ _
-  simp only [airyTerm, he₁, he₂, hp, iteratedDeriv_succ, Function.comp_apply, pow_succ]
+  simp only [airyTerm, he₁, he₂, rpow_add hy, iteratedDeriv_succ, Function.comp_apply, pow_succ]
   dsimp [a, e]
   field_simp
 
@@ -125,7 +123,7 @@ lemma airyNormalizedTerm (n m : ℕ) (hn : (n : ℝ) ≠ 0) (hm : (m : ℝ) ≠ 
     airyTerm n m u m (m - k) c y =
       (y * rpow y b * a ^ m) * (c / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x ^ k)) := by
   intro a b x
-  have hx : x ≠ 0 := (rpow_pos_of_pos hy _).ne'
+  have hx := (rpow_pos_of_pos hy _).ne'
   have hpow : x ^ k = rpow y (a * (k : ℝ)) := by
     change (rpow y a) ^ k = rpow y (a * (k : ℝ))
     exact (rpow_natCast _ _).symm.trans (rpow_mul hy.le _ _).symm
@@ -162,7 +160,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
   have hi : (m : ℤ) = (n : ℤ) - 1 := by
     have h : (m : ℤ) + 1 = (n : ℤ) := by exact_mod_cast hnm
     omega
-  have hr : (n : ℝ) = (m : ℝ) + 1 := by exact_mod_cast hnm.symm
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (show m ≠ 0 by omega)
   let F := y * Real.rpow y b * a ^ m
@@ -177,7 +174,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
       _ = _ := by rw [Finset.sum_range_succ, airyReverse]; rfl
   have hT (k : ℕ) (hk : k ≤ m) : T k =
       F * ((airyRecurrence n m (m - k) : ℝ) / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x^k)) :=
-    airyNormalizedTerm n m hn0 hm0 hr u y hy _ k hk
+    airyNormalizedTerm n m hn0 hm0 (by exact_mod_cast hnm.symm) u y hy _ k hk
   have hlead : (-1 : ℝ)^m * T 0 = F * negIteratedDeriv m u x := by
     rw [hT 0 (Nat.zero_le m)]
     simp only [Nat.sub_zero, airyDiagonal, Int.cast_one, pow_zero, div_one, one_mul, negIteratedDeriv]
