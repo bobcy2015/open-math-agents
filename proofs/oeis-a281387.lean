@@ -78,7 +78,7 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
       omega
 
 set_option maxHeartbeats 400000 in
-open OMA.S_oeis_a281387 in Set Nat PowerSeries
+open OMA.S_oeis_a281387 Set Nat PowerSeries
 theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
   obtain ⟨c, d, hc0, hd0, hcs, hds⟩ : ∃ c d : ℕ → ℕ, c 0 = 1 ∧ d 0 = 3 ∧
       (∀ n, c (n + 1) = c n + d n) ∧ (∀ n, d (n + 1) = c n + 2 * d n) :=
