@@ -33,7 +33,7 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
             ((derivative (c j) + (j : Polynomial K) * c j : Polynomial K) :
               PowerSeries K) * (exp K) ^ j := fun j => by
         rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, derivative_coe,
-          derivative_pow, derivative_exp]
+          PowerSeries.derivative_pow, derivative_exp]
         rcases j with _ | j
         · simp
         · rw [pow_succ']
@@ -92,7 +92,7 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
         have hdeg_rhs :
             (((n + 1 - j : ℕ) : Polynomial K) * (c (n + 1) * c j)).natDegree =
               (c (n + 1)).natDegree + (c j).natDegree := by
-          have hC : ((n + 1 - j : ℕ) : Polynomial K) = C ((n + 1 - j : ℕ) : K) := by
+          have hC : ((n + 1 - j : ℕ) : Polynomial K) = Polynomial.C ((n + 1 - j : ℕ) : K) := by
             simp
           rw [hC, natDegree_C_mul (by exact_mod_cast (by omega : n + 1 - j ≠ 0)),
             natDegree_mul htop hcj]
@@ -115,13 +115,13 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
                   have h2 : (c j).natDegree = 0 := by omega
                   rw [eq_C_of_natDegree_eq_zero h1,
                     eq_C_of_natDegree_eq_zero h2,
-                    derivative_C, derivative_C] at h0
+                    Polynomial.derivative_C, Polynomial.derivative_C] at h0
                   simp at h0
                 · omega
               · rw [natDegree_mul htop hd1]
                 have hlt1 := natDegree_derivative_lt (p := c j) (by
                   intro hz
-                  rw [eq_C_of_natDegree_eq_zero hz, derivative_C] at hd1
+                  rw [eq_C_of_natDegree_eq_zero hz, Polynomial.derivative_C] at hd1
                   exact hd1 rfl)
                 omega
             · by_cases hd2 : derivative (c (n + 1)) = 0
@@ -132,7 +132,7 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
                   have h2 : (c j).natDegree = 0 := by omega
                   rw [eq_C_of_natDegree_eq_zero h1,
                     eq_C_of_natDegree_eq_zero h2,
-                    Polynomial.derivative_C, derivative_C] at h0
+                    Polynomial.derivative_C, Polynomial.derivative_C] at h0
                   simp at h0
                 · omega
               · rw [natDegree_mul hd2 hcj]
@@ -380,7 +380,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
         | 2 => j) (toFinite _)
     let pExp : ℕ → Polynomial ℚ := fun j =>
       ∑ i ∈ range (d + 1 - j),
-        C (MvPowerSeries.coeff (fMap j i) F) * X ^ (i + j)
+        Polynomial.C (MvPowerSeries.coeff (fMap j i) F) * Polynomial.X ^ (i + j)
     have hpoly_zero :
         ∑ j ∈ range (d + 1), (pExp j : PowerSeries ℚ) * (exp ℚ) ^ j = 0 := by
       ext k
