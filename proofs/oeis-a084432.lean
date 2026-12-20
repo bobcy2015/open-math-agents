@@ -47,8 +47,8 @@ lemma mk_c_mul : mk c * ((1 + X) * (1 - X) ^ 2) = (X ^ 2 * (3 - X) : PowerSeries
 lemma h_eq : h = mk c := by
   have hB : constantCoeff ((1 + X) * (1 - X) ^ 2 : PowerSeries ℚ) ≠ 0 := by simp
   have hc : mk c = X ^ 2 * (3 - X) * ((1 + X) * (1 - X) ^ 2 : PowerSeries ℚ)⁻¹ := by
-    rw [← mk_c_mul, mul_assoc, mul_inv_cancel _ hB, mul_one]
-  rw [hc, mul_inv_rev, h]
+    rw [← mk_c_mul, mul_assoc, PowerSeries.mul_inv_cancel _ hB, mul_one]
+  rw [hc, PowerSeries.mul_inv_rev, h]
   ring
 
 /-- Expansion commutes with the inverse of a power series with nonzero constant coefficient. -/
@@ -70,7 +70,7 @@ lemma coeff_term (k n : ℕ) : coeff n (term k) = if 2 ^ k ∣ n then c (n / 2 ^
 
 lemma coeff_first (n : ℕ) : coeff n (2 * (1 - X)⁻¹ : PowerSeries ℚ) = 2 := by
   have e : ((1 : PowerSeries ℚ) - X)⁻¹ = mk 1 := by
-    rw [inv_eq_iff_mul_eq_one (by simp)]
+    rw [PowerSeries.inv_eq_iff_mul_eq_one (by simp)]
     exact mk_one_mul_one_sub_eq_one ℚ
   rw [e, two_mul, map_add, coeff_mk]
   norm_num
@@ -93,8 +93,8 @@ lemma a_eq (n : ℕ) (hn : 1 ≤ n) :
     apply hk
     have hnd : ¬ 2 ^ k ∣ n := by
       intro hd
-      have h1 := le_of_dvd (by omega) hd
-      have h2 : k < 2 ^ k := lt_two_pow_self
+      have h1 := Nat.le_of_dvd (by omega) hd
+      have h2 : k < 2 ^ k := Nat.lt_two_pow_self
       omega
     simp [hnd]
 
@@ -106,7 +106,7 @@ lemma inner_count (x n : ℕ) :
   have hpos : 0 < 2 ^ x := by positivity
   split_ifs with hd
   · obtain ⟨m, rfl⟩ := hd
-    rw [mul_div_cancel_left _ hpos, ← card_antidiagonal m]
+    rw [Nat.mul_div_cancel_left _ hpos, ← card_antidiagonal m]
     congr 1
     ext ⟨y, z⟩
     simp only [mem_filter, mem_product, mem_Icc, zero_le, true_and,
@@ -117,7 +117,7 @@ lemma inner_count (x n : ℕ) :
     · intro heq
       have hm : m ≤ 2 ^ x * m := le_mul_of_pos_left m hpos
       refine ⟨⟨by omega, by omega⟩, by rw [heq]⟩
-  · rw [card_eq_zero, filter_eq_empty_iff]
+  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro ⟨y, z⟩ _ heq
     exact hd ⟨y + z, heq.symm⟩
 
@@ -137,7 +137,7 @@ lemma odd_iff (n k : ℕ) (hn : n ≠ 0) (hd : 2 ^ k ∣ n) :
   have hm : m ≠ 0 := by
     rintro rfl
     simp at hn
-  rw [mul_div_cancel_left _ hpos, padicValNat.mul (by positivity) hm, padicValNat.prime_pow]
+  rw [Nat.mul_div_cancel_left _ hpos, padicValNat.mul (by positivity) hm, padicValNat.prime_pow]
   have : padicValNat 2 m = 0 ↔ ¬ 2 ∣ m := by
     rw [padicValNat.eq_zero_iff]
     omega
@@ -149,8 +149,8 @@ lemma sum_parity (n : ℕ) (hn : 1 ≤ n) :
   have hdv : 2 ^ padicValNat 2 n ∣ n := pow_padicValNat_dvd
   have hv : padicValNat 2 n ∈ Icc 0 n := by
     simp only [mem_Icc, zero_le, true_and]
-    have h1 := le_of_dvd (by omega) hdv
-    have h2 : padicValNat 2 n < 2 ^ padicValNat 2 n := lt_two_pow_self
+    have h1 := Nat.le_of_dvd (by omega) hdv
+    have h2 : padicValNat 2 n < 2 ^ padicValNat 2 n := Nat.lt_two_pow_self
     omega
   rw [sum_eq_single (padicValNat 2 n)]
   · rw [if_pos hdv, if_pos ((odd_iff n _ (by omega) hdv).mpr rfl)]
