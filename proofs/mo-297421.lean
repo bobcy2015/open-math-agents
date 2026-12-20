@@ -11,6 +11,8 @@ namespace OMA.Aux_mo_297421
 
 open OMA.S_mo_297421 Set Nat Finset Real Complex Int
 
+noncomputable def rlog (x : ℝ) : ℝ := Real.log x
+
 private noncomputable def weight (N : ℤ) : ℝ := 1 / ((N : ℝ) ^ 2 + 1)
 
 private theorem weight_nonneg (N : ℤ) : 0 ≤ weight N := by
@@ -170,12 +172,12 @@ private theorem profile_mono (u v : ℝ) (hu : 0 ≤ u) (huv : u ≤ v) (hv : v 
   · have hu₀ : 0 < u := lt_of_le_of_ne hu (Ne.symm hu')
     have hv₀ := hu₀.trans_le huv
     simp only [halaszProfile, hu₀.not_ge, hv₀.not_ge, if_false]
-    let g : ℝ → ℝ := fun x => x * (1 - log x)
-    have hd (x : ℝ) (hx : 0 < x) : HasDerivAt g (-log x) x := by
+    let g : ℝ → ℝ := fun x => x * (1 - rlog x)
+    have hd (x : ℝ) (hx : 0 < x) : HasDerivAt g (-rlog x) x := by
       have h := (hasDerivAt_id x).mul ((hasDerivAt_const x (1 : ℝ)).sub
         (hasDerivAt_log hx.ne'))
-      change HasDerivAt g (1 * (1 - log x) + x * (0 - x⁻¹)) x at h
-      have he : 1 * (1 - log x) + x * (0 - x⁻¹) = -log x := by
+      change HasDerivAt g (1 * (1 - rlog x) + x * (0 - x⁻¹)) x at h
+      have he : 1 * (1 - rlog x) + x * (0 - x⁻¹) = -rlog x := by
         field_simp
         ring
       rw [he] at h
@@ -198,29 +200,29 @@ private theorem profile_exp (m : ℝ) (_ : 0 ≤ m) :
 private theorem profile_bound (G : ℝ → ℂ) (M : ℕ) (x C₀ m : ℝ)
     (hx : 1 < x) (hC : 1 ≤ C₀) (hm : 0 ≤ m)
     (hG : ∀ t ∈ Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2),
-      ‖G t‖ ≤ C₀ * log x * exp (-m)) :
-    halaszProfile (min 1 (halaszL G M / log x)) ≤
+      ‖G t‖ ≤ C₀ * rlog x * exp (-m)) :
+    halaszProfile (min 1 (halaszL G M / rlog x)) ≤
       2 * C₀ * (1 + m) * exp (-m) := by
   have hx' := log_pos hx
   have hc : 0 < C₀ := by linarith
-  have hu : 0 ≤ halaszL G M / log x := div_nonneg (sqrt_nonneg _) hx'.le
-  have hb : halaszL G M / log x ≤ 2 * C₀ * exp (-m) := by
+  have hu : 0 ≤ halaszL G M / rlog x := div_nonneg (sqrt_nonneg _) hx'.le
+  have hb : halaszL G M / rlog x ≤ 2 * C₀ * exp (-m) := by
     apply (div_le_iff₀ hx').2
     calc
-      _ ≤ 2 * (C₀ * log x * exp (-m)) := upper G M _ (by positivity) hG
+      _ ≤ 2 * (C₀ * rlog x * exp (-m)) := upper G M _ (by positivity) hG
       _ = _ := by ring
   let z := 2 * C₀ * exp (-m)
   have hz : 0 < z := by dsimp [z]; positivity
   by_cases h : z ≤ 1
   · refine (profile_mono _ z (le_min zero_le_one hu) ((min_le_right _ _).trans hb) h).trans ?_
-    have he : log z = log (2 * C₀) - m := by
+    have he : rlog z = rlog (2 * C₀) - m := by
       unfold z
       rw [log_mul (by positivity) (exp_pos _).ne', log_exp]
       ring
-    have hp : 0 ≤ log (2 * C₀) := log_nonneg (by linarith)
+    have hp : 0 ≤ rlog (2 * C₀) := log_nonneg (by linarith)
     simp only [halaszProfile, hz.not_ge, if_false, he]
     calc
-      z * (1 - (log (2 * C₀) - m)) ≤ z * (1 + m) :=
+      z * (1 - (rlog (2 * C₀) - m)) ≤ z * (1 + m) :=
         mul_le_mul_of_nonneg_left (by linarith) hz.le
       _ = _ := by dsimp [z]; ring
   · refine (profile_mono _ 1 (le_min zero_le_one hu) (min_le_left _ _) le_rfl).trans ?_
@@ -251,8 +253,8 @@ private theorem phase_sub_le (a x y : ℝ) : ‖phase a x - phase a y‖ ≤ |a|
     (norm_exp_I_mul_ofReal_sub_one_le (x := a * (x - y)))
 
 private theorem log_increment {x : ℝ} (hx : 0 < x) :
-    (x + 1)⁻¹ ≤ log (x + 1) - log x ∧
-    log (x + 1) - log x ≤ x⁻¹ := by
+    (x + 1)⁻¹ ≤ rlog (x + 1) - rlog x ∧
+    rlog (x + 1) - rlog x ≤ x⁻¹ := by
   have hy : 0 < x + 1 := by positivity
   have h₁ := log_le_sub_one_of_pos (div_pos hx hy)
   have h₂ := log_le_sub_one_of_pos (div_pos hy hx)
@@ -265,11 +267,11 @@ private theorem log_increment {x : ℝ} (hx : 0 < x) :
     linarith
 
 private theorem phase_error (a x : ℝ) (hx : 0 < x) :
-    ‖phase a (log x) * ((x : ℂ)⁻¹) -
-        ∫ s in log x..log (x + 1), phase a s‖ ≤
+    ‖phase a (rlog x) * ((x : ℂ)⁻¹) -
+        ∫ s in rlog x..rlog (x + 1), phase a s‖ ≤
       (|a| + 1) * (1 / x ^ 2) := by
-  let l := log x
-  let u := log (x + 1)
+  let l := rlog x
+  let u := rlog (x + 1)
   have hd := log_increment hx
   change (x + 1)⁻¹ ≤ u - l ∧ u - l ≤ x⁻¹ at hd
   have hlu : l ≤ u := by linarith [inv_nonneg.mpr (show 0 ≤ x + 1 by positivity)]
@@ -313,7 +315,7 @@ private theorem phase_error (a x : ℝ) (hx : 0 < x) :
       exact hinv
     _ = _ := by ring
 
-private noncomputable def twisted (a : ℝ) (n : ℕ) : ℂ := phase a (log n)
+private noncomputable def twisted (a : ℝ) (n : ℕ) : ℂ := phase a (rlog n)
 
 private theorem twisted_bounded (a : ℝ) : IsCompletelyMultiplicativeBounded (twisted a) := by
   refine ⟨by simp [twisted, phase], ?_, fun n => (norm_phase a _).le⟩
@@ -324,7 +326,7 @@ private theorem twisted_bounded (a : ℝ) : IsCompletelyMultiplicativeBounded (t
 
 private theorem trunc_twisted (T : ℝ) (X : ℕ) (t : ℝ) :
     truncDirichlet (twisted T) X t =
-      ∑ n ∈ Icc 1 X, phase (T - t) (log n) * (((n : ℝ) : ℂ)⁻¹) := by
+      ∑ n ∈ Icc 1 X, phase (T - t) (rlog n) * (((n : ℝ) : ℂ)⁻¹) := by
   unfold truncDirichlet
   apply sum_congr rfl
   intro n _
@@ -371,7 +373,7 @@ private theorem norm_twisted_off_peak (T t A : ℝ) (X : ℕ) (hX : 1 ≤ X)
     (h₁ : 1 ≤ |T - t|) (hA : |T - t| ≤ A) :
     ‖truncDirichlet (twisted T) X t‖ ≤ 2 + (A + 1) * inverseSquares := by
   let a := T - t
-  let l (n : ℕ) := log (n : ℝ)
+  let l (n : ℕ) := rlog (n : ℝ)
   let F (n : ℕ) := phase a (l n) * (((n : ℝ) : ℂ)⁻¹)
   let J (n : ℕ) := ∫ s in l n..l (n + 1), phase a s
   have hc : Continuous (phase a) := by unfold phase; fun_prop
@@ -412,7 +414,7 @@ private theorem norm_twisted_off_peak (T t A : ℝ) (X : ℕ) (hX : 1 ≤ X)
           have := (Finset.mem_Icc.mp hn).1
           omega)
         have he := phase_error a (n : ℝ) hnp
-        simp only [F, J, l, cast_add, cast_one]
+        simp only [F, J, l, Nat.cast_add, Nat.cast_one]
         exact he.trans (mul_le_mul_of_nonneg_right (by dsimp [a]; linarith) (by positivity))
       _ = (A + 1) * (∑ n ∈ Icc 1 X, 1 / (n : ℝ) ^ 2) := by rw [mul_sum]
       _ ≤ _ := by
@@ -432,7 +434,7 @@ private theorem norm_twisted_off_peak (T t A : ℝ) (X : ℕ) (hX : 1 ≤ X)
 private theorem weight_summable : Summable weight := by
   apply (Real.summable_one_div_int_pow.mpr (by decide : 1 < 2)).of_norm_bounded_eventually
   filter_upwards [Filter.eventually_cofinite_ne (0 : ℤ)] with N hN
-  rw [norm_eq_abs, abs_of_nonneg (weight_nonneg N)]
+  rw [Real.norm_eq_abs, abs_of_nonneg (weight_nonneg N)]
   unfold weight
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast hN
   exact one_div_le_one_div_of_le (sq_pos_of_ne_zero hn) (by linarith)
@@ -450,10 +452,10 @@ private theorem small_weight_tail {ε : ℝ} (hε : 0 < ε) :
     exact Finset.mem_Icc.mpr hh'
   exact ⟨K, fun t ht => hs t (ht.mono_right hK)⟩
 
-private theorem log_le_mass {X : ℕ} (hX : 1 ≤ X) : log (X : ℝ) ≤ mass X := by
+private theorem log_le_mass {X : ℕ} (hX : 1 ≤ X) : rlog (X : ℝ) ≤ mass X := by
   have hpos : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
   calc
-    _ ≤ log ((↑(X + 1)) : ℝ) :=
+    _ ≤ rlog ((↑(X + 1)) : ℝ) :=
       log_le_log hpos (by exact_mod_cast le_succ X)
     _ ≤ (harmonic X : ℝ) := log_add_one_le_harmonic X
     _ = _ := by simp [mass, harmonic_eq_sum_Icc]
@@ -462,9 +464,9 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
     ∃ (X : ℕ) (f : ℕ → ℂ),
       3 ≤ X ∧
       IsCompletelyMultiplicativeBounded f ∧
-      halaszL (truncDirichlet f X) (floor ((log (X : ℝ)) ^ 2) + 1) <
+      halaszL (truncDirichlet f X) (floor ((rlog (X : ℝ)) ^ 2) + 1) <
         c * intervalSup (truncDirichlet f X)
-          (-((log (X : ℝ)) ^ 2)) ((log (X : ℝ)) ^ 2) := by
+          (-((rlog (X : ℝ)) ^ 2)) ((rlog (X : ℝ)) ^ 2) := by
   obtain ⟨K, hK⟩ := small_weight_tail (ε := (c / 2) ^ 2) (by positivity)
   let T : ℝ := (K : ℝ) + 2
   let A : ℝ := 2 * T
@@ -478,22 +480,22 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
   have hX₃ : 3 ≤ X := by
     have h := (le_max_left (3 : ℝ) _).trans_lt hX
     exact_mod_cast h.le
-  have hlog : max (T + 1) (4 * B / c) < log (X : ℝ) :=
+  have hlog : max (T + 1) (4 * B / c) < rlog (X : ℝ) :=
     (lt_log_iff_exp_lt (by positivity)).2 ((le_max_right _ _).trans_lt hX)
   have hlog₁ := (le_max_left (T + 1) (4 * B / c)).trans_lt hlog
   have hlog₂ := (le_max_right (T + 1) (4 * B / c)).trans_lt hlog
-  have hlog_sq : T ≤ (log (X : ℝ)) ^ 2 := by
-    nlinarith [sq_nonneg (log (X : ℝ) - 1)]
+  have hlog_sq : T ≤ (rlog (X : ℝ)) ^ 2 := by
+    nlinarith [sq_nonneg (rlog (X : ℝ) - 1)]
   let H := mass X
-  have hHlog : log (X : ℝ) ≤ H := log_le_mass (by omega)
+  have hHlog : rlog (X : ℝ) ≤ H := log_le_mass (by omega)
   have hH : 0 < H := by linarith
   have hBc : 4 * B < c * H := by
     have hh := (div_lt_iff₀ hc).1 (hlog₂.trans_le hHlog)
     linarith
-  let M := floor ((log (X : ℝ)) ^ 2) + 1
+  let M := floor ((rlog (X : ℝ)) ^ 2) + 1
   let G := truncDirichlet (twisted T) X
   have hMK : K ≤ M := by
-    have h := le_floor (show (K : ℝ) ≤ (log (X : ℝ)) ^ 2 by
+    have h := Nat.le_floor (show (K : ℝ) ≤ (rlog (X : ℝ)) ^ 2 by
       exact (show (K : ℝ) ≤ T by dsimp [T]; linarith).trans hlog_sq)
     exact h.trans (le_succ _)
   let small : Finset ℤ := Icc (-(K : ℤ)) K
@@ -544,7 +546,7 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
           (hK (all \ small) sdiff_disjoint).le (sq_nonneg _)
   have hL : halaszL G M < c * H := by
     unfold halaszL
-    change sqrt (∑ N ∈ all, weight N * (V N) ^ 2) < c * H
+    change Real.sqrt (∑ N ∈ all, weight N * (V N) ^ 2) < c * H
     rw [sqrt_lt' (mul_pos hc hH)]
     rw [← sum_sdiff hsub]
     have hsq : (4 * B) ^ 2 ≤ (c * H) ^ 2 :=
@@ -553,10 +555,10 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
     nlinarith only [hsmall_sum, htail_sum, hsq, hp]
   refine ⟨X, twisted T, hX₃, twisted_bounded T, hL.trans_le ?_⟩
   apply mul_le_mul_of_nonneg_left _ hc.le
-  have hpeak : T ∈ Icc (-(log (X : ℝ) ^ 2)) (log (X : ℝ) ^ 2) :=
-    ⟨by linarith [sq_nonneg (log (X : ℝ))], hlog_sq⟩
+  have hpeak : T ∈ Icc (-(rlog (X : ℝ) ^ 2)) (rlog (X : ℝ) ^ 2) :=
+    ⟨by linarith [sq_nonneg (rlog (X : ℝ))], hlog_sq⟩
   have hbounded : BddAbove ((fun t => ‖G t‖) ''
-      Icc (-(log (X : ℝ) ^ 2)) (log (X : ℝ) ^ 2)) :=
+      Icc (-(rlog (X : ℝ) ^ 2)) (rlog (X : ℝ) ^ 2)) :=
     ⟨H, by rintro _ ⟨t, _, rfl⟩; exact norm_le_mass T X t⟩
   exact (mass_le_norm_at T X).trans_le (le_csSup hbounded ⟨T, hpeak, rfl⟩)
 
