@@ -23,7 +23,7 @@ noncomputable def N (z : ℂ) : ℝ := max |z.re| |z.im|
 lemma R_ge (k : ℕ) : (k : ℝ) * 6 ≤ R k := by
   unfold R
   have := pi_gt_three
-  have hk : (0 : ℝ) ≤ k := cast_nonneg k
+  have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   nlinarith
 
 lemma ratio (k : ℕ) (hk : 1 ≤ k) (z : ℂ) (hz : N z = R k) :
@@ -38,39 +38,39 @@ lemma ratio (k : ℕ) (hk : 1 ≤ k) (z : ℂ) (hz : N z = R k) :
     simpa using norm_add_le w 1
   have h2 : ‖w‖ - 1 ≤ ‖w - 1‖ := by
     simpa using norm_sub_norm_le w 1
-  have h3 : 1 - ‖w‖ ≤ ‖w - 1‖ := by
+  have h : 1 - ‖w‖ ≤ ‖w - 1‖ := by
     have := norm_sub_norm_le (1 : ℂ) w
     rw [norm_sub_rev] at this
     simpa using this
   unfold N at hz
   rcases max_choice |z.re| |z.im| with hm | hm <;> rw [hm] at hz
-  · rcases abs_eq (by linarith : (0 : ℝ) ≤ R k) |>.1 hz with hre | hre
+  · rcases abs_eq (by linarith : (0 : ℝ) ≤ R k) |>.1 hz with hr | hr
     · -- `|e^z| = e^R ≥ 2`
       have : (2 : ℝ) ≤ ‖w‖ := by
-        rw [hn, hre]
+        rw [hn, hr]
         have := add_one_le_exp (R k)
         linarith
       linarith
     · -- `|e^z| = e^{-R} ≤ 1/2`
       have : ‖w‖ ≤ 1 / 2 := by
-        rw [hn, hre]
+        rw [hn, hr]
         have := add_one_le_exp (R k)
-        rw [exp_neg]
+        rw [Real.exp_neg]
         rw [inv_le_comm₀ (exp_pos _) (by norm_num)]
         linarith
       linarith
   · -- `e^z` is purely imaginary
-    have hcos : Real.cos z.im = 0 := by
-      rcases abs_eq (by linarith : (0 : ℝ) ≤ R k) |>.1 hz with him | him
-      · rw [him, R, cos_add_nat_mul_two_pi, cos_pi_div_two]
-      · rw [him, cos_neg, R, cos_add_nat_mul_two_pi, cos_pi_div_two]
-    have hre : w.re = 0 := by
-      rw [hw, exp_re, hcos, mul_zero]
-    have e1 : ‖w + 1‖ = ‖w - 1‖ := by
+    have hc : Real.cos z.im = 0 := by
+      rcases abs_eq (by linarith : (0 : ℝ) ≤ R k) |>.1 hz with hi | hi
+      · rw [hi, R, Real.cos_add_nat_mul_two_pi, cos_pi_div_two]
+      · rw [hi, Real.cos_neg, R, Real.cos_add_nat_mul_two_pi, cos_pi_div_two]
+    have hr : w.re = 0 := by
+      rw [hw, exp_re, hc, mul_zero]
+    have e : ‖w + 1‖ = ‖w - 1‖ := by
       rw [norm_def, norm_def]
       congr 1
-      simp [normSq_apply, hre]
-    rw [e1]
+      simp [normSq_apply, hr]
+    rw [e]
     have := norm_nonneg (w - 1)
     linarith
 
@@ -84,7 +84,7 @@ lemma F_lb (k : ℕ) (hk : 1 ≤ k) (z : ℂ) (hz : N z = R k) (hh : h z ≠ 0) 
   have hz' : R k ≤ ‖z‖ := by
     rw [← hz]; unfold N
     exact max_le (abs_re_le_norm z) (abs_im_le_norm z)
-  have hR0 : 0 ≤ R k := by have := R_ge k; have : (0 : ℝ) ≤ k := cast_nonneg k; linarith
+  have hR : 0 ≤ R k := by have := R_ge k; have : (0 : ℝ) ≤ k := Nat.cast_nonneg k; linarith
   nlinarith [norm_nonneg (Complex.exp z - 1), norm_nonneg (Complex.exp z + 1)]
 
 lemma exp_two_pi_int (k : ℤ) : Complex.exp (2 * Real.pi * Complex.I * k) = 1 := by
@@ -171,24 +171,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
         rw [this]
         intro h0
         exact exp_one_ne (by linear_combination -h0)
-      · have hc1 : Complex.exp c = -1 := by linear_combination hneg
-        have him : c.im ≠ 0 := by
+      · have c1 : Complex.exp c = -1 := by linear_combination hneg
+        have hi : c.im ≠ 0 := by
           intro h0
-          have := congrArg Complex.re hc1
+          have := congrArg Complex.re c1
           have hc' : c = (c.re : ℂ) := Complex.ext rfl (by simp [h0])
           rw [hc', ← Complex.ofReal_exp] at this
-          simp only [ofReal_re, neg_re, one_re] at this
+          simp only [Complex.ofReal_re, Complex.neg_re, Complex.one_re] at this
           linarith [exp_pos c.re]
         unfold g h
-        rw [Complex.exp_add, hc1]
+        rw [Complex.exp_add, c1]
         intro heq
         -- both sides are (multiples of) the real number `(e - 1)/(e + 1)`
-        have e1 : exp 1 = ((Real.exp 1 : ℝ) : ℂ) := by rw [ofReal_exp]; simp
-        rw [e1] at heq
-        have hd1 : ((Real.exp 1 : ℝ) : ℂ) + 1 ≠ 0 := by rw [← e1]; exact exp_one_ne_neg
-        have hd2 : ((Real.exp 1 : ℝ) : ℂ) * -1 + 1 ≠ 0 := by
-          intro h0; apply exp_one_ne; rw [e1]; linear_combination -h0
-        rw [div_eq_div_iff hd2 hd1] at heq
+        have e : Real.exp 1 = ((Real.exp 1 : ℝ) : ℂ) := by rw [Complex.ofReal_exp]; simp
+        rw [e] at heq
+        have d1 : ((Real.exp 1 : ℝ) : ℂ) + 1 ≠ 0 := by rw [← e]; exact exp_one_ne_neg
+        have d2 : ((Real.exp 1 : ℝ) : ℂ) * -1 + 1 ≠ 0 := by
+          intro h0; apply exp_one_ne; rw [e]; linear_combination -h0
+        rw [div_eq_div_iff d2 d1] at heq
         have hE : 1 < Real.exp 1 := by
           linarith [add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
         generalize Real.exp 1 = E at heq hE
@@ -196,9 +196,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_450076.main := by
         simp only [mul_im, mul_re, add_re, add_im, one_re,
           one_im, ofReal_re, ofReal_im, sub_re, sub_im,
           neg_re, neg_im] at this
-        have h3 : c.im * ((E * -1 - 1) * (E + 1)) = 0 := by linarith
-        rcases mul_eq_zero.1 h3 with h0 | h0
-        · exact him h0
+        have h : c.im * ((E * -1 - 1) * (E + 1)) = 0 := by linarith
+        rcases mul_eq_zero.1 h with h0 | h0
+        · exact hi h0
         · nlinarith
     · by_cases hone : Complex.exp c = 1
       · -- `c` is a period of `e^z`: compare at `1`
