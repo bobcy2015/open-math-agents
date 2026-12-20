@@ -1,12 +1,12 @@
 import OMAStatements.S_mo_43652
 
-open MeasureTheory ProbabilityTheory Set Finset Measure Real Matrix ENNReal
+open MeasureTheory ProbabilityTheory Set Finset Real ENNReal
 
 open OMA.S_mo_43652 in
 theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
   intro n k hn hk
   -- the volume of the unit ball is positive and finite
-  have hω : 0 < unitBallVol n := by
+  have h : 0 < unitBallVol n := by
     unfold unitBallVol
     exact toReal_pos (Metric.measure_ball_pos volume _ one_pos).ne'
       measure_ball_lt_top.ne
@@ -63,7 +63,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       have hgs : Measurable (fun y : Fin m → ℝ => ∏ i : Fin m, g i.succ (y i)) :=
         measurable_prod _ fun (i : Fin m) _ => (hg i.succ).comp (measurable_pi_apply i)
       refine (lintegral_prod_mul (μ := (volume : Measure ℝ))
-        (ν := pi fun _ : Fin m => (volume : Measure ℝ)) (f := g 0)
+        (ν := Measure.pi fun _ : Fin m => (volume : Measure ℝ)) (f := g 0)
         (g := fun y : Fin m → ℝ => ∏ i : Fin m, g i.succ (y i))
         (hg 0).aemeasurable hgs.aemeasurable).trans ?_
       congr 1
@@ -85,8 +85,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
       · rw [indicator_of_mem hx]
         exact prod_congr rfl fun i _ =>
           (indicator_of_mem (hx i (mem_univ i)) _).symm
-      · rw [indicator_of_notMem hx]
-        simp only [mem_pi, mem_univ, true_implies, not_forall] at hx
+      · rw [Set.indicator_of_notMem hx]
+        simp only [Set.mem_pi, Set.mem_univ, true_implies, not_forall] at hx
         obtain ⟨i, hi⟩ := hx
         exact (prod_eq_zero (mem_univ i) (indicator_of_notMem hi _)).symm
     rw [hind, fub k _ fun i => (hpdf_meas lam).indicator (hs i)]
@@ -206,7 +206,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_43652.main := by
     · have hb : ballVol n (Φ v last) = ∑ i, E.symm v i := by
         rw [← hsum]
         simp only [ballVol, Φ, radiusOfVolume]
-        rw [rpow_inv_natCast_pow (div_nonneg hv hω.le) (by omega)]
+        rw [rpow_inv_natCast_pow (div_nonneg hv h.le) (by omega)]
         field_simp
       simp only [hDdef, hb]
     · have hH0 : H v = 0 := by
