@@ -191,7 +191,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a085640.main := by
   intro m
   rcases Nat.lt_or_ge m 4 with hm | hm
   · interval_cases m <;>
-      norm_num [sum_range_succ, cd, cn, avals, a4]
+      norm_num [Finset.sum_range_succ, cd, cn, avals, a4]
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 4 := ⟨m - 4, by omega⟩
     rw [if_neg (show ¬ (k + 4 < 4) by omega)]
     exact high k
