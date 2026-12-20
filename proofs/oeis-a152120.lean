@@ -13,28 +13,28 @@ and, for even `N`, `u - v`. Hence `a(2m+1) = 2 (u^(2m+1) + v^(2m+1)) / (u + v)` 
 recurrence and the first five values. (Proof outline as in the note of @Iraeeee.)
 -/
 
-open Finset
+open Finset Nat Real Polynomial PowerSeries Complex
 
 namespace OMA.A152120Proof
 
 open OMA.S_oeis_a152120
 
 theorem prod_roots (N : ℕ) (hN : 0 < N) (x y : ℂ) :
-    ∏ k ∈ range N, (x + Complex.exp (2 * Real.pi * Complex.I / N) ^ k * y) = x ^ N - (-y) ^ N := by
-  set ω := Complex.exp (2 * Real.pi * Complex.I / N) with hω
-  have hprim : IsPrimitiveRoot ω N := Complex.isPrimitiveRoot_exp N (by omega)
+    ∏ k ∈ range N, (x + exp (2 * pi * I / N) ^ k * y) = x ^ N - (-y) ^ N := by
+  set ω := exp (2 * pi * I / N) with hω
+  have hprim : IsPrimitiveRoot ω N := isPrimitiveRoot_exp N (by omega)
   classical
   rw [hprim.pow_sub_pow_eq_prod_sub_mul x (-y) hN]
-  have himg : (range N).image (fun k => ω ^ k) = Polynomial.nthRootsFinset N (1 : ℂ) := by
-    apply Finset.eq_of_subset_of_card_le
+  have himg : (range N).image (fun k => ω ^ k) = nthRootsFinset N (1 : ℂ) := by
+    apply eq_of_subset_of_card_le
     · intro z hz
       obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hz
-      rw [Polynomial.mem_nthRootsFinset hN, ← pow_mul, mul_comm, pow_mul, hprim.pow_eq_one, one_pow]
-    · rw [hprim.card_nthRootsFinset, Finset.card_image_of_injOn, card_range]
+      rw [mem_nthRootsFinset hN, ← pow_mul, mul_comm, pow_mul, hprim.pow_eq_one, one_pow]
+    · rw [hprim.card_nthRootsFinset, card_image_of_injOn, card_range]
       intro a ha b hb hab
       exact hprim.pow_inj (by simpa using ha) (by simpa using hb) hab
-  rw [← himg, Finset.prod_image]
-  · refine Finset.prod_congr rfl fun k _ => by ring
+  rw [← himg, prod_image]
+  · refine prod_congr rfl fun k _ => by ring
   · intro a ha b hb hab
     exact hprim.pow_inj (by simpa using ha) (by simpa using hb) hab
 
@@ -65,33 +65,33 @@ theorem pair_even {M : Type*} [CommMonoid M] (f : ℕ → M) (m : ℕ) :
   ac_rfl
 
 theorem cos_pair (N a : ℕ) (hN : 0 < N) (ha : a ≤ N) (u v : ℝ) :
-    ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ a * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - a) * v) =
-      ((u ^ 2 + v ^ 2 + 2 * u * v * Real.cos (2 * (a * Real.pi / N)) : ℝ) : ℂ) := by
+    ((u : ℂ) + exp (2 * pi * I / N) ^ a * v) *
+      ((u : ℂ) + exp (2 * pi * I / N) ^ (N - a) * v) =
+      ((u ^ 2 + v ^ 2 + 2 * u * v * cos (2 * (a * pi / N)) : ℝ) : ℂ) := by
   have hN' : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
-  have e1 : Complex.exp (2 * Real.pi * Complex.I / N) ^ a =
-      Complex.exp (((2 * (a * Real.pi / N) : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]; congr 1; push_cast; field_simp
-  have e2 : Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - a) =
-      Complex.exp (-(((2 * (a * Real.pi / N) : ℝ) : ℂ)) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]
-    rw [show -(((2 * (a * Real.pi / N) : ℝ) : ℂ)) * Complex.I =
-      ((N - a : ℕ) : ℂ) * (2 * Real.pi * Complex.I / N) + ((-1 : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by
-        push_cast [Nat.cast_sub ha]; field_simp; ring]
-    rw [Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  have e1 : exp (2 * pi * I / N) ^ a =
+      exp (((2 * (a * pi / N) : ℝ) : ℂ) * I) := by
+    rw [← exp_nat_mul]; congr 1; push_cast; field_simp
+  have e2 : exp (2 * pi * I / N) ^ (N - a) =
+      exp (-(((2 * (a * pi / N) : ℝ) : ℂ)) * I) := by
+    rw [← exp_nat_mul]
+    rw [show -(((2 * (a * pi / N) : ℝ) : ℂ)) * I =
+      ((N - a : ℕ) : ℂ) * (2 * pi * I / N) + ((-1 : ℤ) : ℂ) * (2 * pi * I) by
+        push_cast [cast_sub ha]; field_simp; ring]
+    rw [exp_add, exp_int_mul_two_pi_mul_I, mul_one]
   rw [e1, e2]
-  set θ : ℝ := 2 * (a * Real.pi / N)
-  rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg]
+  set θ : ℝ := 2 * (a * pi / N)
+  rw [exp_mul_I, exp_mul_I, cos_neg, sin_neg]
   push_cast
   ring_nf
-  rw [Complex.I_sq]
-  linear_combination (v : ℂ) ^ 2 * Complex.cos_sq_add_sin_sq (θ : ℂ)
+  rw [I_sq]
+  linear_combination (v : ℂ) ^ 2 * cos_sq_add_sin_sq (θ : ℂ)
 
-noncomputable def u : ℝ := Real.sqrt 5 + Real.sqrt 2
-noncomputable def v : ℝ := Real.sqrt 5 - Real.sqrt 2
+noncomputable def u : ℝ := sqrt 5 + sqrt 2
+noncomputable def v : ℝ := sqrt 5 - sqrt 2
 
-theorem h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-theorem h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+theorem h5 : sqrt 5 ^ 2 = 5 := sq_sqrt (by norm_num)
+theorem h2 : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
 
 theorem uv : u * v = 3 := by
   unfold u v; linear_combination h5 - h2
@@ -101,35 +101,35 @@ theorem u2v2 : u ^ 2 + v ^ 2 = 14 := by
 
 theorem upv : u + v ≠ 0 := by
   unfold u v
-  have : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
+  have : 0 < sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
   intro h; linarith
 
 theorem umv : u - v ≠ 0 := by
   unfold u v
-  have : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have : 0 < sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
   intro h; linarith
 
 theorem u4 : u ^ 4 = 14 * u ^ 2 - 9 := by
-  have e : u ^ 2 = 7 + 2 * (Real.sqrt 5 * Real.sqrt 2) := by
+  have e : u ^ 2 = 7 + 2 * (sqrt 5 * sqrt 2) := by
     unfold u; linear_combination h5 + h2
   rw [show u ^ 4 = (u ^ 2) ^ 2 by ring, e]
-  linear_combination (4 * Real.sqrt 2 ^ 2) * h5 + 20 * h2
+  linear_combination (4 * sqrt 2 ^ 2) * h5 + 20 * h2
 
 theorem v4 : v ^ 4 = 14 * v ^ 2 - 9 := by
-  have e : v ^ 2 = 7 - 2 * (Real.sqrt 5 * Real.sqrt 2) := by
+  have e : v ^ 2 = 7 - 2 * (sqrt 5 * sqrt 2) := by
     unfold v; linear_combination h5 + h2
   rw [show v ^ 4 = (v ^ 2) ^ 2 by ring, e]
-  linear_combination (4 * Real.sqrt 2 ^ 2) * h5 + 20 * h2
+  linear_combination (4 * sqrt 2 ^ 2) * h5 + 20 * h2
 
 /-- The paired factor. -/
 theorem pair_factor (N j : ℕ) (hN : 0 < N) (hj : j + 1 ≤ N) :
-    ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - (j + 1)) * v) =
+    ((u : ℂ) + exp (2 * pi * I / N) ^ (j + 1) * v) *
+      ((u : ℂ) + exp (2 * pi * I / N) ^ (N - (j + 1)) * v) =
       ((4 * factor N (j + 1) : ℝ) : ℂ) := by
   rw [cos_pair N (j + 1) hN hj u v]
   congr 1
   unfold factor
-  rw [show (2 * u * v) = 2 * (u * v) by ring, uv, u2v2, Real.cos_two_mul]
+  rw [show (2 * u * v) = 2 * (u * v) by ring, uv, u2v2, cos_two_mul]
   push_cast
   ring
 
@@ -140,8 +140,8 @@ theorem key_odd (m : ℕ) :
   have h := prod_roots (2 * m + 1) hN u v
   rw [pair_odd, Odd.neg_pow (by exact ⟨m, rfl⟩), sub_neg_eq_add] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
+      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
       ((4 * factor (2 * m + 1) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
@@ -151,7 +151,7 @@ theorem key_odd (m : ℕ) :
   have h'' : ((u ^ (2 * m + 1) + v ^ (2 * m + 1) : ℝ) : ℂ) =
       (((u + v) * ∏ j ∈ range m, (4 * factor (2 * m + 1) (j + 1)) : ℝ) : ℂ) := by
     push_cast at h ⊢; exact h.symm
-  have := Complex.ofReal_injective h''
+  have := ofReal_injective h''
   rw [this, prod_mul_distrib, prod_const, card_range]
 
 theorem key_even (m : ℕ) :
@@ -161,23 +161,23 @@ theorem key_even (m : ℕ) :
   have h := prod_roots (2 * m + 2) hN u v
   rw [pair_even, Even.neg_pow (by exact ⟨m + 1, by ring⟩)] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
+      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
       ((4 * factor (2 * m + 2) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
     rw [show 2 * m + 1 - j = 2 * m + 2 - (j + 1) by omega]
     exact pair_factor _ _ hN (by omega)
-  have hmid : Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
-    rw [← Complex.exp_nat_mul]
-    rw [show ((m + 1 : ℕ) : ℂ) * (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) =
-      Real.pi * Complex.I by push_cast; field_simp]
-    exact Complex.exp_pi_mul_I
+  have hmid : exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (m + 1) = -1 := by
+    rw [← exp_nat_mul]
+    rw [show ((m + 1 : ℕ) : ℂ) * (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) =
+      pi * I by push_cast; field_simp]
+    exact exp_pi_mul_I
   rw [prod_congr rfl h', pow_zero, one_mul, hmid] at h
   have h'' : ((u ^ (2 * m + 2) - v ^ (2 * m + 2) : ℝ) : ℂ) =
       (((u + v) * (u - v) * ∏ j ∈ range m, (4 * factor (2 * m + 2) (j + 1)) : ℝ) : ℂ) := by
     push_cast at h ⊢; rw [← h]; ring
-  have := Complex.ofReal_injective h''
+  have := ofReal_injective h''
   rw [this, prod_mul_distrib, prod_const, card_range]
 
 theorem a_odd (m : ℕ) : a (2 * m + 1) = 2 * (u ^ (2 * m + 1) + v ^ (2 * m + 1)) / (u + v) := by
@@ -197,7 +197,7 @@ theorem a_even (m : ℕ) :
 
 theorem recurrence : ∀ n : ℕ, 4 < n → a n = 14 * a (n - 2) - 9 * a (n - 4) := by
   intro n hn
-  rcases Nat.even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩
+  rcases even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
     subst hm
     rw [show k + 3 + (k + 3) = 2 * (k + 2) + 2 by ring,
@@ -222,22 +222,22 @@ theorem a0 : a 0 = 1 := by simp [a]
 theorem a1 : a 1 = 2 := by simp [a]
 theorem a2 : a 2 = 4 := by simp [a]; norm_num
 theorem a3 : a 3 = 22 := by
-  simp [a, factor, Real.cos_pi_div_three]; norm_num
+  simp [a, factor, cos_pi_div_three]; norm_num
 theorem a4 : a 4 = 56 := by
-  simp [a, factor, Real.cos_pi_div_four]
-  rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  simp [a, factor, cos_pi_div_four]
+  rw [div_pow, sq_sqrt (by norm_num)]; norm_num
 
 theorem gen : generating a := by
-  show PowerSeries.mk a * (1 - PowerSeries.C 14 * PowerSeries.X ^ 2 +
-      PowerSeries.C 9 * PowerSeries.X ^ 4) = _
+  show mk a * (1 - C 14 * X ^ 2 +
+      C 9 * X ^ 4) = _
   ext n
   simp only [mul_add, mul_sub, mul_one, map_add, map_sub]
-  rw [show PowerSeries.mk a * (PowerSeries.C 14 * PowerSeries.X ^ 2) =
-      PowerSeries.C 14 * (PowerSeries.mk a * PowerSeries.X ^ 2) by ring,
-    show PowerSeries.mk a * (PowerSeries.C 9 * PowerSeries.X ^ 4) =
-      PowerSeries.C 9 * (PowerSeries.mk a * PowerSeries.X ^ 4) by ring]
-  simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-    PowerSeries.coeff_X, PowerSeries.coeff_one]
+  rw [show mk a * (C 14 * X ^ 2) =
+      C 14 * (mk a * X ^ 2) by ring,
+    show mk a * (C 9 * X ^ 4) =
+      C 9 * (mk a * X ^ 4) by ring]
+  simp only [coeff_C_mul, coeff_mul_X_pow', coeff_mk,
+    coeff_X, coeff_one]
   rcases n with _ | _ | _ | _ | _ | n
   · simp [a0]
   · simp [a1]
@@ -248,7 +248,7 @@ theorem gen : generating a := by
     simp only [show n + 5 - 2 = n + 3 by omega, show n + 5 - 4 = n + 1 by omega] at this
     rw [show n + 1 + 1 + 1 + 1 + 1 = n + 5 from rfl]
     simp only [show n + 5 - 2 = n + 3 by omega, show n + 5 - 4 = n + 1 by omega,
-      show n + 5 - 3 = n + 2 by omega, PowerSeries.coeff_C, if_pos (show 2 ≤ n + 5 by omega),
+      show n + 5 - 3 = n + 2 by omega, coeff_C, if_pos (show 2 ≤ n + 5 by omega),
       if_pos (show 3 ≤ n + 5 by omega), if_pos (show 4 ≤ n + 5 by omega),
       if_neg (show n + 5 ≠ 0 by omega), if_neg (show n + 5 ≠ 1 by omega),
       if_neg (show n + 3 ≠ 0 by omega), if_neg (show n + 2 ≠ 0 by omega),
