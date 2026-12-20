@@ -36,17 +36,17 @@ private lemma col_den (j : ℕ) :
     ((den j : ℝ[X]):PowerSeries ℝ)*col j=X^j := by
   induction j with
   | zero =>
-    simp only [den,coe_one,one_mul,pow_zero]
+    simp only [den,Polynomial.coe_one,one_mul,pow_zero]
     ext i
-    cases i <;> simp [col,coeff_one]
+    cases i <;> simp [col,PowerSeries.PowerSeries.coeff_one]
   | succ j ih =>
-    rw [den,coe_mul,coe_sub,coe_mul,coe_C,
+    rw [den,Polynomial.coe_mul,coe_sub,coe_mul,coe_C,
       coe_one,coe_X,mul_assoc,col_step,pow_succ,←ih]
     ring
 
 private lemma clearing (j : ℕ) :
     ((den j ^2 : ℝ[X]) : PowerSeries ℝ)*seriesTerm j = (num j : PowerSeries ℝ) := by
-  rw [seriesTerm,num,Polynomial.coe_pow,coe_mul,coe_C,Polynomial.coe_pow,
+  rw [seriesTerm,num,Polynomial.coe_pow,Polynomial.coe_mul,coe_C,Polynomial.coe_pow,
     coe_X,show (2*j)=j*2 by omega,pow_mul,←col_den]
   ring
 
@@ -59,7 +59,7 @@ private lemma remainder_poly (K j : ℕ) : ∃ r : ℝ[X],
     simp [T,Polynomial.coeff_coe,coeff_trunc,hi]
   have hd : (X : PowerSeries ℝ)^(K+1) ∣
       ((num j-den j^2*T : ℝ[X]):PowerSeries ℝ) := by
-    rw [Polynomial.coe_sub,coe_mul,←clearing j,←mul_sub]
+    rw [Polynomial.coe_sub,Polynomial.coe_mul,←clearing j,←mul_sub]
     exact dvd_mul_of_dvd_right he _
   apply Polynomial.X_pow_dvd_iff.mpr
   intro i hi
