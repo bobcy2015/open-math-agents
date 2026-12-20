@@ -87,7 +87,7 @@ lemma c_conv (B : ℕ) (hB : 0 < B) : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 �
       have hshift : ∑ r ∈ range (d + 1), c B (d + 1 - (r + 1)) (w * B ^ (r + 1) - 1) =
           ∑ r ∈ range (d + 1), c B (d - r) ((B * w) * B ^ r - 1) * c B r (1 - 1) := by
         refine sum_congr rfl fun r _ => ?_
-        simp only [sub_self, c_zero_right B, mul_one, succ_sub_succ_eq_sub]
+        simp [c_zero_right]
         congr 2; rw [pow_succ']; ring
       rw [hshift, ihd (B * w) 1 (by have := mul_pos hB (show 0 < w by omega); omega) (by omega)]
       have hstep := c_step B hB d (w - 1)
@@ -95,7 +95,7 @@ lemma c_conv (B : ℕ) (hB : 0 < B) : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 �
       rw [hw1] at hstep
       have h4w : B * w + 1 - 1 = B * w := by omega
       rw [h4w]
-      linarith
+      omega
     -- Now induct on v >= 1!
     obtain ⟨v', rfl⟩ : ∃ v', v = v' + 1 := ⟨v - 1, by omega⟩
     induction v' with
@@ -153,6 +153,7 @@ theorem kernel_mul (B : ℕ) (hB : 0 < B)
     have identity := c_conv B hB d (u * B ^ j) (v * B ^ j) (mul_pos hu (pow_pos hB _)) (mul_pos hv (pow_pos hB _))
     rw [← add_mul] at identity
     simp only [kernel, le_add_right, if_true, add_sub_cancel_left]
+    rw [Nat.add_sub_cancel_left]
     convert identity using 1
     apply sum_congr rfl
     intro r hr
