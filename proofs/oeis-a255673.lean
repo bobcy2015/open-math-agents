@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a255673
 
-open Polynomial OMA.S_oeis_a255673
+open Polynomial OMA.S_oeis_a255673 Nat Finset PowerSeries
 
 private noncomputable abbrev P : ℚ[X] := 1 + X + X^2
 private noncomputable abbrev c (d n : ℕ) := (P^d).coeff n
@@ -13,7 +13,7 @@ private lemma weighted (d n : ℕ) :
     ring
   have e := congrArg (fun f : ℚ[X] => f.coeff (n+1)) h
   simp only [coeff_derivative, coeff_C_mul, coeff_add, coeff_mul_C, coeff_mul_X,
-    Nat.cast_add_one] at e
+    cast_add_one] at e
   linear_combination -e
 
 private lemma c_zero (d : ℕ) : c d 0 = 1 := by
@@ -45,53 +45,53 @@ private lemma balance {d m s a b g u v w z : ℚ} (hp : 0 < d) (hd : d = 3*m+s)
 /-- Induction on the coefficient index and exponent follows the three terms of the
 functional equation. The derivative recurrence balances their weights. -/
 private lemma power_formula (A : PowerSeries ℚ)
-    (hA : A = 1 + PowerSeries.X*A^3 + PowerSeries.X^2*A^6) (n k : ℕ) :
-    ((3*n+k : ℕ) : ℚ) * PowerSeries.coeff n (A^k) = k*c (3*n+k) n := by
-  have h0 : PowerSeries.constantCoeff A = 1 := by
-    simpa using congrArg PowerSeries.constantCoeff hA
-  have h1 : PowerSeries.coeff 1 A = 1 := by
-    simpa [PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_zero_eq_constantCoeff_apply, h0,
-      PowerSeries.coeff_one, PowerSeries.coeff_succ_X_mul] using congrArg (PowerSeries.coeff 1) hA
-  induction n using Nat.strong_induction_on generalizing k with
+    (hA : A = 1 + X*A^3 + X^2*A^6) (n k : ℕ) :
+    ((3*n+k : ℕ) : ℚ) * coeff n (A^k) = k*c (3*n+k) n := by
+  have h0 : constantCoeff A = 1 := by
+    simpa using congrArg constantCoeff hA
+  have h1 : coeff 1 A = 1 := by
+    simpa [coeff_X_pow_mul', coeff_zero_eq_constantCoeff_apply, h0,
+      coeff_one, coeff_succ_X_mul] using congrArg (coeff 1) hA
+  induction n using strong_induction_on generalizing k with
   | h n hn =>
     match n with
-    | 0 => simp [PowerSeries.coeff_zero_eq_constantCoeff_apply, h0, c_zero]
-    | 1 => simp [PowerSeries.coeff_one_pow, h1, h0, c_one, mul_comm]
+    | 0 => simp [coeff_zero_eq_constantCoeff_apply, h0, c_zero]
+    | 1 => simp [coeff_one_pow, h1, h0, c_one, mul_comm]
     | t+2 =>
       induction k with
-      | zero => simp [PowerSeries.coeff_one]
+      | zero => simp [coeff_one]
       | succ s ih =>
         let D := 3*(t+2)+s
-        have hpow : A^(s+1) = A^s + PowerSeries.X*A^(s+3) + PowerSeries.X^2*A^(s+6) := by
+        have hpow : A^(s+1) = A^s + X*A^(s+3) + X^2*A^(s+6) := by
           calc A^(s+1) = A^s*A := pow_succ _ _
-               _ = A^s*(1+PowerSeries.X*A^3+PowerSeries.X^2*A^6) := congrArg (A^s*·) hA
+               _ = A^s*(1+X*A^3+X^2*A^6) := congrArg (A^s*·) hA
                _ = _ := by rw [pow_add, pow_add]; ring
-        have ha := congrArg (PowerSeries.coeff (t+2)) hpow
-        simp only [map_add, PowerSeries.coeff_X_pow_mul, PowerSeries.coeff_succ_X_mul] at ha
+        have ha := congrArg (coeff (t+2)) hpow
+        simp only [map_add, coeff_X_pow_mul, coeff_succ_X_mul] at ha
         have hb := hn (t+1) (by omega) (s+3)
         have hg := hn t (by omega) (s+6)
-        rw [show 3*(t+1)+(s+3)=D by dsimp [D]; omega, Nat.cast_add s 3, Nat.cast_ofNat] at hb
-        rw [show 3*t+(s+6)=D by dsimp [D]; omega, Nat.cast_add s 6, Nat.cast_ofNat] at hg
+        rw [show 3*(t+1)+(s+3)=D by dsimp [D]; omega, cast_add s 3, cast_ofNat] at hb
+        rw [show 3*t+(s+6)=D by dsimp [D]; omega, cast_add s 6, cast_ofNat] at hg
         have hc : c (D+1) (t+2) = c D (t+2) + c D (t+1) + c D t := by
           simp only [c, pow_succ P D, P, mul_add, mul_one, coeff_add,
             coeff_mul_X_pow, coeff_mul_X]
         change ((D+1 : ℕ) : ℚ)*_ = ((s+1 : ℕ) : ℚ)*c (D+1) (t+2)
-        rw [Nat.cast_succ, Nat.cast_succ, ha]
+        rw [cast_succ, cast_succ, ha]
         exact balance (d := (D:ℚ)) (by dsimp [D]; positivity)
           (by dsimp [D]; push_cast; ring) ih hb hg hc (weighted D t)
 
 private lemma positive_form (n : ℕ) : c (3*n+4) (n+1) =
-    ∑ j ∈ Finset.range (3*n+5),
+    ∑ j ∈ range (3*n+5),
       binomZ j (2*(j:ℤ)-5*n-7) * ((3*n+4).choose j : ℚ) := by
   rw [c, P, add_pow (1+X) (X^2), finsetSum_coeff]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro j hj
   have := Finset.mem_range.mp hj
   rw [← C_eq_natCast, coeff_mul_C, ← pow_mul, coeff_mul_X_pow', coeff_one_add_X_pow, binomZ]
   split_ifs <;> first | rfl | omega | congr 3; omega
 
 private lemma signed_form (n : ℕ) : c (3*n+1) n =
-    ∑ k ∈ Finset.range (n+1), (-1:ℚ)^k * ((3*n+1).choose k : ℚ) *
+    ∑ k ∈ range (n+1), (-1:ℚ)^k * ((3*n+1).choose k : ℚ) *
       ((6*n+2-2*k).choose (n-k) : ℚ) := by
   rw [c, show P = -X + (1+X)^2 by unfold P; ring, add_pow, finsetSum_coeff]
   have negX (k : ℕ) : (-X : ℚ[X])^k = C ((-1 : ℚ)^k) * X^k := by
@@ -99,10 +99,10 @@ private lemma signed_form (n : ℕ) : c (3*n+1) n =
   simp_rw [coeff_mul_natCast, negX, mul_assoc, coeff_C_mul, ← pow_mul,
     coeff_X_pow_mul', coeff_one_add_X_pow]
   symm
-  apply Finset.sum_subset_zero_on_sdiff (Finset.range_mono (by omega))
+  apply sum_subset_zero_on_sdiff (range_mono (by omega))
   · intro k hk
     have h := (Finset.mem_sdiff.mp hk).2
-    simp only [Finset.mem_range] at h
+    simp only [mem_range] at h
     simp [show ¬ k ≤ n by omega]
   · intro k hk
     have h : k ≤ n := by simpa using hk
@@ -111,11 +111,11 @@ private lemma signed_form (n : ℕ) : c (3*n+1) n =
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a255673.main := by
   intro A hA
-  have e (n : ℕ) : (3*(n:ℚ)+1)*PowerSeries.coeff n A = c (3*n+1) n := by
+  have e (n : ℕ) : (3*(n:ℚ)+1)*coeff n A = c (3*n+1) n := by
     simpa using power_formula A hA n 1
   constructor <;> intro n
   · have h := e (n+1)
-    rw [show 3*(n+1)+1=3*n+4 by omega, positive_form, Nat.cast_add_one] at h
+    rw [show 3*(n+1)+1=3*n+4 by omega, positive_form, cast_add_one] at h
     apply (eq_div_iff (by positivity)).2
     linear_combination h
   · rw [← signed_form, ← e]
