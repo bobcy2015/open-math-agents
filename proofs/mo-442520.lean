@@ -49,8 +49,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_442520.main := by
     | succ n ih =>
       let w := cexp^[n] z
       have hw := subset_closure (hm.iterate n hz)
-      have hs : |sin w.im| ≤ g a * |w.im| := (div_le_iff₀ (abs_pos.mpr (nz w hw))).mp (hmax hw)
-      rw [iterate_succ_apply', iterate_succ', deriv_comp z Complex.differentiable_exp.differentiableAt (Complex.differentiable_exp.iterate n).differentiableAt, deriv_exp, norm_mul, norm_exp, exp_im, abs_mul, abs_of_pos (exp_pos _), pow_succ]
+      have hs : |Real.sin w.im| ≤ g a * |w.im| := (div_le_iff₀ (abs_pos.mpr (nz w hw))).mp (hmax hw)
+      rw [iterate_succ_apply', iterate_succ', deriv_comp z Complex.differentiable_exp.differentiableAt (Complex.differentiable_exp.iterate n).differentiableAt, Complex.deriv_exp, norm_mul, norm_exp, exp_im, abs_mul, abs_of_pos (exp_pos _), pow_succ]
       calc
         _ ≤ exp w.re * (g a * |w.im|) := by gcongr
         _ ≤ exp w.re * (g a * (g a ^ n * ‖deriv (cexp^[n]) z‖ * |z.im|)) := by gcongr
