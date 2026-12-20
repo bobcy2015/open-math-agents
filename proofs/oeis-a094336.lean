@@ -13,9 +13,9 @@ private theorem block_lower (n : ℕ) : low n ^ n ≤ blockProd n := by
     low n ^ n = ∏ _ ∈ range n, low n := by simp
     _ ≤ blockProd n := by
       unfold blockProd
-      apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+      apply prod_le_prod (fun _ _ => zero_le _)
       intro i _
-      exact Nat.le_add_right _ _
+      exact le_add_right _ _
 
 private theorem low_pos (n : ℕ) : 0 < low n := by unfold low; omega
 
@@ -27,74 +27,74 @@ private theorem factorial_too_small {n k : ℕ} (hn : 128 ≤ n) (hk : 2 * k ≤
   have hq : 42 ≤ n / 3 := by omega
   have hnq : n ≤ 3 * (n / 3) + 2 := by omega
   have hq2 : 8 * n < (n / 3) ^ 2 := by
-    nlinarith [Nat.mul_le_mul_right (n / 3) hq]
+    nlinarith [mul_le_mul_right (n / 3) hq]
   have hlower : n * (n / 3) ≤ low n := by
     unfold low
     have hmul : n * (n / 3) * 2 ≤ n * (n - 1) := by
-      rw [Nat.mul_assoc]
-      exact Nat.mul_le_mul_left _ (by omega)
-    have hb := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).2 hmul
+      rw [mul_assoc]
+      exact mul_le_mul_left _ (by omega)
+    have hb := (le_div_iff_mul_le (by decide : 0 < 2)).2 hmul
     omega
   have hg : (2 * n) ^ 3 < low n ^ 2 := by
     calc
       (2 * n) ^ 3 = n ^ 2 * (8 * n) := by ring
-      _ < n ^ 2 * (n / 3) ^ 2 := Nat.mul_lt_mul_of_pos_left hq2 (by positivity)
+      _ < n ^ 2 * (n / 3) ^ 2 := mul_lt_mul_of_pos_left hq2 (by positivity)
       _ = (n * (n / 3)) ^ 2 := by ring
-      _ ≤ low n ^ 2 := Nat.pow_le_pow_left hlower 2
+      _ ≤ low n ^ 2 := pow_le_pow_left hlower 2
   have hb : (2 * n) ^ (3 * n) < blockProd n ^ 2 := by
     calc
       (2 * n) ^ (3 * n) = ((2 * n) ^ 3) ^ n := by rw [pow_mul]
-      _ < (low n ^ 2) ^ n := Nat.pow_lt_pow_left hg (by omega)
-      _ = (low n ^ n) ^ 2 := by rw [← pow_mul, ← pow_mul, Nat.mul_comm 2 n]
-      _ ≤ blockProd n ^ 2 := Nat.pow_le_pow_left (block_lower n) 2
+      _ < (low n ^ 2) ^ n := pow_lt_pow_left hg (by omega)
+      _ = (low n ^ n) ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm 2 n]
+      _ ≤ blockProd n ^ 2 := pow_le_pow_left (block_lower n) 2
   have hf : k.factorial ^ 2 ≤ (2 * n) ^ (3 * n) := by
     calc
-      k.factorial ^ 2 ≤ (k ^ k) ^ 2 := Nat.pow_le_pow_left (Nat.factorial_le_pow k) 2
-      _ ≤ ((2 * n) ^ k) ^ 2 := Nat.pow_le_pow_left
-        (Nat.pow_le_pow_left (by omega) k) 2
-      _ = (2 * n) ^ (2 * k) := by rw [← pow_mul, Nat.mul_comm k 2]
-      _ ≤ (2 * n) ^ (3 * n) := Nat.pow_le_pow_right (by omega) hk
+      k.factorial ^ 2 ≤ (k ^ k) ^ 2 := pow_le_pow_left (factorial_le_pow k) 2
+      _ ≤ ((2 * n) ^ k) ^ 2 := pow_le_pow_left
+        (pow_le_pow_left (by omega) k) 2
+      _ = (2 * n) ^ (2 * k) := by rw [← pow_mul, mul_comm k 2]
+      _ ≤ (2 * n) ^ (3 * n) := pow_le_pow_right (by omega) hk
   by_contra! bad
-  exact (not_lt_of_ge (Nat.pow_le_pow_left bad 2)) (hf.trans_lt hb)
+  exact (not_lt_of_ge (pow_le_pow_left bad 2)) (hf.trans_lt hb)
 
 private theorem small_log_bound (n : ℕ) (hn : 128 ≤ n) : n ^ 2 < 2 ^ (n / 4) := by
   have hstep : ∀ t : ℕ, 32 ≤ t → (4 * t + 3) ^ 2 < 2 ^ t := by
     intro t ht
-    induction t, ht using Nat.le_induction with
+    induction t, ht using le_induction with
     | base => decide
     | succ t ht iht =>
       calc
         (4 * (t + 1) + 3) ^ 2 ≤ 2 * (4 * t + 3) ^ 2 := by
-          nlinarith [Nat.mul_le_mul_right t ht]
-        _ < 2 * 2 ^ t := Nat.mul_lt_mul_of_pos_left iht (by decide)
+          nlinarith [mul_le_mul_right t ht]
+        _ < 2 * 2 ^ t := mul_lt_mul_of_pos_left iht (by decide)
         _ = 2 ^ (t + 1) := (pow_succ' 2 t).symm
-  exact (Nat.pow_le_pow_left (show n ≤ 4 * (n / 4) + 3 by omega) 2).trans_lt
+  exact (pow_le_pow_left (show n ≤ 4 * (n / 4) + 3 by omega) 2).trans_lt
     (hstep (n / 4) (by omega))
 
 private theorem block_eq_choose (n : ℕ) :
     blockProd n = n.factorial * (low n + n - 1).choose n := by
   unfold blockProd low
-  rw [← Nat.ascFactorial_eq_prod_range, Nat.ascFactorial_eq_factorial_mul_choose']
+  rw [← ascFactorial_eq_prod_range, ascFactorial_eq_factorial_mul_choose']
 
 private theorem upper_le_square (n : ℕ) (hn : 0 < n) : low n + n - 1 ≤ n ^ 2 := by
   have hmul : n * (n - 1) + n = n ^ 2 := by
     calc
       n * (n - 1) + n = n * (n - 1 + 1) := by ring
-      _ = n ^ 2 := by rw [Nat.sub_add_cancel hn, pow_two]
-  have hd := Nat.div_le_self (n * (n - 1)) 2
+      _ = n ^ 2 := by rw [sub_add_cancel hn, pow_two]
+  have hd := div_le_self (n * (n - 1)) 2
   unfold low
   omega
 
 private theorem factorial_val_lower {n k : ℕ} (hk : n ≤ k) :
     k / 2 - n / 2 ≤ k.factorial.factorization 2 - n.factorial.factorization 2 := by
-  let b := Nat.log 2 k + 2
-  have hb : Nat.log 2 k < b := by dsimp [b]; omega
-  have hnb : Nat.log 2 n < b := (Nat.log_mono_right hk).trans_lt hb
-  rw [Nat.factorization_factorial Nat.prime_two hb, Nat.factorization_factorial Nat.prime_two hnb,
-    ← Finset.sum_tsub_distrib _ (fun i _ => Nat.div_le_div_right hk)]
+  let b := log 2 k + 2
+  have hb : log 2 k < b := by dsimp [b]; omega
+  have hnb : log 2 n < b := (log_mono_right hk).trans_lt hb
+  rw [factorization_factorial prime_two hb, factorization_factorial prime_two hnb,
+    ← sum_tsub_distrib _ (fun i _ => div_le_div_right hk)]
   have h1 : 1 ∈ Ico 1 b := by simp [b]
-  have h := Finset.single_le_sum (f := fun i => k / 2 ^ i - n / 2 ^ i)
-    (fun _ _ => Nat.zero_le _) h1
+  have h := single_le_sum (f := fun i => k / 2 ^ i - n / 2 ^ i)
+    (fun _ _ => zero_le _) h1
   simpa using h
 
 private theorem block_not_factorial_large {n k : ℕ} (hn : 128 ≤ n) :
@@ -110,16 +110,16 @@ private theorem block_not_factorial_large {n k : ℕ} (hn : 128 ≤ n) :
       n.factorial.factorization 2 + (m.choose n).factorization 2 := by
     rw [← heq, block_eq_choose]
     exact congrArg (fun f : ℕ →₀ ℕ => f 2)
-      (Nat.factorization_mul n.factorial_ne_zero (Nat.choose_ne_zero hm))
+      (factorization_mul n.factorial_ne_zero (choose_ne_zero hm))
   have hvalLow := factorial_val_lower hnk
-  have hvalUp : (m.choose n).factorization 2 ≤ Nat.log 2 m := Nat.factorization_choose_le_log
-  have hlog : Nat.log 2 m < n / 4 :=
-    (Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by omega : m ≠ 0)).2
+  have hvalUp : (m.choose n).factorization 2 ≤ log 2 m := factorization_choose_le_log
+  have hlog : log 2 m < n / 4 :=
+    (log_lt_iff_lt_pow (by decide : 1 < 2) (by omega : m ≠ 0)).2
       ((upper_le_square n (by omega)).trans_lt (small_log_bound n hn))
   omega
 
 private def smallBound (n : ℕ) : ℕ :=
-  Nat.findGreatest (fun k => k.factorial < blockProd n) (2 * n)
+  findGreatest (fun k => k.factorial < blockProd n) (2 * n)
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 12000 in
@@ -136,9 +136,9 @@ private theorem block_not_factorial {n k : ℕ} (hn : 4 < n) : blockProd n ≠ k
     intro heq
     rw [heq] at hlo hhi
     have h₁ : smallBound n < k :=
-      lt_of_not_ge fun hk => (not_le_of_gt hlo) (Nat.factorial_le hk)
+      lt_of_not_ge fun hk => (not_le_of_gt hlo) (factorial_le hk)
     have h₂ : k < smallBound n + 1 :=
-      lt_of_not_ge fun hle => (not_le_of_gt hhi) (Nat.factorial_le hle)
+      lt_of_not_ge fun hle => (not_le_of_gt hhi) (factorial_le hle)
     omega
 
 end OMA.A094336Proof
@@ -151,13 +151,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a094336.main := by
   have hb : BddAbove {k : ℕ | k.factorial ∣ blockProd n} := by
     refine ⟨blockProd n, ?_⟩
     intro k h
-    exact (Nat.self_le_factorial k).trans (Nat.le_of_dvd hp h)
-  have hd : (largestFact n).factorial ∣ blockProd n := Nat.sSup_mem hne hb
+    exact (self_le_factorial k).trans (le_of_dvd hp h)
+  have hd : (largestFact n).factorial ∣ blockProd n := sSup_mem hne hb
   have hl : (largestFact n).factorial < blockProd n :=
-    lt_of_le_of_ne (Nat.le_of_dvd hp hd)
+    lt_of_le_of_ne (le_of_dvd hp hd)
       (Ne.symm (OMA.A094336Proof.block_not_factorial hn))
   obtain ⟨q, hq⟩ := hd
   unfold a
-  rw [hq, Nat.mul_div_cancel_left _ (Nat.factorial_pos _)]
+  rw [hq, mul_div_cancel_left _ (factorial_pos _)]
   by_contra! hc
-  exact (not_le_of_gt hl) (hq.trans_le (by simpa using Nat.mul_le_mul_left (largestFact n).factorial hc))
+  exact (not_le_of_gt hl) (hq.trans_le (by simpa using mul_le_mul_left (largestFact n).factorial hc))
