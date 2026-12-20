@@ -72,11 +72,11 @@ private lemma choose_endpoint {r a b : ℝ} (hr : 0 ≤ r) (ha : |a| ≤ b)
     dsimp [p]
     rw [endpoint_im]
     apply mul_nonpos_of_nonneg_of_nonpos hr
-    exact sin_nonpos_of_nonpos_of_neg_pi_le (by linarith) (by linarith)
+    exact sin_nonpos_of_nonpos_of_neg_pi_le (by linarith [Real.pi_pos]) (by linarith)
   have hqim : 0 ≤ q.im := by
     dsimp [q]
     rw [endpoint_im]
-    exact mul_nonneg hr (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
+    exact mul_nonneg hr (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos]))
   have nearRe : 0 ≤ (endpoint r (nearAngle a b)).re := by
     rw [endpoint_re]
     exact mul_nonneg hr (cos_nonneg_of_mem_Icc (nearAngle_bounds ha hb))
@@ -129,7 +129,7 @@ private lemma antipodal_bound {n : ℕ} (r a b : Fin n → ℝ)
       conv_lhs => arg 1; arg 2; change ∑ i, (t i : ℂ) * endpoint (r i) (nearAngle (a i) (b i))
       simp only [mul_sum, re_sum]
       exact sum_le_sum (fun i _ => hproj i)
-    rw [← normSq_eq_conj_mul_self, ofReal_re, ← sq_norm] at hsum
+    rw [← normSq_eq_conj_mul_self, ofReal_re, ← Complex.sq_norm] at hsum
     have hp : ‖z t‖ ^ 2 ≤ ‖z t‖ := calc
       _ ≤ _ := hsum
       _ ≤ ‖conj (z t) * ∑ i, endpoint (r i) (a i + e i * b i)‖ := re_le_norm _
