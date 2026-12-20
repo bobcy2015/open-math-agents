@@ -118,7 +118,7 @@ private lemma graphRamsey_nonempty {n : ℕ} (G : SimpleGraph (Fin n)) :
   · right
     let e : Fin n ≃ T := (Fintype.equivFinOfCardEq (by simp [hTcard])).symm
     refine ⟨⟨⟨fun i => (e i).1, fun {u v} huv => ?_⟩, fun i j hij => e.injective (Subtype.ext hij)⟩⟩
-    have hne : (e u).1 ≠ (e v).1 := fun heq => G.ne_of_adj huv (e.injective (ext heq))
+    have hne : (e u).1 ≠ (e v).1 := fun heq => G.ne_of_adj huv (e.injective (Subtype.ext heq))
     exact ⟨hne, hTis _ (e u).2 _ (e v).2 hne⟩
 
 theorem OMA.solution : OMA.R_Erdos87_erdos_87_parts_ii_R1.H1 := by
@@ -133,12 +133,12 @@ theorem OMA.solution : OMA.R_Erdos87_erdos_87_parts_ii_R1.H1 := by
     rcases hm_ram C with ⟨S, hScard, hSclq⟩ | ⟨T, hTcard, hTis⟩
     · left
       let e : Fin k ≃ S := (Fintype.equivFinOfCardEq (by simp [hScard])).symm
-      exact ⟨⟨⟨fun i => (e i).1, fun {u v} huv => hSclq _ (e u).2 _ (e v).2 (fun heq => huv (e.injective (ext heq)))⟩,
-        fun i j hij => e.injective (ext hij)⟩⟩
+      exact ⟨⟨⟨fun i => (e i).1, fun {u v} huv => hSclq _ (e u).2 _ (e v).2 (fun heq => huv (e.injective (Subtype.ext heq)))⟩,
+        fun i j hij => e.injective (Subtype.ext hij)⟩⟩
     · right
       let e : Fin k ≃ T := (Fintype.equivFinOfCardEq (by simp [hTcard])).symm
-      refine ⟨⟨⟨fun i => (e i).1, fun {u v} huv => ?_⟩, fun i j hij => e.injective (ext hij)⟩⟩
-      have hne : (e u).1 ≠ (e v).1 := fun heq => huv (e.injective (ext heq))
+      refine ⟨⟨⟨fun i => (e i).1, fun {u v} huv => ?_⟩, fun i j hij => e.injective (Subtype.ext hij)⟩⟩
+      have hne : (e u).1 ≠ (e v).1 := fun heq => huv (e.injective (Subtype.ext heq))
       exact ⟨hne, hTis _ (e u).2 _ (e v).2 hne⟩
   intro V _ G hchi
   let n := Fintype.card V
