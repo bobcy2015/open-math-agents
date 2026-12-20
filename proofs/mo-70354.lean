@@ -20,7 +20,7 @@ m_n = m_(n-1) (n+1)^n. So |P_n(x, y, z) - z| <= (|y| + |z|) ((1 + |x|) / (n+1))^
 The sequence used is P_(n+1), n >= 0.
 -/
 
-open Filter
+open Filter Nat Finset Polynomial
 open scoped Topology
 
 /-- The moments: `mom 0 = 1`, `mom (n + 1) = mom n * (n + 2) ^ (n + 1)`. -/
@@ -36,15 +36,15 @@ theorem mom_pos (n : ℕ) : 0 < mom n := by
 theorem mom_mono : Monotone mom := by
   refine monotone_nat_of_le_succ fun n => ?_
   simp only [mom]
-  exact Nat.le_mul_of_pos_right _ (by positivity)
+  exact le_mul_of_pos_right _ (by positivity)
 
 /-- The functional on one-variable polynomials with `L (X ^ j) = mom j`. -/
 noncomputable def L (K : Type*) [RCLike K] : Polynomial K →ₗ[K] K :=
-  Polynomial.lsum fun j => (mom j : K) • LinearMap.id
+  lsum fun j => (mom j : K) • LinearMap.id
 
 theorem L_monomial (K : Type*) [RCLike K] (j : ℕ) (c : K) :
-    L K (Polynomial.monomial j c) = mom j * c := by
-  simp [L, Polynomial.lsum_apply, Polynomial.sum_monomial_index]
+    L K (monomial j c) = mom j * c := by
+  simp [L, lsum_apply, sum_monomial_index]
 
 /-- Evaluation at the point `(a, b, c)`. -/
 noncomputable def ev {K : Type*} [RCLike K] (a b c : K) : MvPolynomial (Fin 3) K →ₐ[K] K :=
@@ -53,7 +53,7 @@ noncomputable def ev {K : Type*} [RCLike K] (a b c : K) : MvPolynomial (Fin 3) K
 /-- Restriction to the line `t ↦ (t + a, b, c)`. -/
 noncomputable def sl {K : Type*} [RCLike K] (a b c : K) :
     MvPolynomial (Fin 3) K →ₐ[K] Polynomial K :=
-  MvPolynomial.aeval ![Polynomial.X + Polynomial.C a, Polynomial.C b, Polynomial.C c]
+  MvPolynomial.aeval ![X + C a, C b, C c]
 
 /-- The functional whose vanishing at all points defines the space. -/
 noncomputable def lam {K : Type*} [RCLike K] (a b c : K) : MvPolynomial (Fin 3) K →ₗ[K] K :=
@@ -106,37 +106,37 @@ theorem z_notMem (K : Type*) [RCLike K] : (MvPolynomial.X 2 : MvPolynomial (Fin 
   simp [ev, sl] at this
 
 theorem L_add_pow (K : Type*) [RCLike K] (a : K) (n : ℕ) :
-    L K ((Polynomial.X + Polynomial.C a) ^ n) =
-      ∑ j ∈ Finset.range (n + 1), (mom j : K) * (a ^ (n - j) * n.choose j) := by
+    L K ((X + C a) ^ n) =
+      ∑ j ∈ range (n + 1), (mom j : K) * (a ^ (n - j) * n.choose j) := by
   rw [add_pow, map_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have h : (Polynomial.X : Polynomial K) ^ j * Polynomial.C a ^ (n - j) *
-      (n.choose j : Polynomial K) = Polynomial.monomial j (a ^ (n - j) * n.choose j) := by
-    rw [← Polynomial.C_pow, ← Polynomial.C_eq_natCast, mul_assoc, ← Polynomial.C_mul,
-      Polynomial.X_pow_mul_C, Polynomial.C_mul_X_pow_eq_monomial]
+  refine sum_congr rfl fun j _ => ?_
+  have h : (X : Polynomial K) ^ j * C a ^ (n - j) *
+      (n.choose j : Polynomial K) = monomial j (a ^ (n - j) * n.choose j) := by
+    rw [← C_pow, ← C_eq_natCast, mul_assoc, ← C_mul,
+      X_pow_mul_C, C_mul_X_pow_eq_monomial]
   rw [h, L_monomial]
 
 /-- The polynomial `(y x^n + z Q_n(x)) / mom n`, with `Q_n(x) = ∑ j, choose n j * mom j * x^(n-j)`. -/
 noncomputable def pseq (K : Type*) [RCLike K] (n : ℕ) : MvPolynomial (Fin 3) K :=
   MvPolynomial.C ((mom n : K)⁻¹) * (MvPolynomial.X 1 * MvPolynomial.X 0 ^ n +
-    MvPolynomial.X 2 * ∑ j ∈ Finset.range (n + 1),
+    MvPolynomial.X 2 * ∑ j ∈ range (n + 1),
       MvPolynomial.C ((n.choose j : K) * mom j) * MvPolynomial.X 0 ^ (n - j))
 
 theorem pseq_mem (K : Type*) [RCLike K] (n : ℕ) : pseq K n ∈ spaceV K := by
   rw [mem_spaceV]
   intro a b c
   have h1 : ∀ b c : K, ev a b c (pseq K n) = (mom n : K)⁻¹ * (b * a ^ n +
-      c * ∑ j ∈ Finset.range (n + 1), ((n.choose j : K) * mom j) * a ^ (n - j)) := by
+      c * ∑ j ∈ range (n + 1), ((n.choose j : K) * mom j) * a ^ (n - j)) := by
     intro b c
     simp [ev, pseq, map_sum]
   have h2 : sl a (b + 1) c (pseq K n) - sl a b c (pseq K n) =
-      Polynomial.C ((mom n : K)⁻¹) * (Polynomial.X + Polynomial.C a) ^ n := by
+      C ((mom n : K)⁻¹) * (X + C a) ^ n := by
     simp [sl, pseq, map_sum]
     ring
-  rw [h1, h1, h2, Polynomial.C_mul', map_smul, smul_eq_mul, L_add_pow]
-  have h3 : ∑ j ∈ Finset.range (n + 1), ((n.choose j : K) * mom j) * a ^ (n - j) =
-      ∑ j ∈ Finset.range (n + 1), (mom j : K) * (a ^ (n - j) * n.choose j) :=
-    Finset.sum_congr rfl fun j _ => by ring
+  rw [h1, h1, h2, C_mul', map_smul, smul_eq_mul, L_add_pow]
+  have h3 : ∑ j ∈ range (n + 1), ((n.choose j : K) * mom j) * a ^ (n - j) =
+      ∑ j ∈ range (n + 1), (mom j : K) * (a ^ (n - j) * n.choose j) :=
+    sum_congr rfl fun j _ => by ring
   rw [h3]
   ring
 
@@ -147,35 +147,35 @@ theorem conv (K : Type*) [RCLike K] (x : Fin 3 → K) :
   have hb : ∀ N : ℕ, ‖MvPolynomial.eval x (pseq K (N + 1)) - x 2‖ ≤
       (‖x 1‖ + ‖x 2‖) * ((1 + R) / (N + 2)) ^ (N + 1) := by
     intro N
-    obtain ⟨S, hS_def⟩ : ∃ S : K, S = ∑ j ∈ Finset.range (N + 1),
+    obtain ⟨S, hS_def⟩ : ∃ S : K, S = ∑ j ∈ range (N + 1),
       (((N + 1).choose j : K) * mom j) * x 0 ^ (N + 1 - j) := ⟨_, rfl⟩
     have hm : (mom (N + 1) : K) ≠ 0 := by exact_mod_cast (mom_pos (N + 1)).ne'
     have e : MvPolynomial.eval x (pseq K (N + 1)) - x 2 =
         (mom (N + 1) : K)⁻¹ * (x 1 * x 0 ^ (N + 1) + x 2 * S) := by
       simp only [pseq, map_mul, map_add, map_sum, map_pow, MvPolynomial.eval_C,
         MvPolynomial.eval_X]
-      rw [Finset.sum_range_succ, ← hS_def]
-      simp only [Nat.choose_self, Nat.sub_self, pow_zero, Nat.cast_one, one_mul, mul_one]
+      rw [sum_range_succ, ← hS_def]
+      simp only [choose_self, sub_self, pow_zero, cast_one, one_mul, mul_one]
       field_simp
       ring
     have hS : ‖S‖ ≤ mom N * (1 + R) ^ (N + 1) := by
       rw [hS_def]
-      calc _ ≤ ∑ j ∈ Finset.range (N + 1),
+      calc _ ≤ ∑ j ∈ range (N + 1),
             ‖(((N + 1).choose j : K) * mom j) * x 0 ^ (N + 1 - j)‖ := norm_sum_le _ _
-        _ ≤ ∑ j ∈ Finset.range (N + 1), (mom N : ℝ) * (R ^ (N + 1 - j) * (N + 1).choose j) := by
-            refine Finset.sum_le_sum fun j hj => ?_
+        _ ≤ ∑ j ∈ range (N + 1), (mom N : ℝ) * (R ^ (N + 1 - j) * (N + 1).choose j) := by
+            refine sum_le_sum fun j hj => ?_
             rw [norm_mul, norm_mul, norm_pow, RCLike.norm_natCast, RCLike.norm_natCast, ← hR_def]
             have h0 : (mom j : ℝ) ≤ mom N := by
               exact_mod_cast mom_mono (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
-            have h1 : (0 : ℝ) ≤ (N + 1).choose j := Nat.cast_nonneg _
+            have h1 : (0 : ℝ) ≤ (N + 1).choose j := cast_nonneg _
             have h2 : 0 ≤ R ^ (N + 1 - j) := pow_nonneg hR _
             nlinarith [mul_nonneg h1 h2, mul_le_mul_of_nonneg_right h0 (mul_nonneg h1 h2)]
-        _ ≤ ∑ j ∈ Finset.range (N + 1 + 1),
+        _ ≤ ∑ j ∈ range (N + 1 + 1),
             (mom N : ℝ) * (R ^ (N + 1 - j) * (N + 1).choose j) :=
-            Finset.sum_le_sum_of_subset_of_nonneg
-              (Finset.range_subset_range.mpr (Nat.le_succ _)) (fun j _ _ => by positivity)
+            sum_le_sum_of_subset_of_nonneg
+              (Finset.range_subset_range.mpr (le_succ _)) (fun j _ _ => by positivity)
         _ = mom N * (1 + R) ^ (N + 1) := by
-            rw [← Finset.mul_sum, add_pow]; simp
+            rw [← mul_sum, add_pow]; simp
     have hmomR : (mom (N + 1) : ℝ) = mom N * ((N : ℝ) + 2) ^ (N + 1) := by
       simp [mom]
     have hmN : (1 : ℝ) ≤ mom N := by exact_mod_cast mom_pos N
