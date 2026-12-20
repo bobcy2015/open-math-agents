@@ -76,7 +76,7 @@ lemma graph_small {n k : ℕ} (hk : 1 ≤ k) (u : Free n k → ℝ) (s : Index n
   rw [prod_congr rfl (fun i _ => hsings i)]
   by_cases h1 : s.card = 1
   · obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp h1
-    simp [graph, hsings]
+    simp [graph]
   · have hn : ¬ (s.card = 1 ∨ k < s.card) := by omega
     simp [graph, he, hn]
 
@@ -135,18 +135,18 @@ lemma valid_eq_image {n k : ℕ} (hk : 1 ≤ k) :
 
 noncomputable def uniform (n : ℕ) : Index n → ℝ := fun _ => (1 / 2 : ℝ) ^ n
 
-lemma card_supersets {n : ℕ} (s : Index n) : (Ici s).card = 2 ^ (n - s.card) := by
-  rw [Ici_eq_Icc]
-  change (Icc s univ).card = _
-  rw [card_Icc_finset (subset_univ s)]
+lemma card_supersets {n : ℕ} (s : Index n) : (Finset.Ici s).card = 2 ^ (n - s.card) := by
+  rw [Finset.Ici_eq_Icc]
+  change (Finset.Icc s Finset.univ).card = _
+  rw [Finset.card_Icc_finset (Finset.subset_univ s)]
   simp
 
 lemma uniform_moment {n : ℕ} (s : Index n) : moment (uniform n) s = (1 / 2 : ℝ) ^ s.card := by
   have hn : s.card ≤ n := by simpa using card_le_univ s
   have hc := card_supersets s
-  simp only [moment, uniform, sum_const, nsmul_eq_mul, hc, cast_pow, cast_ofNat]
+  simp only [moment, uniform, sum_const, nsmul_eq_mul, hc, Nat.cast_pow, Nat.cast_ofNat]
   have hpow : (1 / 2 : ℝ) ^ n = (1 / 2 : ℝ) ^ (n - s.card) * (1 / 2 : ℝ) ^ s.card := by
-    rw [← pow_add, sub_add_cancel hn]
+    rw [← pow_add, Nat.sub_add_cancel hn]
   rw [hpow]
   rw [← mul_assoc, ← mul_pow]
   norm_num
@@ -213,7 +213,7 @@ lemma card_low (n k : ℕ) :
   classical
   have h := sum_card_fiberwise_eq_card_filter
     (univ : Finset (Index n)) (range (k+1)) card
-  simp only [mem_range, lt_succ_iff] at h
+  simp only [Finset.mem_range, Nat.lt_succ_iff] at h
   rw [← h]
   apply sum_congr rfl
   intro j hj
@@ -244,7 +244,7 @@ lemma card_free (n k : ℕ) (hk : 1 ≤ k) :
   have hd : Disjoint singles high := by
     apply Finset.disjoint_left.mpr
     intro s ha hb
-    simp only [singles, high, mem_filter, mem_univ, true_and] at ha hb
+    simp only [singles, high, mem_filter] at ha hb
     omega
   have hf : (univ : Finset (Index n)).filter (fun s => s.card = 1 ∨ k < s.card) = singles ∪ high := by
     ext s
@@ -270,7 +270,7 @@ lemma count_formula (n k : ℕ) (hk : 1 ≤ k) :
       simp
     have hab : ((univ : Finset (Index n)).filter fun s => s.card = 1).card ≤
         ((univ : Finset (Index n)).filter fun s => s.card ≤ k).card := by
-      apply card_le_card
+      apply Finset.card_le_card
       intro s hs
       simp only [mem_filter, mem_univ, true_and] at hs ⊢
       omega
