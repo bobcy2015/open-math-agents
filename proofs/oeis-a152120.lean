@@ -123,13 +123,13 @@ theorem v4 : v ^ 4 = 14 * v ^ 2 - 9 := by
 
 /-- The paired factor. -/
 theorem pair_factor (N j : ℕ) (hN : 0 < N) (hj : j + 1 ≤ N) :
-    ((u : ℂ) + exp (2 * pi * I / N) ^ (j + 1) * v) *
-      ((u : ℂ) + exp (2 * pi * I / N) ^ (N - (j + 1)) * v) =
+    ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (j + 1) * v) *
+      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / N) ^ (N - (j + 1)) * v) =
       ((4 * factor N (j + 1) : ℝ) : ℂ) := by
   rw [cos_pair N (j + 1) hN hj u v]
   congr 1
   unfold factor
-  rw [show (2 * u * v) = 2 * (u * v) by ring, uv, u2v2, cos_two_mul]
+  rw [show (2 * u * v) = 2 * (u * v) by ring, uv, u2v2, Real.cos_two_mul]
   push_cast
   ring
 
@@ -140,8 +140,8 @@ theorem key_odd (m : ℕ) :
   have h := prod_roots (2 * m + 1) hN u v
   rw [pair_odd, Odd.neg_pow (by exact ⟨m, rfl⟩), sub_neg_eq_add] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * pi * I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
+      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 1 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 1 : ℕ) : ℂ)) ^ (2 * m - j) * v) =
       ((4 * factor (2 * m + 1) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
@@ -161,8 +161,8 @@ theorem key_even (m : ℕ) :
   have h := prod_roots (2 * m + 2) hN u v
   rw [pair_even, Even.neg_pow (by exact ⟨m + 1, by ring⟩)] at h
   have h' : ∀ j ∈ range m,
-      ((u : ℂ) + Complex.exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
-      ((u : ℂ) + Complex.exp (2 * pi * I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
+      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (j + 1) * v) *
+      ((u : ℂ) + Complex.exp (2 * Real.pi * Complex.I / ((2 * m + 2 : ℕ) : ℂ)) ^ (2 * m + 1 - j) * v) =
       ((4 * factor (2 * m + 2) (j + 1) : ℝ) : ℂ) := by
     intro j hj
     have := mem_range.mp hj
@@ -222,19 +222,19 @@ theorem a0 : a 0 = 1 := by simp [a]
 theorem a1 : a 1 = 2 := by simp [a]
 theorem a2 : a 2 = 4 := by simp [a]; norm_num
 theorem a3 : a 3 = 22 := by
-  simp [a, factor, cos_pi_div_three]; norm_num
+  simp [a, factor, Real.cos_pi_div_three]; norm_num
 theorem a4 : a 4 = 56 := by
-  simp [a, factor, cos_pi_div_four]
-  rw [div_pow, sq_sqrt (by norm_num)]; norm_num
+  simp [a, factor, Real.cos_pi_div_four]
+  rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
 
 theorem gen : generating a := by
-  show mk a * (1 - PowerSeries.C 14 * PowerSeries.X ^ 2 +
+  show PowerSeries.mk a * (1 - PowerSeries.C 14 * PowerSeries.X ^ 2 +
       PowerSeries.C 9 * PowerSeries.X ^ 4) = _
   ext n
   simp only [mul_add, mul_sub, mul_one, map_add, map_sub]
-  rw [show mk a * (C 14 * X ^ 2) =
-      C 14 * (mk a * X ^ 2) by ring,
-    show mk a * (C 9 * X ^ 4) =
+  rw [show PowerSeries.mk a * (PowerSeries.C 14 * PowerSeries.X ^ 2) =
+      PowerSeries.C 14 * (PowerSeries.mk a * PowerSeries.X ^ 2) by ring,
+    show PowerSeries.mk a * (PowerSeries.C 9 * PowerSeries.X ^ 4) =
       C 9 * (mk a * X ^ 4) by ring]
   simp only [coeff_C_mul, coeff_mul_X_pow', coeff_mk,
     coeff_X, coeff_one]
