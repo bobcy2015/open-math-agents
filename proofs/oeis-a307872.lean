@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.S_oeis_a307872
 
-open PowerSeries
+open PowerSeries Nat Finset
 
 /-- Indicator of the multiples of r. -/
 def d0 (r u : ℕ) : ℤ := if u % r = 0 then 1 else 0
@@ -27,36 +27,36 @@ theorem g1 (r : ℕ) (hr : r = 1 ∨ r = 2 ∨ r = 3 := by norm_num) : mk (d1 r)
   rcases hr with rfl | rfl | rfl <;> (unfold d1; split_ifs <;> omega)
 
 theorem coeff_triple (f g h : ℕ → ℤ) (m : ℕ) :
-    coeff m (mk f * mk g * mk h) = ∑ s ∈ Finset.range (m + 1), ∑ u ∈ Finset.range (s + 1),
+    coeff m (mk f * mk g * mk h) = ∑ s ∈ range (m + 1), ∑ u ∈ range (s + 1),
       f u * g (s - u) * h (m - s) := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+  rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ
     (fun i j => coeff i (mk f * mk g) * coeff j (mk h)) m]
-  refine Finset.sum_congr rfl (fun s _ => ?_)
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun i j => coeff i (mk f) * coeff j (mk g)) s, Finset.sum_mul]
+  refine sum_congr rfl (fun s _ => ?_)
+  rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ
+    (fun i j => coeff i (mk f) * coeff j (mk g)) s, sum_mul]
   simp only [coeff_mk]
 
 noncomputable def P : PowerSeries ℤ :=
   mk (fun u => d0 3 u + d1 3 u) * mk (d0 2) * mk (d0 1)
 
 def indices (m : ℕ) : Finset (ℕ × ℕ) :=
-  ((Finset.range (m + 1)) ×ˢ (Finset.range (m + 1))).filter
+  ((range (m + 1)) ×ˢ (range (m + 1))).filter
     fun x => x.2 ≤ x.1 ∧ x.2 % 3 = 0 ∧ (x.1 - x.2) % 2 = 0
 
 theorem coeff_P (m : ℕ) : coeff m P = ∑ x ∈ indices m, (1 + (x.2 / 3 : ℕ) : ℤ) := by
-  rw [P, coeff_triple, indices, Finset.sum_filter, Finset.sum_product]
-  refine Finset.sum_congr rfl fun s hs => ?_
-  have hsub : Finset.range (s + 1) ⊆ Finset.range (m + 1) := by
+  rw [P, coeff_triple, indices, sum_filter, sum_product]
+  refine sum_congr rfl fun s hs => ?_
+  have hsub : range (s + 1) ⊆ range (m + 1) := by
     intro u hu
-    simp only [Finset.mem_range] at hs hu ⊢
+    simp only [mem_range] at hs hu ⊢
     omega
-  refine Eq.trans ?_ (Finset.sum_subset hsub ?_)
-  · refine Finset.sum_congr rfl fun u hu => ?_
+  refine Eq.trans ?_ (sum_subset hsub ?_)
+  · refine sum_congr rfl fun u hu => ?_
     have hle : u ≤ s := by simpa using hu
-    simp only [hle, true_and, d0, d1, Nat.mod_one, ↓reduceIte, mul_one]
+    simp only [hle, true_and, d0, d1, mod_one, ↓reduceIte, mul_one]
     split_ifs <;> simp_all
   · intro u _ hu
-    simp only [Finset.mem_range] at hu
+    simp only [mem_range] at hu
     rw [if_neg (by omega)]
 
 noncomputable def aZ (n : ℕ) : ℤ := a n
@@ -65,37 +65,37 @@ noncomputable def aZ (n : ℕ) : ℤ := a n
 to the perimeter beyond its minimum of three. -/
 theorem a_coeff (n : ℕ) : aZ n = if 3 ≤ n then coeff (n - 3) P else 0 := by
   unfold aZ a
-  rw [Nat.cast_sum]
+  rw [cast_sum]
   split_ifs with hn
-  · simp only [Nat.cast_sum]
+  · simp only [cast_sum]
     have hsum :
-        (∑ x ∈ (Finset.Icc 1 (n / 3)).sigma (fun k => Finset.Icc k ((n - k) / 2)),
+        (∑ x ∈ (Icc 1 (n / 3)).sigma (fun k => Icc k ((n - k) / 2)),
           (x.1 : ℤ)) =
-        ∑ k ∈ Finset.Icc 1 (n / 3), ∑ _i ∈ Finset.Icc k ((n - k) / 2), (k : ℤ) := by
-      rw [Finset.sum_sigma']
+        ∑ k ∈ Icc 1 (n / 3), ∑ _i ∈ Icc k ((n - k) / 2), (k : ℤ) := by
+      rw [sum_sigma']
     rw [← hsum, coeff_P]
-    apply Finset.sum_nbij'
+    apply sum_nbij'
       (fun x : Σ _ : ℕ, ℕ => (3 * (x.1 - 1) + 2 * (x.2 - x.1), 3 * (x.1 - 1)))
       (fun y => ⟨1 + y.2 / 3, 1 + y.2 / 3 + (y.1 - y.2) / 2⟩)
     · rintro ⟨k,i⟩ h
-      simp [indices, Finset.mem_sigma, Finset.mem_Icc] at h ⊢
+      simp [indices, mem_sigma, mem_Icc] at h ⊢
       omega
     · rintro ⟨s,u⟩ h
-      simp [indices, Finset.mem_sigma, Finset.mem_Icc] at h ⊢
+      simp [indices, mem_sigma, mem_Icc] at h ⊢
       omega
     · rintro ⟨k,i⟩ h
-      simp [Finset.mem_sigma, Finset.mem_Icc] at h
+      simp [mem_sigma, mem_Icc] at h
       congr <;> dsimp <;> omega
     · rintro ⟨s,u⟩ h
       simp [indices] at h
       ext <;> simp <;> omega
     · rintro ⟨k,i⟩ h
-      simp [Finset.mem_sigma, Finset.mem_Icc] at h
+      simp [mem_sigma, mem_Icc] at h
       dsimp
       omega
-  · apply Finset.sum_eq_zero
+  · apply sum_eq_zero
     intro k hk
-    simp only [Finset.mem_Icc] at hk
+    simp only [mem_Icc] at hk
     omega
 
 theorem hA : mk aZ = X ^ 3 * P := by
