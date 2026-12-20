@@ -84,7 +84,7 @@ theorem OMA.geom_two_pow (k : ℕ) :
   have h3 : (X - 1 : (ZMod 2)[X]) ^ (2 ^ k) = (X - 1) ^ (2 ^ k - 1) * (X - 1) := by
     rw [← pow_succ]
     congr 1
-    have := one_le_two_pow (n := k)
+    have := Nat.one_le_two_pow (n := k)
     omega
   have h4 : (X - 1 : (ZMod 2)[X]) ≠ 0 := by
     have := X_sub_C_ne_zero (1 : ZMod 2)
@@ -127,7 +127,7 @@ theorem OMA.alg (t m n : ℕ) (hm : 3 ≤ m)
   have h2 : (∑ i ∈ range 2, (X : (ZMod 2)[X]) ^ i) = X - C 1 := by
     rw [C_1, CharTwo.sub_eq_add]
     simp [sum_range_succ, add_comm]
-  rcases eq_zero_or_pos n with hn | hn
+  rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
     rw [h2, pow_zero] at h
     have hd := congrArg natDegree h
@@ -166,7 +166,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177960.main := by
     apply hno
     refine ⟨2 ^ k, ?_, m1, ?_⟩
     · calc 3 ≤ 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ k := pow_le_pow_right (by norm_num) hk
+        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
     · unfold OMA.S_oeis_a177960.rowNum
       have hr : m1 * (2 ^ k - 1) * (2 - 1) + 1 = m1 * (2 ^ k - 1) + 1 := by simp
       rw [hr]
