@@ -21,11 +21,11 @@ postulate, with the primes of `(m, 2m]` kept instead of excluded (`centralBinom_
 
 open OMA.S_mo_119573 Set Nat Finset
 
-abbrev fr := fr
-abbrev mf := mf
-abbrev mr := mr
-abbrev ns := ns
-abbrev mi := mi
+abbrev fr := Finset.range
+abbrev mf := Finset.mem_filter
+abbrev mr := Finset.mem_range
+abbrev ns := Nat.sqrt
+abbrev mi := Finset.mem_Ioc
 
 namespace OMA.P_mo_119573
 
@@ -269,7 +269,7 @@ private theorem no_const (c : ℕ)
     have h3 : p * l p < p * K := by
       rw [hK]
       nlinarith
-    exact lt_of_mul_lt_mul_left h3
+    exact lt_of_mul_lt_mul_left h3 (Nat.zero_le p)
   -- the injection
   set g : ℕ → ℕ × ℕ × ℕ := fun p => (l p - 1, p / B ^ l p, p % B ^ (l p - 1)) with hg
   set T : Finset (ℕ × ℕ × ℕ) := (fr K).biUnion
@@ -280,10 +280,10 @@ private theorem no_const (c : ℕ)
     have h1 := hlpos p hp
     have h2 := hllt p hp
     obtain ⟨-, -, hp2⟩ := hPmem p hp
-    simp only [hT, hg, mem_biUnion, mem_product, mem_singleton,
+    simp only [hT, hg, Finset.mem_biUnion, Finset.mem_product, Finset.mem_singleton,
       mr]
     refine ⟨l p - 1, by omega, rfl, ?_, mod_lt _ (pow_pos hBpos _)⟩
-    rw [lt_succ_iff]
+    apply Nat.lt_succ_iff.mpr
     apply div_le_of_le_mul
     rw [← pow_add, show l p + (K - (l p - 1)) = K + 1 by omega, hn]
     exact hp2
