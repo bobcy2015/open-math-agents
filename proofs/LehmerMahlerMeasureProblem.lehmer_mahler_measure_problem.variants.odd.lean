@@ -340,7 +340,7 @@ open Polynomial in
 theorem OMA.solution : type_of% @LehmerMahlerMeasureProblem.lehmer_mahler_measure_problem.variants.odd := by
   intro f hf hf' hf'' hodd
   have bridge (p : ℤ[X]) :
-      LehmerMahlerMeasureProblem.mahlerMeasureZ p = (p.map (Int.Int.castRingHom ℂ)).mahlerMeasure := by
+      LehmerMahlerMeasureProblem.mahlerMeasureZ p = (p.map (Int.castRingHom ℂ)).mahlerMeasure := by
     rw [mahlerMeasure_eq_leadingCoeff_mul_prod_roots]
     rfl
   rw [ge_iff_le, bridge, bridge, G.qm]
