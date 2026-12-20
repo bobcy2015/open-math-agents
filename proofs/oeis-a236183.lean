@@ -11,7 +11,7 @@ lemma card_pow_eq_le {q : ℕ} (hq : 0 < q) (u : ZMod p) :
     (univ.filter (fun y : ZMod p => y ^ q = u)).card ≤ q := by
   classical
   calc (univ.filter (fun y : ZMod p => y ^ q = u)).card
-      ≤ (nthRoots q u).toFinset.card := by
+      ≤ (Polynomial.nthRoots q u).toFinset.card := by
         apply card_le_card
         intro y hy
         simp only [mem_filter, mem_univ, true_and] at hy
@@ -98,7 +98,7 @@ lemma S_pointwise {q : ℕ} (hq : 0 < q) (t0 : ZMod p) (h0 : t0 ≠ 0) :
           simp only [mem_filter, mem_univ, true_and] at hs ⊢
           rw [← hs, ← mul_assoc, inv_mul_cancel₀ h0, one_mul]
         exact_mod_cast (card_le_card this).trans (card_pow_eq_le hq _)
-    _ = q * ∑ t : ZMod p, ‖S (p := p) q t‖ ^ 2 := by rw [mul_sum]
+    _ = q * ∑ t : ZMod p, ‖S (p := p) q t‖ ^ 2 := by rw [Finset.mul_sum]
 
 lemma T_eq {q : ℕ} (hq : 0 < q) (c t : ZMod p) :
     ∑ s ∈ univ.erase (0 : ZMod p), (ZMod.stdAddChar (t * -(c * s ^ q)) : ℂ)
@@ -187,7 +187,7 @@ lemma main_large {q : ℕ} (hq : 0 < q) (hp : 16 * q ^ 4 + 1 < p) (c : ZMod p) (
     refine (norm_sum_le _ _).trans (le_of_eq ?_)
     refine sum_congr rfl fun t _ => ?_
     rw [norm_mul, norm_pow]
-  set M := sqrt ((q : ℝ) ^ 2 * (p : ℝ) ^ 2 / ((p : ℝ) - 1)) with hMdef
+  set M := Real.sqrt ((q : ℝ) ^ 2 * (p : ℝ) ^ 2 / ((p : ℝ) - 1)) with hMdef
   have hpar := parseval (p := p) hq
   have hSM : ∀ u : ZMod p, u ≠ 0 → ‖S (p := p) q u‖ ≤ M := by
     intro u hu
@@ -232,9 +232,9 @@ end OMA.A236183Proof
 open OMA.A236183Proof in
 theorem OMA.solution : type_of% @OMA.S_oeis_a236183.main := by
   intro q hq
-  apply (finite_Iic (16 * q ^ 4 + 1)).subset
+  apply (Set.finite_Iic (16 * q ^ 4 + 1)).subset
   rintro p ⟨hp, hbad⟩
-  simp only [mem_Iic]
+  simp only [Set.mem_Iic]
   by_contra h
   push Not at h
   apply hbad
