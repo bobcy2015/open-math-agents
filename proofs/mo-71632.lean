@@ -101,7 +101,7 @@ lemma exists_near (q : ℂ) (hq : ‖q‖ = 1) (ε : ℝ) (hε : 0 < ε) (M : �
   set m : ℤ := ⌊θ * 2 ^ k / (2 * Real.pi)⌋
   set angle : ℝ := 2 * Real.pi * m / 2 ^ k
   have hfl1 : (m : ℝ) ≤ θ * 2 ^ k / (2 * Real.pi) := Int.floor_le _
-  have hfl2 : θ * 2 ^ k / (2 * pi) < m + 1 := lt_floor_add_one _
+  have hfl2 : θ * 2 ^ k / (2 * Real.pi) < m + 1 := lt_floor_add_one _
   have hθangle : |θ - angle| < ε / 2 := by
     have e1 : θ - angle = 2 * pi / 2 ^ k * (θ * 2 ^ k / (2 * pi) - m) := by
       simp only [angle]; field_simp
