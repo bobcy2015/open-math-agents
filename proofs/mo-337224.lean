@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_337224
-open OMA.S_mo_337224
-open Matrix
+open OMA.S_mo_337224 Matrix
 
 lemma bar_mul337 (A B : M) : bar (A * B) = bar A * bar B := by
   exact Matrix.map_mul
@@ -13,11 +12,11 @@ lemma inv_val337 (g : SU) : (g⁻¹ : SU).val = (bar g.val)ᵀ := by
   ext i j
   rfl
 
-lemma bar_su337 (g : SU) : bar g.val ∈ Matrix.specialUnitaryGroup (Fin 3) ℂ := by
-  have hd : g.val.det = 1 := g.property.2
-  change bar g.val ∈ Matrix.unitaryGroup (Fin 3) ℂ ∧ (bar g.val).det = 1
+lemma bar_su337 (g : SU) : bar g.val ∈ specialUnitaryGroup (Fin 3) ℂ := by
+  have hd := g.property.2
+  change bar g.val ∈ unitaryGroup (Fin 3) ℂ ∧ (bar g.val).det = 1
   constructor
-  · rw [Matrix.mem_unitaryGroup_iff]
+  · rw [mem_unitaryGroup_iff]
     have hg : g.val * (g⁻¹ : SU).val = (1 : M) :=
       congrArg Subtype.val (mul_inv_cancel g)
     have ht : bar ((g⁻¹ : SU).val) = star (bar g.val) := by
@@ -31,28 +30,28 @@ lemma bar_su337 (g : SU) : bar g.val ∈ Matrix.specialUnitaryGroup (Fin 3) ℂ 
 def conj337 : SU ≃* SU where
   toFun g := ⟨bar g.val, bar_su337 g⟩
   invFun g := ⟨bar g.val, bar_su337 g⟩
-  left_inv g := Subtype.ext (bar_bar337 g.val)
-  right_inv g := Subtype.ext (bar_bar337 g.val)
-  map_mul' g h := Subtype.ext (bar_mul337 g.val h.val)
+  left_inv g := Subtype.ext (bar_bar337 _)
+  right_inv g := Subtype.ext (bar_bar337 _)
+  map_mul' g h := Subtype.ext (bar_mul337 _ _)
 
 def a337 : H ≃* H :=
   (MulEquiv.refl SU).prodCongr (conj337.prodCongr conj337)
 
 lemma tr337 (X : sl) : X.valᵀ.trace = 0 := by
-  rw [Matrix.trace_transpose]
+  rw [trace_transpose]
   exact X.property
 
 def tau337 : sl ≃ₗ[ℂ] sl where
   toFun X := ⟨X.valᵀ, tr337 X⟩
   invFun X := ⟨X.valᵀ, tr337 X⟩
-  left_inv _X := Subtype.ext (Matrix.transpose_transpose _)
-  right_inv _X := Subtype.ext (Matrix.transpose_transpose _)
+  left_inv _X := Subtype.ext (transpose_transpose _)
+  right_inv _X := Subtype.ext (transpose_transpose _)
   map_add' _X _Y := Subtype.ext rfl
   map_smul' _c _X := Subtype.ext rfl
 
 def tauW337 : W ≃ₗ[ℂ] W :=
-  (LinearEquiv.refl ℂ sl).prodCongr
-    (tau337.prodCongr (tau337.prodCongr (LinearEquiv.refl ℂ (T × T))))
+  (LinearEquiv.refl _ _).prodCongr
+    (tau337.prodCongr (tau337.prodCongr (LinearEquiv.refl _ _)))
 
 lemma tau_adj337 (g : SU) (X : sl) : tau337 (adj (conj337 g) X) = adj g (tau337 X) := by
   apply Subtype.ext
@@ -62,8 +61,8 @@ lemma tau_adj337 (g : SU) (X : sl) : tau337 (adj (conj337 g) X) = adj g (tau337 
     rw [inv_val337]
     change (bar (bar g.val))ᵀ = g.valᵀ
     rw [bar_bar337]
-  rw [hh, Matrix.transpose_mul, Matrix.transpose_mul,
-    Matrix.transpose_transpose, inv_val337, ← mul_assoc]
+  rw [hh, transpose_mul, transpose_mul,
+    transpose_transpose, inv_val337, ← mul_assoc]
 
 lemma branch337 (g : H) (w : W) :
     tauW337 (branching false (a337 g) w) = branching true g (tauW337 w) := by
@@ -103,4 +102,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_337224.main := by
       apply tauW337.injective
       change tauW337 (tauW337.symm (e (ρ (i (a337 h)) v))) =
         tauW337 (branching false (a337 h) (tauW337.symm (e v)))
-      simpa only [LinearEquiv.apply_symm_apply, branch337] using he h v
+      simpa [branch337] using he h v
