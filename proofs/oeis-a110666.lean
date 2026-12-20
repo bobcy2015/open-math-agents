@@ -14,8 +14,8 @@ private lemma one_sub_X_mul_invOneSub : (1 - X) * invOneSub = 1 := by
   | succ n => simp [invOneSub, sub_mul]
 
 private lemma coeff_invOneSub_pow (k m : ℕ) (hk : 1 ≤ k) :
-    coeff m (invOneSub ^ k) = (choose (m + k - 1) (k - 1) : ℤ) := by
-  obtain ⟨k, rfl⟩ := exists_eq_add_of_le' hk
+    coeff m (invOneSub ^ k) = (Nat.choose (m + k - 1) (k - 1) : ℤ) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
   induction k generalizing m with
   | zero => simp [invOneSub]
   | succ k ih =>
@@ -53,7 +53,7 @@ private lemma coeff_X_mul_W_pow_eq_zero {N k : ℕ} (hk : k ≤ N) (f : PowerSer
 
 private lemma g_eq_coeff_P {N k : ℕ} (hk : k ≤ N) :
     g k = coeff k (X * (1 - 2 * X) * P N) := by
-  obtain ⟨d, rfl⟩ := exists_eq_add_of_le hk
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
   induction d with
   | zero =>
     simp only [add_zero, g, P, sum_range_succ, mul_add, map_add]
@@ -70,7 +70,7 @@ private lemma g_eq_coeff_P {N k : ℕ} (hk : k ≤ N) :
       simpa [mul_assoc] using this
     rw [h0, add_zero]
 
-private lemma gf_g : (X ^ 2 - X + 1) ^ 2 * mk g = X * (1 - 2 * X) := by
+private lemma gf_g : (X ^ 2 - X + 1) ^ 2 * PowerSeries.mk g = X * (1 - 2 * X) := by
   ext n
   have h1W : 1 - W = X ^ 2 - X + 1 := by
     rw [W]; ring
@@ -111,9 +111,9 @@ private lemma gf_g : (X ^ 2 - X + 1) ^ 2 * mk g = X * (1 - 2 * X) := by
   rw [h0, sub_zero]
 
 private lemma choose_two_mul_eq (k : ℕ) (hk : 1 ≤ k) :
-    choose (2 * k) k = 2 * choose (2 * k - 1) (k - 1) := by
-  obtain ⟨k, rfl⟩ := exists_eq_add_of_le' hk
-  rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, choose_succ_succ,
+    Nat.choose (2 * k) k = 2 * Nat.choose (2 * k - 1) (k - 1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, Nat.choose_succ_succ,
     show 2 * k + 1 + 1 - 1 = 2 * k + 1 by omega, add_sub_cancel]
   have hsymm : choose (2 * k + 1) (k + 1) = choose (2 * k + 1) k := by
     rw [← choose_symm (by omega : k + 1 ≤ 2 * k + 1)]
@@ -139,7 +139,7 @@ private lemma sum_choose_mul_g (n : ℕ) (hn : 1 ≤ n) :
     intro m hm
     rw [mem_range] at hm
     have hpow_sub : invOneSub ^ n * (1 - X) ^ m = invOneSub ^ (n - m) := by
-      nth_rw 1 [← sub_add_cancel hm.le]
+      nth_rw 1 [← Nat.sub_add_cancel hm.le]
       rw [pow_add, mul_assoc, ← mul_pow,
         mul_comm invOneSub (1 - X), one_sub_X_mul_invOneSub, one_pow, mul_one]
     have hrewrite : invOneSub ^ n * (X * (1 - 2 * X) * (((m + 1 : ℤ) : PowerSeries ℤ) * W ^ m)) =
@@ -203,7 +203,7 @@ private lemma row0_zero : row0 0 = 0 := by
   simp
 
 private lemma row0_eq_g (n : ℕ) : row0 n = g n := by
-  induction n using strong_induction_on with
+  induction n using Nat.strong_induction_on with
   | _ n ih =>
     cases n with
     | zero =>
@@ -239,7 +239,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a110666.main := by
     | succ n =>
       simp only [U, sub_mul, one_mul, map_sub, coeff_succ_X_mul, coeff_mk, a]
       abel
-  have hT : D ^ 2 * (U * mk a) = X * (1 - 2 * X) := by
+  have hT : D ^ 2 * (U * PowerSeries.mk a) = X * (1 - 2 * X) := by
     rw [show D = X ^ 2 - X + 1 by dsimp [D]; ring, hrow1, hrow0, gf_g]
   constructor
   · calc (X - 1) * (X ^ 2 - X + 1) ^ 2 * mk a
