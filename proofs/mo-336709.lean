@@ -18,7 +18,7 @@ lemma d {n : ℕ} (A B : Mat n) (U V : unitary (Mat n))
   ext i j
   simp only [term,hadamard_apply,l A U a hA,l B V b hB,
     sum_mul,mul_sum,Matrix.sum_apply,Matrix.smul_apply,
-    Complex.ofReal_mul,mul_pow]
+    coeff,vec,Complex.ofReal_mul,mul_pow]
   rw [sum_comm]
   apply sum_congr rfl
   intro p _
@@ -55,7 +55,8 @@ lemma e {n : ℕ} (A B : Mat n) (U V : unitary (Mat n)) (a b : Fin n → ℝ)
   intro p q ha
   obtain ⟨i,hi⟩ := ha
   by_contra! G
-  let f (k : ℕ) (p q : Fin n) := ((a p*b q)^2)^k * Complex.normSq (vec U V p q i)
+  let N := Complex.normSq
+  let f (k : ℕ) (p q : Fin n) := ((a p*b q)^2)^k * N (vec U V p q i)
   have he (k : ℕ) : (term A B (2*k) i i).re = ∑ p,∑ q,f k p q := by
     rw [d A B U V a b hA hB]
     simp only [Matrix.sum_apply, Matrix.smul_apply,Complex.re_sum]
@@ -63,13 +64,13 @@ lemma e {n : ℕ} (A B : Mat n) (U V : unitary (Mat n)) (a b : Fin n → ℝ)
     intro p _
     apply sum_congr rfl
     intro q _
-    rw [← ofReal_pow, mul_conj]
+    rw [← Complex.ofReal_pow, mul_conj]
     simp only [mul_re,ofReal_re,ofReal_im,zero_mul,sub_zero,f,pow_mul]
   have hn (k p q) : 0≤f k p q := mul_nonneg (pow_nonneg (sq_nonneg _) _) (Complex.normSq_nonneg _)
-  have hb (k) : Complex.normSq (vec U V p q i) ≤ (term A B (2*k) i i).re := by
+  have hb (k) : N (vec U V p q i) ≤ (term A B (2*k) i i).re := by
     rw [he]
     have J : 1≤(a p*b q)^2 := by nlinarith [sq_abs (a p*b q),mul_nonneg (sub_nonneg.mpr G) (add_nonneg (abs_nonneg (a p*b q)) zero_le_one)]
-    have K : Complex.normSq (vec U V p q i)≤f k p q :=
+    have K : N (vec U V p q i)≤f k p q :=
       le_mul_of_one_le_left (Complex.normSq_nonneg _) (one_le_pow₀ J)
     exact K.trans ((single_le_sum (s:=univ) (fun r _ => hn k p r) (mem_univ q)).trans
       (single_le_sum (s:=univ) (fun s _ => sum_nonneg (fun r _ => hn k s r)) (mem_univ p)))
@@ -77,7 +78,7 @@ lemma e {n : ℕ} (A B : Mat n) (U V : unitary (Mat n)) (a b : Fin n → ℝ)
     tendsto_atTop_mono (fun k => show k ≤ 2*k by omega) tendsto_id
   have w : Continuous (fun M : Mat n => (M i i).re) := by fun_prop
   have u : Tendsto (fun k => (term A B (2*k) i i).re) atTop (𝓝 0) := by
-    simpa [Function.comp_def] using (w.continuousAt (x:=(0:Mat n))).tendsto.comp (ht.comp y)
+    simpa [Function.comp_def] using (w.continuousAt (x:=0)).tendsto.comp (ht.comp y)
   exact (Complex.normSq_pos.mpr hi).not_ge (le_of_tendsto_of_tendsto' tendsto_const_nhds u hb)
 
 end OMA.S_mo_336709
@@ -92,7 +93,7 @@ lemma c {n : ℕ} (M : Mat n) (hm : M.IsHermitian) (i : Fin n) :
   apply sum_congr rfl
   intro j _
   rw [←hm.apply j i]
-  rw [ofReal_pow]
+  rw [Complex.ofReal_pow]
   exact mul_conj' _
 
 lemma o {n : ℕ} (A B : Mat n) (ha : A.IsHermitian) (hu : IsUnit A)
