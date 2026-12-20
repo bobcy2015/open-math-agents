@@ -189,20 +189,20 @@ lemma differentiableAt_charpoly_coeff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
       fun M => ∑ j : Fin n, (M.charpoly.eval (nodes j) - (nodes j) ^ n) *
         (Lagrange.basis univ nodes j).coeff k := by
     ext M
-    have hdeg_lt : (M.charpoly - X ^ n).degree <
+    have hdeg_lt : (M.charpoly - Polynomial.X ^ n).degree <
         ((univ : Finset (Fin n)).card : WithBot ℕ) := by
       rw [card_fin]
       have hne : M.charpoly ≠ 0 := Polynomial.Monic.ne_zero (charpoly_monic M)
       have hdegM : M.charpoly.degree = n := by
         rw [degree_eq_natDegree hne, charpoly_natDegree_eq_dim, Fintype.card_fin]
-      have hdegX : (X ^ n : Polynomial ℂ).degree = n := degree_X_pow n
-      have hlc : M.charpoly.leadingCoeff = (X ^ n : Polynomial ℂ).leadingCoeff := by
+      have hdegX : (Polynomial.X ^ n : Polynomial ℂ).degree = n := degree_X_pow n
+      have hlc : M.charpoly.leadingCoeff = (Polynomial.X ^ n : Polynomial ℂ).leadingCoeff := by
         rw [Polynomial.Monic.leadingCoeff (charpoly_monic M),
           (monic_X_pow n).leadingCoeff]
       have hsub_lt := degree_sub_lt_left (hdegM.trans hdegX.symm) hne hlc
       rwa [hdegM] at hsub_lt
     have hinterp := Lagrange.eq_interpolate (s := univ) (v := nodes) hnodes hdeg_lt
-    have hcoeff_sub : M.charpoly.coeff k = (M.charpoly - X ^ n).coeff k := by
+    have hcoeff_sub : M.charpoly.coeff k = (M.charpoly - Polynomial.X ^ n).coeff k := by
       simp [coeff_sub, coeff_X_pow, (k.isLt).ne]
     rw [hcoeff_sub, hinterp, Lagrange.interpolate_apply]
     simp only [eval_sub, eval_X_pow, finsetSum_coeff,
@@ -292,7 +292,7 @@ lemma trace_adjugate_reg_semisimple {n : ℕ} (A P H : Matrix (Fin n) (Fin n) �
     rw [hA]
     have hdiag_t : diagonal (fun _ : Fin n => t) = t • (1 : Matrix (Fin n) (Fin n) ℂ) := by
       ext i j; by_cases hij : i = j <;> simp [hij]
-    have h1 : t • (1 : Matrix (Fin n) (Fin n) ℂ) = P * diagonal (fun _ => t) * P⁻¹ := by
+    have h1 : t • (1 : Matrix (Fin n) (Fin n) ℂ) = P * Matrix.diagonal (fun _ => t) * P⁻¹ := by
       rw [hdiag_t, mul_smul, smul_mul, mul_one, hPP]
     rw [h1, ← sub_mul, ← mul_sub, ← diagonal_sub]
   rw [htA, adjugate_conj_diagonal P hP (fun i => t - d i)]
@@ -301,11 +301,11 @@ lemma trace_adjugate_reg_semisimple {n : ℕ} (A P H : Matrix (Fin n) (Fin n) �
     rw [mul_assoc, mul_assoc, trace_mul_comm P]
     simp only [mul_assoc]
   rw [hcyc]
-  simp only [trace, diag, diagonal_mul]
+  simp only [trace, Matrix.diag, diagonal_mul]
   refine sum_congr rfl fun i _ => mul_comm _ _
 
 lemma degree_sum_fin_lt {n : ℕ} (c : Fin n → ℂ) :
-    (∑ k : Fin n, C (c k) * X ^ (k : ℕ)).degree < (n : WithBot ℕ) := by
+    (∑ k : Fin n, Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)).degree < (n : WithBot ℕ) := by
   rw [degree_lt_iff_coeff_zero]
   intro m hm
   simp only [finsetSum_coeff, coeff_C_mul_X_pow]
@@ -316,11 +316,11 @@ lemma fderiv_charpolyCoeffs_surjective {n : ℕ} (A P : Matrix (Fin n) (Fin n) �
     (hreg : IsRegularSemisimple A P d) :
     Surjective (fderiv ℂ (charpolyCoeffs n) A) := by
   intro c
-  rcases eq_zero_or_pos n with rfl | hn
+  rcases Nat.eq_zero_or_pos n with rfl | hn
   · refine ⟨0, funext fun k => Fin.elim0 k⟩
   rcases hreg with ⟨hP, hd, hA⟩
   have hPP' : P⁻¹ * P = 1 := nonsing_inv_mul P hP
-  let Q : Polynomial ℂ := ∑ k : Fin n, C (c k) * X ^ (k : ℕ)
+  let Q : Polynomial ℂ := ∑ k : Fin n, Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)
   let y : Fin n → ℂ := fun i => -Q.eval (d i) / ∏ j ∈ Finset.univ.erase i, (d i - d j)
   let H : Matrix (Fin n) (Fin n) ℂ := P * diagonal y * P⁻¹
   refine ⟨H, ?_⟩
@@ -328,7 +328,7 @@ lemma fderiv_charpolyCoeffs_surjective {n : ℕ} (A P : Matrix (Fin n) (Fin n) �
     calc P⁻¹ * (P * diagonal y * P⁻¹) * P
         = (P⁻¹ * P) * diagonal y * (P⁻¹ * P) := by simp only [mul_assoc]
       _ = diagonal y := by rw [hPP', one_mul, mul_one]
-  let P₁ : Polynomial ℂ := ∑ k : Fin n, C (fderiv ℂ (charpolyCoeffs n) A H k) * X ^ (k : ℕ)
+  let P₁ : Polynomial ℂ := ∑ k : Fin n, Polynomial.C (fderiv ℂ (charpolyCoeffs n) A H k) * Polynomial.X ^ (k : ℕ)
   have hdeg1 : P₁.degree < (univ : Finset (Fin n)).card := by
     rw [card_fin]; exact degree_sum_fin_lt _
   have hdegQ : Q.degree < (univ : Finset (Fin n)).card := by
@@ -363,26 +363,26 @@ lemma fderiv_charpolyCoeffs_surjective {n : ℕ} (A P : Matrix (Fin n) (Fin n) �
   simpa [P₁, Q, finsetSum_coeff, coeff_C_mul_X_pow, Fin.val_inj] using hc_eq
 
 lemma degree_reg_sum_lt {n : ℕ} (hn : 0 < n) (c d : Fin n → ℂ) :
-    (-∑ i : Fin n, C (c i) *
-      ∏ j ∈ Finset.univ.erase i, (X - C (d j))).degree < (n : WithBot ℕ) := by
+    (-∑ i : Fin n, Polynomial.C (c i) *
+      ∏ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j))).degree < (n : WithBot ℕ) := by
   rw [degree_neg, degree_lt_iff_coeff_zero]
   intro m hm
   rw [finsetSum_coeff]
   refine sum_eq_zero fun i _ => ?_
   rw [coeff_C_mul]
-  suffices hzero : (∏ j ∈ Finset.univ.erase i, (X - C (d j))).coeff m = 0 by
+  suffices hzero : (∏ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j))).coeff m = 0 by
     rw [hzero, mul_zero]
   refine coeff_eq_zero_of_natDegree_lt ?_
-  have hnd2 : (∏ j ∈ Finset.univ.erase i, (X - C (d j))).natDegree ≤
-      ∑ j ∈ Finset.univ.erase i, (X - C (d j)).natDegree :=
+  have hnd2 : (∏ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j))).natDegree ≤
+      ∑ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j)).natDegree :=
     natDegree_prod_le (Finset.univ.erase i) _
-  have hnd3 : ∑ j ∈ Finset.univ.erase i, (X - C (d j)).natDegree ≤ n - 1 := by
-    calc ∑ j ∈ Finset.univ.erase i, (X - C (d j)).natDegree
+  have hnd3 : ∑ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j)).natDegree ≤ n - 1 := by
+    calc ∑ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j)).natDegree
         ≤ ∑ _j ∈ Finset.univ.erase i, 1 :=
-          sum_le_sum (f := fun j : Fin n => (X - C (d j)).natDegree)
+          sum_le_sum (f := fun j : Fin n => (Polynomial.X - Polynomial.C (d j)).natDegree)
             fun j _ => (natDegree_X_sub_C (d j)).le
       _ = (Finset.univ.erase i).card := by rw [sum_const, smul_eq_mul, mul_one]
-      _ = n - 1 := by rw [card_erase_of_mem (mem_univ i), card_fin]
+      _ = n - 1 := by rw [card_erase_of_mem (mem_univ i), Finset.card_fin]
   omega
 
 end OMA.P133432
@@ -395,7 +395,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_133432.main := by
     have hdt := hasFDerivAt_eval_charpoly A t
     refine ⟨hdt.differentiableAt, fun H => ?_⟩
     have hf : fderiv ℂ (fun M : Matrix (Fin n) (Fin n) ℂ => M.charpoly.eval t) A H =
-        -trace (adjugate (t • (1 : Matrix (Fin n) (Fin n) ℂ) - A) * H) := by
+        -Matrix.trace (adjugate (t • (1 : Matrix (Fin n) (Fin n) ℂ) - A) * H) := by
       simp [hdt.fderiv]
     refine ⟨hf, ?_⟩
     rw [sum_fderiv_charpolyCoeffs_eq, hf]
@@ -407,32 +407,32 @@ theorem OMA.solution : type_of% @OMA.S_mo_133432.main := by
     · rcases eq_zero_or_pos n with rfl | hn
       · exact Fin.elim0 k
       let L₁ : Polynomial ℂ :=
-        ∑ j : Fin n, C (fderiv ℂ (charpolyCoeffs n) A H j) * X ^ (j : ℕ)
+        ∑ j : Fin n, Polynomial.C (fderiv ℂ (charpolyCoeffs n) A H j) * Polynomial.X ^ (j : ℕ)
       let L₂ : Polynomial ℂ :=
-        -∑ i : Fin n, C ((P⁻¹ * H * P) i i) *
-          ∏ j ∈ Finset.univ.erase i, (X - C (d j))
-      have hdeg1 : L₁.degree < (univ : Finset (Fin n)).card := by
-        rw [card_fin]; exact degree_sum_fin_lt _
-      have hdeg2 : L₂.degree < (univ : Finset (Fin n)).card := by
-        rw [card_fin]; exact degree_reg_sum_lt hn (fun i => (P⁻¹ * H * P) i i) d
-      have heval : ∀ j ∈ (univ : Finset (Fin n)),
+        -∑ i : Fin n, Polynomial.C ((P⁻¹ * H * P) i i) *
+          ∏ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (d j))
+      have hdeg1 : L₁.degree < (Finset.univ : Finset (Fin n)).card := by
+        rw [Finset.card_fin]; exact degree_sum_fin_lt _
+      have hdeg2 : L₂.degree < (Finset.univ : Finset (Fin n)).card := by
+        rw [Finset.card_fin]; exact degree_reg_sum_lt hn (fun i => (P⁻¹ * H * P) i i) d
+      have heval : ∀ j ∈ (Finset.univ : Finset (Fin n)),
           L₁.eval (j : ℂ) = L₂.eval (j : ℂ) := by
         intro t _
         have h1 : L₁.eval (t : ℂ) =
             ∑ j : Fin n, fderiv ℂ (charpolyCoeffs n) A H j * (t : ℂ) ^ (j : ℕ) := by
-          simp [L₁, eval_finsetSum]
+          simp [L₁, Polynomial.eval_finsetSum]
         have h2 : L₂.eval (t : ℂ) =
             -∑ i : Fin n, (P⁻¹ * H * P) i i * ∏ j ∈ Finset.univ.erase i, ((t : ℂ) - d j) := by
-          simp [L₂, eval_finsetSum, eval_prod]
+          simp [L₂, Polynomial.eval_finsetSum, Polynomial.eval_prod]
         rw [h1, h2, sum_fderiv_charpolyCoeffs_eq, (hasFDerivAt_eval_charpoly A t).fderiv,
           neg_apply, traceAdjugateMulCLM_apply,
           trace_adjugate_reg_semisimple A P H d hreg t]
-      have hnodes : InjOn (fun j : Fin n => (j : ℂ)) (univ : Finset (Fin n)) := by
+      have hnodes : Set.InjOn (fun j : Fin n => (j : ℂ)) (univ : Finset (Fin n)) := by
         intro i _ j _ hij
         dsimp only at hij
         exact Fin.ext (by exact_mod_cast hij)
       have hL : L₁ = L₂ :=
-        eq_of_degrees_lt_of_eval_index_eq univ hnodes hdeg1 hdeg2 heval
+        Polynomial.eq_of_degrees_lt_of_eval_index_eq univ hnodes hdeg1 hdeg2 heval
       have hc := congrArg (fun p : Polynomial ℂ => p.coeff k) hL
-      simpa [L₁, L₂, finsetSum_coeff, coeff_C_mul_X_pow,
-        coeff_C_mul, Fin.val_inj] using hc
+      simpa [L₁, L₂, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
+        Polynomial.coeff_C_mul, Fin.val_inj] using hc
