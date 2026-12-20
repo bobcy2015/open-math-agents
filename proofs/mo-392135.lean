@@ -33,21 +33,21 @@ private theorem commute_scalar (O : Subring RMat)
     | zero =>
       have hzero (v : CVec) : act (0 : RMat) v = 0 := by
         funext i
-        simp [act, zero_apply]
+        simp [act, Matrix.zero_apply]
       intro v
       rw [hzero, hzero, map_zero]
     | add a d ha hd ia id =>
       intro v
       have hadd (v : CVec) : act (a + d) v = act a v + act d v := by
         funext i
-        simp only [act, Pi.add_apply, add_apply, ofReal_add, add_mul]
+        simp only [act, Pi.add_apply, Matrix.add_apply, add_mul]
         ring
       rw [hadd, map_add, ia, id, hadd]
     | smul r a ha ia =>
       intro v
       have hs (v : CVec) : act (r • a) v = (r : ℂ) • act a v := by
         funext i
-        simp only [act, smul_apply, Pi.smul_apply, smul_eq_mul, ofReal_mul]
+        simp only [act, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
         ring
       rw [hs, map_smul, ia, hs]
   let e : CVec := ![0, 1]
@@ -89,11 +89,11 @@ private theorem adj_mem (O : Subring RMat)
   obtain ⟨m, hm⟩ := hint (1 + b) (O.add_mem O.one_mem hb)
   have hn : b 0 0 + b 1 1 = ((m - 2 : ℤ) : ℝ) := by
     push_cast
-    simp [det_fin_two, add_apply] at hm hdet
+    simp [det_fin_two, Matrix.add_apply] at hm hdet
     linarith [hm, hdet]
   have he : b.adjugate = ((m - 2 : ℤ) : RMat) - b := by
     ext i j
-    rw [adjugate_fin_two, sub_apply, intCast_apply]
+    rw [adjugate_fin_two, Matrix.sub_apply, intCast_apply]
     fin_cases i <;> fin_cases j <;> simp [← hn]
   refine ⟨b.adjugate, he ▸ O.sub_mem (intCast_mem O _) hb, ?_, ?_⟩
   · rw [mul_adjugate, hdet, one_smul]
