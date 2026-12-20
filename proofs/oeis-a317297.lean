@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.P317297
 
-open OMA.S_oeis_a317297 Finset Polynomial
+open OMA.S_oeis_a317297 Finset Polynomial Matrix Complex
 
 /-- First factor: columns `r` and `s`. -/
 def U (m : ℕ) : Matrix (Fin m) (Fin 2) ℂ := fun i b =>
@@ -16,7 +16,7 @@ def V (m : ℕ) : Matrix (Fin 2) (Fin m) ℂ := fun b j =>
 
 lemma M_eq (m : ℕ) : M m = U m * V m := by
   ext i j
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  rw [mul_apply, Fin.sum_univ_two]
   simp only [M, U, V]
   split_ifs <;> simp_all <;> ring
 
@@ -29,41 +29,41 @@ lemma sums (c : ℂ) (q : ℕ) :
   | zero => simp
   | succ q ih =>
     rw [show 2 * (q + 1) = 2 * q + 1 + 1 by ring]
-    simp only [Finset.sum_range_succ, ih.1, ih.2.1, ih.2.2, show (2 * q + 1) % 2 = 1 by omega,
+    simp only [sum_range_succ, ih.1, ih.2.1, ih.2.2, show (2 * q + 1) % 2 = 1 by omega,
       show (2 * q + 1 + 1) % 2 = 0 by omega, ↓reduceIte, zero_ne_one]
     push_cast
     exact ⟨by ring, by ring, by ring⟩
 
 lemma e00 (q : ℕ) : (V (2 * q) * U (2 * q)) 0 0 = (q : ℂ) * (4 * (q : ℂ) ^ 2 + 1) := by
-  rw [Matrix.mul_apply]
+  rw [mul_apply]
   have h := (sums ((2 * q : ℕ) : ℂ) q).1
   rw [← Fin.sum_univ_eq_sum_range] at h
   have h2 : ∑ j : Fin (2 * q), V (2 * q) 0 j * U (2 * q) j 0
       = ∑ i : Fin (2 * q), (if ((i : ℕ) + 1) % 2 = 1 then ((2 * q : ℕ) : ℂ) * ((i : ℕ) : ℂ)
           else ((2 * q : ℕ) : ℂ) * (((i : ℕ) : ℂ) + 1) + 1) := by
-    refine Finset.sum_congr rfl (fun i _ => ?_)
+    refine sum_congr rfl (fun i _ => ?_)
     simp [U, V]
   rw [h2, h]
   push_cast
   ring
 
 lemma e01 (q : ℕ) : (V (2 * q) * U (2 * q)) 0 1 = 0 := by
-  rw [Matrix.mul_apply]
+  rw [mul_apply]
   have h := (sums 0 q).2.1
   rw [← Fin.sum_univ_eq_sum_range] at h
   have h2 : ∑ j : Fin (2 * q), V (2 * q) 0 j * U (2 * q) j 1
       = ∑ i : Fin (2 * q), (if ((i : ℕ) + 1) % 2 = 1 then (1 : ℂ) else -1) := by
-    refine Finset.sum_congr rfl (fun i _ => ?_)
+    refine sum_congr rfl (fun i _ => ?_)
     simp [U, V]
   rw [h2, h]
 
 lemma e11 (q : ℕ) : (V (2 * q) * U (2 * q)) 1 1 = -(q : ℂ) := by
-  rw [Matrix.mul_apply]
+  rw [mul_apply]
   have h := (sums 0 q).2.2
   rw [← Fin.sum_univ_eq_sum_range (fun i : ℕ => ((i : ℂ) + 1) * (if (i + 1) % 2 = 1 then (1 : ℂ) else -1))] at h
   have h2 : ∑ j : Fin (2 * q), V (2 * q) 1 j * U (2 * q) j 1
       = ∑ i : Fin (2 * q), (((i : ℕ) : ℂ) + 1) * (if ((i : ℕ) + 1) % 2 = 1 then (1 : ℂ) else -1) := by
-    refine Finset.sum_congr rfl (fun i _ => ?_)
+    refine sum_congr rfl (fun i _ => ?_)
     simp [U, V]
   rw [h2, h]
 
@@ -71,11 +71,11 @@ lemma e11 (q : ℕ) : (V (2 * q) * U (2 * q)) 1 1 = -(q : ℂ) := by
 lemma key (q : ℕ) (μ : ℂ) :
     μ ^ 2 * (M (2 * q)).charpoly.eval μ
       = μ ^ (2 * q) * ((μ - (q : ℂ) * (4 * (q : ℂ) ^ 2 + 1)) * (μ + (q : ℂ))) := by
-  have h := Matrix.charpoly_mul_comm' (U (2 * q)) (V (2 * q))
-  rw [← M_eq, Matrix.charpoly_fin_two, Matrix.trace_fin_two, Matrix.det_fin_two, e00, e01, e11] at h
-  have h' := congrArg (Polynomial.eval μ) h
-  simp only [Fintype.card_fin, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-    Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_C] at h'
+  have h := charpoly_mul_comm' (U (2 * q)) (V (2 * q))
+  rw [← M_eq, charpoly_fin_two, trace_fin_two, det_fin_two, e00, e01, e11] at h
+  have h' := congrArg (eval μ) h
+  simp only [Fintype.card_fin, eval_mul, eval_pow, eval_X,
+    eval_sub, eval_add, eval_C] at h'
   rw [h']
   ring
 
@@ -100,14 +100,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a317297.main := by
     have : ((q : ℝ) * (4 * (q : ℝ) ^ 2 + 1) : ℝ) ≠ 0 := by positivity
     exact_mod_cast this
   constructor
-  · rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def, ha]
+  · rw [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def, ha]
     have h := OMA.P317297.key q ((q : ℂ) * (4 * (q : ℂ) ^ 2 + 1))
     rw [sub_self, zero_mul, mul_zero] at h
     rcases mul_eq_zero.mp h with h0 | h0
     · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h0) hA0
     · exact h0
   · intro μ hμ
-    rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def] at hμ
+    rw [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def] at hμ
     have h := OMA.P317297.key q μ
     rw [hμ, mul_zero] at h
     have h3 : μ = 0 ∨ μ = (q : ℂ) * (4 * (q : ℂ) ^ 2 + 1) ∨ μ = -(q : ℂ) := by
@@ -122,16 +122,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a317297.main := by
     rw [haR]
     rcases h3 with rfl | rfl | rfl
     · refine ⟨by simp, ?_⟩
-      simp only [Complex.zero_re]
+      simp only [zero_re]
       positivity
     · have e : ((q : ℂ) * (4 * (q : ℂ) ^ 2 + 1)) = (((q : ℝ) * (4 * (q : ℝ) ^ 2 + 1) : ℝ) : ℂ) := by
         push_cast
         ring
       rw [e]
-      exact ⟨Complex.ofReal_im _, le_of_eq (Complex.ofReal_re _)⟩
+      exact ⟨ofReal_im _, le_of_eq (ofReal_re _)⟩
     · have e : (-(q : ℂ)) = ((-(q : ℝ) : ℝ) : ℂ) := by push_cast; ring
       rw [e]
-      refine ⟨Complex.ofReal_im _, ?_⟩
-      rw [Complex.ofReal_re]
+      refine ⟨ofReal_im _, ?_⟩
+      rw [ofReal_re]
       have : (0 : ℝ) ≤ (q : ℝ) * (4 * (q : ℝ) ^ 2 + 1) := by positivity
       linarith
