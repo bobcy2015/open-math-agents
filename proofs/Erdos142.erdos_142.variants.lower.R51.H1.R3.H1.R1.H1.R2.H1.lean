@@ -146,7 +146,7 @@ private lemma greedy_cover_icc {m : ℕ} {A U : Finset ℕ}
       have hfilt : U.filter (fun x => ∀ t ∈ s :: shifts, ∀ y ∈ A, y + 2 ^ m ≠ x + t) =
           U'.filter (fun x => ∀ t ∈ shifts, ∀ y ∈ A, y + 2 ^ m ≠ x + t) := by
         ext x
-        simp only [mem_filter, U', mem_cons, forall_eq_or_imp, and_assoc]
+        simp only [Finset.mem_filter, U', List.mem_cons, forall_eq_or_imp, and_assoc]
       rw [hfilt]
       calc 2 ^ ((m + 1) * (r + 1)) *
             (U'.filter (fun x => ∀ t ∈ shifts, ∀ y ∈ A, y + 2 ^ m ≠ x + t)).card
@@ -192,7 +192,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R51_H1_R3_H1_R1_H
   have hq_le : q ≤ 2 * (m + 1) ^ 4 + 1 := by
     dsimp [q]
     have hdiv : 2 ^ (m + 1) / A.card ≤ 2 * (m + 1) ^ 4 := by
-      apply div_le_of_le_mul
+      apply Nat.div_le_of_le_mul
       rw [pow_succ]
       nlinarith
     omega
@@ -226,7 +226,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R51_H1_R3_H1_R1_H
     rw [hr_eq, hpow2]
     calc 2 ^ (m + 1) * ((2 ^ (m + 1) - A.card) ^ q) ^ (m + 1)
         = (2 * (2 ^ (m + 1) - A.card) ^ q) ^ (m + 1) := by rw [mul_pow]
-      _ ≤ (2 ^ ((m + 1) * q)) ^ (m + 1) := pow_le_pow_left hhalf (m + 1)
+      _ ≤ (2 ^ ((m + 1) * q)) ^ (m + 1) := Nat.pow_le_pow_left hhalf (m + 1)
   let R := (Icc 1 (2 ^ m)).filter (fun x => ∀ s ∈ shifts, ∀ y ∈ A, y + 2 ^ m ≠ x + s)
   have hR_zero : 2 ^ (m + 1) * R.card ≤ 2 ^ m := by
     have h1 : 2 ^ (m + 1) * (2 ^ ((m + 1) * r) * R.card) ≤
@@ -244,14 +244,14 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R51_H1_R3_H1_R1_H
     have hlt : 2 ^ m < 2 ^ (m + 1) := by rw [pow_succ]; omega
     by_contra hne
     have : 1 ≤ R.card := pos_of_ne_zero hne
-    have : 2 ^ (m + 1) ≤ 2 ^ (m + 1) * R.card := le_mul_of_pos_right _ this
+    have : 2 ^ (m + 1) ≤ 2 ^ (m + 1) * R.card := Nat.le_mul_of_pos_right _ this
     omega
   have hR_empty : R = ∅ := card_eq_zero.mp hR_card_zero
   have hcover_all : ∀ x ∈ Icc 1 (2 ^ m),
       ∃ i : Fin ((m + 1) ^ 6), ∃ y ∈ A, y + 2 ^ m = x + shifts.getD i.1 0 := by
     intro x hx
     have hx_not : x ∉ R := by rw [hR_empty]; simp
-    simp only [R, mem_filter, hx, true_and, not_forall, not_not] at hx_not
+    simp only [R, Finset.mem_filter, hx, true_and, not_forall, not_not] at hx_not
     obtain ⟨s, hs_mem, y, hyA, heq⟩ := hx_not
     obtain ⟨idx, hidx_lt, hidx_eq⟩ := mem_iff_getElem.mp hs_mem
     have hidx_r : idx < r := by omega
