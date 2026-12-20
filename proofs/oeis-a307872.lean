@@ -27,7 +27,7 @@ theorem g1 (r : ℕ) (hr : r = 1 ∨ r = 2 ∨ r = 3 := by norm_num) : mk (d1 r)
   rcases hr with rfl | rfl | rfl <;> (unfold d1; split_ifs <;> omega)
 
 theorem coeff_triple (f g h : ℕ → ℤ) (m : ℕ) :
-    coeff m (mk f * mk g * mk h) = ∑ s ∈ range (m + 1), ∑ u ∈ range (s + 1),
+    coeff m (mk f * mk g * mk h) = ∑ s ∈ Finset.range (m + 1), ∑ u ∈ Finset.range (s + 1),
       f u * g (s - u) * h (m - s) := by
   rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ
     (fun i j => coeff i (mk f * mk g) * coeff j (mk h)) m]
