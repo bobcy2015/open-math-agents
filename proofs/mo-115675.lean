@@ -14,8 +14,8 @@ private noncomputable def endpoint (r t : ℝ) : ℂ :=
 private noncomputable def nearAngle (a b : ℝ) : ℝ :=
   if 0 ≤ a then a - b else a + b
 
-private lemma nearAngle_bounds {a b : ℝ} (h : |a| ≤ b) (hb : b ≤ pi / 2) :
-    -(pi / 2) ≤ nearAngle a b ∧ nearAngle a b ≤ pi / 2 := by
+private lemma nearAngle_bounds {a b : ℝ} (h : |a| ≤ b) (hb : b ≤ Real.pi / 2) :
+    -(Real.pi / 2) ≤ nearAngle a b ∧ nearAngle a b ≤ Real.pi / 2 := by
   obtain ⟨ha₁, ha₂⟩ := abs_le.mp h
   unfold nearAngle
   split <;> constructor <;> linarith
@@ -35,7 +35,7 @@ private lemma projection_mono {w x y : ℂ} (hw : 0 ≤ w.re) (hx : x.re ≤ y.r
 /-- The endpoint whose angle is closer to zero gives an antipodal pair whose
 projections are dominated by those of the original pair in the right half-plane. -/
 private lemma choose_endpoint {r a b : ℝ} (hr : 0 ≤ r) (ha : |a| ≤ b)
-    (hb : b ≤ pi / 2) (w : ℂ) (hw : 0 ≤ w.re) {s : ℝ}
+    (hb : b ≤ Real.pi / 2) (w : ℂ) (hw : 0 ≤ w.re) {s : ℝ}
     (hs : s = 1 ∨ s = -1) :
     ∃ e : ℝ, (e = 1 ∨ e = -1) ∧
       (conj w * ((s : ℂ) * endpoint r (nearAngle a b))).re ≤
@@ -114,7 +114,7 @@ private lemma choose_endpoint {r a b : ℝ} (hr : 0 ≤ r) (ha : |a| ≤ b)
           (mul_le_mul_of_nonpos_left (by simp; linarith) (le_of_not_ge hi)))
 
 private lemma antipodal_bound {n : ℕ} (r a b : Fin n → ℝ)
-    (hr : ∀ i, 0 ≤ r i) (hab : ∀ i, |a i| ≤ b i ∧ b i ≤ pi / 2)
+    (hr : ∀ i, 0 ≤ r i) (hab : ∀ i, |a i| ≤ b i ∧ b i ≤ Real.pi / 2)
     (h : ∀ e : Fin n → ℝ, (∀ i, e i = 1 ∨ e i = -1) →
       ‖∑ i, endpoint (r i) (a i + e i * b i)‖ ≤ 1)
     (s : Fin n → ℝ) (hs : ∀ i, s i = 1 ∨ s i = -1) :
@@ -150,11 +150,11 @@ private lemma antipodal_bound {n : ℕ} (r a b : Fin n → ℝ)
 private lemma direction_add (x y : ℝ) : direction (x + y) = direction x * direction y := by
   simp [direction, add_mul, exp_add]
 
-private lemma direction_pi (x : ℝ) : direction (x + pi) = -direction x := by
+private lemma direction_pi (x : ℝ) : direction (x + Real.pi) = -direction x := by
   rw [direction_add]
   simp [direction, exp_pi_mul_I]
 
-private lemma norm_direction_sub {x y : ℝ} (h₀ : x ≤ y) (hπ : y - x ≤ pi) :
+private lemma norm_direction_sub {x y : ℝ} (h₀ : x ≤ y) (hπ : y - x ≤ Real.pi) :
     ‖direction (-x) - direction (-y)‖ = 2 * sin ((y - x) / 2) := by
   have he : direction (-x) = direction (-y) * direction (y - x) := by
     rw [← direction_add]
@@ -186,9 +186,9 @@ private lemma edge_sum {n : ℕ} (p u : ℕ → ℂ) (h : p n * u n = p 0 * u 0)
     _ = _ := by rw [sum_add_distrib, ht, add_zero]
 
 private lemma sine_sum {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ)
-    (hd : ∀ j ∈ range n, d j ∈ Set.Icc 0 pi)
-    (hs : ∑ j ∈ range n, d j = pi / 2) :
-    ∑ j ∈ range n, sin (d j) ≤ (n : ℝ) * sin (pi / (2 * n)) := by
+    (hd : ∀ j ∈ range n, d j ∈ Set.Icc 0 Real.pi)
+    (hs : ∑ j ∈ range n, d j = Real.pi / 2) :
+    ∑ j ∈ range n, sin (d j) ≤ (n : ℝ) * sin (Real.pi / (2 * n)) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hweights : ∑ _j ∈ range n, (n : ℝ)⁻¹ = 1 := by
     simp [ne_of_gt hn']
@@ -196,26 +196,26 @@ private lemma sine_sum {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ)
     (w := fun _j : ℕ => (n : ℝ)⁻¹) (p := d)
     (fun _ _ => inv_nonneg.mpr hn'.le) hweights hd
   simp only [smul_eq_mul, ← mul_sum, hs] at hj
-  rw [show (n : ℝ)⁻¹ * (pi / 2) = pi / (2 * n) by
-    rw [div_mul_eq_div_div, div_eq_inv_mul (pi / 2)]] at hj
+  rw [show (n : ℝ)⁻¹ * (Real.pi / 2) = Real.pi / (2 * n) by
+    rw [div_mul_eq_div_div, div_eq_inv_mul (Real.pi / 2)]] at hj
   rw [← div_eq_inv_mul] at hj
   simpa [mul_comm] using (div_le_iff₀ hn').mp hj
 
 private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
-    (ht : ∀ i, -(pi / 2) ≤ t i ∧ t i ≤ pi / 2)
+    (ht : ∀ i, -(Real.pi / 2) ≤ t i ∧ t i ≤ Real.pi / 2)
     (hm : Monotone t)
     (h : ∀ s : Fin n → ℝ, (∀ i, s i = 1 ∨ s i = -1) →
       ‖∑ i, (s i : ℂ) * endpoint (r i) (t i)‖ ≤ 1) :
-    ∑ i, r i ≤ (n : ℝ) * Real.sin (pi / (2 * n)) := by
+    ∑ i, r i ≤ (n : ℝ) * Real.sin (Real.pi / (2 * n)) := by
   let first : Fin n := ⟨0, hn⟩
-  let a (j : ℕ) := if hj : j < n then t ⟨j, hj⟩ else t first + pi
+  let a (j : ℕ) := if hj : j < n then t ⟨j, hj⟩ else t first + Real.pi
   let R (j : ℕ) := if hj : j < n then r ⟨j, hj⟩ else 0
   let p (j : ℕ) := ∑ i : Fin n, if i.val < j then endpoint (r i) (t i) else -endpoint (r i) (t i)
   let u (j : ℕ) := direction (-(a j))
   let d (j : ℕ) := (a (j + 1) - a j) / 2
   have ha (i : Fin n) : a i.val = t i := dif_pos i.isLt
   have ha₀ : a 0 = t first := ha first
-  have han : a n = t first + pi := dif_neg (lt_irrefl n)
+  have han : a n = t first + Real.pi := dif_neg (lt_irrefl n)
   have hR (i : Fin n) : R i.val = r i := dif_pos i.isLt
   have hp (j : ℕ) : ‖p j‖ ≤ 1 := by
     specialize h (fun i => if i.val < j then 1 else -1)
@@ -226,8 +226,8 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
     simp [p, sum_neg_distrib]
   have hu_end : u n = -u 0 := by
     dsimp [u]
-    rw [han, ha₀, show -(t first + pi) = -(t first) - pi by ring]
-    have hh := direction_pi (-(t first) - pi)
+    rw [han, ha₀, show -(t first + Real.pi) = -(t first) - Real.pi by ring]
+    have hh := direction_pi (-(t first) - Real.pi)
     rw [sub_add_cancel] at hh
     exact neg_eq_iff_eq_neg.mp hh.symm
   have hstep (j : ℕ) (hj : j < n) :
@@ -243,13 +243,13 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
       · simp [hkj, show ¬ k.val < j + 1 by omega]
     · simp
   have hangle (j : ℕ) (hj : j < n) :
-      0 ≤ a (j + 1) - a j ∧ a (j + 1) - a j ≤ pi := by
+      0 ≤ a (j + 1) - a j ∧ a (j + 1) - a j ≤ Real.pi := by
     let i : Fin n := ⟨j, hj⟩
-    change 0 ≤ a (j + 1) - a i.val ∧ a (j + 1) - a i.val ≤ pi
+    change 0 ≤ a (j + 1) - a i.val ∧ a (j + 1) - a i.val ≤ Real.pi
     rw [ha]
     by_cases hj' : j + 1 < n
     · let k : Fin n := ⟨j + 1, hj'⟩
-      change 0 ≤ a k.val - t i ∧ a k.val - t i ≤ pi
+      change 0 ≤ a k.val - t i ∧ a k.val - t i ≤ Real.pi
       rw [ha]
       exact ⟨sub_nonneg.mpr (hm (show i ≤ k by exact le_succ j)),
         by linarith [(ht i).1, (ht k).2]⟩
@@ -257,7 +257,7 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
       rw [hjn, han]
       have hfirst := hm (show first ≤ i from zero_le j)
       exact ⟨by linarith [(ht first).1, (ht i).2], by linarith⟩
-  have hds : ∑ j ∈ range n, d j = pi / 2 := by
+  have hds : ∑ j ∈ range n, d j = Real.pi / 2 := by
     dsimp only [d]
     rw [half_gap_sum, han, ha₀]
     ring
@@ -294,10 +294,10 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
   linarith
 
 private lemma sorted_reindex {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
-    (ht : ∀ i, -(pi / 2) ≤ t i ∧ t i ≤ pi / 2)
+    (ht : ∀ i, -(Real.pi / 2) ≤ t i ∧ t i ≤ Real.pi / 2)
     (h : ∀ s : Fin n → ℝ, (∀ i, s i = 1 ∨ s i = -1) →
       ‖∑ i, (s i : ℂ) * endpoint (r i) (t i)‖ ≤ 1) :
-    ∑ i, r i ≤ (n : ℝ) * Real.sin (pi / (2 * n)) := by
+    ∑ i, r i ≤ (n : ℝ) * Real.sin (Real.pi / (2 * n)) := by
   let σ := Tuple.sort t
   have hsum : ∑ i, r (σ i) = ∑ i, r i := Equiv.sum_comp σ r
   rw [← hsum]
