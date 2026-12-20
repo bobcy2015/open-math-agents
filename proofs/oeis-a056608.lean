@@ -35,10 +35,10 @@ theorem minFac_sq (q : ℕ) (hq : q.Prime) : (q ^ 2).minFac = q := by
 
 theorem solve : ∀ n : ℕ, 1 ≤ n → ∃ N : ℕ, 1 ≤ N ∧ a N = prime (n + 1) ∧
     (∀ i, 1 ≤ i → i < N → a i ≠ prime (n + 1)) ∧
-    ((Ico 1 N).filter (fun i => a i = prime n)).card = A247509 n := by
+    ((Finset.Ico 1 N).filter (fun i => a i = prime n)).card = A247509 n := by
   intro n hn
   classical
-  have hp : prime n = nth Prime (n - 1) := rfl
+  have hp : prime n = nth Nat.Prime (n - 1) := rfl
   have hq : prime (n + 1) = nth Prime n := rfl
   have hpprime : (prime n).Prime := by rw [hp]; exact prime_nth_prime _
   have hqprime : (prime (n + 1)).Prime := by rw [hq]; exact prime_nth_prime _
