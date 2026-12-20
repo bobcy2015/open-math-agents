@@ -18,7 +18,7 @@ lemma airyDiagonal (n i : ℕ) : airyRecurrence n i i = 1 := by
   | zero => simp [airyRecurrence]
   | succ i ih => simp [airyRecurrence, ih, airyAbove n i (i + 1) (by omega)]
 
-noncomputable def airyWeight (n m i j : ℕ) : ℝ := 1 + (n : ℝ) * j - (m : ℝ) * i
+def airyWeight (n m i j : ℕ) : ℝ := 1 + (n : ℝ) * j - (m : ℝ) * i
 
 lemma airyCast (n m i j : ℕ) (hn : (m : ℤ) = (n : ℤ) - 1) :
     (airyRecurrence n (i + 1) j : ℝ) =
@@ -89,7 +89,7 @@ lemma airyExpansion (n m : ℕ) (hn : (m : ℤ) = (n : ℤ) - 1) (hm : (m : ℝ)
   | zero => simp [airyTerm, airyRecurrence, airyWeight]
   | succ i ih =>
     rw [iteratedDeriv_succ]
-    have hy' : Ioi (0 : ℝ) ∈ 𝓝 y := isOpen_Ioi.mem_nhds hy
+    have hy' := isOpen_Ioi.mem_nhds hy
     have h := HasDerivAt.fun_sum (u := range (i + 1)) (fun j hj =>
       airyTermDeriv n m hm u i j (airyRecurrence n i j : ℝ) hy
         ((hu j (by have := Finset.mem_range.mp hj; omega)).differentiableAt
@@ -172,17 +172,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_422337.main := by
     F * (negIteratedDeriv m u x - (∑ k ∈ Finset.Icc 1 m, S k) - ((m : ℝ) / (n : ℝ))^m * u x)
   have hex : iteratedDeriv m ψ y = (∑ k ∈ Finset.Icc 1 m, T k) + T 0 := by
     calc
-      _ = ∑ j ∈ range (m + 1), airyTerm n m u m j (airyRecurrence n m j : ℝ) y :=
+      _ = ∑ j ∈ Finset.range (m + 1), airyTerm n m u m j (airyRecurrence n m j : ℝ) y :=
         airyExpansion n m hi hm0 u hu m le_rfl y hy
-      _ = _ := by rw [sum_range_succ, airyReverse]; rfl
+      _ = _ := by rw [Finset.sum_range_succ, airyReverse]; rfl
   have hT (k : ℕ) (hk : k ≤ m) : T k =
       F * ((airyRecurrence n m (m - k) : ℝ) / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x^k)) :=
     airyNormalizedTerm n m hn0 hm0 hr u y hy _ k hk
   have hlead : (-1 : ℝ)^m * T 0 = F * negIteratedDeriv m u x := by
-    rw [hT 0 (zero_le m)]
-    simp only [sub_zero, airyDiagonal, Int.cast_one, pow_zero, div_one, one_mul, negIteratedDeriv]
+    rw [hT 0 (Nat.zero_le m)]
+    simp only [Nat.sub_zero, airyDiagonal, Int.cast_one, pow_zero, div_one, one_mul, negIteratedDeriv]
     ring
-  have hS (k : ℕ) (hk : k ∈ Icc 1 m) : (-1 : ℝ)^m * T k = -(F * S k) := by
+  have hS (k : ℕ) (hk : k ∈ Finset.Icc 1 m) : (-1 : ℝ)^m * T k = -(F * S k) := by
     obtain ⟨hk₁, hk₂⟩ := Finset.mem_Icc.mp hk
     have hs : (-1 : ℝ)^m = -((-1 : ℝ)^(k - 1) * (-1 : ℝ)^(m - k)) := by
       calc
