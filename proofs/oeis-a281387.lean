@@ -12,15 +12,15 @@ import OMAStatements.S_oeis_a281387
 -- forces k = 3 and (x, y) = (c(m+1), c(m+2)). So xs m = c(m+1), ys m = c(m+2),
 -- a(n) = c(n/2 + 1), and the recurrence and the g.f. follow.
 
-/-- `Nat.nth` of a predicate whose set is the range of a strictly monotone function. -/
+/-- `nth` of a predicate whose set is the range of a strictly monotone function. -/
 theorem a281387_nth (p : ℕ → Prop) (f : ℕ → ℕ) (hf : StrictMono f)
-    (hp : ∀ k, p k ↔ ∃ i, f i = k) (n : ℕ) : Nat.nth p n = f n := by
-  have hinf : (Set.ofPred p).Infinite :=
-    Set.infinite_of_injective_forall_mem hf.injective (fun i => (hp (f i)).2 ⟨i, rfl⟩)
-  have h := Nat.nth_comp_of_strictMono (p := p) (n := n) hf (fun k hk => (hp k).1 hk)
+    (hp : ∀ k, p k ↔ ∃ i, f i = k) (n : ℕ) : nth p n = f n := by
+  have hinf : (ofPred p).Infinite :=
+    infinite_of_injective_forall_mem hf.injective (fun i => (hp (f i)).2 ⟨i, rfl⟩)
+  have h := nth_comp_of_strictMono (p := p) (n := n) hf (fun k hk => (hp k).1 hk)
     (fun hfi => absurd hfi hinf)
-  have h3 : Nat.nth (fun i => p (f i)) n = n :=
-    Nat.nth_of_forall (fun i _ => (hp (f i)).2 ⟨i, rfl⟩)
+  have h3 : nth (fun i => p (f i)) n = n :=
+    nth_of_forall (fun i _ => (hp (f i)).2 ⟨i, rfl⟩)
   rw [h3] at h
   exact h.symm
 
@@ -31,7 +31,7 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
     ∀ x y k : ℕ, 0 < x → x < y → 0 < k → x ^ 2 + y ^ 2 = k * x * y + 5 →
       k = 3 ∧ ∃ m, x = c m ∧ y = c (m + 1) := by
   intro x
-  induction x using Nat.strong_induction_on with
+  induction x using strong_induction_on with
   | _ x ih =>
     intro y k hx hxy hk h
     rcases (show x = 1 ∨ x = 2 ∨ 3 ≤ x by omega) with rfl | rfl | hx3
@@ -45,28 +45,28 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
     · exfalso
       have e : y * y = 2 * k * y + 1 := by linarith
       have hky : 2 * k < y := by nlinarith
-      have p2 : (2 * k + 1) * y ≤ y * y := Nat.mul_le_mul_right y (show 2 * k + 1 ≤ y by omega)
+      have p2 : (2 * k + 1) * y ≤ y * y := mul_le_mul_right y (show 2 * k + 1 ≤ y by omega)
       linarith
     · have h1 : y < k * x := by
         by_contra hc
         have hc' : k * x ≤ y := not_lt.mp hc
-        have p1 : k * x * y ≤ y * y := Nat.mul_le_mul_right y hc'
-        have p2 : 3 * 3 ≤ x * x := Nat.mul_le_mul hx3 hx3
+        have p1 : k * x * y ≤ y * y := mul_le_mul_right y hc'
+        have p2 : 3 * 3 ≤ x * x := mul_le_mul hx3 hx3
         linarith
       obtain ⟨z, hz⟩ : ∃ z, z + y = k * x := ⟨k * x - y, by omega⟩
       have e1 : (z + y) * y = k * x * y := by rw [hz]
       have hzy : z * y + 5 = x ^ 2 := by linarith
-      have p3 : 3 * 3 ≤ x * x := Nat.mul_le_mul hx3 hx3
+      have p3 : 3 * 3 ≤ x * x := mul_le_mul hx3 hx3
       have hz0 : 0 < z := by
-        rcases Nat.eq_zero_or_pos z with h0 | h0
-        · rw [h0, Nat.zero_mul] at hzy
+        rcases eq_zero_or_pos z with h0 | h0
+        · rw [h0, zero_mul] at hzy
           linarith
         · exact h0
       have hzx : z < x := by
         by_contra hc
         have hle : x ≤ z := not_lt.mp hc
-        have p1 : x * y ≤ z * y := Nat.mul_le_mul_right y hle
-        have p2 : x * x ≤ x * y := Nat.mul_le_mul_left x hxy.le
+        have p1 : x * y ≤ z * y := mul_le_mul_right y hle
+        have p2 : x * x ≤ x * y := mul_le_mul_left x hxy.le
         linarith
       have e2 : (z + y) * z = k * x * z := by rw [hz]
       have hnew : z ^ 2 + x ^ 2 = k * z * x + 5 := by linarith
@@ -78,13 +78,13 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
       omega
 
 set_option maxHeartbeats 400000 in
-open OMA.S_oeis_a281387 in
+open OMA.S_oeis_a281387 in Set Nat PowerSeries
 theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
   obtain ⟨c, d, hc0, hd0, hcs, hds⟩ : ∃ c d : ℕ → ℕ, c 0 = 1 ∧ d 0 = 3 ∧
       (∀ n, c (n + 1) = c n + d n) ∧ (∀ n, d (n + 1) = c n + 2 * d n) :=
-    ⟨fun n => (Nat.rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
+    ⟨fun n => (rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
         (fun _ p => (p.1 + p.2, p.1 + 2 * p.2)) n).1,
-      fun n => (Nat.rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
+      fun n => (rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
         (fun _ p => (p.1 + p.2, p.1 + 2 * p.2)) n).2,
       rfl, rfl, fun _ => rfl, fun _ => rfl⟩
   have hc1 : c 1 = 4 := by grind
@@ -129,38 +129,38 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       have h := hcr k
       show (c (k + 1) % 5 = 1 ∧ c (k + 2) % 5 = 4) ∨ (c (k + 1) % 5 = 4 ∧ c (k + 2) % 5 = 1)
       omega
-  have hSol : ∀ x y, Sol x y ↔ (0 < x ∧ 0 < y ∧ Nat.Coprime x y ∧ 5 < x ^ 2 ∧ y ∣ x ^ 2 - 5 ∧
+  have hSol : ∀ x y, Sol x y ↔ (0 < x ∧ 0 < y ∧ Coprime x y ∧ 5 < x ^ 2 ∧ y ∣ x ^ 2 - 5 ∧
       5 < y ^ 2 ∧ x ∣ y ^ 2 - 5) := fun _ _ => Iff.rfl
   -- every pair (c (m+1), c (m+2)) is a solution
   have hfwd : ∀ m, c (m + 1) < c (m + 2) ∧ Sol (c (m + 1)) (c (m + 2)) := by
     intro m
     have hxy : c (m + 1) < c (m + 2) := hcm (by omega)
     have h4 := hx4 m
-    have hcop : Nat.Coprime (c (m + 1)) (c (m + 2)) := by
+    have hcop : Coprime (c (m + 1)) (c (m + 2)) := by
       have hxy2 : c (m + 2) ^ 2 + c (m + 1) ^ 2 = 3 * c (m + 1) * c (m + 2) + 5 := hH3N (m + 1)
-      have hg1 : Nat.gcd (c (m + 1)) (c (m + 2)) ∣ c (m + 2) ^ 2 + c (m + 1) ^ 2 :=
-        dvd_add (dvd_pow (Nat.gcd_dvd_right _ _) two_ne_zero)
-          (dvd_pow (Nat.gcd_dvd_left _ _) two_ne_zero)
-      have hg2 : Nat.gcd (c (m + 1)) (c (m + 2)) ∣ 3 * c (m + 1) * c (m + 2) :=
-        Dvd.dvd.mul_left (Nat.gcd_dvd_right _ _) _
+      have hg1 : gcd (c (m + 1)) (c (m + 2)) ∣ c (m + 2) ^ 2 + c (m + 1) ^ 2 :=
+        dvd_add (dvd_pow (gcd_dvd_right _ _) two_ne_zero)
+          (dvd_pow (gcd_dvd_left _ _) two_ne_zero)
+      have hg2 : gcd (c (m + 1)) (c (m + 2)) ∣ 3 * c (m + 1) * c (m + 2) :=
+        Dvd.dvd.mul_left (gcd_dvd_right _ _) _
       rw [hxy2] at hg1
-      have hg5 : Nat.gcd (c (m + 1)) (c (m + 2)) ∣ 5 := (Nat.dvd_add_right hg2).mp hg1
-      rcases (Nat.dvd_prime Nat.prime_five).mp hg5 with h | h
+      have hg5 : gcd (c (m + 1)) (c (m + 2)) ∣ 5 := (dvd_add_right hg2).mp hg1
+      rcases (dvd_prime prime_five).mp hg5 with h | h
       · exact h
       · exfalso
         have h5 : 5 ∣ c (m + 1) := by
           rw [← h]
-          exact Nat.gcd_dvd_left _ _
+          exact gcd_dvd_left _ _
         have hm := hmod2 (m + 1)
         omega
     have hdy : c (m + 2) ∣ c (m + 1) ^ 2 - 5 := by aesop
     have hdx : c (m + 1) ∣ c (m + 2) ^ 2 - 5 := by
       have hs2 : c (m + 2) ^ 2 = c (m + 1) * c (m + 3) + 5 := hsq (m + 1)
-      rw [hs2, Nat.add_sub_cancel]
+      rw [hs2, add_sub_cancel]
       simp
-    have q1 : 4 * 4 ≤ c (m + 1) * c (m + 1) := Nat.mul_le_mul h4 h4
+    have q1 : 4 * 4 ≤ c (m + 1) * c (m + 1) := mul_le_mul h4 h4
     have q2 : 5 * 5 ≤ c (m + 2) * c (m + 2) :=
-      Nat.mul_le_mul (show 5 ≤ c (m + 2) by omega) (show 5 ≤ c (m + 2) by omega)
+      mul_le_mul (show 5 ≤ c (m + 2) by omega) (show 5 ≤ c (m + 2) by omega)
     grind
   -- every solution pair with x < y is a pair (c (m+1), c (m+2))
   have hbwd : ∀ x y, x < y → Sol x y → ∃ m, x = c (m + 1) ∧ y = c (m + 2) := by
@@ -183,7 +183,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     · exact ⟨m, hxm, hym⟩
   have hxs : ∀ m, xs m = c (m + 1) := by
     intro m
-    show Nat.nth (fun x => ∃ y, x < y ∧ Sol x y) m = c (m + 1)
+    show nth (fun x => ∃ y, x < y ∧ Sol x y) m = c (m + 1)
     have hp : ∀ k, (∃ y, k < y ∧ Sol k y) ↔ ∃ i, c (i + 1) = k := by
       intro k
       constructor
@@ -202,7 +202,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       obtain ⟨j, hj1, hj2⟩ := hbwd (c (m + 1)) y hy'.1 hy'.2
       have hjm : m + 1 = j + 1 := hcm.injective hj1
       grind
-    exact huniq _ (Nat.sInf_mem ⟨_, hmem⟩)
+    exact huniq _ (sInf_mem ⟨_, hmem⟩)
   have ha : ∀ n, 1 ≤ n → a n = c (n / 2 + 1) := by
     intro n hn
     have hdef : a n = if n % 2 = 1 then xs (n / 2) else ys (n / 2 - 1) := rfl
@@ -231,27 +231,27 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       rw [h]
     push_cast at h'
     omega
-  have e : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      (PowerSeries.X ^ 4 - 3 * PowerSeries.X ^ 2 + 1) =
-      PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * PowerSeries.X ^ 4
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 *
-          (PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * PowerSeries.X ^ 2)
-        + PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
+  have e : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
+      (X ^ 4 - 3 * X ^ 2 + 1) =
+      mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 4
+        - (C : ℚ →+* PowerSeries ℚ) 3 *
+          (mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 2)
+        + mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
     ring
-  have e2 : (PowerSeries.X *
-      (-4 * PowerSeries.X ^ 3 - PowerSeries.X ^ 2 + 11 * PowerSeries.X + 4) : PowerSeries ℚ) =
-      PowerSeries.X ^ 2 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 11
-        + PowerSeries.X ^ 1 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4
-        - PowerSeries.X ^ 4 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 - PowerSeries.X ^ 3 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 11,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4]
+  have e2 : (X *
+      (-4 * X ^ 3 - X ^ 2 + 11 * X + 4) : PowerSeries ℚ) =
+      X ^ 2 * (C : ℚ →+* PowerSeries ℚ) 11
+        + X ^ 1 * (C : ℚ →+* PowerSeries ℚ) 4
+        - X ^ 4 * (C : ℚ →+* PowerSeries ℚ) 4 - X ^ 3 := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 11,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 4]
     ring
   rw [e, e2]
   ext m
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_mk, PowerSeries.coeff_mul_C, PowerSeries.coeff_X_pow]
-  rcases Nat.lt_or_ge m 5 with hm | hm
+  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+    coeff_mk, coeff_mul_C, coeff_X_pow]
+  rcases lt_or_ge m 5 with hm | hm
   · interval_cases m
     · norm_num
     · norm_num [a1]
