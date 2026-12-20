@@ -19,11 +19,11 @@ A111528 and `F m = Σ (m+k)!/m! x^k`, with `Fp 0 = 1` and `Fp (m+1) = F m`.
 
 namespace OMA.A177354Proof
 
-open OMA.S_oeis_a177354 PowerSeries
+open OMA.S_oeis_a177354 PowerSeries Nat Finset
 
 /-- The factorial series `Σ (m+k)!/m! x^k`. -/
 noncomputable def F (m : ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun k => ((m + k).factorial : ℚ) / (m.factorial : ℚ)
+  mk fun k => ((m + k).factorial : ℚ) / (m.factorial : ℚ)
 
 /-- The previous factorial series: `Fp 0 = 1`, `Fp (m+1) = F m`. -/
 noncomputable def Fp : ℕ → PowerSeries ℚ
@@ -31,7 +31,7 @@ noncomputable def Fp : ℕ → PowerSeries ℚ
   | m + 1 => F m
 
 /-- Generating function of row m of A111528. -/
-noncomputable def R (m : ℕ) : PowerSeries ℚ := PowerSeries.mk (T m)
+noncomputable def R (m : ℕ) : PowerSeries ℚ := mk (T m)
 
 theorem T_zero (m : ℕ) : T m 0 = 1 := by
   cases m with
@@ -50,12 +50,12 @@ theorem key_rec (m : ℕ) (h1 : T m 1 = 1) :
   rcases k with _ | k
   · simp [R, T_zero]
   · rw [coeff_C_mul, coeff_succ_X_mul, map_add, map_sub, coeff_C_mul, coeff_succ_X_mul,
-      coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (R (m + 1)) * coeff j (R m))]
-    simp only [R, coeff_mk, coeff_one, Nat.succ_ne_zero, if_false, sub_zero]
+      coeff_mul, sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (R (m + 1)) * coeff j (R m))]
+    simp only [R, coeff_mk, coeff_one, succ_ne_zero, if_false, sub_zero]
     rcases k with _ | k
     · simp [T_zero, h1]; ring
-    · rw [Finset.sum_range_succ, Finset.sum_range_succ', T_succ_succ, T_zero]
-      simp only [Nat.sub_self, T_zero, Nat.sub_zero, Nat.add_sub_add_right, mul_one, one_mul]
+    · rw [sum_range_succ, sum_range_succ', T_succ_succ, T_zero]
+      simp only [sub_self, T_zero, sub_zero, add_sub_add_right, mul_one, one_mul]
       rw [Fin.sum_univ_eq_sum_range (fun j => T (m + 1) (j + 1) * T m (k - j))]
       field_simp
       ring
@@ -63,7 +63,7 @@ theorem key_rec (m : ℕ) (h1 : T m 1 = 1) :
 theorem hf (j : ℕ) : ((j.factorial : ℕ) : ℚ) ≠ 0 := by positivity
 
 theorem fac_div (j : ℕ) : ((j + 1).factorial : ℚ) / (j.factorial : ℚ) = j + 1 := by
-  rw [Nat.factorial_succ]; push_cast; field_simp [hf j]
+  rw [factorial_succ]; push_cast; field_simp [hf j]
 
 theorem F_rec (m : ℕ) :
     C ((m : ℚ) + 1) * (X * F (m + 1)) = F m - Fp m + C (m : ℚ) * (X * F m) := by
@@ -77,7 +77,7 @@ theorem F_rec (m : ℕ) :
       simp only [F, Fp, coeff_mk]
       rw [show m + 1 + 1 + k = (m + k + 1) + 1 by ring, show m + 1 + (k + 1) = (m + k + 1) + 1 by ring,
         show m + (k + 1) = m + k + 1 by ring, show m + 1 + k = m + k + 1 by ring,
-        Nat.factorial_succ (m + k + 1), Nat.factorial_succ (m + 1), Nat.factorial_succ m]
+        factorial_succ (m + k + 1), factorial_succ (m + 1), factorial_succ m]
       push_cast
       field_simp
       ring
@@ -93,7 +93,7 @@ theorem R_Fp (m : ℕ) : R m * Fp m = F m := by
       | zero => exact T_one_zero
       | succ m =>
         have := congrArg (coeff 1) ih
-        simp [R, Fp, F, coeff_mul, Finset.Nat.antidiagonal_succ, T_zero] at this
+        simp [R, Fp, F, coeff_mul, antidiagonal_succ, T_zero] at this
         rw [fac_div, fac_div, div_self (hf m)] at this
         push_cast at this
         linarith
@@ -116,28 +116,28 @@ theorem R_Fp (m : ℕ) : R m * Fp m = F m := by
 
 /-- The g.f. `Σ (n+1)(n+5)!/24 x^n`. -/
 noncomputable def G : PowerSeries ℚ :=
-  PowerSeries.mk fun n => ((n : ℚ) + 1) * ((n + 5).factorial : ℚ) / 24
+  mk fun n => ((n : ℚ) + 1) * ((n + 5).factorial : ℚ) / 24
 
-theorem B_eq : F 4 * PowerSeries.mk a = G := by
+theorem B_eq : F 4 * mk a = G := by
   ext n
   rw [mul_comm, coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (PowerSeries.mk a) * coeff j (F 4)),
-    Finset.sum_range_succ]
-  simp only [F, G, coeff_mk, Nat.sub_self, add_zero]
+    sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (mk a) * coeff j (F 4)),
+    sum_range_succ]
+  simp only [F, G, coeff_mk, sub_self, add_zero]
   have ha : a n = (((n + 6).factorial : ℚ) - 5 * (n + 5).factorial
       - ∑ i : Fin n, ((n + 4 - i).factorial : ℚ) * a i) / 24 := by rw [a]
   rw [Fin.sum_univ_eq_sum_range (fun i => ((n + 4 - i).factorial : ℚ) * a i)] at ha
-  have hs : ∑ x ∈ Finset.range n, a x * (((4 + (n - x)).factorial : ℚ) / ((4 : ℕ).factorial : ℚ)) =
-      (∑ i ∈ Finset.range n, ((n + 4 - i).factorial : ℚ) * a i) / 24 := by
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
+  have hs : ∑ x ∈ range n, a x * (((4 + (n - x)).factorial : ℚ) / ((4 : ℕ).factorial : ℚ)) =
+      (∑ i ∈ range n, ((n + 4 - i).factorial : ℚ) * a i) / 24 := by
+    rw [sum_div]
+    apply sum_congr rfl
     intro i hi
-    rw [Finset.mem_range] at hi
+    rw [mem_range] at hi
     rw [show 4 + (n - i) = n + 4 - i by omega]
-    norm_num [Nat.factorial]
+    norm_num [factorial]
     ring
-  rw [hs, ha, show n + 6 = (n + 5) + 1 by ring, Nat.factorial_succ (n + 5)]
-  norm_num [Nat.factorial]
+  rw [hs, ha, show n + 6 = (n + 5) + 1 by ring, factorial_succ (n + 5)]
+  norm_num [factorial]
   push_cast
   ring
 
@@ -150,12 +150,12 @@ theorem G_rel : C (5 : ℚ) * (F 5 - F 4) = X * G := by
   · rw [coeff_C_mul, coeff_succ_X_mul, map_sub]
     simp only [F, G, coeff_mk]
     rw [show 5 + (k + 1) = (k + 5) + 1 by ring, show 4 + (k + 1) = k + 5 by ring,
-      Nat.factorial_succ (k + 5)]
-    norm_num [Nat.factorial]
+      factorial_succ (k + 5)]
+    norm_num [factorial]
     push_cast
     ring
 
-theorem Xc : X * PowerSeries.mk (fun n => 5 * T 5 (n + 1)) = C (5 : ℚ) * (R 5 - 1) := by
+theorem Xc : X * mk (fun n => 5 * T 5 (n + 1)) = C (5 : ℚ) * (R 5 - 1) := by
   ext k
   rcases k with _ | k
   · simp [R, T_zero]
@@ -172,21 +172,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177354.main := by
   have hc := OMA.A177354Proof.Xc
   have hg := OMA.A177354Proof.G_rel
   have hb := OMA.A177354Proof.B_eq
-  have hmul : X * OMA.A177354Proof.F 4 * PowerSeries.mk (fun n => 5 * T 5 (n + 1)) =
-      X * OMA.A177354Proof.F 4 * PowerSeries.mk a := by
-    calc X * OMA.A177354Proof.F 4 * PowerSeries.mk (fun n => 5 * T 5 (n + 1))
-        = OMA.A177354Proof.F 4 * (X * PowerSeries.mk (fun n => 5 * T 5 (n + 1))) := by ring
+  have hmul : X * OMA.A177354Proof.F 4 * mk (fun n => 5 * T 5 (n + 1)) =
+      X * OMA.A177354Proof.F 4 * mk a := by
+    calc X * OMA.A177354Proof.F 4 * mk (fun n => 5 * T 5 (n + 1))
+        = OMA.A177354Proof.F 4 * (X * mk (fun n => 5 * T 5 (n + 1))) := by ring
       _ = OMA.A177354Proof.F 4 * (C (5 : ℚ) * (OMA.A177354Proof.R 5 - 1)) := by rw [hc]
       _ = C (5 : ℚ) * (OMA.A177354Proof.R 5 * OMA.A177354Proof.F 4 - OMA.A177354Proof.F 4) := by ring
       _ = C (5 : ℚ) * (OMA.A177354Proof.F 5 - OMA.A177354Proof.F 4) := by rw [h3]
       _ = X * OMA.A177354Proof.G := hg
-      _ = X * (OMA.A177354Proof.F 4 * PowerSeries.mk a) := by rw [hb]
-      _ = X * OMA.A177354Proof.F 4 * PowerSeries.mk a := by ring
+      _ = X * (OMA.A177354Proof.F 4 * mk a) := by rw [hb]
+      _ = X * OMA.A177354Proof.F 4 * mk a := by ring
   have hne : X * OMA.A177354Proof.F 4 ≠ 0 := by
     refine mul_ne_zero X_ne_zero ?_
     intro h
     have := congrArg (coeff 0) h
-    simp [OMA.A177354Proof.F, Nat.factorial_ne_zero] at this
+    simp [OMA.A177354Proof.F, factorial_ne_zero] at this
   have h := congrArg (coeff n) (mul_left_cancel₀ hne hmul)
   simp only [coeff_mk] at h
   rw [A111532, ← h]
