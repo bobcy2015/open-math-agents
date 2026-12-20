@@ -42,7 +42,7 @@ private lemma c_zero_right (d : ℕ) : c d 0 = 1 := by
 
 private lemma geometric_stride (s : ℕ) (hs : s ≠ 0) :
     (1 - X ^ s) *
-      mk (fun r => if s ∣ r then (1 : ℤ) else 0) = 1 := by
+      PowerSeries.mk (fun r => if s ∣ r then (1 : ℤ) else 0) = 1 := by
   have expand_eq : expand s hs (mk 1 : PowerSeries ℤ) =
       mk (fun r => if s ∣ r then (1 : ℤ) else 0) := by
     ext r
@@ -67,7 +67,7 @@ private lemma b_sub_step (d N : ℕ) (hN : 3 ^ (d + 1) ≤ N) :
 private lemma c_step (d q : ℕ) :
     c (d + 1) (q + 1) = c (d + 1) q + c d (3 * (q + 1)) := by
   have hle : 3 ^ (d + 1) ≤ 3 ^ (d + 1) * (q + 1) :=
-    le_mul_of_pos_right _ (succ_pos q)
+    Nat.le_mul_of_pos_right _ (succ_pos q)
   have h := b_sub_step d (3 ^ (d + 1) * (q + 1)) hle
   have hsub : 3 ^ (d + 1) * (q + 1) - 3 ^ (d + 1) = 3 ^ (d + 1) * q := by
     rw [mul_add, mul_one, add_sub_cancel]
@@ -128,7 +128,7 @@ private lemma c_conv : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 ≤ v →
           rw [succ_sub_succ_eq_sub, ← mul_sub]
           have hst := c_step r v'
           have hsub : c (r + 1) (v' + 1) - c (r + 1) v' = c r (3 * (v' + 1)) := by linarith
-          rw [hsub, show u * 3 ^ (r + 1) = 3 * u * 3 ^ r by rw [pow_succ']; ring,
+          rw [hsub, show u * 3 ^ (r + 1) = 3 * u * 3 ^ r by rw [_root_.pow_succ']; ring,
             show 3 * (v' + 1) + 1 - 1 = 3 * (v' + 1) by omega]
         rw [sum_congr rfl hterm, ihd (3 * u) (3 * (v' + 1) + 1) (by omega) (by omega)]
         congr 1; omega
@@ -230,7 +230,7 @@ private lemma M_eq_T (M : ℕ → ℕ → ℤ)
     (hshift : ∀ i j, ltMatPow M 3 i j = M (i + 1) (j + 1)) :
     ∀ i j, M i j = T i j := by
   intro i
-  induction i using strong_induction_on with
+  induction i using Nat.strong_induction_on with
   | h i ih =>
     intro j
     cases i with
