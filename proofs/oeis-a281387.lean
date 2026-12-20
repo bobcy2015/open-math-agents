@@ -15,9 +15,9 @@ import OMAStatements.S_oeis_a281387
 /-- `nth` of a predicate whose set is the range of a strictly monotone function. -/
 theorem a281387_nth (p : ℕ → Prop) (f : ℕ → ℕ) (hf : StrictMono f)
     (hp : ∀ k, p k ↔ ∃ i, f i = k) (n : ℕ) : nth p n = f n := by
-  have hinf : (ofPred p).Infinite :=
-    infinite_of_injective_forall_mem hf.injective (fun i => (hp (f i)).2 ⟨i, rfl⟩)
-  have h := nth_comp_of_strictMono (p := p) (n := n) hf (fun k hk => (hp k).1 hk)
+  have hinf : (Set.ofPred p).Infinite :=
+    Set.infinite_of_injective_forall_mem hf.injective (fun i => (hp (f i)).2 ⟨i, rfl⟩)
+  have h := Nat.nth_comp_of_strictMono (p := p) (n := n) hf (fun k hk => (hp k).1 hk)
     (fun hfi => absurd hfi hinf)
   have h3 : nth (fun i => p (f i)) n = n :=
     nth_of_forall (fun i _ => (hp (f i)).2 ⟨i, rfl⟩)
@@ -31,7 +31,7 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
     ∀ x y k : ℕ, 0 < x → x < y → 0 < k → x ^ 2 + y ^ 2 = k * x * y + 5 →
       k = 3 ∧ ∃ m, x = c m ∧ y = c (m + 1) := by
   intro x
-  induction x using strong_induction_on with
+  induction x using Nat.strong_induction_on with
   | _ x ih =>
     intro y k hx hxy hk h
     rcases (show x = 1 ∨ x = 2 ∨ 3 ≤ x by omega) with rfl | rfl | hx3
@@ -82,9 +82,9 @@ open OMA.S_oeis_a281387 in Set Nat PowerSeries
 theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
   obtain ⟨c, d, hc0, hd0, hcs, hds⟩ : ∃ c d : ℕ → ℕ, c 0 = 1 ∧ d 0 = 3 ∧
       (∀ n, c (n + 1) = c n + d n) ∧ (∀ n, d (n + 1) = c n + 2 * d n) :=
-    ⟨fun n => (rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
+    ⟨fun n => (Nat.rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
         (fun _ p => (p.1 + p.2, p.1 + 2 * p.2)) n).1,
-      fun n => (rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
+      fun n => (Nat.rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
         (fun _ p => (p.1 + p.2, p.1 + 2 * p.2)) n).2,
       rfl, rfl, fun _ => rfl, fun _ => rfl⟩
   have hc1 : c 1 = 4 := by grind
