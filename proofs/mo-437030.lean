@@ -31,14 +31,13 @@ lemma c_sq : sqrt 2 / 4 * (sqrt 2 / 4 * 8) = 1 := by
   nlinarith [h]
 
 lemma g_mul_transpose : g * g.transpose = 1 := by
-  simp only [g, transpose_smul, smul_mul, mul_smul, smul_smul,
+  simp only [g, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     N_mul_transpose, c_sq, one_smul]
 
 lemma det_g : g.det = 1 := by
   rw [g, det_smul, det_N, Fintype.card_fin]
-  have h := sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
   have : (sqrt 2 / 4) ^ 6 = ((sqrt 2) ^ 2) ^ 3 / 4 ^ 6 := by ring
-  rw [this, h]
+  rw [this, sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
   norm_num
 
 lemma g_mem : g ∈ specialOrthogonalGroup (Fin 6) ℝ :=
@@ -49,8 +48,8 @@ lemma g_inv : g⁻¹ = g.transpose := inv_eq_right_inv g_mul_transpose
 
 lemma key (A B : Matrix (Fin 6) (Fin 6) ℝ) (h : N * A = B * N) : g * A * g⁻¹ = B := by
   rw [g_inv]
-  simp only [g, transpose_smul, smul_mul, mul_smul, smul_smul]
-  rw [h, mul_assoc, N_mul_transpose, mul_smul, mul_one, smul_smul, mul_assoc,
+  simp only [g, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  rw [h, Matrix.mul_assoc, N_mul_transpose, Matrix.mul_smul, Matrix.mul_one, smul_smul, Matrix.mul_assoc,
     c_sq, one_smul]
 
 /-- (12)(34). -/
