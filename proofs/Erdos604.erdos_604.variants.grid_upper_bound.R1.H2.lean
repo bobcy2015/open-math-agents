@@ -11,12 +11,12 @@ namespace OMA.Grid604
 
 theorem prime_power_log_sum_linear :
     ∃ C : ℝ, 0 < C ∧ ∀ X : ℕ,
-      (∑ d ∈ Ioc 0 X with IsPrimePow d, log (d : ℝ)) ≤ C * X := by
+      (∑ d ∈ Ioc 0 X with IsPrimePow d, Real.log (d : ℝ)) ≤ C * X := by
   obtain ⟨B, hB⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
-  have htwo : 0 < log 2 := log_pos (by norm_num)
-  refine ⟨log 4 + 2 * |B| / log 2, by positivity, ?_⟩
+  have htwo : 0 < log 2 := Real.log_pos (by norm_num)
+  refine ⟨Real.log 4 + 2 * |B| / Real.log 2, by positivity, ?_⟩
   intro X
-  let A := log X / log 2
+  let A := Real.log X / Real.log 2
   have hA : 0 ≤ A := div_nonneg (log_natCast_nonneg _) htwo.le
   let primeLog (d : ℕ) : ℝ := if d.Prime then log d else 0
   have hcmp (d : ℕ) (hd : d ∈ Ioc 0 X) :
@@ -84,7 +84,7 @@ private theorem admissible_ordCompl {n : ℕ} (hn : admissible n) (p : ℕ) :
     exact hn q hqn hmod
 
 private theorem component_sum (n : ℕ) :
-    log n = ∑ p ∈ n.primeFactors, log (ordProj[p] n : ℕ) := by
+    Real.log n = ∑ p ∈ n.primeFactors, Real.log (ordProj[p] n : ℕ) := by
   rw [log_nat_eq_sum_factorization]
   simp [Finsupp.sum, log_pow]
 
@@ -110,8 +110,8 @@ private theorem strip_injective {S : Finset ℕ} :
 private noncomputable def admissibleSet (N : ℕ) := (range (N+1)).filter admissible
 
 private theorem component_bound (N : ℕ) :
-    ∑ n ∈ admissibleSet N, log n ≤
-      ∑ m ∈ admissibleSet N, ∑ d ∈ (Ioc 0 (N/m)).filter IsPrimePow, log d := by
+    ∑ n ∈ admissibleSet N, Real.log n ≤
+      ∑ m ∈ admissibleSet N, ∑ d ∈ (Ioc 0 (N/m)).filter IsPrimePow, Real.log d := by
   classical
   let S := admissibleSet N
   let A : Finset Index := S.sigma primeFactors
@@ -131,12 +131,12 @@ private theorem component_bound (N : ℕ) :
     · exact ⟨p, n.factorization p, prime_iff.mp (prime_of_mem_primeFactors hp),
         pos_of_ne_zero (Finsupp.mem_support_iff.mp hp), rfl⟩
   calc
-    _ = ∑ x ∈ A, log (strip x).2 := by
+    _ = ∑ x ∈ A, Real.log (strip x).2 := by
       rw [sum_sigma]
       exact sum_congr rfl (fun n _ => component_sum n)
-    _ = ∑ y ∈ A.image strip, log y.2 :=
-      (sum_image (f := fun y : Index => log y.2) (strip_injective (S := S))).symm
-    _ ≤ ∑ y ∈ B, log y.2 := sum_le_sum_of_subset_of_nonneg hsub
+    _ = ∑ y ∈ A.image strip, Real.log y.2 :=
+      (sum_image (f := fun y : Index => Real.log y.2) (strip_injective (S := S))).symm
+    _ ≤ ∑ y ∈ B, Real.log y.2 := sum_le_sum_of_subset_of_nonneg hsub
       (fun y _ _ => log_natCast_nonneg y.2)
     _ = _ := sum_sigma ..
 
@@ -146,7 +146,7 @@ theorem weighted_of_primePowers
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
       let S := ((range (N + 1)).filter fun m =>
         ∀ q ∈ m.primeFactors, q % 4 = 3 → Even (padicValNat q m))
-      (∑ m ∈ S, log m) ≤ D * N * ∑ m ∈ S, (m : ℝ)⁻¹ := by
+      (∑ m ∈ S, Real.log m) ≤ D * N * ∑ m ∈ S, (m : ℝ)⁻¹ := by
   obtain ⟨C, hC, h⟩ := hprime
   refine ⟨C, hC, Eventually.of_forall fun N => ?_⟩
   change _ ≤ _ * ∑ m ∈ admissibleSet N, (m : ℝ)⁻¹
