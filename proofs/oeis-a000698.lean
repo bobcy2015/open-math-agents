@@ -36,7 +36,7 @@ private lemma coeff_X_mul_any (f : Series) (n : ℕ) :
 
 private lemma coeff_mul_range (n : ℕ) (f g : Series) :
     coeff n (f * g) = ∑ k ∈ range (n + 1), coeff k f * coeff (n - k) g := by
-  rw [coeff_mul, Finset.sum_antidiagonal_eq_sum_range_succ_mk]
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
 
 private lemma sum_endpoints (n : ℕ) (hn : 0 < n) (f : ℕ → ℤ) :
     (∑ k ∈ range (n + 1), f k) = f 0 + (∑ k ∈ Ico 1 n, f k) + f n := by
