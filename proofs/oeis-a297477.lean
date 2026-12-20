@@ -119,7 +119,7 @@ theorem MR_charpoly_two (m : ℕ) : (MR (m + 2)).charpoly =
     rw [← C_mul, mul_self_sqrt (by positivity)]
     exact map_natCast C _
   simp only [map_mul, map_pow, map_add, map_sub,
-    map_X, map_one, map_natCast, C_1]
+    Polynomial.map_X, Polynomial.map_one, Polynomial.map_natCast, C_1]
   linear_combination ((X + 1) ^ m : ℝ[X]) * hs
 
 theorem MR_roots_two (m : ℕ) : (MR (m + 2)).charpoly.roots =
@@ -236,7 +236,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a297477.main := by
     · rw [MR_roots_two]
       have h1 := one_le_sqrt m
       have h0 := Real.sqrt_nonneg ((m + 2 : ℕ) : ℝ)
-      refine ⟨fun μ hμ => ?_, sqrt ((m + 2 : ℕ) : ℝ), by simp, abs_of_nonneg h0⟩
+      refine ⟨fun μ hμ => ?_, Real.sqrt ((m + 2 : ℕ) : ℝ), by simp, abs_of_nonneg h0⟩
       simp only [Multiset.mem_cons, Multiset.mem_replicate] at hμ
       rcases hμ with rfl | rfl | ⟨_, rfl⟩
       · rw [abs_of_nonneg h0]
