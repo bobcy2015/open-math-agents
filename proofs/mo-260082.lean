@@ -361,21 +361,21 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260082.main) := by
     intro k hk
     have hkR : (16 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
     have hk_pos : (0 : ℝ) < (k : ℝ) := by linarith
-    let y₁ : ℝ := 2 * pi * (k : ℝ) + pi / 6
-    let y₂ : ℝ := 2 * pi * (k : ℝ) + 5 * pi / 6
+    let y₁ : ℝ := 2 * Real.pi * (k : ℝ) + Real.pi / 6
+    let y₂ : ℝ := 2 * Real.pi * (k : ℝ) + 5 * Real.pi / 6
     have hy₁_gt : exp 2 < y₁ := by
-      have hpi3 : (3 : ℝ) < pi := pi_gt_three
+      have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
       have he2 : exp 2 < 9 := by
         have h1 : exp 1 < 3 := Real.exp_one_lt_d9.trans (by norm_num)
         rw [show (2 : ℝ) = (2 : ℕ) * 1 by norm_num, exp_nat_mul]
         nlinarith [exp_pos 1]
       simp only [y₁]
-      nlinarith [pi_pos]
+      nlinarith [Real.pi_pos]
     have hy₂_le : y₂ ≤ 8 * (k : ℝ) := by
-      have hpi4 : pi < 3.15 := pi_lt_d2
+      have hpi4 : Real.pi < 3.15 := Real.pi_lt_d2
       simp only [y₂]
-      nlinarith [pi_pos]
-    have hy₁_lt : y₁ < y₂ := by simp only [y₁, y₂]; linarith [pi_pos]
+      nlinarith [Real.pi_pos]
+    have hy₁_lt : y₁ < y₂ := by simp only [y₁, y₂]; linarith [Real.pi_pos]
     let a : ℝ := sqrt (8 * log y₁)
     let b : ℝ := sqrt (8 * log y₂)
     have hlog1 : 2 < log y₁ := by
