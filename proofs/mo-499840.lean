@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_499840
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Data.Complex.Basic
+import Mathlib.Data.Basic
+import Mathlib.LinearAlgebra.NonsingularInverse
+import Mathlib.Data.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
@@ -15,51 +15,51 @@ import Mathlib.Algebra.BigOperators.Fin
 
 namespace OMA.P499840
 
-open Matrix
+open Matrix Complex
 
 theorem sq_entry (a b c : ℝ) :
     (!![0, a, b, c; 0, 0, 0, a; 0, 0, 0, b; 0, 0, 0, 0] *
       !![0, a, b, c; 0, 0, 0, a; 0, 0, 0, b; 0, 0, 0, 0] : Matrix (Fin 4) (Fin 4) ℝ) 0 3 =
       a ^ 2 + b ^ 2 := by
-  simp [Matrix.mul_apply, Fin.sum_univ_four]
+  simp [mul_apply, Fin.sum_univ_four]
   ring
 
 theorem mul_zero_of (c a b c' : ℝ) :
     (!![0, 0, 0, c; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0] *
       !![0, a, b, c'; 0, 0, 0, a; 0, 0, 0, b; 0, 0, 0, 0] : Matrix (Fin 4) (Fin 4) ℝ) = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_four]
 
 theorem s0_sq :
     (!![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 1; 0, 0, 0, 0] *
       !![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 1; 0, 0, 0, 0] : Matrix (Fin 4) (Fin 4) ℝ) = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_four]
 
 theorem s0t0 :
     (!![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 1; 0, 0, 0, 0] *
       !![0, 0, 1, 0; 0, 0, 0, 1; 0, 0, 0, 0; 0, 0, 0, 0] : Matrix (Fin 4) (Fin 4) ℝ) 0 3 = 1 := by
-  simp [Matrix.mul_apply, Fin.sum_univ_four]
+  simp [mul_apply, Fin.sum_univ_four]
 
 noncomputable def P : Matrix (Fin 4) (Fin 4) ℂ :=
-  !![1, 0, 0, 0; 0, 1, Complex.I, 0; 0, 1, -Complex.I, 0; 0, 0, 0, 2]
+  !![1, 0, 0, 0; 0, 1, I, 0; 0, 1, -I, 0; 0, 0, 0, 2]
 
 noncomputable def Q : Matrix (Fin 4) (Fin 4) ℂ :=
-  !![1, 0, 0, 0; 0, 1 / 2, 1 / 2, 0; 0, -Complex.I / 2, Complex.I / 2, 0; 0, 0, 0, 1 / 2]
+  !![1, 0, 0, 0; 0, 1 / 2, 1 / 2, 0; 0, -I / 2, I / 2, 0; 0, 0, 0, 1 / 2]
 
 theorem PQ : P * Q = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [P, Q, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
+    simp [P, Q, mul_apply, Fin.sum_univ_four, one_apply] <;> ring_nf <;>
+    simp [I_sq] <;> ring
 
 theorem conj (a b c : ℂ) :
     P * !![0, a, b, c; 0, 0, 0, a; 0, 0, 0, b; 0, 0, 0, 0] * Q =
-      !![0, (a - Complex.I * b) / 2, (a + Complex.I * b) / 2, c / 2;
-        0, 0, 0, (a + Complex.I * b) / 2; 0, 0, 0, (a - Complex.I * b) / 2; 0, 0, 0, 0] := by
+      !![0, (a - I * b) / 2, (a + I * b) / 2, c / 2;
+        0, 0, 0, (a + I * b) / 2; 0, 0, 0, (a - I * b) / 2; 0, 0, 0, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [P, Q, Matrix.mul_apply, Fin.sum_univ_four] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+    simp [P, Q, mul_apply, Fin.sum_univ_four] <;> ring_nf <;> simp [I_sq] <;> ring
 
 end OMA.P499840
 
@@ -81,16 +81,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_499840.main := by
     have hconj : ∀ X Y : Matrix (Fin 4) (Fin 4) ℝ, (P * X * Q) * (P * Y * Q) = P * (X * Y) * Q := by
       intro X Y
       calc (P * X * Q) * (P * Y * Q) = P * X * (Q * P) * Y * Q := by
-            simp only [Matrix.mul_assoc]
-        _ = P * (X * Y) * Q := by rw [hQP, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+            simp only [mul_assoc]
+        _ = P * (X * Y) * Q := by rw [hQP, mul_one]; simp only [mul_assoc]
     have hMM : M * M = 0 := by
       have h1 := s0_sq
       rw [ha, hconj] at h1
       have h2 : Q * (P * (M * M) * Q) * P = M * M := by
         calc Q * (P * (M * M) * Q) * P = (Q * P) * (M * M) * (Q * P) := by
-              simp only [Matrix.mul_assoc]
-          _ = M * M := by rw [hQP, Matrix.one_mul, Matrix.mul_one]
-      rw [← h2, h1, Matrix.mul_zero, Matrix.zero_mul]
+              simp only [mul_assoc]
+          _ = M * M := by rw [hQP, one_mul, mul_one]
+      rw [← h2, h1, mul_zero, zero_mul]
     have hab : a ^ 2 + b ^ 2 = 0 := by
       have := congrFun (congrFun hMM 0) 3
       rw [hM, sq_entry] at this
@@ -101,19 +101,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_499840.main := by
       rw [hM, ha0, hb0]
       exact mul_zero_of c a' b' c'
     have h3 := s0t0
-    rw [ha, hb, hconj, hMM', Matrix.mul_zero, Matrix.zero_mul] at h3
+    rw [ha, hb, hconj, hMM', mul_zero, zero_mul] at h3
     simp at h3
   · ext N
     simp only [Set.mem_ofPred_eq]
     constructor
     · rintro ⟨a, b, c, rfl⟩
-      exact ⟨(a - Complex.I * b) / 2, (a + Complex.I * b) / 2, c / 2, conj a b c⟩
+      exact ⟨(a - I * b) / 2, (a + I * b) / 2, c / 2, conj a b c⟩
     · rintro ⟨a, b, c, rfl⟩
-      refine ⟨a + b, Complex.I * (a - b), 2 * c, ?_⟩
+      refine ⟨a + b, I * (a - b), 2 * c, ?_⟩
       rw [conj]
-      have e1 : (a + b - Complex.I * (Complex.I * (a - b))) / 2 = a := by
-        ring_nf; simp [Complex.I_sq]; ring
-      have e2 : (a + b + Complex.I * (Complex.I * (a - b))) / 2 = b := by
-        ring_nf; simp [Complex.I_sq]; ring
+      have e1 : (a + b - I * (I * (a - b))) / 2 = a := by
+        ring_nf; simp [I_sq]; ring
+      have e2 : (a + b + I * (I * (a - b))) / 2 = b := by
+        ring_nf; simp [I_sq]; ring
       have e3 : 2 * c / 2 = c := by ring
       rw [e1, e2, e3]
