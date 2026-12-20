@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_344474
 import Mathlib
 
+open Polynomial Finset Function Nat Matrix
+
 
 /-!
 # Signed permutation sum of reciprocals of prefix products
