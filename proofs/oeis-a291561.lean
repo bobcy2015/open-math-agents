@@ -10,7 +10,7 @@ namespace OMA.P_oeis_a291561
 
 open Nat Real Finset
 
-open PowerSeries in Nat Finset Real Polynomial
+open PowerSeries in
 theorem sin_pow_coeff (j : ℕ) : coeff (j + 2) (sin ℚ ^ j) = -(j : ℚ) / 6 := by
   set S : PowerSeries ℚ := mk fun n => coeff (n + 1) (sin ℚ) with hS
   have hsin : sin ℚ = X * S := by
@@ -41,22 +41,24 @@ theorem sin_pow_coeff (j : ℕ) : coeff (j + 2) (sin ℚ ^ j) = -(j : ℚ) / 6 :
   rw [hsin, mul_pow, coeff_X_pow_mul']
   simp [(key j).2.2]
 
+open Polynomial in
 theorem coeff_term (m j : ℕ) :
-    coeff m ((C (X : Polynomial ℚ) *
+    PowerSeries.coeff m ((C (X : Polynomial ℚ) *
       sin (Polynomial ℚ)) ^ j) =
-      C (coeff m (sin ℚ ^ j)) * X ^ j := by
-  rw [mul_pow, ← map_pow, coeff_C_mul,
-    ← map_sin (A := ℚ) (C : ℚ →+* Polynomial ℚ), ← map_pow,
-    coeff_map, mul_comm]
+      C (PowerSeries.coeff m (PowerSeries.sin ℚ ^ j)) * X ^ j := by
+  rw [mul_pow, ← map_pow, PowerSeries.coeff_C_mul,
+    ← PowerSeries.map_sin (A := ℚ) (C : ℚ →+* Polynomial ℚ), ← map_pow,
+    PowerSeries.coeff_map, mul_comm]
 
+open PowerSeries Polynomial Finset in
 theorem a_closed (m : ℕ) : OMA.S_oeis_a291561.a (m + 1) =
     ((2 * m + 3).factorial : ℚ) * (centralBinom m : ℚ) / (6 * 4 ^ m) := by
   unfold OMA.S_oeis_a291561.a OMA.S_oeis_a291561.T OMA.S_oeis_a291561.asinSin
   have e1 : 2 * (m + 1 + 1) - 1 = 2 * m + 3 := by omega
   have e2 : 2 * (m + 1) - 1 = 2 * m + 1 := by omega
-  rw [e1, e2, map_sum, finsetSum_coeff]
-  simp only [coeff_C_mul, coeff_term, ← mul_assoc, ← map_mul,
-    coeff_C_mul_X_pow]
+  rw [e1, e2, map_sum, Polynomial.finsetSum_coeff]
+  simp only [PowerSeries.coeff_C_mul, coeff_term, ← mul_assoc, ← map_mul,
+    PowerSeries.Polynomial.coeff_C_mul_X_pow]
   rw [sum_ite_eq]
   have hmem : 2 * m + 1 ∈ range (2 * (m + 1 + 1)) := by
     rw [mem_range]; omega
