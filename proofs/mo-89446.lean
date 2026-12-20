@@ -219,8 +219,8 @@ private theorem deriv_curve_re (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s)
   apply HasDerivAt.deriv
   apply HasDerivAt.fun_sum
   intro k _
-  have := ((hasDerivAt_cos _).comp t
-    ((hasDerivAt_id t).const_mul (2 * pi * 4 ^ k))).const_mul (1 / n * (1 / 2) ^ k : ℝ)
+  have := ((Real.hasDerivAt_cos _).comp t
+    ((hasDerivAt_id t).const_mul (2 * Real.pi * 4 ^ k))).const_mul (1 / n * (1 / 2) ^ k : ℝ)
   simpa only [comp_def, id, mul_one] using this
 
 private theorem deriv_curve_im (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s).im) t =
@@ -230,16 +230,16 @@ private theorem deriv_curve_im (n : ℕ) (t : ℝ) : deriv (fun s => (curve n s)
   apply HasDerivAt.deriv
   apply HasDerivAt.fun_sum
   intro k _
-  have := ((hasDerivAt_sin _).comp t
-    ((hasDerivAt_id t).const_mul (2 * pi * 4 ^ k))).const_mul (1 / n * (1 / 2) ^ k : ℝ)
+  have := ((Real.hasDerivAt_sin _).comp t
+    ((hasDerivAt_id t).const_mul (2 * Real.pi * 4 ^ k))).const_mul (1 / n * (1 / 2) ^ k : ℝ)
   simpa only [comp_def, id, mul_one] using this
 
 private theorem area_curve (n : ℕ) (hn : 1 ≤ n) : enclosedArea (curve n) = Real.pi := by
   have hint : ∀ t, ((curve n t).re * deriv (fun s => (curve n s).im) t -
       (curve n t).im * deriv (fun s => (curve n s).re) t) =
       ∑ j ∈ range (n ^ 2), ∑ k ∈ range (n ^ 2),
-        ((1 / n * (1 / 2) ^ j : ℝ) * (1 / n * (1 / 2) ^ k : ℝ) * (2 * pi * 4 ^ k)) *
-          cos (2 * pi * 4 ^ k * t - 2 * pi * 4 ^ j * t) := by
+        ((1 / n * (1 / 2) ^ j : ℝ) * (1 / n * (1 / 2) ^ k : ℝ) * (2 * Real.pi * 4 ^ k)) *
+          Real.cos (2 * Real.pi * 4 ^ k * t - 2 * Real.pi * 4 ^ j * t) := by
     intro t
     rw [deriv_curve_re, deriv_curve_im, show (curve n t).re = _ from congrFun (curve_re n) t,
       show (curve n t).im = _ from congrFun (curve_im n) t, sum_mul_sum, sum_mul_sum,
@@ -247,16 +247,16 @@ private theorem area_curve (n : ℕ) (hn : 1 ≤ n) : enclosedArea (curve n) = R
     refine sum_congr rfl fun j _ => ?_
     rw [← sum_sub_distrib]
     refine sum_congr rfl fun k _ => ?_
-    rw [cos_sub]
+    rw [Real.cos_sub]
     ring
   unfold enclosedArea
   simp_rw [hint]
   have hinner : ∀ j : ℕ, (∫ t in (0 : ℝ)..1, ∑ k ∈ range (n ^ 2),
-        ((1 / n * (1 / 2) ^ j : ℝ) * (1 / n * (1 / 2) ^ k : ℝ) * (2 * pi * 4 ^ k)) *
-          cos (2 * pi * 4 ^ k * t - 2 * pi * 4 ^ j * t)) =
+        ((1 / n * (1 / 2) ^ j : ℝ) * (1 / n * (1 / 2) ^ k : ℝ) * (2 * Real.pi * 4 ^ k)) *
+          Real.cos (2 * Real.pi * 4 ^ k * t - 2 * Real.pi * 4 ^ j * t)) =
       ∑ k ∈ range (n ^ 2), ∫ t in (0 : ℝ)..1,
-        ((1 / n * (1 / 2) ^ j : ℝ) * (1 / n * (1 / 2) ^ k : ℝ) * (2 * pi * 4 ^ k)) *
-          cos (2 * pi * 4 ^ k * t - 2 * pi * 4 ^ j * t) := fun j =>
+        ((1 / n * (1 / 2) ^ j : ℝ) * (1 / n * (1 / 2) ^ k : ℝ) * (2 * Real.pi * 4 ^ k)) *
+          Real.cos (2 * Real.pi * 4 ^ k * t - 2 * Real.pi * 4 ^ j * t) := fun j =>
     intervalIntegral.integral_finsetSum (fun k _ =>
       Continuous.intervalIntegrable (by fun_prop) _ _)
   rw [intervalIntegral.integral_finsetSum (fun j _ =>
