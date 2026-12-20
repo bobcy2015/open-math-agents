@@ -1,32 +1,32 @@
 import OMAStatements.S_oeis_a269464
 
-open OMA.S_oeis_a269464 PowerSeries
+open OMA.S_oeis_a269464 PowerSeries Finset List Real
 
 -- A word of length n + 1 is a first letter followed by a word of length n.
 private theorem card_cons {α : Type} [Fintype α] [DecidableEq α] (n : ℕ) (P : List α → Bool) :
-    (Finset.univ.filter fun x : Fin (n + 1) → α => P (List.ofFn x) = true).card =
-      ∑ c : α, (Finset.univ.filter fun x : Fin n → α => P (c :: List.ofFn x) = true).card := by
-  simp only [Finset.card_filter]
+    (Finset.univ.filter fun x : Fin (n + 1) → α => P (ofFn x) = true).card =
+      ∑ c : α, (Finset.univ.filter fun x : Fin n → α => P (c :: ofFn x) = true).card := by
+  simp only [card_filter]
   rw [← (Fin.consEquiv fun _ => α).sum_comp, Fintype.sum_prod_type]
-  simp [List.ofFn_succ, Fin.consEquiv]
+  simp [ofFn_succ, Fin.consEquiv]
 
 private theorem sum_one {α : Type} [Fintype α] [DecidableEq α] (p : α) (A B : ℕ) :
     ∑ c : α, (if c = p then A else B) = A + (Fintype.card α - 1) * B := by
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p), if_pos rfl,
-    Finset.sum_congr rfl (fun c hc => if_neg (Finset.ne_of_mem_erase hc)), Finset.sum_const,
-    Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, smul_eq_mul]
+  rw [← add_sum_erase _ _ (mem_univ p), if_pos rfl,
+    sum_congr rfl (fun c hc => if_neg (ne_of_mem_erase hc)), sum_const,
+    card_erase_of_mem (mem_univ _), card_univ, smul_eq_mul]
 
 private theorem sum_two {α : Type} [Fintype α] [DecidableEq α] (p q : α) (h : q ≠ p)
     (A B C : ℕ) : ∑ c : α, (if c = p then A else if c = q then B else C) =
       A + B + (Fintype.card α - 2) * C := by
-  have hq : q ∈ Finset.univ.erase p := Finset.mem_erase.2 ⟨h, Finset.mem_univ _⟩
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p), if_pos rfl,
-    ← Finset.add_sum_erase _ _ hq, if_neg h, if_pos rfl,
-    Finset.sum_congr rfl (g := fun _ => C) (fun _ h => by
-      simp only [Finset.mem_erase, Finset.mem_univ, and_true] at h
+  have hq : q ∈ Finset.univ.erase p := Finset.mem_erase.2 ⟨h, mem_univ _⟩
+  rw [← add_sum_erase _ _ (mem_univ p), if_pos rfl,
+    ← add_sum_erase _ _ hq, if_neg h, if_pos rfl,
+    sum_congr rfl (g := fun _ => C) (fun _ h => by
+      simp only [mem_erase, mem_univ, and_true] at h
       simp [h.1, h.2]),
-    Finset.sum_const, Finset.card_erase_of_mem hq,
-    Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, smul_eq_mul,
+    sum_const, card_erase_of_mem hq,
+    card_erase_of_mem (mem_univ _), card_univ, smul_eq_mul,
     Nat.sub_sub, add_assoc]
 
 -- Counts of the completions of length n from the three kinds of state: no repeat yet; the
@@ -41,7 +41,7 @@ private def cls {α : Type} [DecidableEq α] (k n : ℕ) : Option α → α → 
   | some q, p => if q = p then (cnt k n).2.1 else (cnt k n).2.2
 
 private def F {α : Type} [Fintype α] [DecidableEq α] (r : Option α) (p : α) (n : ℕ) : ℕ :=
-  (Finset.univ.filter fun x : Fin n → α => ok r p (List.ofFn x) = true).card
+  (Finset.univ.filter fun x : Fin n → α => ok r p (ofFn x) = true).card
 
 private theorem F_eq {α : Type} [Fintype α] [DecidableEq α] (n : ℕ) :
     ∀ (r : Option α) (p : α), F r p n = cls (Fintype.card α) n r p := by
@@ -54,11 +54,11 @@ private theorem F_eq {α : Type} [Fintype α] [DecidableEq α] (n : ℕ) :
   | succ n ih =>
     intro r p
     have key : ∀ c : α, (Finset.univ.filter fun x : Fin n → α =>
-        ok r p (c :: List.ofFn x) = true).card =
+        ok r p (c :: ofFn x) = true).card =
         if c = p then (if r = some c then 0 else F (some c) c n) else F r c n := by
       intro c
       by_cases hc : c = p <;> by_cases hr : r = some c <;> simp_all [ok, F]
-    rw [F, card_cons, Finset.sum_congr rfl (fun c _ => key c)]
+    rw [F, card_cons, sum_congr rfl (fun c _ => key c)]
     simp only [ih]
     set V := cnt (Fintype.card α) n
     cases r with
@@ -66,13 +66,13 @@ private theorem F_eq {α : Type} [Fintype α] [DecidableEq α] (n : ℕ) :
     | some q =>
       by_cases hq : q = p
       · subst q
-        rw [Finset.sum_congr rfl (g := fun c => if c = p then 0 else V.2.2)
+        rw [sum_congr rfl (g := fun c => if c = p then 0 else V.2.2)
           (fun c _ => by
             by_cases h : c = p
             · subst c; simp
             · simp [h, Ne.symm h, cls, V]), sum_one]
         simp [cls, cnt, V]
-      · rw [Finset.sum_congr rfl
+      · rw [sum_congr rfl
           (g := fun c => if c = p then V.2.1 else if c = q then V.2.1 else V.2.2)
           (fun c _ => by
             by_cases h : c = p
@@ -87,7 +87,7 @@ private theorem F_eq {α : Type} [Fintype α] [DecidableEq α] (n : ℕ) :
 private theorem a_succ (n : ℕ) : a (n + 1) = 6 * (cnt 6 n).1 := by
   rw [a, card_cons]
   have h : ∀ c : Fin 6, (Finset.univ.filter fun x : Fin n → Fin 6 =>
-      valid (c :: List.ofFn x) = true).card = (cnt (Fintype.card (Fin 6)) n).1 :=
+      valid (c :: ofFn x) = true).card = (cnt (Fintype.card (Fin 6)) n).1 :=
     fun c => F_eq (α := Fin 6) n none c
   simp [h]
 
@@ -120,23 +120,23 @@ private theorem gf :
   | m + 4 => have := a_rec m; simp; omega
 
 private noncomputable def S (n : ℕ) : ℝ :=
-  -84 * 5 ^ n + (231 - 57 * Real.sqrt 14) * (2 - Real.sqrt 14) ^ n +
-    3 * (2 + Real.sqrt 14) ^ n * (77 + 19 * Real.sqrt 14)
+  -84 * 5 ^ n + (231 - 57 * sqrt 14) * (2 - sqrt 14) ^ n +
+    3 * (2 + sqrt 14) ^ n * (77 + 19 * sqrt 14)
 
 private theorem S_rec (j : ℕ) : S (j + 4) = 9 * S (j + 3) - 10 * S (j + 2) - 50 * S (j + 1) := by
   unfold S
-  linear_combination ((231 - 57 * √14) * (2 - √14) ^ (j + 1) * (-3 - √14) + 3 * (77 + 19 * √14) * (2 + √14) ^ (j + 1) * (√14 - 3)) * Real.sq_sqrt (show (0:ℝ) ≤ 14 by norm_num)
+  linear_combination ((231 - 57 * √14) * (2 - √14) ^ (j + 1) * (-3 - √14) + 3 * (77 + 19 * √14) * (2 + √14) ^ (j + 1) * (√14 - 3)) * sq_sqrt (show (0:ℝ) ≤ 14 by norm_num)
 
 private theorem closed (m : ℕ) :
     (a (m + 1) : ℝ) * 350 = S (m + 1) ∧ (a (m + 2) : ℝ) * 350 = S (m + 2) ∧
     (a (m + 3) : ℝ) * 350 = S (m + 3) := by
-  have hs : Real.sqrt 14 ^ 2 = 14 := Real.sq_sqrt (by norm_num)
+  have hs : sqrt 14 ^ 2 = 14 := sq_sqrt (by norm_num)
   induction m with
   | zero =>
     refine ⟨?_, ?_, ?_⟩
     · rw [a1, S]; push_cast; linear_combination (-114) * hs
     · rw [a2, S]; push_cast; linear_combination (-918) * hs
-    · rw [a3, S]; push_cast; linear_combination (-114 * Real.sqrt 14 ^ 2 - 5736) * hs
+    · rw [a3, S]; push_cast; linear_combination (-114 * sqrt 14 ^ 2 - 5736) * hs
   | succ m ih =>
     obtain ⟨h1, h2, h3⟩ := ih
     refine ⟨h2, h3, ?_⟩
