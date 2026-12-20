@@ -3,10 +3,10 @@ import OMAStatements.S_mo_395437
 /-! Compute the two colossally abundant integers using floor bounds and compare their normalized divisor sums. -/
 
 set_option maxHeartbeats 4000000 in
-open OMA.S_mo_395437 in Nat Finset Real
+open OMA.S_mo_395437 Nat Finset Real
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
   let Fl (ε : ℝ) (q : ℕ) : ℤ :=
-    ⌊log (((q : ℝ) ^ (1 + ε) - 1) / ((q : ℝ) ^ ε - 1)) / log q⌋
+    ⌊Real.log (((q : ℝ) ^ (1 + ε) - 1) / ((q : ℝ) ^ ε - 1)) / Real.log q⌋
 
   have L1 (ε : ℝ) (q : ℕ) : kq ε q = (Fl ε q - 1).toNat := rfl
 
