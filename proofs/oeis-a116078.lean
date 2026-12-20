@@ -4,14 +4,14 @@ import Mathlib
 namespace OMA.S_oeis_a116078
 
 open Complex in Nat Finset Real
-lemma two_cos (θ : ℝ) : ((2 * cos θ : ℝ) : ℂ) = exp (θ * I) + exp (-(θ * I)) := by
+lemma two_cos (θ : ℝ) : ((2 * Real.cos θ : ℝ) : ℂ) = Complex.exp (θ * I) + Complex.exp (-(θ * I)) := by
   push_cast
   rw [cos]
   ring_nf
 
 open Complex in
 lemma geom (N : ℕ) (hN : 0 < N) (m : ℤ) :
-    ∑ j ∈ range N, exp (2 * pi * I * ((j : ℂ) * m / N)) = if (N : ℤ) ∣ m then (N : ℂ) else 0 := by
+    ∑ j ∈ Finset.range N, Complex.exp (2 * Real.pi * I * ((j : ℂ) * m / N)) = if (N : ℤ) ∣ m then (N : ℂ) else 0 := by
   have hN' : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   set w : ℂ := exp (2 * pi * I * ((m : ℂ) / N)) with hw
   have h1 : ∀ j : ℕ, exp (2 * pi * I * ((j : ℂ) * m / N)) = w ^ j := by
@@ -51,8 +51,8 @@ lemma geom (N : ℕ) (hN : 0 < N) (m : ℤ) :
 
 open Complex in
 lemma main_sum (n : ℕ) :
-    ∑ j ∈ range (n + 3), (2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3))) ^ (2 * n)
-      = ((n : ℝ) + 3) * (choose (2 * n) n : ℝ) := by
+    ∑ j ∈ Finset.range (n + 3), (2 * Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3))) ^ (2 * n)
+      = ((n : ℝ) + 3) * (Nat.choose (2 * n) n : ℝ) := by
   have hN : 0 < n + 3 := by omega
   have key : ∑ j ∈ Finset.range (n + 3), ((2 * Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3)) : ℝ) : ℂ) ^ (2 * n)
       = (((n : ℝ) + 3 : ℝ) : ℂ) * (Nat.choose (2 * n) n : ℂ) := by
@@ -71,8 +71,8 @@ lemma main_sum (n : ℕ) :
         push_cast [cast_sub hr']
         field_simp
         ring
-    rw [sum_congr rfl h1, sum_comm]
-    have h2 : ∀ r ∈ range (2 * n + 1), ∑ j ∈ range (n + 3), (choose (2 * n) r : ℂ) *
+    rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+    have h2 : ∀ r ∈ Finset.range (2 * n + 1), ∑ j ∈ Finset.range (n + 3), (Nat.choose (2 * n) r : ℂ) *
             exp (2 * pi * I * ((j : ℂ) * ((r : ℤ) - n : ℤ) / (n + 3 : ℕ)))
         = if r = n then (n + 3 : ℂ) * (choose (2 * n) n : ℂ) else 0 := by
       intro r hr
@@ -110,7 +110,7 @@ lemma ff_symm (n i : ℕ) (hi : i ≤ n + 3) : ff n (n + 3 - i) = ff n i := by
     rw [Nat.cast_sub hi]
     push_cast
     field_simp
-  rw [this, cos_pi_sub]
+  rw [this, Real.cos_pi_sub]
   exact Even.neg_pow ⟨n, by ring⟩ _
 
 lemma fold (n : ℕ) (hn : 1 ≤ n) :
@@ -125,8 +125,8 @@ lemma fold (n : ℕ) (hn : 1 ≤ n) :
     simp only [hg]
     rw [show L - 1 - j + 1 = n + 3 - (j + 1) by omega]
     exact ff_symm n (j + 1) (by omega)
-  have hh : L / 2 ≤ L := div_le_self _ _
-  have split : ∑ j ∈ range L, g j = ∑ j ∈ range (L / 2), g j + ∑ j ∈ range (L - L / 2), g j := by
+  have hh : L / 2 ≤ L := Nat.div_le_self _ _
+  have split : ∑ j ∈ Finset.range L, g j = ∑ j ∈ Finset.range (L / 2), g j + ∑ j ∈ Finset.range (L - L / 2), g j := by
     rw [← sum_range_add_sum_Ico _ hh, sum_Ico_eq_sum_range]
     congr 1
     rw [← sum_range_reflect]
@@ -168,7 +168,7 @@ lemma cos_formula (n : ℕ) (hn : 1 ≤ n) :
     (2 : ℝ) ^ (2 * n) * ∑ j ∈ Finset.Icc 1 (n + 2 - (n + 3) / 2), ff n j
       = (((n : ℝ) + 3) * (Nat.choose (2 * n) n : ℝ) - 2 ^ (2 * n)) / 2 := by
   have h1 := main_sum n
-  have h2 : ∑ j ∈ range (n + 3), (2 * cos ((j : ℝ) * pi / ((n : ℝ) + 3))) ^ (2 * n)
+  have h2 : ∑ j ∈ Finset.range (n + 3), (2 * Real.cos ((j : ℝ) * Real.pi / ((n : ℝ) + 3))) ^ (2 * n)
       = (2 : ℝ) ^ (2 * n) * ∑ j ∈ range (n + 3), ff n j := by
     rw [mul_sum]
     apply sum_congr rfl
@@ -185,8 +185,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116078.main := by
   · simp [OMA.S_oeis_a116078.a]
   · have h := OMA.S_oeis_a116078.cos_formula n hn
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    have hc : (choose (2 * (k + 1)) (k + 1) : ℝ) = 2 * (choose (2 * (k + 1) - 1) (k + 1) : ℝ) := by
-      rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring, choose_succ_succ, add_sub_cancel]
+    have hc : (Nat.choose (2 * (k + 1)) (k + 1) : ℝ) = 2 * (Nat.choose (2 * (k + 1) - 1) (k + 1) : ℝ) := by
+      rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring, Nat.choose_succ_succ, Nat.add_sub_cancel]
       have := choose_symm_half k
       push_cast
       rw [show (k + 1) = k + 1 from rfl]
