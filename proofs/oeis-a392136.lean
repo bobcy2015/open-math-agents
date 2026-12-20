@@ -15,7 +15,7 @@ namespace A392136Aux
 
 open OMA.S_oeis_a392136 Nat Finset
 
-instance : Fact (Prime 7) := ⟨by norm_num⟩
+instance : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 
 def v (k : ℕ) : ℤ := (padicValNat 7 k : ℤ)
 def Br (n : ℕ) : ℤ := ∑ k ∈ range n, v (k + 1)
@@ -23,7 +23,7 @@ def Cr (n : ℕ) : ℤ := ∑ k ∈ range n, ((k : ℤ) + 1) * v (k + 1)
 
 theorem val_prod (s : Finset ℕ) (e : ℕ → ℤ) (hs : ∀ k ∈ s, k ≠ 0) :
     padicValRat 7 (∏ k ∈ s, (k : ℚ) ^ e k) = ∑ k ∈ s, e k * v k := by
-  induction s using induction_on with
+  induction s using Finset.induction_on with
   | empty => simp
   | insert x s hx ih =>
     rw [prod_insert hx, sum_insert hx]
@@ -57,14 +57,14 @@ theorem v_add (N t m : ℕ) (hN : 7 ^ m ∣ N) (ht0 : 0 < t) (ht : t < 7 ^ m) :
     by_contra h
     push Not at h
     have h1 : 7 ^ m ∣ t := (padicValNat_dvd_iff_le (by omega)).2 h
-    have := le_of_dvd ht0 h1
+    have := Nat.le_of_dvd ht0 h1
     omega
   have h1 : 7 ^ padicValNat 7 t ∣ N + t :=
     dvd_add ((pow_dvd_pow 7 hvt.le).trans hN) pow_padicValNat_dvd
   have h2 : ¬ 7 ^ (padicValNat 7 t + 1) ∣ N + t := by
     intro h
-    have h3 : 7 ^ (padicValNat 7 t + 1) ∣ N := (pow_dvd_pow 7 (by omega)).trans hN
-    exact pow_succ_padicValNat_not_dvd (by omega) ((dvd_add_right h3).1 h)
+    have h3 : 7 ^ (padicValNat 7 t + 1) ∣ N := (Nat.pow_dvd_pow 7 (by omega)).trans hN
+    exact pow_succ_padicValNat_not_dvd (by omega) ((Nat.dvd_add_right h3).1 h)
   apply le_antisymm
   · by_contra h
     push Not at h
@@ -118,7 +118,7 @@ theorem Br_fac (n : ℕ) : Br n = v (factorial n) := by
   induction n with
   | zero => simp [Br, v]
   | succ n ih =>
-    simp [Br_succ, ih, factorial_succ, v, padicValNat.mul n.succ_ne_zero (factorial_ne_zero _), add_comm]
+    simp [Br_succ, ih, Nat.factorial_succ, v, padicValNat.mul n.succ_ne_zero (Nat.factorial_ne_zero _), add_comm]
 
 theorem Br_seven (n : ℕ) : Br (7 * n) = Br n + n := by
   simp [Br_fac, v, padicValNat_factorial_mul]
@@ -159,7 +159,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392136.main := by
   refine ⟨?_, fun m j _ hj => fr_mul m j hj⟩
   rintro (_ | m) j k hm _ hk hk7
   · omega
-  simp only [add_sub_cancel]
+  simp only [Nat.add_sub_cancel]
   have H := Hpow j (m+1) (show 7 ^ m * k < 7 ^ (m+1) by
     rw [pow_succ]
     exact mul_lt_mul_of_pos_left hk7 (by positivity))
