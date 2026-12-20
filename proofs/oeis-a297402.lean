@@ -7,33 +7,33 @@ private lemma even_pow_sub_one {q n : ℕ} (hq : Odd q) : 2 ∣ q ^ n - 1 := by
   obtain ⟨c, hc⟩ := hq.pow (n := n); exact ⟨c, by omega⟩
 
 private lemma no_odd_prime {n l : ℕ} (hn : 0 < n) (hl : l.Prime) (hl2 : l ≠ 2)
-    (hdiv : ∀ i < n, l ∣ term n (nth Prime (i + 1))) : False := by
+    (hdiv : ∀ i < n, l ∣ term n (nth Nat.Prime (i + 1))) : False := by
   have : Fact l.Prime := ⟨hl⟩
-  have hmono := nth_strictMono infinite_setOfPred_prime
-  have hroot (i : ℕ) (hi : i < n) : ((nth Prime (i + 1) : ℕ) : ZMod l) ^ n = 1 := by
-    set q := nth Prime (i + 1)
+  have hm := nth_strictMono infinite_setOfPred_prime
+  have hroot (i : ℕ) (hi : i < n) : ((nth Nat.Prime (i + 1) : ℕ) : ZMod l) ^ n = 1 := by
+    set q := nth Nat.Prime (i + 1)
     have hqp : q.Prime := prime_nth_prime (i + 1)
-    have hq3 : 2 < q := nth_prime_zero_eq_two ▸ hmono (succ_pos i)
+    have hq3 : 2 < q := nth_prime_zero_eq_two ▸ hm (succ_pos i)
     have h2 : l ∣ q ^ n - 1 := (hdiv i hi).trans (div_dvd_of_dvd (even_pow_sub_one (hqp.odd_of_ne_two (by omega))))
     have h3 : ((q ^ n - 1 : ℕ) : ZMod l) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h2
     rw [cast_sub (one_le_pow _ _ hqp.pos)] at h3; push_cast at h3; exact sub_eq_zero.mp h3
-  set idx := count Prime l
-  have hidx : nth Prime idx = l := nth_count hl
+  set idx := count Nat.Prime l
+  have hidx : nth Nat.Prime idx = l := nth_count hl
   have hidx0 : idx ≠ 0 := fun h0 => hl2 (by rw [← hidx, h0, nth_prime_zero_eq_two])
   rcases lt_or_ge n idx with hbig | hsmall
-  · set T : Finset ℕ := insert 1 ((range n).image fun i => nth Prime (i + 1))
-    have hTmem : ∀ x ∈ T, x = 1 ∨ ∃ i < n, x = nth Prime (i + 1) := fun x hx => by
+  · set T : Finset ℕ := insert 1 ((range n).image fun i => nth Nat.Prime (i + 1))
+    have hTmem : ∀ x ∈ T, x = 1 ∨ ∃ i < n, x = nth Nat.Prime (i + 1) := fun x hx => by
       rcases Finset.mem_insert.mp hx with rfl | h
       · exact Or.inl rfl
       · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp h; exact Or.inr ⟨i, Finset.mem_range.mp hi, rfl⟩
     have hTcard : T.card = n + 1 := by
-      rw [card_insert_of_notMem, card_image_of_injective _ fun a b hab => by have := hmono.injective hab; omega, card_range]
+      rw [card_insert_of_notMem, card_image_of_injective _ fun a b hab => by have := hm.injective hab; omega, card_range]
       rintro h1; obtain ⟨i, _, hi⟩ := Finset.mem_image.mp h1; have := (prime_nth_prime (i + 1)).one_lt; omega
     have hTlt : ∀ x ∈ T, x < l := fun x hx => by
       rcases hTmem x hx with rfl | ⟨i, hi, rfl⟩
       · exact hl.one_lt
-      · exact hidx ▸ hmono (by omega)
-    have hinj : Set.InjOn (fun x : ℕ => (x : ZMod l)) (T : Set ℕ) := fun a ha b hb hab => by
+      · exact hidx ▸ hm (by omega)
+    have aa : Set.InjOn (fun x : ℕ => (x : ZMod l)) (T : Set ℕ) := fun a ha b hb hab => by
       have h1 := (ZMod.natCast_eq_natCast_iff' a b l).mp hab
       rwa [mod_eq_of_lt (hTlt a ha), mod_eq_of_lt (hTlt b hb)] at h1
     have hsub : T.image (fun x : ℕ => (x : ZMod l)) ⊆ nthRootsFinset n (1 : ZMod l) := fun y hy => by
@@ -42,7 +42,7 @@ private lemma no_odd_prime {n l : ℕ} (hn : 0 < n) (hl : l.Prime) (hl2 : l ≠ 
       rcases hTmem x hx with rfl | ⟨i, hi, rfl⟩
       · simp
       · exact hroot i hi
-    have hc1 : (T.image (fun x : ℕ => (x : ZMod l))).card = n + 1 := by rw [card_image_of_injOn hinj, hTcard]
+    have hc1 : (T.image (fun x : ℕ => (x : ZMod l))).card = n + 1 := by rw [Finset.card_image_of_injOn aa, hTcard]
     have hc2 : (nthRootsFinset n (1 : ZMod l)).card ≤ n :=
       le_trans (@Multiset.toFinset_card_le _ (Classical.decEq _) _) (card_nthRoots n 1)
     have := card_le_card hsub; omega
@@ -57,7 +57,7 @@ private lemma no_odd_prime {n l : ℕ} (hn : 0 < n) (hl : l.Prime) (hl2 : l ≠ 
 theorem OMA.solution : type_of% @OMA.S_oeis_a297402.main := by
   intro n hn p hp hp2
   set g := initialGcd n
-  have hgd (i : ℕ) (hi : i < n) : g ∣ term n (nth Prime (i + 1)) :=
+  have hgd (i : ℕ) (hi : i < n) : g ∣ term n (nth Nat.Prime (i + 1)) :=
     gcd_dvd (Finset.mem_range.mpr hi)
   have hg3 : g ∣ (3 ^ n - 1) / 2 := by simpa [term, nth_prime_one_eq_three] using hgd 0 hn
   have hpodd : Odd p := hp.odd_of_ne_two hp2
