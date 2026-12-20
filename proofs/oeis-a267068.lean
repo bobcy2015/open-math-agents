@@ -18,7 +18,7 @@ linear functional `X^k ↦ 1/(k+1)` (the integral over `[0,1]`).
 
 namespace OMA.P_oeis_a267068
 
-open Polynomial OMA.S_oeis_a267068
+open Polynomial OMA.S_oeis_a267068 Nat PowerSeries
 
 noncomputable def Q : ℕ → ℚ[X]
   | 0 => 0
@@ -36,10 +36,10 @@ lemma Lu_ss (d : ℕ) : Lu (d + 2) = Lu (d + 1) - X * Lu d := by rw [Lu]
 
 /-- The integral over `[0, 1]`, as a linear functional on polynomials. -/
 noncomputable def I : ℚ[X] →ₗ[ℚ] ℚ :=
-  Polynomial.lsum (fun k => (1 / ((k : ℚ) + 1)) • LinearMap.id)
+  lsum (fun k => (1 / ((k : ℚ) + 1)) • LinearMap.id)
 
 lemma I_monomial (k : ℕ) (r : ℚ) : I (monomial k r) = r / ((k : ℚ) + 1) := by
-  simp [I, Polynomial.lsum_apply, Polynomial.sum_monomial_index]
+  simp [I, lsum_apply, sum_monomial_index]
   ring
 
 lemma I_X_pow (k : ℕ) : I (X ^ k) = 1 / ((k : ℚ) + 1) := by
@@ -56,7 +56,7 @@ lemma c_eq : ∀ m d, c m d = (-1) ^ m * I (X ^ m * Q d)
     ring
 
 lemma I_derivative (p : ℚ[X]) : I (derivative p) = eval 1 p - eval 0 p := by
-  refine Polynomial.induction_on' p ?_ ?_
+  refine induction_on' p ?_ ?_
   · intro p q hp hq
     rw [map_add, map_add, hp, hq, eval_add, eval_add]
     ring
@@ -64,8 +64,8 @@ lemma I_derivative (p : ℚ[X]) : I (derivative p) = eval 1 p - eval 0 p := by
     rcases n with _ | k
     · simp
     · rw [derivative_monomial, I_monomial]
-      simp only [eval_monomial, one_pow, mul_one, Nat.add_sub_cancel]
-      rw [zero_pow (Nat.succ_ne_zero k), mul_zero]
+      simp only [eval_monomial, one_pow, mul_one, add_sub_cancel]
+      rw [zero_pow (succ_ne_zero k), mul_zero]
       push_cast
       field_simp
       simp
@@ -133,7 +133,7 @@ lemma B_form (n : ℕ) : B 0 n = (1 - W (n + 1)) / ((n : ℚ) + 1) := by
       map_neg, I_derivative, Lu_eval_zero, W]
     ring
   have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
-  rw [B, Nat.sub_zero, c_eq, pow_zero, one_mul, pow_zero, one_mul, eq_div_iff hn, mul_comm, hI]
+  rw [B, sub_zero, c_eq, pow_zero, one_mul, pow_zero, one_mul, eq_div_iff hn, mul_comm, hI]
 
 lemma den_inv (k : ℕ) (hk : k ≠ 0) : ((k : ℚ)⁻¹).den = k := by
   rw [Rat.inv_natCast_den, if_neg hk]
@@ -197,12 +197,12 @@ lemma a_5 (k : ℕ) : a (6 * k + 5) = 1 := by
 
 lemma recur (n : ℕ) (hn : 11 < n) : a n = 2 * a (n - 6) - a (n - 12) := by
   obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 6 ∧ n = 6 * k + r + 12 :=
-    ⟨(n - 12) / 6, (n - 12) % 6, Nat.mod_lt _ (by norm_num), by omega⟩
+    ⟨(n - 12) / 6, (n - 12) % 6, mod_lt _ (by norm_num), by omega⟩
   rw [show 6 * k + r + 12 - 6 = 6 * (k + 1) + r by omega,
     show 6 * k + r + 12 - 12 = 6 * k + r by omega,
     show 6 * k + r + 12 = 6 * (k + 2) + r by omega]
   interval_cases r
-  · simp only [Nat.add_zero, a_0]; push_cast; ring
+  · simp only [add_zero, a_0]; push_cast; ring
   · simp only [a_1]; ring
   · simp only [a_2]; ring
   · simp only [a_3]; ring
@@ -214,25 +214,25 @@ end OMA.P_oeis_a267068
 open OMA.P_oeis_a267068 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267068.main := by
   refine ⟨recur, ?_⟩
-  set A := PowerSeries.mk OMA.S_oeis_a267068.a with hAdef
-  have hD : A * ((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 2 *
-        (1 - PowerSeries.X + PowerSeries.X ^ 2) ^ 2 * (1 + PowerSeries.X + PowerSeries.X ^ 2) ^ 2) =
-      (A + A * PowerSeries.X ^ 12) - 2 • (A * PowerSeries.X ^ 6) := by
+  set A := mk OMA.S_oeis_a267068.a with hAdef
+  have hD : A * ((1 - X) ^ 2 * (1 + X) ^ 2 *
+        (1 - X + X ^ 2) ^ 2 * (1 + X + X ^ 2) ^ 2) =
+      (A + A * X ^ 12) - 2 • (A * X ^ 6) := by
     ring
-  have hN : (1 + 2 * PowerSeries.X + 3 * PowerSeries.X ^ 2 + 2 * PowerSeries.X ^ 3 +
-        5 * PowerSeries.X ^ 4 + PowerSeries.X ^ 5 + 5 * PowerSeries.X ^ 6 -
-        2 * PowerSeries.X ^ 7 - 3 * PowerSeries.X ^ 8 - 2 * PowerSeries.X ^ 9 +
-        PowerSeries.X ^ 10 - PowerSeries.X ^ 11 : PowerSeries ℚ) =
-      (PowerSeries.X ^ 0 + 2 • PowerSeries.X ^ 1 + 3 • PowerSeries.X ^ 2 +
-          2 • PowerSeries.X ^ 3 + 5 • PowerSeries.X ^ 4 + PowerSeries.X ^ 5 +
-          5 • PowerSeries.X ^ 6 + PowerSeries.X ^ 10) -
-        (2 • PowerSeries.X ^ 7 + 3 • PowerSeries.X ^ 8 + 2 • PowerSeries.X ^ 9 +
-          PowerSeries.X ^ 11) := by
+  have hN : (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 +
+        5 * X ^ 4 + X ^ 5 + 5 * X ^ 6 -
+        2 * X ^ 7 - 3 * X ^ 8 - 2 * X ^ 9 +
+        X ^ 10 - X ^ 11 : PowerSeries ℚ) =
+      (X ^ 0 + 2 • X ^ 1 + 3 • X ^ 2 +
+          2 • X ^ 3 + 5 • X ^ 4 + X ^ 5 +
+          5 • X ^ 6 + X ^ 10) -
+        (2 • X ^ 7 + 3 • X ^ 8 + 2 • X ^ 9 +
+          X ^ 11) := by
     ring
   rw [hD, hN]
   ext n
   simp only [map_add, map_sub, map_nsmul]
-  simp only [PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, hAdef, PowerSeries.coeff_mk,
+  simp only [coeff_mul_X_pow', coeff_X_pow, hAdef, coeff_mk,
     nsmul_eq_mul]
   rcases lt_or_ge n 12 with hn | hn
   · have t0 : OMA.S_oeis_a267068.a 0 = 1 := by simpa using a_0 0
