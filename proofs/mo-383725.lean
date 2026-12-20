@@ -4,34 +4,34 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 open scoped BigOperators ComplexOrder Topology
-open Matrix Filter Set
+open Matrix Filter Set Nat Finset Real Complex
 
 namespace OMA.S_mo_383725
 
 private lemma diagonal_expect {d : Type*} [Fintype d] [DecidableEq d]
     (W : Matrix d d ℂ) (b : d → ℝ) (i : d) :
     ((W * diagonal (fun j => (b j : ℂ)) * star W) i i).re =
-      ∑ j, Complex.normSq (W i j) * b j := by
-  rw [Matrix.mul_apply, Complex.re_sum]
-  apply Finset.sum_congr rfl
+      ∑ j, normSq (W i j) * b j := by
+  rw [mul_apply, re_sum]
+  apply sum_congr rfl
   intro j _
-  rw [Matrix.mul_diagonal]
+  rw [mul_diagonal]
   change (W i j * (b j : ℂ) * (starRingEnd ℂ) (W i j)).re = _
-  rw [mul_right_comm, Complex.mul_conj, ← Complex.ofReal_mul, Complex.ofReal_re]
+  rw [mul_right_comm, mul_conj, ← ofReal_mul, ofReal_re]
 
 private lemma unitary_row {d : Type*} [Fintype d] [DecidableEq d]
-    (W : Matrix.unitaryGroup d ℂ) (i : d) :
-    ∑ j, Complex.normSq (W i j) = 1 := by
-  simpa only [← Matrix.diagonal_one, Matrix.mul_one, diagonal_expect, mul_one,
-    Matrix.diagonal_apply_eq, Complex.one_re] using
+    (W : unitaryGroup d ℂ) (i : d) :
+    ∑ j, normSq (W i j) = 1 := by
+  simpa only [← diagonal_one, mul_one, diagonal_expect, mul_one,
+    diagonal_apply_eq, one_re] using
       (show (((W : Matrix d d ℂ) * diagonal (fun _ : d => ((1 : ℝ) : ℂ)) *
           (star W : Matrix d d ℂ)) i i).re = ((1 : Matrix d d ℂ) i i).re by
         simp)
 
 private lemma unitary_column {d : Type*} [Fintype d] [DecidableEq d]
-    (W : Matrix.unitaryGroup d ℂ) (j : d) :
-    ∑ i, Complex.normSq (W i j) = 1 := by
-  simpa [star_eq_conjTranspose, Matrix.conjTranspose_apply, Complex.normSq_conj]
+    (W : unitaryGroup d ℂ) (j : d) :
+    ∑ i, normSq (W i j) = 1 := by
+  simpa [star_eq_conjTranspose, conjTranspose_apply, normSq_conj]
     using unitary_row (star W) j
 
 private lemma spectral_expect_le {n : ℕ}
@@ -40,7 +40,7 @@ private lemma spectral_expect_le {n : ℕ}
     (h : ((C : ℂ) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) + B - A).PosSemidef)
     (i : Fin (n + 1)) :
     hA.eigenvalues i ≤ C +
-      ∑ j, Complex.normSq ((star hA.eigenvectorUnitary * hB.eigenvectorUnitary) i j) *
+      ∑ j, normSq ((star hA.eigenvectorUnitary * hB.eigenvectorUnitary) i j) *
         hB.eigenvalues j := by
   let W := star hA.eigenvectorUnitary * hB.eigenvectorUnitary
   let aut := Unitary.conjStarAlgAut ℂ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
@@ -51,7 +51,7 @@ private lemma spectral_expect_le {n : ℕ}
     rw [Unitary.conjStarAlgAut_mul_apply, ← hB.spectral_theorem]
   have hPSD : (aut ((C : ℂ) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) + B - A)).PosSemidef := by
     simpa only [aut, Unitary.conjStarAlgAut_star_apply, Unitary.coe_star,
-      Matrix.star_eq_conjTranspose] using
+      star_eq_conjTranspose] using
       h.conjTranspose_mul_mul_same
         (hA.eigenvectorUnitary : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
   have hii : 0 ≤ (aut ((C : ℂ) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) + B - A) i i).re :=
@@ -59,9 +59,9 @@ private lemma spectral_expect_le {n : ℕ}
   have hA' : aut A = diagonal (RCLike.ofReal ∘ hA.eigenvalues) :=
     hA.conjStarAlgAut_star_eigenvectorUnitary
   rw [map_sub, map_add, map_smul, map_one, hA', hB'] at hii
-  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq,
-    smul_eq_mul, mul_one, diagonal_apply_eq, Function.comp_apply, Complex.sub_re,
-    Complex.add_re, Complex.ofReal_re, Unitary.conjStarAlgAut_apply] at hii
+  simp only [sub_apply, add_apply, smul_apply, one_apply_eq,
+    smul_eq_mul, mul_one, diagonal_apply_eq, Function.comp_apply, sub_re,
+    add_re, ofReal_re, Unitary.conjStarAlgAut_apply] at hii
   let Wm : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ := W
   change 0 ≤ C + ((Wm * diagonal (fun j => (hB.eigenvalues j : ℂ)) *
       star Wm) i i).re - hA.eigenvalues i at hii
@@ -74,31 +74,31 @@ private lemma partition_le {n : ℕ}
     (h : ((C : ℂ) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) + B - A).PosSemidef) :
     logPartition hA - logPartition hB ≤ C := by
   let W := star hA.eigenvectorUnitary * hB.eigenvectorUnitary
-  have hp (i : Fin (n + 1)) : Real.exp (hA.eigenvalues i) ≤
-      Real.exp C * ∑ j, Complex.normSq (W i j) * Real.exp (hB.eigenvalues j) := by
-    have hJ : Real.exp (∑ j, Complex.normSq (W i j) * hB.eigenvalues j) ≤
-        ∑ j, Complex.normSq (W i j) * Real.exp (hB.eigenvalues j) :=
-      convexOn_exp.map_sum_le (fun _ _ => Complex.normSq_nonneg _) (unitary_row W i)
+  have hp (i : Fin (n + 1)) : exp (hA.eigenvalues i) ≤
+      exp C * ∑ j, normSq (W i j) * exp (hB.eigenvalues j) := by
+    have hJ : exp (∑ j, normSq (W i j) * hB.eigenvalues j) ≤
+        ∑ j, normSq (W i j) * exp (hB.eigenvalues j) :=
+      convexOn_exp.map_sum_le (fun _ _ => normSq_nonneg _) (unitary_row W i)
         (fun _ _ => Set.mem_univ _)
     calc
-      Real.exp (hA.eigenvalues i) ≤
-        Real.exp (C + ∑ j, Complex.normSq (W i j) * hB.eigenvalues j) :=
+      exp (hA.eigenvalues i) ≤
+        exp (C + ∑ j, normSq (W i j) * hB.eigenvalues j) :=
           Real.exp_le_exp.mpr (spectral_expect_le A B hA hB C h i)
-      _ ≤ _ := by rw [Real.exp_add]; exact mul_le_mul_of_nonneg_left hJ (Real.exp_pos _).le
-  have hsum : (∑ i, Real.exp (hA.eigenvalues i)) ≤
-      Real.exp C * ∑ j, Real.exp (hB.eigenvalues j) := by
+      _ ≤ _ := by rw [exp_add]; exact mul_le_mul_of_nonneg_left hJ (exp_pos _).le
+  have hsum : (∑ i, exp (hA.eigenvalues i)) ≤
+      exp C * ∑ j, exp (hB.eigenvalues j) := by
     calc
-      _ ≤ ∑ i, Real.exp C * ∑ j, Complex.normSq (W i j) * Real.exp (hB.eigenvalues j) :=
-        Finset.sum_le_sum (fun i _ => hp i)
+      _ ≤ ∑ i, exp C * ∑ j, normSq (W i j) * exp (hB.eigenvalues j) :=
+        sum_le_sum (fun i _ => hp i)
       _ = _ := by
-        rw [← Finset.mul_sum, Finset.sum_comm]
-        simp only [← Finset.sum_mul, unitary_column, one_mul]
-  have ha : 0 < ∑ i, Real.exp (hA.eigenvalues i) :=
-    Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨0, Finset.mem_univ _⟩
-  have hb : 0 < ∑ j, Real.exp (hB.eigenvalues j) :=
-    Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨0, Finset.mem_univ _⟩
-  have hlog := Real.log_le_log ha hsum
-  rw [Real.log_mul (Real.exp_ne_zero _) hb.ne', Real.log_exp] at hlog
+        rw [← mul_sum, sum_comm]
+        simp only [← sum_mul, unitary_column, one_mul]
+  have ha : 0 < ∑ i, exp (hA.eigenvalues i) :=
+    sum_pos (fun _ _ => exp_pos _) ⟨0, mem_univ _⟩
+  have hb : 0 < ∑ j, exp (hB.eigenvalues j) :=
+    sum_pos (fun _ _ => exp_pos _) ⟨0, mem_univ _⟩
+  have hlog := log_le_log ha hsum
+  rw [log_mul (exp_ne_zero _) hb.ne', log_exp] at hlog
   exact sub_le_iff_le_add.mpr (by simpa [logPartition, add_comm] using hlog)
 
 private lemma bounded_subadditive {a : ℕ → ℝ} {C : ℝ} (ha₀ : a 0 = 0)
@@ -111,7 +111,7 @@ private lemma bounded_subadditive {a : ℕ → ℝ} {C : ℝ} (ha₀ : a 0 = 0)
     | zero => simp [ha₀]
     | succ n ih =>
       have hn := (hadd n 1).1
-      rw [Nat.cast_succ]
+      rw [cast_succ]
       linarith
   refine ⟨fun m n => by have hn := (hadd m n).2; simpa only using
     (show a (m + n) + C ≤ a m + C + (a n + C) by linarith),
@@ -121,7 +121,7 @@ private lemma bounded_subadditive {a : ℕ → ℝ} {C : ℝ} (ha₀ : a 0 = 0)
   · subst n
     simp
   · apply (min_le_right (0 : ℝ) (a 1 - C)).trans
-    apply (le_div_iff₀ (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn))).mpr
+    apply (le_div_iff₀ (Nat.cast_pos.mpr (pos_of_ne_zero hn))).mpr
     linarith [hlow n]
 
 private lemma pressure_limit (a : ℕ → ℝ) (C : ℝ) (ha₀ : a 0 = 0) (hC : 0 ≤ C)
