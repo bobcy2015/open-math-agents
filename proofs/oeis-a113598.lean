@@ -173,11 +173,11 @@ namespace PrimePerm
 
 -- A witness list records the permuted digits, including any leading zeros.
 private theorem with_digit_lists (n p : ℕ) (ws : List (List ℕ))
-    (hp : p.Prime) (hlen : (digits 10 p).length = n) (hnum : n ≤ ws.length)
-    (hn : (ws.map (ofDigits 10)).Nodup)
-    (hws : ∀ w ∈ ws, (ofDigits 10 w).Prime ∧ w.Perm (digits 10 p)) :
-    ∃ p : ℕ, p.Prime ∧ (digits 10 p).length = n ∧ n ≤ card (permPrimes p) := by
-  let qs := (ws.map (ofDigits 10)).toFinset
+    (hp : p.Prime) (hlen : (Nat.digits 10 p).length = n) (hnum : n ≤ ws.length)
+    (hn : (ws.map (Nat.ofDigits 10)).Nodup)
+    (hws : ∀ w ∈ ws, (Nat.ofDigits 10 w).Prime ∧ w.Perm (Nat.digits 10 p)) :
+    ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = n ∧ n ≤ Nat.card (permPrimes p) := by
+  let qs := (ws.map (Nat.ofDigits 10)).toFinset
   have sub : (↑qs : Set ℕ) ⊆ permPrimes p := by
     intro q hq
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hq)
@@ -187,7 +187,7 @@ private theorem with_digit_lists (n p : ℕ) (ws : List (List ℕ))
   exact ⟨p, hp, hlen, hnum.trans hc⟩
 
 theorem finite_n (n : ℕ) (hn : 1 ≤ n) (ht : n < 8) :
-    ∃ p : ℕ, p.Prime ∧ (digits 10 p).length = n ∧ n ≤ card (permPrimes p) := by
+    ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = n ∧ n ≤ Nat.card (permPrimes p) := by
   interval_cases n
   case' «1» =>
     refine with_digit_lists _ 2
