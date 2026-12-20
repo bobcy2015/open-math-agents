@@ -134,7 +134,7 @@ theorem gf :
   rcases lt_or_ge n 6 with h | h
   · interval_cases n <;>
       norm_num [term_zero, term_one, term_two, term_three, term_four, term_five]
-  · obtain ⟨m, rfl⟩ := exists_eq_add_of_le h
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
     have c0 : 0 ≤ 6 + m := by omega
     have c1 : 1 ≤ 6 + m := by omega
     have c2 : 2 ≤ 6 + m := by omega
