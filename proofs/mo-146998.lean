@@ -1,9 +1,11 @@
 import OMAStatements.S_mo_146998
 import Mathlib.Analysis.Analytic.ConvergenceRadius
 import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Analysis.Trigonometric
 import Mathlib.Analysis.Normed.Module.Multilinear.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+
+open Set Nat Finset Real ENNReal Complex
 
 open scoped ContDiff ENNReal Topology
 
@@ -14,11 +16,11 @@ private noncomputable def c (j : ℕ) : ℝ := (2 : ℝ)⁻¹ ^ (j ^ 2)
 private noncomputable def m (j : ℕ) : ℝ := (2 : ℝ) ^ j
 
 private noncomputable def L (j : ℕ) : (ℝ × ℝ) →L[ℝ] ℂ :=
-  (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (Complex.I * (m j : ℂ)) -
-    (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (Complex.I * (m j : ℂ) ^ 2)
+  (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (I * (m j : ℂ)) -
+    (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (I * (m j : ℂ) ^ 2)
 
 private noncomputable def term (j : ℕ) (p : ℝ × ℝ) : ℂ :=
-  (c j : ℂ) * Complex.exp (L j p)
+  (c j : ℂ) * exp (L j p)
 
 private noncomputable def u (p : ℝ × ℝ) : ℂ := ∑' j : ℕ, term j p
 
@@ -29,19 +31,19 @@ private noncomputable def expMultilin (k : ℕ) (L₀ : (ℝ × ℝ) →L[ℝ] �
   (ContinuousMultilinearMap.mkPiAlgebra ℝ (Fin k) ℂ).compContinuousLinearMap fun _ => L₀
 
 private lemma L_apply (j : ℕ) (p : ℝ × ℝ) :
-    L j p = Complex.I * ↑(m j * p.1 - m j ^ 2 * p.2) := by
+    L j p = I * ↑(m j * p.1 - m j ^ 2 * p.2) := by
   simp only [L, FunLike.coe_sub, ContinuousLinearMap.smulRight_apply,
-    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', Pi.sub_apply, Complex.real_smul]
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', Pi.sub_apply, real_smul]
   push_cast
   ring
 
-private lemma norm_cexp_L (j : ℕ) (p : ℝ × ℝ) : ‖Complex.exp (L j p)‖ = 1 := by
+private lemma norm_cexp_L (j : ℕ) (p : ℝ × ℝ) : ‖exp (L j p)‖ = 1 := by
   rw [L_apply]
-  exact Complex.norm_exp_I_mul_ofReal _
+  exact norm_exp_I_mul_ofReal _
 
 private lemma norm_term (j : ℕ) (p : ℝ × ℝ) : ‖term j p‖ = c j := by
   have hc : 0 ≤ c j := by unfold c; positivity
-  rw [term, norm_mul, Complex.norm_real, Real.norm_of_nonneg hc, norm_cexp_L, mul_one]
+  rw [term, norm_mul, norm_real, norm_of_nonneg hc, norm_cexp_L, mul_one]
 
 private lemma norm_L_le (j : ℕ) : ‖L j‖ ≤ 2 * (4 : ℝ) ^ j := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun p => ?_
@@ -53,9 +55,9 @@ private lemma norm_L_le (j : ℕ) : ‖L j‖ ≤ 2 * (4 : ℝ) ^ j := by
     norm_num
   have hmle : m j ≤ (4 : ℝ) ^ j := hsq ▸ le_self_pow₀ hm1 (by omega)
   calc
-    ‖L j p‖ = ‖Complex.I * ↑(m j * p.1 - m j ^ 2 * p.2)‖ := by rw [L_apply]
+    ‖L j p‖ = ‖I * ↑(m j * p.1 - m j ^ 2 * p.2)‖ := by rw [L_apply]
     _ = |m j * p.1 - m j ^ 2 * p.2| := by
-      rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+      rw [norm_mul, norm_I, one_mul, norm_real, norm_eq_abs]
     _ ≤ |m j * p.1| + |m j ^ 2 * p.2| := abs_sub _ _
     _ = m j * ‖p.1‖ + (4 : ℝ) ^ j * ‖p.2‖ := by
       rw [abs_mul, abs_mul, abs_of_nonneg hm, abs_of_nonneg (sq_nonneg (m j)), hsq]; rfl
@@ -66,17 +68,17 @@ private lemma norm_L_le (j : ℕ) : ‖L j‖ ≤ 2 * (4 : ℝ) ^ j := by
     _ = 2 * (4 : ℝ) ^ j * ‖p‖ := by ring
 
 private lemma iteratedFDeriv_cexp_comp (k : ℕ) (L₀ : (ℝ × ℝ) →L[ℝ] ℂ) (p : ℝ × ℝ) :
-    iteratedFDeriv ℝ k (fun q => Complex.exp (L₀ q)) p = Complex.exp (L₀ p) • expMultilin k L₀ := by
+    iteratedFDeriv ℝ k (fun q => exp (L₀ q)) p = exp (L₀ p) • expMultilin k L₀ := by
   induction k generalizing p with
   | zero =>
     ext w
     simp [expMultilin]
   | succ k ih =>
-    have hfun : iteratedFDeriv ℝ k (fun q => Complex.exp (L₀ q)) =
-        fun q => Complex.exp (L₀ q) • expMultilin k L₀ := funext ih
+    have hfun : iteratedFDeriv ℝ k (fun q => exp (L₀ q)) =
+        fun q => exp (L₀ q) • expMultilin k L₀ := funext ih
     have hexp := (L₀.hasFDerivAt (x := p)).cexp
-    have hd : HasFDerivAt (iteratedFDeriv ℝ k (fun q => Complex.exp (L₀ q)))
-        ((Complex.exp (L₀ p) • L₀).smulRight (expMultilin k L₀)) p := by
+    have hd : HasFDerivAt (iteratedFDeriv ℝ k (fun q => exp (L₀ q)))
+        ((exp (L₀ p) • L₀).smulRight (expMultilin k L₀)) p := by
       rw [hfun]
       convert! hexp.smul (hasFDerivAt_const (expMultilin k L₀) p) using 1
       simp only [smul_zero, zero_add]
@@ -89,19 +91,19 @@ private lemma iteratedFDeriv_cexp_comp (k : ℕ) (L₀ : (ℝ × ℝ) →L[ℝ] 
 private lemma norm_iteratedFDeriv_term (k j : ℕ) (p : ℝ × ℝ) :
     ‖iteratedFDeriv ℝ k (term j) p‖ ≤ v k j := by
   have hc : 0 ≤ c j := by unfold c; positivity
-  have hcd : ContDiff ℝ k (fun q => Complex.exp (L j q)) := (L j).contDiff.cexp
-  have hsmul : term j = fun q => c j • Complex.exp (L j q) := by
+  have hcd : ContDiff ℝ k (fun q => exp (L j q)) := (L j).contDiff.cexp
+  have hsmul : term j = fun q => c j • exp (L j q) := by
     ext q
-    simp [term, Complex.real_smul]
+    simp [term, real_smul]
   rw [hsmul, iteratedFDeriv_const_smul_apply' hcd.contDiffAt, iteratedFDeriv_cexp_comp, norm_smul,
-    norm_smul, Real.norm_of_nonneg hc, norm_cexp_L, one_mul]
+    norm_smul, norm_of_nonneg hc, norm_cexp_L, one_mul]
   have hM : ‖expMultilin k (L j)‖ ≤ (2 * (4 : ℝ) ^ j) ^ k := by
     calc
       ‖expMultilin k (L j)‖ ≤
           ‖ContinuousMultilinearMap.mkPiAlgebra ℝ (Fin k) ℂ‖ * ∏ _i : Fin k, ‖L j‖ :=
         ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
       _ = ‖L j‖ ^ k := by
-        rw [ContinuousMultilinearMap.norm_mkPiAlgebra, one_mul, Finset.prod_const, Finset.card_univ,
+        rw [ContinuousMultilinearMap.norm_mkPiAlgebra, one_mul, prod_const, card_univ,
           Fintype.card_fin]
       _ ≤ (2 * (4 : ℝ) ^ j) ^ k := pow_le_pow_left₀ (norm_nonneg _) (norm_L_le j) k
   exact mul_le_mul_of_nonneg_left hM hc
@@ -135,63 +137,63 @@ private lemma u_contDiff : ContDiff ℝ ∞ u := by
   exact contDiff_const.mul (L j).contDiff.cexp
 
 private lemma hasDerivAt_cexp_const_mul (w : ℂ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ => Complex.exp (w * (y : ℂ))) (w * Complex.exp (w * (x : ℂ))) x := by
+    HasDerivAt (fun y : ℝ => exp (w * (y : ℂ))) (w * exp (w * (x : ℂ))) x := by
   have hlin : HasDerivAt (fun y : ℝ => w * (y : ℂ)) w x := by
-    simpa [Complex.ofRealCLM_apply] using (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul w
+    simpa [ofRealCLM_apply] using (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul w
   simpa only [mul_comm] using hlin.cexp
 
 private lemma iteratedDeriv_cexp_const_mul_real (k : ℕ) (w : ℂ) (x : ℝ) :
-    iteratedDeriv k (fun y : ℝ => Complex.exp (w * (y : ℂ))) x =
-      w ^ k * Complex.exp (w * (x : ℂ)) := by
+    iteratedDeriv k (fun y : ℝ => exp (w * (y : ℂ))) x =
+      w ^ k * exp (w * (x : ℂ)) := by
   induction k generalizing x with
   | zero => simp
   | succ k ih =>
     rw [iteratedDeriv_succ']
-    have hderiv : deriv (fun y : ℝ => Complex.exp (w * (y : ℂ))) =
-        fun y : ℝ => w * Complex.exp (w * (y : ℂ)) :=
+    have hderiv : deriv (fun y : ℝ => exp (w * (y : ℂ))) =
+        fun y : ℝ => w * exp (w * (y : ℂ)) :=
       funext fun y => (hasDerivAt_cexp_const_mul w y).deriv
     rw [hderiv, iteratedDeriv_const_mul_field, ih]
     ring
 
 private lemma term_x_split (j : ℕ) (x t : ℝ) :
     term j (x, t) =
-      ((c j : ℂ) * Complex.exp (-Complex.I * (m j : ℂ) ^ 2 * (t : ℂ))) *
-        Complex.exp ((Complex.I * (m j : ℂ)) * (x : ℂ)) := by
-  rw [term, L_apply, mul_assoc, ← Complex.exp_add]
+      ((c j : ℂ) * exp (-I * (m j : ℂ) ^ 2 * (t : ℂ))) *
+        exp ((I * (m j : ℂ)) * (x : ℂ)) := by
+  rw [term, L_apply, mul_assoc, ← exp_add]
   congr 2
   push_cast
   ring
 
 private lemma term_t_split (j : ℕ) (x t : ℝ) :
     term j (x, t) =
-      ((c j : ℂ) * Complex.exp (Complex.I * (m j : ℂ) * (x : ℂ))) *
-        Complex.exp ((-Complex.I * (m j : ℂ) ^ 2) * (t : ℂ)) := by
-  rw [term, L_apply, mul_assoc, ← Complex.exp_add]
+      ((c j : ℂ) * exp (I * (m j : ℂ) * (x : ℂ))) *
+        exp ((-I * (m j : ℂ) ^ 2) * (t : ℂ)) := by
+  rw [term, L_apply, mul_assoc, ← exp_add]
   congr 2
   push_cast
   ring
 
 private lemma iteratedDeriv_term_x (k j : ℕ) (x t : ℝ) :
     iteratedDeriv k (fun y : ℝ => term j (y, t)) x =
-      (Complex.I * (m j : ℂ)) ^ k * term j (x, t) := by
+      (I * (m j : ℂ)) ^ k * term j (x, t) := by
   have hfun : (fun y : ℝ => term j (y, t)) =
-      fun y : ℝ => ((c j : ℂ) * Complex.exp (-Complex.I * (m j : ℂ) ^ 2 * (t : ℂ))) *
-        Complex.exp ((Complex.I * (m j : ℂ)) * (y : ℂ)) := funext fun y => term_x_split j y t
+      fun y : ℝ => ((c j : ℂ) * exp (-I * (m j : ℂ) ^ 2 * (t : ℂ))) *
+        exp ((I * (m j : ℂ)) * (y : ℂ)) := funext fun y => term_x_split j y t
   rw [hfun, iteratedDeriv_const_mul_field, iteratedDeriv_cexp_const_mul_real, term_x_split]
   ring
 
 private lemma contDiff_term_x (j : ℕ) (t : ℝ) :
     ContDiff ℝ ∞ (fun y : ℝ => term j (y, t)) := by
   have hfun : (fun y : ℝ => term j (y, t)) =
-      fun y : ℝ => ((c j : ℂ) * Complex.exp (-Complex.I * (m j : ℂ) ^ 2 * (t : ℂ))) *
-        Complex.exp ((Complex.I * (m j : ℂ)) * (y : ℂ)) := funext fun y => term_x_split j y t
+      fun y : ℝ => ((c j : ℂ) * exp (-I * (m j : ℂ) ^ 2 * (t : ℂ))) *
+        exp ((I * (m j : ℂ)) * (y : ℂ)) := funext fun y => term_x_split j y t
   rw [hfun]
   exact contDiff_const.mul (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
 
 private lemma norm_iteratedFDeriv_term_x (k j : ℕ) (x t : ℝ) :
     ‖iteratedFDeriv ℝ k (fun y : ℝ => term j (y, t)) x‖ ≤ v k j := by
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_term_x, norm_mul, norm_pow,
-    norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_of_nonneg (by unfold m; positivity),
+    norm_mul, norm_I, one_mul, norm_real, norm_of_nonneg (by unfold m; positivity),
     norm_term]
   have hc : 0 ≤ c j := by unfold c; positivity
   have hm : 0 ≤ m j := by unfold m; positivity
@@ -208,7 +210,7 @@ private lemma norm_iteratedFDeriv_term_x (k j : ℕ) (x t : ℝ) :
 
 private lemma iteratedDeriv_u_x (k : ℕ) (x t : ℝ) :
     iteratedDeriv k (fun y : ℝ => u (y, t)) x =
-      ∑' j : ℕ, (Complex.I * (m j : ℂ)) ^ k * term j (x, t) := by
+      ∑' j : ℕ, (I * (m j : ℂ)) ^ k * term j (x, t) := by
   rw [iteratedDeriv_eq_iteratedFDeriv]
   have htsum : iteratedFDeriv ℝ k (fun y : ℝ => u (y, t)) x =
       ∑' j : ℕ, iteratedFDeriv ℝ k (fun y : ℝ => term j (y, t)) x :=
@@ -228,26 +230,26 @@ private lemma iteratedDeriv_u_x (k : ℕ) (x t : ℝ) :
 
 private lemma deriv_u_t (x t : ℝ) :
     deriv (fun s : ℝ => u (x, s)) t =
-      ∑' j : ℕ, (-Complex.I * (m j : ℂ) ^ 2) * term j (x, t) := by
+      ∑' j : ℕ, (-I * (m j : ℂ) ^ 2) * term j (x, t) := by
   have hd : ∀ j s, HasDerivAt (fun r : ℝ => term j (x, r))
-      ((-Complex.I * (m j : ℂ) ^ 2) * term j (x, s)) s := by
+      ((-I * (m j : ℂ) ^ 2) * term j (x, s)) s := by
     intro j s
     have hfun : (fun r : ℝ => term j (x, r)) =
-        fun r : ℝ => ((c j : ℂ) * Complex.exp (Complex.I * (m j : ℂ) * (x : ℂ))) *
-          Complex.exp ((-Complex.I * (m j : ℂ) ^ 2) * (r : ℂ)) := funext fun r => term_t_split j x r
+        fun r : ℝ => ((c j : ℂ) * exp (I * (m j : ℂ) * (x : ℂ))) *
+          exp ((-I * (m j : ℂ) ^ 2) * (r : ℂ)) := funext fun r => term_t_split j x r
     rw [hfun]
-    refine ((hasDerivAt_cexp_const_mul (-Complex.I * (m j : ℂ) ^ 2) s).const_mul
-      ((c j : ℂ) * Complex.exp (Complex.I * (m j : ℂ) * (x : ℂ)))).congr_deriv ?_
+    refine ((hasDerivAt_cexp_const_mul (-I * (m j : ℂ) ^ 2) s).const_mul
+      ((c j : ℂ) * exp (I * (m j : ℂ) * (x : ℂ)))).congr_deriv ?_
     rw [term_t_split]
     ring
-  have hb : ∀ j s, ‖(-Complex.I * (m j : ℂ) ^ 2) * term j (x, s)‖ ≤ v 1 j := by
+  have hb : ∀ j s, ‖(-I * (m j : ℂ) ^ 2) * term j (x, s)‖ ≤ v 1 j := by
     intro j s
     have hsq : m j ^ 2 = (4 : ℝ) ^ j := by
       unfold m
       rw [← pow_mul, mul_comm, pow_mul]
       norm_num
-    rw [norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul, norm_pow, Complex.norm_real,
-      Real.norm_of_nonneg (by unfold m; positivity), norm_term]
+    rw [norm_mul, norm_mul, norm_neg, norm_I, one_mul, norm_pow, norm_real,
+      norm_of_nonneg (by unfold m; positivity), norm_term]
     unfold v
     rw [pow_one, hsq]
     have hc : 0 ≤ c j := by unfold c; positivity
@@ -256,7 +258,7 @@ private lemma deriv_u_t (x t : ℝ) :
     .of_norm_bounded (summable_v 0) fun j => by rw [norm_term]; unfold v; simp
   exact (hasDerivAt_tsum (summable_v 1) hd hb hs0 t).deriv
 
-private def coeff (k : Fin 3) : ℂ := if k = 2 then Complex.I else 0
+private def coeff (k : Fin 3) : ℂ := if k = 2 then I else 0
 
 private lemma u_solves_pde (p : ℝ × ℝ) :
     deriv (fun t => u (p.1, t)) p.2 -
@@ -264,18 +266,18 @@ private lemma u_solves_pde (p : ℝ × ℝ) :
   simp only [Fin.sum_univ_three, coeff, Fin.isValue, Fin.reduceEq, ↓reduceIte, zero_mul, zero_add,
     Fin.val_two]
   rw [deriv_u_t, iteratedDeriv_u_x]
-  have hs1 : Summable (fun j : ℕ => (-Complex.I * (m j : ℂ) ^ 2) * term j (p.1, p.2)) := by
+  have hs1 : Summable (fun j : ℕ => (-I * (m j : ℂ) ^ 2) * term j (p.1, p.2)) := by
     refine .of_norm_bounded (summable_v 1) fun j => ?_
     have hsq : m j ^ 2 = (4 : ℝ) ^ j := by
       unfold m; rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    rw [norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul, norm_pow, Complex.norm_real,
-      Real.norm_of_nonneg (by unfold m; positivity), norm_term]
+    rw [norm_mul, norm_mul, norm_neg, norm_I, one_mul, norm_pow, norm_real,
+      norm_of_nonneg (by unfold m; positivity), norm_term]
     unfold v; rw [pow_one, hsq]
     linarith [show 0 ≤ c j * (4 : ℝ) ^ j by unfold c; positivity]
-  have hs2 : Summable (fun j : ℕ => (Complex.I * (m j : ℂ)) ^ 2 * term j (p.1, p.2)) := by
+  have hs2 : Summable (fun j : ℕ => (I * (m j : ℂ)) ^ 2 * term j (p.1, p.2)) := by
     refine .of_norm_bounded (summable_v 2) fun j => ?_
-    rw [norm_mul, norm_pow, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-      Real.norm_of_nonneg (by unfold m; positivity), norm_term]
+    rw [norm_mul, norm_pow, norm_mul, norm_I, one_mul, norm_real,
+      norm_of_nonneg (by unfold m; positivity), norm_term]
     have hc : 0 ≤ c j := by unfold c; positivity
     have hm : 0 ≤ m j := by unfold m; positivity
     have hmj : m j ≤ 2 * (4 : ℝ) ^ j := by
@@ -285,24 +287,24 @@ private lemma u_solves_pde (p : ℝ × ℝ) :
       linarith [le_self_pow₀ hm1 (by omega : 2 ≠ 0), sq_nonneg (m j)]
     rw [mul_comm (m j ^ 2)]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm hmj 2) hc
-  rw [← tsum_mul_left, ← hs1.tsum_sub (hs2.mul_left Complex.I)]
+  rw [← tsum_mul_left, ← hs1.tsum_sub (hs2.mul_left I)]
   rw [show (fun b : ℕ =>
-      -Complex.I * (m b : ℂ) ^ 2 * term b (p.1, p.2) -
-        Complex.I * ((Complex.I * (m b : ℂ)) ^ 2 * term b (p.1, p.2))) = 0 from funext fun b => by
+      -I * (m b : ℂ) ^ 2 * term b (p.1, p.2) -
+        I * ((I * (m b : ℂ)) ^ 2 * term b (p.1, p.2))) = 0 from funext fun b => by
     calc
-      -Complex.I * (m b : ℂ) ^ 2 * term b (p.1, p.2) -
-          Complex.I * ((Complex.I * (m b : ℂ)) ^ 2 * term b (p.1, p.2))
-        = (-Complex.I - Complex.I * Complex.I ^ 2) * (m b : ℂ) ^ 2 * term b (p.1, p.2) := by ring
-      _ = 0 := by rw [Complex.I_sq]; ring]
+      -I * (m b : ℂ) ^ 2 * term b (p.1, p.2) -
+          I * ((I * (m b : ℂ)) ^ 2 * term b (p.1, p.2))
+        = (-I - I * I ^ 2) * (m b : ℂ) ^ 2 * term b (p.1, p.2) := by ring
+      _ = 0 := by rw [I_sq]; ring]
   exact tsum_zero
 
 private lemma sq_le_two_pow {q : ℕ} (hq : 4 ≤ q) : q ^ 2 ≤ 2 ^ q := by
-  induction q, hq using Nat.le_induction with
+  induction q, hq using le_induction with
   | base => norm_num
   | succ q hq ih =>
     calc
       (q + 1) ^ 2 ≤ 2 * q ^ 2 := by nlinarith
-      _ ≤ 2 * 2 ^ q := Nat.mul_le_mul_left 2 ih
+      _ ≤ 2 * 2 ^ q := mul_le_mul_left 2 ih
       _ = 2 ^ (q + 1) := by rw [pow_succ']
 
 private lemma not_analytic_u_zero : ¬ AnalyticAt ℝ (fun x => u (x, 0)) 0 := by
@@ -320,22 +322,22 @@ private lemma not_analytic_u_zero : ¬ AnalyticAt ℝ (fun x => u (x, 0)) 0 := b
     rw [← iteratedDeriv_eq_iteratedFDeriv] at hsmul
     rw [← hsmul, nsmul_eq_mul, norm_mul, norm_natCast]
     have hpN : ‖p N (fun _ => (1 : ℝ))‖ ≤ ‖p N‖ := by
-      simpa only [norm_one, Finset.prod_const_one, mul_one] using
+      simpa only [norm_one, prod_const_one, mul_one] using
         ContinuousMultilinearMap.le_opNorm (p N) (fun _ : Fin N => (1 : ℝ))
     calc
       (N.factorial : ℝ) * ‖p N (fun _ => (1 : ℝ))‖ ≤ (N.factorial : ℝ) * ‖p N‖ :=
-        mul_le_mul_of_nonneg_left hpN (Nat.cast_nonneg _)
-      _ ≤ (N.factorial : ℝ) * (C / (r' : ℝ) ^ N) := mul_le_mul_of_nonneg_left (hC N) (Nat.cast_nonneg _)
+        mul_le_mul_of_nonneg_left hpN (cast_nonneg _)
+      _ ≤ (N.factorial : ℝ) * (C / (r' : ℝ) ^ N) := mul_le_mul_of_nonneg_left (hC N) (cast_nonneg _)
       _ = C * (N.factorial : ℝ) / (r' : ℝ) ^ N := by ring
   have hlower : ∀ k : ℕ, (2 : ℝ) ^ (k ^ 2) ≤ ‖iteratedDeriv (2 * k) (fun x => u (x, 0)) 0‖ := by
     intro k
     rw [iteratedDeriv_u_x]
     have hterm0 : ∀ j : ℕ,
-        (Complex.I * (m j : ℂ)) ^ (2 * k) * term j (0, 0) =
+        (I * (m j : ℂ)) ^ (2 * k) * term j (0, 0) =
           (-1 : ℂ) ^ k * ((c j * m j ^ (2 * k) : ℝ) : ℂ) := by
       intro j
       have hL0 : L j (0, 0) = 0 := by simp [L]
-      rw [term, hL0, Complex.exp_zero, mul_one, mul_pow, pow_mul Complex.I 2 k, Complex.I_sq]
+      rw [term, hL0, exp_zero, mul_one, mul_pow, pow_mul I 2 k, I_sq]
       push_cast
       ring
     simp_rw [hterm0]
@@ -348,15 +350,15 @@ private lemma not_analytic_u_zero : ¬ AnalyticAt ℝ (fun x => u (x, 0)) 0 := b
         have hsq : m j ^ 2 = (4 : ℝ) ^ j := by
           unfold m; rw [← pow_mul, mul_comm, pow_mul]; norm_num
         linarith [le_self_pow₀ hm1 (by omega : 2 ≠ 0), sq_nonneg (m j)]
-      rw [Real.norm_of_nonneg (mul_nonneg hc (pow_nonneg hm _))]
+      rw [norm_of_nonneg (mul_nonneg hc (pow_nonneg hm _))]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm hmj _) hc
     have hofReal : (∑' j : ℕ, (-1 : ℂ) ^ k * ((c j * m j ^ (2 * k) : ℝ) : ℂ)) =
         (-1 : ℂ) ^ k * ((∑' j : ℕ, c j * m j ^ (2 * k) : ℝ) : ℂ) := by
       rw [tsum_mul_left]
       congr 1
       exact (Complex.ofRealCLM.map_tsum hsum_real).symm
-    rw [hofReal, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Complex.norm_real,
-      Real.norm_of_nonneg (tsum_nonneg fun j => by unfold c m; positivity)]
+    rw [hofReal, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_real,
+      norm_of_nonneg (tsum_nonneg fun j => by unfold c m; positivity)]
     have hck : c k * m k ^ (2 * k) = (2 : ℝ) ^ (k ^ 2) := by
       unfold c m
       rw [← pow_mul, show k * (2 * k) = k ^ 2 + k ^ 2 by ring, pow_add, ← mul_assoc, ← mul_pow,
@@ -376,7 +378,7 @@ private lemma not_analytic_u_zero : ¬ AnalyticAt ℝ (fun x => u (x, 0)) 0 := b
     have := (hlower k).trans (hupper (2 * k))
     linarith
   have hfact : ((2 * k).factorial : ℝ) ≤ (2 * k : ℝ) ^ (2 * k) := by
-    exact_mod_cast Nat.factorial_le_pow (2 * k)
+    exact_mod_cast factorial_le_pow (2 * k)
   have hqsq : (q : ℝ) ^ 2 ≤ (2 : ℝ) ^ q := by
     exact_mod_cast sq_le_two_pow (show 4 ≤ q by omega)
   have hmain : C * ((2 * k).factorial : ℝ) / (r' : ℝ) ^ (2 * k) < (2 : ℝ) ^ (k ^ 2) := by
@@ -419,6 +421,6 @@ end OMA.P146998
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_146998.main) := by
   intro hmain
   refine OMA.P146998.not_analytic_u_zero ?_
-  exact hmain 2 (by norm_num) OMA.P146998.coeff (by simp [OMA.P146998.coeff]) 0 0 Set.univ
-    OMA.P146998.u isOpen_univ (Set.mem_univ _) OMA.P146998.u_contDiff.contDiffOn
+  exact hmain 2 (by norm_num) OMA.P146998.coeff (by simp [OMA.P146998.coeff]) 0 0 univ
+    OMA.P146998.u isOpen_univ (mem_univ _) OMA.P146998.u_contDiff.contDiffOn
     fun p _ => OMA.P146998.u_solves_pde p
