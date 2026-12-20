@@ -259,6 +259,8 @@ end MO344
 
 namespace MO344
 
+open Polynomial Finset Function Nat Matrix
+
 private def den {n : ℕ} (x : Fin n → ℚ) : ℚ :=
   ∏ i, ∑ j ∈ Iic i, x j
 
