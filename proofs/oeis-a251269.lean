@@ -61,7 +61,7 @@ lemma cnt_zero (s : R) : cnt 0 s = 1 := by
   rw [card_eq_one]
   refine ⟨fun _ => s, ?_⟩
   ext B
-  simp only [mem_filter, mem_univ, true_and, mem_singleton]
+  simp only [mem_filter, mem_univ, true_and, Finset.mem_singleton]
   constructor
   · rintro ⟨-, h0⟩
     funext i
@@ -84,10 +84,10 @@ lemma cnt_succ (m : ℕ) (s : R) : cnt (m + 1) s = ∑ t, if T s t then cnt m t 
       rw [h0] at hg
       exact ⟨hg.2, hg.1⟩
     · intro C hC
-      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hC ⊢
+      simp only [coe_filter, Finset.mem_univ, true_and, mem_ofPred_eq] at hC ⊢
       exact ⟨(good_cons m s C).2 ⟨hC.2, hC.1⟩, Fin.cons_zero ..⟩
     · intro B hB
-      simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hB
+      simp only [coe_filter, Finset.mem_univ, true_and, mem_ofPred_eq] at hB
       rw [← hB.2]
       exact Fin.cons_self_tail B
     · intro C _
@@ -168,7 +168,7 @@ lemma a_eq (n : ℕ) : a n = S n := by
     simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hx ⊢
     exact (cond_iff n x).1 hx
   · intro B hB
-    simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq] at hB ⊢
+    simp only [coe_filter, Finset.mem_univ, true_and, mem_ofPred_eq] at hB ⊢
     rw [cond_iff]
     exact hB
   · intro x _
