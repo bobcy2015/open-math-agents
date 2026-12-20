@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_445049
 
-open OMA.S_mo_445049
+open OMA.S_mo_445049 Finset Real ENNReal
 
 open scoped NNReal ENNReal
 
@@ -15,10 +15,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_445049.main) := by
   have ht : 0 < t := half_pos (lt_min hδ zero_lt_one)
   have ht1 : t < 1 := by dsimp [t]; linarith [min_le_right δ (1 : ℝ)]
   have htδ : t < δ := by dsimp [t]; linarith [min_le_left δ (1 : ℝ)]
-  obtain ⟨n, hn⟩ := exists_nat_gt (Real.exp ((B : ℝ) / t) + 1)
-  have hn0 : (0 : ℝ) < n := by linarith [Real.exp_pos (B / t)]
-  have hlog : (B : ℝ) < t * Real.log n := by
-    have := (Real.lt_log_iff_exp_lt hn0).2 (show Real.exp ((B : ℝ) / t) < n by linarith)
+  obtain ⟨n, hn⟩ := exists_nat_gt (exp ((B : ℝ) / t) + 1)
+  have hn0 : (0 : ℝ) < n := by linarith [exp_pos (B / t)]
+  have hlog : (B : ℝ) < t * log n := by
+    have := (lt_log_iff_exp_lt hn0).2 (show exp ((B : ℝ) / t) < n by linarith)
     exact (div_lt_iff₀ ht).mp this |> fun h => by linarith
   let X := Option (Fin n)
   let p : X → ℝ := fun x => x.elim 1 (fun _ => 0)
@@ -40,33 +40,33 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_445049.main) := by
     · simpa [tsum_fintype, X, Fintype.sum_option, p, q, abs_of_pos ht,
         abs_of_pos (div_pos ht hn0), nsmul_eq_mul, hmass] using htδ
   have identity (w : X → ℝ) :
-        (∑' z, informationTerm w K z) = ∑ x, Real.negMulLog (w x) := by
+        (∑' z, informationTerm w K z) = ∑ x, negMulLog (w x) := by
       have hout (y : X) : output w K y = w y := by
         simp only [output, tsum_fintype, K, mul_ite, mul_one, mul_zero]
         exact Fintype.sum_ite_eq' y w
       rw [tsum_fintype, Fintype.sum_prod_type]
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro x _
       calc
-        _ = ∑ y : X, if x = y then Real.negMulLog (w x) else 0 := by
-          apply Finset.sum_congr rfl
+        _ = ∑ y : X, if x = y then negMulLog (w x) else 0 := by
+          apply sum_congr rfl
           intro y _
           by_cases h : x = y
-          · subst y; simp [informationTerm, hout, K, Real.negMulLog] <;> ring
+          · subst y; simp [informationTerm, hout, K, negMulLog] <;> ring
           · simp [informationTerm, K, h]
-        _ = _ := Fintype.sum_ite_eq x (fun _ => Real.negMulLog (w x))
+        _ = _ := Fintype.sum_ite_eq x (fun _ => negMulLog (w x))
   rw [mutualInformation, mutualInformation, if_pos (hasSum_fintype _).summable,
     if_pos (hasSum_fintype _).summable, identity q, identity p] at hbound
-  simp only [X, Fintype.sum_option, p, q, Option.elim, Real.negMulLog_one,
-    Real.negMulLog_zero, Finset.sum_const_zero, add_zero, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ENNReal.ofReal_zero, zero_add] at hbound
-  have hterm : (n : ℝ) * Real.negMulLog (t / n) =
-      Real.negMulLog t + t * Real.log n := by
-    simp only [Real.negMulLog_def, Real.log_div ht.ne' hn0.ne']
+  simp only [X, Fintype.sum_option, p, q, Option.elim, negMulLog_one,
+    negMulLog_zero, sum_const_zero, add_zero, sum_const,
+    card_univ, Fintype.card_fin, nsmul_eq_mul, ofReal_zero, zero_add] at hbound
+  have hterm : (n : ℝ) * negMulLog (t / n) =
+      negMulLog t + t * log n := by
+    simp only [negMulLog_def, log_div ht.ne' hn0.ne']
     field_simp
     <;> ring
   rw [hterm] at hbound
-  have hreal : Real.negMulLog (1 - t) + (Real.negMulLog t + t * Real.log n) ≤ (B : ℝ) := (ENNReal.ofReal_le_ofReal_iff B.2).mp
-    (show ENNReal.ofReal _ ≤ ENNReal.ofReal (B : ℝ) from by simpa using hbound)
-  linarith [Real.negMulLog_nonneg ht.le ht1.le,
-    Real.negMulLog_nonneg (show 0 ≤ 1 - t by linarith) (show 1 - t ≤ 1 by linarith)]
+  have hreal : negMulLog (1 - t) + (negMulLog t + t * log n) ≤ (B : ℝ) := (ofReal_le_ofReal_iff B.2).mp
+    (show ofReal _ ≤ ofReal (B : ℝ) from by simpa using hbound)
+  linarith [negMulLog_nonneg ht.le ht1.le,
+    negMulLog_nonneg (show 0 ≤ 1 - t by linarith) (show 1 - t ≤ 1 by linarith)]
