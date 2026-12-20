@@ -121,7 +121,7 @@ lemma airyNormalizedTerm (n m : ℕ) (hn : (n : ℝ) ≠ 0) (hm : (m : ℝ) ≠ 
     let b : ℝ := 1 / (m : ℝ)
     let x := rpow y a
     airyTerm n m u m (m - k) c y =
-      (y * rpow y b * a ^ m) * (c / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x ^ k)) := by
+      (y * Real.rpow y b * a ^ m) * (c / (n : ℝ)^k * (iteratedDeriv (m - k) u x / x ^ k)) := by
   intro a b x
   have hx := (rpow_pos_of_pos hy _).ne'
   have hpow : x ^ k = rpow y (a * (k : ℝ)) := by
