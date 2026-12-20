@@ -15,8 +15,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_398305.main := by
     have hs0 : 0 ≤ s := rpow_nonneg ht.le _
     have hs1 : s ≤ 1 := rpow_le_one ht.le ht1 (by positivity)
     have hsq : s ^ q = t ^ p := by
-      rw [hs, ← rpow_natCast, ← rpow_mul ht.le,
-        div_mul_cancel₀ _ (by exact_mod_cast hq.ne'), rpow_natCast]
+      rw [hs, ← Real.rpow_natCast, ← rpow_mul ht.le,
+        div_mul_cancel₀ _ (by exact_mod_cast hq.ne'), Real.rpow_natCast]
     have hset : {x : ℝ | x ∈ Icc 0 1 ∧ 0 ≤ t ^ p - x ^ q} = Icc 0 s := by
       ext x
       simp only [mem_ofPred_eq, mem_Icc, sub_nonneg]
@@ -48,7 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_398305.main := by
         exact fun h => hx h.1
       rw [this, measure_empty]
     have hslice : ∀ x ∈ Ioc (0 : ℝ) 1,
-        volume (Prod.mk x ⁻¹' S) = ofReal (min 1 (t / x)) := by
+        volume (Prod.mk x ⁻¹' S) = ENNReal.ofReal (min 1 (t / x)) := by
       intro x hx
       have : Prod.mk x ⁻¹' S = Icc 0 (min 1 (t / x)) := by
         ext y
