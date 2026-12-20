@@ -27,8 +27,8 @@ theorem source_rotation_pow (θ : ℝ) (n : ℕ) :
   ring
 
 theorem coefficient_phase_full (z : ℂ) :
-    ∃ φ ∈ Icc (0:ℝ) (2*pi), z=(‖z‖:ℂ)*exp ((φ:ℂ)*I) := by
-  have eqn := (norm_mul_exp_arg_mul_I z).symm
+    ∃ angle ∈ Icc (0:ℝ) (2*Real.pi), z=(‖z‖:ℂ)*exp ((angle:ℂ)*I) := by
+  have eqn := (Complex.norm_mul_exp_arg_mul_I z).symm
   by_cases hz : 0 ≤ z.arg
   · exact ⟨z.arg,⟨hz,by linarith only [arg_le_pi z,pi_pos]⟩,eqn⟩
   · refine ⟨z.arg+2*pi,⟨by linarith only [neg_pi_lt_arg z,pi_pos],by linarith⟩,?_⟩
@@ -46,7 +46,7 @@ open scoped ENNReal
 theorem OMA.solution : OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H3_R1_H4_R1_H4_R1_H3_R1_H1_R1.H1 := by
   intro F hF hd hc
   obtain ⟨γ,hγ,hrepr⟩ := EHP.coefficient_phase_full (F.coeff 5)
-  obtain ⟨k,hk,hkl,hku⟩ := EHP.exists_closed_strip_cell 7 (by decide) (2*pi/7) γ hγ.1
+  obtain ⟨k,hk,hkl,hku⟩ := EHP.exists_closed_strip_cell 7 (by decide) (2*Real.pi/7) γ hγ.1
     (by norm_num; linarith [hγ.2])
   let t := (k:ℝ)*pi/7
   let a := exp ((t:ℂ)*I)
