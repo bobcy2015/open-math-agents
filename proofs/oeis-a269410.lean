@@ -207,8 +207,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
   · have e : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - PowerSeries.X) ^ 5 =
         PowerSeries.mk (fun n => (a n : ℚ))
           - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
-            (mk (fun n => (a n : ℚ)) * X ^ 1)
-          + (C : ℚ →+* PowerSeries ℚ) 10 *
+            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 1)
+          + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10 *
             (mk (fun n => (a n : ℚ)) * X ^ 2)
           - (C : ℚ →+* PowerSeries ℚ) 10 *
             (mk (fun n => (a n : ℚ)) * X ^ 3)
