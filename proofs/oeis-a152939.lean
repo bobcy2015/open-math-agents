@@ -14,11 +14,11 @@ import OMAStatements.S_oeis_a152939
 
 namespace FS5A152939
 
-open OMA.S_oeis_a152939
+open OMA.S_oeis_a152939 Nat Real PowerSeries Int
 
-theorem fib_nat (i : ℕ) : fibR (i : ℤ) = (Nat.fib i : ℝ) := by
+theorem fib_nat (i : ℕ) : fibR (i : ℤ) = (fib i : ℝ) := by
   unfold fibR
-  rw [if_pos (Int.natCast_nonneg i), Int.toNat_natCast]
+  rw [if_pos (natCast_nonneg i), toNat_natCast]
 
 theorem fib_neg_one : fibR (-1) = 1 := by
   unfold fibR
@@ -68,7 +68,7 @@ theorem closed (n : ℤ) (A B C D : ℝ) (hA : aa 2 n = A) (hB : bb 2 n = B) (hC
         B * 8 * ((A + D) ^ 2 - (A * D - B * C)) := by
   unfold RR SS lamb delt
   rw [hL, hF6, hA, hB, hC, hD]
-  exact alg A B C D _ (Real.sq_sqrt hpos.le) (Real.sqrt_pos.mpr hpos).ne'
+  exact alg A B C D _ (sq_sqrt hpos.le) (Real.sqrt_pos.mpr hpos).ne'
 
 end FS5A152939
 
@@ -84,36 +84,36 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
   have g_zero : g 0 = 1 := by
     rw [hg, show ((0 : ℕ) : ℤ) - 1 = -1 by norm_num]
     exact fib_neg_one
-  have g_succ : ∀ i : ℕ, g (i + 1) = (Nat.fib i : ℝ) := by
+  have g_succ : ∀ i : ℕ, g (i + 1) = (fib i : ℝ) := by
     intro i
     rw [hg, show ((i + 1 : ℕ) : ℤ) - 1 = (i : ℤ) by omega]
     exact fib_nat i
   have g_rec : ∀ i : ℕ, g (i + 2) = g (i + 1) + g i := by
     intro i
-    rcases Nat.eq_zero_or_pos i with h | h
+    rcases eq_zero_or_pos i with h | h
     · subst h
       rw [show g (0 + 2) = g (1 + 1) from rfl, g_succ 1, g_succ 0, g_zero]
       norm_num
-    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ i)
+    · obtain ⟨k, rfl⟩ := exists_eq_add_of_le' (by omega : 1 ≤ i)
       rw [show g (k + 1 + 2) = g (k + 2 + 1) from rfl, g_succ (k + 2), g_succ (k + 1),
-        g_succ k, Nat.fib_add_two]
+        g_succ k, fib_add_two]
       push_cast
       ring
   have g_nonneg : ∀ i : ℕ, 0 ≤ g i := by
     intro i
-    rcases Nat.eq_zero_or_pos i with h | h
+    rcases eq_zero_or_pos i with h | h
     · subst h
       rw [g_zero]
       norm_num
-    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ i)
+    · obtain ⟨k, rfl⟩ := exists_eq_add_of_le' (by omega : 1 ≤ i)
       rw [g_succ]
-      exact Nat.cast_nonneg _
+      exact cast_nonneg _
   have g_pos2 : ∀ i : ℕ, 1 ≤ g (i + 2) := by
     intro i
     have h := g_succ (i + 1)
     rw [show i + 1 + 1 = i + 2 by omega] at h
     rw [h]
-    have h1 : 1 ≤ Nat.fib (i + 1) := by
+    have h1 : 1 ≤ fib (i + 1) := by
       have h0 := Nat.fib_pos.mpr (show 0 < i + 1 by omega)
       omega
     exact_mod_cast h1
@@ -173,7 +173,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
   have a_rec : ∀ n : ℕ, 5 ≤ n →
       a n = 3 * a (n - 1) + 6 * a (n - 2) - 3 * a (n - 3) - a (n - 4) := by
     intro n hn
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
+    obtain ⟨j, rfl⟩ := exists_eq_add_of_le' (by omega : 5 ≤ n)
     rw [show j + 5 - 1 = j + 3 + 1 by omega, show j + 5 - 2 = j + 2 + 1 by omega,
       show j + 5 - 3 = j + 1 + 1 by omega, show j + 5 - 4 = j + 1 by omega,
       show j + 5 = j + 4 + 1 by omega, a_succ (j + 4), a_succ (j + 3), a_succ (j + 2),
@@ -222,29 +222,29 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
     norm_num [gv3, gv4, gv5] at h
     exact h
   refine ⟨a_rec, ?_⟩
-  have e : PowerSeries.mk a * ((1 + PowerSeries.X - PowerSeries.X ^ 2) *
-      (1 - 4 * PowerSeries.X - PowerSeries.X ^ 2)) =
-      PowerSeries.mk a
-        - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 3 * (PowerSeries.mk a * PowerSeries.X ^ 1)
-        - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 6 * (PowerSeries.mk a * PowerSeries.X ^ 2)
-        + (PowerSeries.C : ℝ →+* PowerSeries ℝ) 3 * (PowerSeries.mk a * PowerSeries.X ^ 3)
-        + PowerSeries.mk a * PowerSeries.X ^ 4 := by
+  have e : mk a * ((1 + X - X ^ 2) *
+      (1 - 4 * X - X ^ 2)) =
+      mk a
+        - (C : ℝ →+* PowerSeries ℝ) 3 * (mk a * X ^ 1)
+        - (C : ℝ →+* PowerSeries ℝ) 6 * (mk a * X ^ 2)
+        + (C : ℝ →+* PowerSeries ℝ) 3 * (mk a * X ^ 3)
+        + mk a * X ^ 4 := by
     simp only [map_ofNat]
     ring
-  have e2 : (PowerSeries.X * (29153 + 22190 * PowerSeries.X - 17480 * PowerSeries.X ^ 2 -
-      4977 * PowerSeries.X ^ 3) : PowerSeries ℝ) =
-      PowerSeries.X ^ 1 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 29153
-        + PowerSeries.X ^ 2 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 22190
-        - PowerSeries.X ^ 3 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 17480
-        - PowerSeries.X ^ 4 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 4977 := by
+  have e2 : (X * (29153 + 22190 * X - 17480 * X ^ 2 -
+      4977 * X ^ 3) : PowerSeries ℝ) =
+      X ^ 1 * (C : ℝ →+* PowerSeries ℝ) 29153
+        + X ^ 2 * (C : ℝ →+* PowerSeries ℝ) 22190
+        - X ^ 3 * (C : ℝ →+* PowerSeries ℝ) 17480
+        - X ^ 4 * (C : ℝ →+* PowerSeries ℝ) 4977 := by
     simp only [map_ofNat]
     ring
   rw [e, e2]
   ext m
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
-    PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
-  rcases Nat.lt_or_ge m 5 with hm | hm
+  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_C,
+    coeff_mul_X_pow', coeff_mk, coeff_X_pow]
+  rcases lt_or_ge m 5 with hm | hm
   · interval_cases m <;> norm_num [a0, a1, a2, a3, a4]
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ m)
+  · obtain ⟨k, rfl⟩ := exists_eq_add_of_le' (by omega : 5 ≤ m)
     simp (disch := omega) only [if_pos, if_neg, a_rec (k + 5) (by omega)]
     ring
