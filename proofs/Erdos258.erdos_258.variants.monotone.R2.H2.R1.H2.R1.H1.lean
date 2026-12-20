@@ -65,7 +65,7 @@ theorem OMA.solution : OMA.R_Erdos258_erdos_258_variants_monotone_R2_H2_R1_H2_R1
   let s : ℕ → ℕ := fun m => q m ^ t
   let a : ℕ → ℕ := fun m => q m ^ (t - 1) + q m ^ t - (m / k + 1)
   have hs : ∀ m ∈ range (k * k), s m ≠ 0 := fun m _ => pow_ne_zero _ (hqp m).ne_zero
-  have pp : Set.Pairwise (range (k * k) : Set ℕ) (Function.onFun Coprime s) := by
+  have pp : Set.Pairwise (range (k * k) : Set ℕ) (Function.onFun Nat.Coprime s) := by
     intro m _ m' _ hne
     exact Nat.Coprime.pow t t ((coprime_primes (hqp m) (hqp m')).mpr
       (fun h => hne (hqinj h)))
