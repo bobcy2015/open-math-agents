@@ -11,25 +11,25 @@ a(n) depends only on n mod 12, and the twelve cases are checked. -/
 
 namespace OMA.P_oeis_a179902
 
-open OMA.S_oeis_a179902
+open OMA.S_oeis_a179902 Nat Finset
 
-theorem wsum (r j : ℕ) : ∑ i ∈ Finset.range (j + 2), w r i = 1 + r * j := by
+theorem wsum (r j : ℕ) : ∑ i ∈ range (j + 2), w r i = 1 + r * j := by
   induction j with
-  | zero => simp [Finset.sum_range_succ, w]
+  | zero => simp [sum_range_succ, w]
   | succ j ih =>
-    rw [show j + 1 + 2 = (j + 2) + 1 by ring, Finset.sum_range_succ, ih]
+    rw [show j + 1 + 2 = (j + 2) + 1 by ring, sum_range_succ, ih]
     have h : w r (j + 2) = r := by rw [w, if_neg (by omega), if_neg (by omega)]
     rw [h]
     ring
 
-theorem arr_eq (r j : ℕ) : arr r j = r * (∑ i ∈ Finset.range j, w r i) + w r j := by
+theorem arr_eq (r j : ℕ) : arr r j = r * (∑ i ∈ range j, w r i) + w r j := by
   unfold arr
-  rw [Finset.sum_range_succ']
-  have h1 : ∀ i ∈ Finset.range j, u r (i + 1) * w r (j - (i + 1)) = r * w r (j - 1 - i) := by
+  rw [sum_range_succ']
+  have h1 : ∀ i ∈ range j, u r (i + 1) * w r (j - (i + 1)) = r * w r (j - 1 - i) := by
     intro i _
     rw [show j - (i + 1) = j - 1 - i by omega, u, if_neg (by omega)]
-  rw [Finset.sum_congr rfl h1, ← Finset.mul_sum, Finset.sum_range_reflect (w r) j, u, if_pos rfl,
-    one_mul, Nat.sub_zero]
+  rw [sum_congr rfl h1, ← mul_sum, sum_range_reflect (w r) j, u, if_pos rfl,
+    one_mul, sub_zero]
 
 theorem arr0 (x : ℕ) : arr x 0 = 1 := by
   rw [arr_eq]; simp [w]
@@ -44,13 +44,13 @@ theorem arr2 (x s : ℕ) : arr x (s + 2) = x * (1 + x * s) + x := by
 
 /-- 12 * Sum_{s<t} ((T - s)(1 + (T - s) s) + (T - s)) as a polynomial in T and t. -/
 theorem rsum (T : ℤ) (t : ℕ) :
-    12 * ∑ s ∈ Finset.range t, ((T - s) * (1 + (T - s) * s) + (T - s)) =
+    12 * ∑ s ∈ range t, ((T - s) * (1 + (T - s) * s) + (T - s)) =
       24 * T * t - 12 * t * (t - 1) + 6 * T ^ 2 * t * (t - 1) - 4 * T * t * (t - 1) * (2 * t - 1)
         + 3 * t ^ 2 * (t - 1) ^ 2 := by
   induction t with
   | zero => simp
   | succ t ih =>
-    rw [Finset.sum_range_succ, mul_add, ih]
+    rw [sum_range_succ, mul_add, ih]
     push_cast
     ring
 
@@ -58,18 +58,18 @@ theorem closed (t : ℕ) :
     12 * (a (t + 2) : ℤ) =
       ((t + 2 : ℕ) : ℤ) ^ 4 - 8 * ((t + 2 : ℕ) : ℤ) ^ 3 + 35 * ((t + 2 : ℕ) : ℤ) ^ 2
         - 52 * ((t + 2 : ℕ) : ℤ) + 36 := by
-  have h2 : ∀ s ∈ Finset.range t, ((arr (t + 2 - (s + 1 + 1)) (s + 1 + 1) : ℕ) : ℤ) =
+  have h2 : ∀ s ∈ range t, ((arr (t + 2 - (s + 1 + 1)) (s + 1 + 1) : ℕ) : ℤ) =
       ((t : ℤ) - s) * (1 + ((t : ℤ) - s) * s) + ((t : ℤ) - s) := by
     intro s hs
     have hst : s < t := Finset.mem_range.mp hs
     rw [show t + 2 - (s + 1 + 1) = t - s by omega, show s + 1 + 1 = s + 2 by ring, arr2]
-    have hc : ((t - s : ℕ) : ℤ) = (t : ℤ) - s := Nat.cast_sub hst.le
+    have hc : ((t - s : ℕ) : ℤ) = (t : ℤ) - s := cast_sub hst.le
     push_cast [hc]
     try ring
   unfold a
-  rw [Finset.sum_range_succ', Finset.sum_range_succ', show t + 2 - (0 + 1) = t + 1 by omega,
-    Nat.sub_zero, show (0 : ℕ) + 1 = 1 from rfl, arr1, arr0]
-  rw [Nat.cast_add, Nat.cast_add, Nat.cast_sum, Finset.sum_congr rfl h2]
+  rw [sum_range_succ', sum_range_succ', show t + 2 - (0 + 1) = t + 1 by omega,
+    sub_zero, show (0 : ℕ) + 1 = 1 from rfl, arr1, arr0]
+  rw [cast_add, cast_add, cast_sum, sum_congr rfl h2]
   have hr := rsum (t : ℤ) t
   push_cast
   linear_combination hr
@@ -79,7 +79,7 @@ theorem key (n : ℕ) (hn : 2 ≤ n) : ∃ X : ℤ, 12 * (a n : ℤ) =
       - 52 * ((n % 12 : ℕ) : ℤ) + 36) := by
   obtain ⟨t, rfl⟩ : ∃ t, n = t + 2 := ⟨n - 2, by omega⟩
   rw [closed t]
-  have hd := Nat.div_add_mod (t + 2) 12
+  have hd := div_add_mod (t + 2) 12
   generalize (t + 2) / 12 = q at hd
   generalize (t + 2) % 12 = r at hd ⊢
   rw [← hd]
@@ -93,11 +93,11 @@ end OMA.P_oeis_a179902
 open OMA.S_oeis_a179902 OMA.P_oeis_a179902 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a179902.main := by
   intro n hn
-  rcases Nat.lt_or_ge n 2 with h1 | h2
+  rcases lt_or_ge n 2 with h1 | h2
   · obtain rfl : n = 1 := by omega
     decide
   obtain ⟨X, hX⟩ := key n h2
-  have hr : n % 12 < 12 := Nat.mod_lt _ (by norm_num)
+  have hr : n % 12 < 12 := mod_lt _ (by norm_num)
   have h4 : n % 4 = (n % 12) % 4 := by omega
   generalize n % 12 = r at hX hr h4
   interval_cases r <;> norm_num at hX <;> split_ifs <;> omega
