@@ -189,7 +189,7 @@ theorem zeta_unique (N : ℕ → ℕ) (Z1 Z2 : PowerSeries ℚ) (h1 : IsZeta N Z
   have hinv : Z2 * Z2⁻¹ = 1 := mul_inv_cancel Z2 (by rw [b0]; exact one_ne_zero)
   have hV : Z1 * Z2⁻¹ = 1 := by
     apply PowerSeries.derivative.ext
-    · rw [Derivation.leibniz, derivative_inv', ad, bd, derivative_one]
+    · rw [Derivation.leibniz, derivative_inv', ad, bd, PowerSeries.derivative_one]
       simp only [smul_eq_mul]
       linear_combination (-(mk (fun j => (N j : ℚ)) * Z1 * Z2⁻¹)) * hinv
     · simp [a0, b0]
@@ -205,7 +205,7 @@ theorem zc_isZeta (N : ℕ → ℕ) : IsZeta N (mk (zc N)) := by
   · rw [← coeff_zero_eq_constantCoeff_apply, coeff_mk]
     simp [zc]
   · ext n
-    rw [coeff_derivative, coeff_mk, coeff_mul,
+    rw [PowerSeries.coeff_derivative, coeff_mk, coeff_mul,
       sum_antidiagonal_eq_sum_range_succ_mk]
     simp only [coeff_mk]
     rw [zc, Fin.sum_univ_eq_sum_range (fun k => (N k : ℚ) * zc N (n - k)),
@@ -213,8 +213,8 @@ theorem zc_isZeta (N : ℕ → ℕ) : IsZeta N (mk (zc N)) := by
 
 theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
     (hZ : IsZeta (fun n => p * (((p ^ r) ^ (n + 1) + 1) / 2)) Z) :
-    ((1 - X) *
-      (1 - C ((p ^ r : ℕ) : ℚ) * X)) ^ p * Z ^ 2 = 1 := by
+    ((1 - PowerSeries.X) *
+      (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) ^ p * Z ^ 2 = 1 := by
   obtain ⟨h0, hd⟩ := hZ
   beta_reduce at hd
   have hodd : Odd (p ^ r) := (hp.eq_two_or_odd'.resolve_left hp2).pow
@@ -228,30 +228,30 @@ theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
     push_cast at this ⊢
     linear_combination this
   have geom : ∀ c : ℚ,
-      (1 - C c * X) * mk (fun n => c ^ n) = 1 := by
+      (1 - PowerSeries.C c * PowerSeries.X) * mk (fun n => c ^ n) = 1 := by
     intro c
     ext n
     rcases n with _ | n
     · simp
     · simp [sub_mul, mul_assoc, coeff_succ_X_mul, pow_succ]; ring
-  have geom1 : (1 - X) * mk (fun _ => (1 : ℚ)) = 1 := by
+  have geom1 : (1 - PowerSeries.X) * mk (fun _ => (1 : ℚ)) = 1 := by
     have := geom 1
     simp only [map_one, one_mul, one_pow] at this
     exact this
   have hG2 : 2 * mk (fun j => ((p * (((p ^ r) ^ (j + 1) + 1) / 2) : ℕ) : ℚ)) =
-      (p : PowerSeries ℚ) * (C ((p ^ r : ℕ) : ℚ) *
+      (p : PowerSeries ℚ) * (PowerSeries.C ((p ^ r : ℕ) : ℚ) *
         mk (fun n => ((p ^ r : ℕ) : ℚ) ^ n) + mk (fun _ => (1 : ℚ))) := by
     ext n
-    rw [← map_ofNat C 2, ← map_natCast C p]
+    rw [← map_ofNat PowerSeries.C 2, ← map_natCast C p]
     simp only [coeff_C_mul, map_add, coeff_mk]
     have := hN n
     push_cast at this ⊢
     linear_combination this
-  have hAp : ((1 - X) *
-      (1 - C ((p ^ r : ℕ) : ℚ) * X)) ^ p =
-      ((1 - X) *
-      (1 - C ((p ^ r : ℕ) : ℚ) * X)) ^ (p - 1) *
-      ((1 - X) * (1 - C ((p ^ r : ℕ) : ℚ) * X)) := by
+  have hAp : ((1 - PowerSeries.X) *
+      (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) ^ p =
+      ((1 - PowerSeries.X) *
+      (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) ^ (p - 1) *
+      ((1 - PowerSeries.X) * (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) := by
     rw [← pow_succ, sub_add_cancel hp.one_le]
   apply PowerSeries.derivative.ext
   · rw [sq Z, derivative_one]
