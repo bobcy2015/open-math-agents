@@ -56,7 +56,7 @@ theorem signed_rec (t : ℤ) (n : ℕ) :
   apply sum_congr rfl
   intro j _
   have hj : n + 1 - (n + 1 - j.val) = j.val := by omega
-  rw [map_map, ← sum_map_mul_left]
+  rw [List.map_map, ← List.sum_map_mul_left]
   congr 1
   apply map_congr_left
   intro ks _
@@ -64,7 +64,7 @@ theorem signed_rec (t : ℤ) (n : ℕ) :
 
 theorem signed_closed (t : ℤ) : ∀ n : ℕ, signedSum t (n + 1) = t * (t + n + 1) ^ n := by
   intro n
-  induction n using strong_induction_on with
+  induction n using Nat.strong_induction_on with
   | _ n ih =>
     rw [signed_rec]
     have key : ∀ j ∈ range (n + 1),
@@ -126,10 +126,10 @@ theorem prefix_rec (n k : ℕ) (hk : k ≤ n + 1) :
 
 /-- `∑ j, C(m+1, j) * j * x^j = (m+1) * x * (x+1)^m`. -/
 theorem choose_mul_sum (x : ℤ) (m : ℕ) :
-    ∑ j ∈ range (m + 2), ((m + 1).choose j : ℤ) * (j : ℤ) * x ^ j =
+    ∑ j ∈ Finset.range (m + 2), ((m + 1).choose j : ℤ) * (j : ℤ) * x ^ j =
       ((m : ℤ) + 1) * x * (x + 1) ^ m := by
-  rw [sum_range_succ']
-  simp only [cast_zero, mul_zero, zero_mul, add_zero]
+  rw [Finset.sum_range_succ']
+  simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero]
   have hb : (x + 1) ^ m = ∑ j ∈ range (m + 1), x ^ j * 1 ^ (m - j) * (m.choose j : ℤ) :=
     add_pow x 1 m
   rw [hb, mul_sum]
@@ -158,7 +158,7 @@ theorem prefix_inv : ∀ n k : ℕ, k ≤ n + 1 →
   | zero =>
     intro k hk
     rw [prefix_zero]
-    rcases eq_zero_or_pos k with h0 | hpos
+    rcases Nat.eq_zero_or_pos k with h0 | hpos
     · subst h0
       simp
     · have h1 : k = 1 := by omega
@@ -180,7 +180,7 @@ theorem prefix_inv : ∀ n k : ℕ, k ≤ n + 1 →
           have := Finset.mem_range.mp hj
           omega
         linear_combination (k.choose j : ℤ) * ih j hj'
-      rcases eq_zero_or_pos k with h0 | hpos
+      rcases Nat.eq_zero_or_pos k with h0 | hpos
       · subst h0
         simp only [zero_add, sum_range_one, choose_self, cast_one, pow_zero,
           cast_zero, mul_zero, sub_zero, mul_one, one_mul] at s1
