@@ -145,3 +145,4 @@ theorem OMA.solution : OMA.R_Erdos694_erdos_694_variants_carmichael_R1.H1 := by
       rcases h4m with ⟨q, hq⟩
       omega
     exact absurd htot2 (huniq x hx_pos hx_bd h2x_ne)
+ 
