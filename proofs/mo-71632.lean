@@ -99,13 +99,13 @@ lemma exists_near (q : ℂ) (hq : ‖q‖ = 1) (ε : ℝ) (hε : 0 < ε) (M : �
     nlinarith
   set θ : ℝ := Complex.arg q
   set m : ℤ := ⌊θ * 2 ^ k / (2 * Real.pi)⌋
-  set φ : ℝ := 2 * Real.pi * m / 2 ^ k
+  set angle : ℝ := 2 * Real.pi * m / 2 ^ k
   have hfl1 : (m : ℝ) ≤ θ * 2 ^ k / (2 * Real.pi) := Int.floor_le _
   have hfl2 : θ * 2 ^ k / (2 * pi) < m + 1 := lt_floor_add_one _
-  have hθφ : |θ - φ| < ε / 2 := by
-    have e1 : θ - φ = 2 * pi / 2 ^ k * (θ * 2 ^ k / (2 * pi) - m) := by
-      simp only [φ]; field_simp
-    have hnn : 0 ≤ θ - φ := by
+  have hθangle : |θ - angle| < ε / 2 := by
+    have e1 : θ - angle = 2 * pi / 2 ^ k * (θ * 2 ^ k / (2 * pi) - m) := by
+      simp only [angle]; field_simp
+    have hnn : 0 ≤ θ - angle := by
       rw [e1]; apply mul_nonneg (by positivity); linarith
     rw [abs_of_nonneg hnn]
     refine lt_of_le_of_lt ?_ hsmall
@@ -114,24 +114,24 @@ lemma exists_near (q : ℂ) (hq : ‖q‖ = 1) (ε : ℝ) (hε : 0 < ε) (M : �
     calc 2 * pi / 2 ^ k * (θ * 2 ^ k / (2 * pi) - m)
         ≤ 2 * pi / 2 ^ k * 1 := mul_le_mul_of_nonneg_left this (by positivity)
       _ = 2 * pi / 2 ^ k := mul_one _
-  set ζ : ℂ := exp (φ * I)
-  have hζn : ‖ζ‖ = 1 := norm_exp_ofReal_mul_I φ
+  set ζ : ℂ := exp (angle * I)
+  have hζn : ‖ζ‖ = 1 := norm_exp_ofReal_mul_I angle
   have hζk : ζ ^ (2 ^ k) = 1 := by
     simp only [ζ]
     rw [← exp_nat_mul]
-    have : ((2 ^ k : ℕ) : ℂ) * ((φ : ℂ) * I) = (m : ℂ) * (2 * pi * I) := by
-      simp only [φ]; push_cast; field_simp
+    have : ((2 ^ k : ℕ) : ℂ) * ((angle : ℂ) * I) = (m : ℂ) * (2 * pi * I) := by
+      simp only [angle]; push_cast; field_simp
     rw [this, exp_int_mul_two_pi_mul_I]
   have hqθ : q = exp (θ * I) := by
     have := norm_mul_exp_arg_mul_I q
     rw [hq] at this; simp only [ofReal_one, one_mul] at this
     exact this.symm
   have hζq : ‖ζ - q‖ < ε / 2 := by
-    have : q = ζ * exp (I * ((θ - φ : ℝ) : ℂ)) := by
+    have : q = ζ * exp (I * ((θ - angle : ℝ) : ℂ)) := by
       rw [hqθ, ← exp_add]; congr 1; push_cast; ring
     rw [this, ← mul_one_sub, norm_mul, hζn, one_mul, norm_sub_rev]
     refine lt_of_le_of_lt norm_exp_I_mul_ofReal_sub_one_le ?_
-    rw [norm_eq_abs]; exact hθφ
+    rw [norm_eq_abs]; exact hθangle
   set L : ℕ := 2 * (⌈M⌉₊ + k + 1)
   set N : ℕ := 2 ^ (k + L)
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast one_le_two_pow
