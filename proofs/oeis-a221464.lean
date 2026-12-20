@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a221464
 import Mathlib
 
-open PowerSeries
+open PowerSeries Nat Finset
 
 /-!
 Proof sketch. The neighbor condition with `x 0 = 0` reduces to `x 1 ≠ 0`, `x 3 ≠ x 4` and
@@ -61,18 +61,18 @@ theorem cond_iff {n : ℕ} (x : Fin 5 → Fin (n + 1)) :
 
 theorem card_a (n : ℕ) : a n = n * (n * (n + 2) * n) := by
   have hsq : (n + 1) * (n + 1) - 1 = n * (n + 2) := by
-    rw [show (n + 1) * (n + 1) = n * (n + 2) + 1 by ring, Nat.add_sub_cancel]
-  have hT : (((Finset.univ : Finset (Fin (n + 1))).erase 0) ×ˢ
-      (((Finset.univ : Finset (Fin (n + 1) × Fin (n + 1))).erase (0, 0)) ×ˢ
-        ((Finset.univ : Finset (Fin (n + 1))).erase 0))).card = n * (n * (n + 2) * n) := by
-    rw [Finset.card_product, Finset.card_product,
-      Finset.card_erase_of_mem (Finset.mem_univ (0 : Fin (n + 1))),
-      Finset.card_erase_of_mem (Finset.mem_univ ((0, 0) : Fin (n + 1) × Fin (n + 1))),
-      Finset.card_univ, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Nat.add_sub_cancel,
+    rw [show (n + 1) * (n + 1) = n * (n + 2) + 1 by ring, add_sub_cancel]
+  have hT : (((univ : Finset (Fin (n + 1))).erase 0) ×ˢ
+      (((univ : Finset (Fin (n + 1) × Fin (n + 1))).erase (0, 0)) ×ˢ
+        ((univ : Finset (Fin (n + 1))).erase 0))).card = n * (n * (n + 2) * n) := by
+    rw [card_product, card_product,
+      card_erase_of_mem (mem_univ (0 : Fin (n + 1))),
+      card_erase_of_mem (mem_univ ((0, 0) : Fin (n + 1) × Fin (n + 1))),
+      card_univ, card_univ, Fintype.card_prod, Fintype.card_fin, add_sub_cancel,
       hsq]
   rw [← hT]
   unfold a
-  refine Finset.card_nbij'
+  refine card_nbij'
     (fun x : Fin 5 → Fin (n + 1) =>
       ((x 1, (x 2 - x 1, x 3 - x 1), x 4 - x 3) : Fin (n + 1) × (Fin (n + 1) × Fin (n + 1)) × Fin (n + 1)))
     (fun p : Fin (n + 1) × (Fin (n + 1) × Fin (n + 1)) × Fin (n + 1) =>
@@ -80,9 +80,9 @@ theorem card_a (n : ℕ) : a n = n * (n * (n + 2) * n) := by
     ?_ ?_ ?_ ?_
   · intro x hx
     obtain ⟨h0, h1, h34, h2⟩ := (cond_iff x).1 (Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2
-    refine Finset.mem_coe.2 (Finset.mem_product.2 ⟨Finset.mem_erase.2 ⟨h1, Finset.mem_univ _⟩,
-      Finset.mem_product.2 ⟨Finset.mem_erase.2 ⟨?_, Finset.mem_univ _⟩,
-        Finset.mem_erase.2 ⟨?_, Finset.mem_univ _⟩⟩⟩)
+    refine Finset.mem_coe.2 (Finset.mem_product.2 ⟨Finset.mem_erase.2 ⟨h1, mem_univ _⟩,
+      Finset.mem_product.2 ⟨Finset.mem_erase.2 ⟨?_, mem_univ _⟩,
+        Finset.mem_erase.2 ⟨?_, mem_univ _⟩⟩⟩)
     · show (x 2 - x 1, x 3 - x 1) ≠ (0, 0)
       intro e
       obtain ⟨e1, e2⟩ := Prod.mk.inj e
@@ -96,7 +96,7 @@ theorem card_a (n : ℕ) : a n = n * (n * (n + 2) * n) := by
     have huv' : (u, v) ≠ (0, 0) := (Finset.mem_erase.1 huv).1
     have hw' : w ≠ 0 := (Finset.mem_erase.1 hw).1
     refine Finset.mem_coe.2 (Finset.mem_filter.2
-      ⟨Finset.mem_univ _, (cond_iff _).2 ⟨rfl, hb', ?_, ?_⟩⟩)
+      ⟨mem_univ _, (cond_iff _).2 ⟨rfl, hb', ?_, ?_⟩⟩)
     · show v + b ≠ w + (v + b)
       intro e
       apply hw'
@@ -122,7 +122,7 @@ theorem a_eq (n : ℕ) : (a n : ℤ) = (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3 := by
   ring
 
 theorem D (f g : ℕ → ℤ) (c : ℤ) (h0 : g 0 = f 0 - c) (hs : ∀ k : ℕ, g (k + 1) = f (k + 1) - f k) :
-    (1 - PowerSeries.X) * mk f = mk g + PowerSeries.C c := by
+    (1 - X) * mk f = mk g + C c := by
   ext k
   rcases k with _ | k
   · rw [sub_mul, one_mul, map_sub, map_add, coeff_mk, coeff_mk,
@@ -146,24 +146,24 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a221464.main := by
   · have hA : mk (fun n => (OMA.S_oeis_a221464.a n : ℤ)) =
         mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) :=
       congrArg mk (funext R221464.a_eq)
-    have e1 : (1 - PowerSeries.X) * mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) =
-        mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) + PowerSeries.C (-1) :=
+    have e1 : (1 - X) * mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) =
+        mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) + C (-1) :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e2 : (1 - PowerSeries.X) * mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) =
-        mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) + PowerSeries.C (-1) :=
+    have e2 : (1 - X) * mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) =
+        mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) + C (-1) :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e3 : (1 - PowerSeries.X) * mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) =
-        mk (fun n : ℕ => 24 * (n : ℤ) - 24) + PowerSeries.C 26 :=
+    have e3 : (1 - X) * mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) =
+        mk (fun n : ℕ => 24 * (n : ℤ) - 24) + C 26 :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e4 : (1 - PowerSeries.X) * mk (fun n : ℕ => 24 * (n : ℤ) - 24) =
-        mk (fun _ : ℕ => (24 : ℤ)) + PowerSeries.C (-48) :=
+    have e4 : (1 - X) * mk (fun n : ℕ => 24 * (n : ℤ) - 24) =
+        mk (fun _ : ℕ => (24 : ℤ)) + C (-48) :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e5 : (1 - PowerSeries.X) * mk (fun _ : ℕ => (24 : ℤ)) =
-        mk (fun _ : ℕ => (0 : ℤ)) + PowerSeries.C 24 :=
+    have e5 : (1 - X) * mk (fun _ : ℕ => (24 : ℤ)) =
+        mk (fun _ : ℕ => (0 : ℤ)) + C 24 :=
       R221464.D _ _ _ (by norm_num) (fun k => by norm_num)
     have hz : mk (fun _ : ℕ => (0 : ℤ)) = 0 := by
       ext k
       simp
     simp only [map_neg, map_one, map_ofNat] at e1 e2 e3 e4 e5
-    linear_combination (1 - PowerSeries.X) ^ 5 * hA + (1 - PowerSeries.X) ^ 4 * e1 +
-      (1 - PowerSeries.X) ^ 3 * e2 + (1 - PowerSeries.X) ^ 2 * e3 + (1 - PowerSeries.X) * e4 + e5 + hz
+    linear_combination (1 - X) ^ 5 * hA + (1 - X) ^ 4 * e1 +
+      (1 - X) ^ 3 * e2 + (1 - X) ^ 2 * e3 + (1 - X) * e4 + e5 + hz
