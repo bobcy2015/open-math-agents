@@ -22,7 +22,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R3_H2_R3
         3 * 4 ^ S.card ≤ 32 * ((univ : Finset (S → Fin 4)).filter (fun f => isR f L)).card := by
       intro L hL
       let SL : Finset S := univ.filter (fun p : S => (p : ℝ²) ∈ L)
-      have himg : SL.image Subtype.val = Finset.filter S (fun p => p ∈ L) := by
+      have himg : SL.image Subtype.val = S.filter (fun p => p ∈ L) := by
         apply Finset.ext
         intro x
         constructor
