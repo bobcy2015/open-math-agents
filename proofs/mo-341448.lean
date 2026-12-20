@@ -15,10 +15,10 @@ Credit: @connoranderson
 -/
 
 namespace PlaneCurve
-open PowerSeries
+open PowerSeries Set Nat Finset Matrix Polynomial Int
 
 noncomputable def geom {R : Type*} [CommRing R] (a : R) : PowerSeries R :=
-  PowerSeries.mk fun n => a^n
+  mk fun n => a^n
 
 noncomputable def three {R : Type*} [CommRing R] (x y z : R) : PowerSeries R :=
   geom x * geom y * geom z
@@ -27,12 +27,12 @@ noncomputable def four {R : Type*} [CommRing R] (v x y z : R) : PowerSeries R :=
   geom v * three x y z
 
 private lemma geom_eq {R : Type*} [CommRing R] (a : R) :
-    geom a = 1 + PowerSeries.C a * geom a * PowerSeries.X := by
+    geom a = 1 + C a * geom a * X := by
   ext n
   cases n with
   | zero => simp [geom]
   | succ n =>
-    rw [map_add, coeff_one, if_neg (Nat.succ_ne_zero _), zero_add, coeff_succ_mul_X,
+    rw [map_add, coeff_one, if_neg (succ_ne_zero _), zero_add, coeff_succ_mul_X,
       coeff_C_mul]
     simp [geom, pow_succ, mul_comm]
 
@@ -42,41 +42,41 @@ private lemma geom_pair {R : Type*} [CommRing R] (a b : R) :
   linear_combination (geom b) * (geom_eq a) - (geom a) * (geom_eq b)
 
 private lemma geom_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (a : R) :
-    PowerSeries.map f (geom a) = geom (f a) := by
+    map f (geom a) = geom (f a) := by
   ext k
   simp [geom]
 
 private lemma three_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (x y z : R) :
-    PowerSeries.map f (three x y z) = three (f x) (f y) (f z) := by
+    map f (three x y z) = three (f x) (f y) (f z) := by
   simp [three, geom_map]
 
 private lemma four_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (v x y z : R) :
-    PowerSeries.map f (four v x y z) = four (f v) (f x) (f y) (f z) := by
+    map f (four v x y z) = four (f v) (f x) (f y) (f z) := by
   simp [four, geom_map, three_map]
 
 private lemma convolution {R : Type*} [CommRing R] (f g : PowerSeries R) (k : ℕ) :
-    coeff k (f*g) = ∑ i ∈ Finset.range (k+1), coeff i f * coeff (k-i) g := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    coeff k (f*g) = ∑ i ∈ range (k+1), coeff i f * coeff (k-i) g := by
+  rw [coeff_mul, sum_antidiagonal_eq_sum_range_succ_mk]
 
 theorem three_explicit {R : Type*} [CommRing R] (x y z : R) (n : ℕ) :
     coeff n (three x y z) =
-      ∑ a ∈ Finset.range (n+1), ∑ b ∈ Finset.range (n-a+1), x^a*y^b*z^(n-a-b) := by
-  simp only [three, mul_assoc, convolution, geom, coeff_mk, Finset.mul_sum]
+      ∑ a ∈ range (n+1), ∑ b ∈ range (n-a+1), x^a*y^b*z^(n-a-b) := by
+  simp only [three, mul_assoc, convolution, geom, coeff_mk, mul_sum]
 
 theorem three_equal {R : Type*} [Field R] [CharZero R] {a : R} (ha : a ≠ 0) (n : ℕ) :
     coeff n (three a a a) ≠ 0 := by
   rw [three_explicit]
-  have h : (∑ i ∈ Finset.range (n+1), ∑ j ∈ Finset.range (n-i+1),
+  have h : (∑ i ∈ range (n+1), ∑ j ∈ range (n-i+1),
       a^i*a^j*a^(n-i-j)) =
-      (∑ i ∈ Finset.range (n+1), (n-i+1 : ℕ) : ℕ) * (a^n) := by
+      (∑ i ∈ range (n+1), (n-i+1 : ℕ) : ℕ) * (a^n) := by
     push_cast
-    rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
+    rw [sum_mul]
+    apply sum_congr rfl
     intro i hi
     have hi' := Finset.mem_range.mp hi
     calc
-      _ = ∑ _j ∈ Finset.range (n-i+1), a^n := by
-        apply Finset.sum_congr rfl
+      _ = ∑ _j ∈ range (n-i+1), a^n := by
+        apply sum_congr rfl
         intro j hj
         have hj' := Finset.mem_range.mp hj
         rw [← pow_add, ← pow_add]
@@ -85,8 +85,8 @@ theorem three_equal {R : Type*} [Field R] [CharZero R] {a : R} (ha : a ≠ 0) (n
       _ = _ := by simp [nsmul_eq_mul]
   rw [h]
   apply mul_ne_zero _ (pow_ne_zero _ ha)
-  have hn : 0 < ∑ i ∈ Finset.range (n+1), (n-i+1) :=
-    Finset.sum_pos (fun i _ => Nat.succ_pos (n-i)) ⟨0, Finset.mem_range.mpr (by omega)⟩
+  have hn : 0 < ∑ i ∈ range (n+1), (n-i+1) :=
+    sum_pos (fun i _ => succ_pos (n-i)) ⟨0, Finset.mem_range.mpr (by omega)⟩
   exact_mod_cast hn.ne'
 
 end PlaneCurve
@@ -97,13 +97,13 @@ open PowerSeries
 private abbrev MR := MvPolynomial (Fin 3) ℂ
 
 private noncomputable def partialSeries (i : Fin 3) (S : PowerSeries MR) : PowerSeries MR :=
-  PowerSeries.mk fun n => MvPolynomial.pderiv i (coeff n S)
+  mk fun n => MvPolynomial.pderiv i (coeff n S)
 
 private lemma partial_mul (i : Fin 3) (S T : PowerSeries MR) :
     partialSeries i (S*T) = partialSeries i S*T+S*partialSeries i T := by
   ext n
   simp only [partialSeries, map_add, coeff_mk, convolution, map_sum, MvPolynomial.pderiv_mul,
-    Finset.sum_add_distrib]
+    sum_add_distrib]
 
 private lemma partial_geom (i j : Fin 3) :
     partialSeries i (geom (MvPolynomial.X j : MR)) =
@@ -116,12 +116,12 @@ private lemma partial_geom (i j : Fin 3) :
     | succ n =>
       rw [if_pos rfl, coeff_succ_mul_X, pow_two, convolution]
       simp only [partialSeries, geom, coeff_mk, MvPolynomial.pderiv_pow,
-        MvPolynomial.pderiv_X_self, mul_one, Nat.add_sub_cancel]
-      have eqn : (∑ k ∈ Finset.range (n+1), (MvPolynomial.X i : MR)^k * MvPolynomial.X i^(n-k)) =
-          ∑ _k ∈ Finset.range (n+1), (MvPolynomial.X i : MR)^n := by
-        apply Finset.sum_congr rfl
+        MvPolynomial.pderiv_X_self, mul_one, add_sub_cancel]
+      have eqn : (∑ k ∈ range (n+1), (MvPolynomial.X i : MR)^k * MvPolynomial.X i^(n-k)) =
+          ∑ _k ∈ range (n+1), (MvPolynomial.X i : MR)^n := by
+        apply sum_congr rfl
         intro k hk
-        rw [← pow_add, Nat.add_sub_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
+        rw [← pow_add, add_sub_of_le (le_of_lt_succ (Finset.mem_range.mp hk))]
       rw [eqn]
       simp [nsmul_eq_mul]
   · simp [e, partialSeries, geom, MvPolynomial.pderiv_X_of_ne e]
@@ -169,32 +169,32 @@ private lemma tangent_values {R : Type*} [Field R] [CharZero R] (x : Fin 3 → R
     (hd : ∀ i, coeff n (four (x i) (x 0) (x 1) (x 2)) = 0) :
     ∀ i, x i = x 0 := by
   let b := coeff (n+2) (geom (x 0)*geom (x 1))
-  let A := (Polynomial.X - Polynomial.C (x 0)) * (Polynomial.X - Polynomial.C (x 1)) *
-    (Polynomial.X - Polynomial.C (x 2))
-  let Q := coeff n (four Polynomial.X (Polynomial.C (x 0)) (Polynomial.C (x 1))
-    (Polynomial.C (x 2)))
+  let A := (X - C (x 0)) * (X - C (x 1)) *
+    (X - C (x 2))
+  let Q := coeff n (four X (C (x 0)) (C (x 1))
+    (C (x 2)))
   have hmap := fun (f : R →+* Polynomial R) => three_map f (x 0) (x 1) (x 2)
-  have hb : Polynomial.C b = coeff (n+2) (geom (Polynomial.C (x 0))*geom (Polynomial.C (x 1))) := by
-    rw [← geom_map Polynomial.C (x 0), ← geom_map Polynomial.C (x 1), ← map_mul, coeff_map]
-  have hh : coeff (n+1) (three (Polynomial.C (x 0)) (Polynomial.C (x 1)) (Polynomial.C (x 2))) = 0 := by
-    rw [← hmap Polynomial.C, coeff_map, hz, map_zero]
-  have epi : Polynomial.X^(n+3) = Polynomial.C ((x 0)^(n+3)) +
-      (Polynomial.X-Polynomial.C (x 0))*Polynomial.C b+A*Q := by
-    have e := interpolation n Polynomial.X (Polynomial.C (x 0)) (Polynomial.C (x 1)) (Polynomial.C (x 2))
+  have hb : C b = coeff (n+2) (geom (C (x 0))*geom (C (x 1))) := by
+    rw [← geom_map C (x 0), ← geom_map C (x 1), ← map_mul, coeff_map]
+  have hh : coeff (n+1) (three (C (x 0)) (C (x 1)) (C (x 2))) = 0 := by
+    rw [← hmap C, coeff_map, hz, map_zero]
+  have epi : X^(n+3) = C ((x 0)^(n+3)) +
+      (X-C (x 0))*C b+A*Q := by
+    have e := interpolation n X (C (x 0)) (C (x 1)) (C (x 2))
     rw [hh, mul_zero, add_zero, ← hb, ← map_pow] at e
     exact e
-  have evA (i : Fin 3) : Polynomial.eval (x i) A = 0 := by fin_cases i <;> simp [A]
-  have evQ (i : Fin 3) : Polynomial.eval (x i) Q = 0 := by
-    change Polynomial.evalRingHom _ _ = 0
-    rw [show Q = coeff n (four Polynomial.X (Polynomial.C (x 0)) (Polynomial.C (x 1))
-      (Polynomial.C (x 2))) from rfl, ← coeff_map, four_map]
+  have evA (i : Fin 3) : eval (x i) A = 0 := by fin_cases i <;> simp [A]
+  have evQ (i : Fin 3) : eval (x i) Q = 0 := by
+    change evalRingHom _ _ = 0
+    rw [show Q = coeff n (four X (C (x 0)) (C (x 1))
+      (C (x 2))) from rfl, ← coeff_map, four_map]
     simpa using hd i
   have vals (i : Fin 3) : (x i)^(n+3) = (x 0)^(n+3) + (x i-x 0)*b := by
-    have e := congrArg (Polynomial.eval (x i)) epi
+    have e := congrArg (eval (x i)) epi
     simpa [evA, evQ] using e
   have ders (i : Fin 3) : ((n: R)+3)*(x i)^(n+2) = b := by
-    have e := congrArg (fun p : Polynomial R => Polynomial.eval (x i) p.derivative) epi
-    simp [Polynomial.derivative_mul, Polynomial.derivative_pow, evA, evQ, mul_comm] at e
+    have e := congrArg (fun p : Polynomial R => eval (x i) p.derivative) epi
+    simp [derivative_mul, derivative_pow, evA, evQ, mul_comm] at e
     simpa [mul_comm] using e
   intro i
   have hc : (n:R)+3 ≠ 0 := by exact_mod_cast (show n+3 ≠ 0 by omega)
@@ -263,8 +263,8 @@ theorem common_nonzero_zero {f g : MvPolynomial (Fin 3) ℂ}
   have hz : zeroLocus ℂ I = ({0} : Set (Fin 3 → ℂ)) := by
     ext x
     rw [show I=Ideal.span (s : Set R) from rfl,zeroLocus_span]
-    simp only [s,Finset.coe_insert,Finset.coe_singleton, Set.mem_ofPred_eq,
-      Set.mem_insert_iff,Set.mem_singleton_iff]
+    simp only [s,coe_insert,coe_singleton, mem_ofPred_eq,
+      mem_insert_iff,mem_singleton_iff]
     constructor
     · intro hx
       by_contra h
@@ -275,9 +275,9 @@ theorem common_nonzero_zero {f g : MvPolynomial (Fin 3) ℂ}
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := ℂ),hz,coord_three]
   have hmin : coordinateIdeal 3 ∈ I.minimalPrimes := by
     rw [← Ideal.radical_minimalPrimes,hrad,Ideal.minimalPrimes_eq_subsingleton_self]
-    exact Set.mem_singleton _
+    exact mem_singleton _
   have hu := Ideal.height_le_card_of_mem_minimalPrimes_span_finset (s := s) hmin
-  have hc : s.card ≤ 2 := by dsimp [s]; exact (Finset.card_insert_le _ _).trans (by simp)
+  have hc : s.card ≤ 2 := by dsimp [s]; exact (card_insert_le _ _).trans (by simp)
   have h01 := Ideal.height_add_one_le_of_lt_of_isPrime (coord_lt 0 (by decide))
   have h12 := Ideal.height_add_one_le_of_lt_of_isPrime (coord_lt 1 (by decide))
   have h23 := Ideal.height_add_one_le_of_lt_of_isPrime (coord_lt 2 (by decide))
@@ -301,28 +301,28 @@ open MvPolynomial
 private abbrev P := MvPolynomial (Fin 3) ℂ
 
 private noncomputable def ray (x : Fin 3 → ℂ) : P →ₐ[ℂ] Polynomial ℂ :=
-  aeval (fun i => Polynomial.C (x i) * Polynomial.X)
+  aeval (fun i => C (x i) * X)
 
 private lemma eval_ray (x : Fin 3 → ℂ) (t : ℂ) (F : P) :
     (ray x F).eval t=aeval (fun i => x i*t) F := by
-  have h : (Polynomial.aeval t).comp (ray x)=aeval (fun i => x i*t) := by
+  have h : (aeval t).comp (ray x)=aeval (fun i => x i*t) := by
     ext1 i
     simp [ray]
   exact DFunLike.congr_fun h F
 
 private lemma ray_homogeneous (x : Fin 3 → ℂ) {F : P} {n : ℕ} (hf : F.IsHomogeneous n) :
-    ray x F = Polynomial.C (aeval x F)*Polynomial.X^n := by
+    ray x F = C (aeval x F)*X^n := by
   classical
   conv_lhs => rw [F.as_sum]
   conv_rhs => rw [F.as_sum]
-  rw [map_sum,map_sum,map_sum,Finset.sum_mul]
-  apply Finset.sum_congr rfl
+  rw [map_sum,map_sum,map_sum,sum_mul]
+  apply sum_congr rfl
   intro d hd
   have hdeg := hf.degree_eq_sum_deg_support hd
   simp only [ray,aeval_monomial,Algebra.algebraMap_self_apply,Finsupp.prod,
-    mul_pow,Finset.prod_mul_distrib,← map_pow,← map_prod,Finset.prod_pow_eq_pow_sum]
+    mul_pow,prod_mul_distrib,← map_pow,← map_prod,prod_pow_eq_pow_sum]
   rw [hdeg]
-  simp [Polynomial.algebraMap_eq]; ring
+  simp [algebraMap_eq]; ring
 
 theorem homogeneous_vanish_at_origin {F : MvPolynomial (Fin 3) ℂ} {n : ℕ}
     (h : F.IsHomogeneous n) (hn : 0 < n) : aeval (0 : Fin 3 → ℂ) F=0 := by
@@ -388,11 +388,11 @@ noncomputable section
 open MvPolynomial
 
 def triangularHom (n : ℕ) : MvPolynomial (Fin 3) ℂ :=
-  ∑ a ∈ Finset.range (n+1), ∑ b ∈ Finset.range (n-a+1),
+  ∑ a ∈ range (n+1), ∑ b ∈ range (n-a+1),
     X 0 ^ a * X 1 ^ b * X 2 ^ (n-a-b)
 
 private def homogenizeTo (p : MvPolynomial (Fin 2) ℤ) (d : ℕ) : MvPolynomial (Fin 3) ℂ :=
-  ∑ e ∈ p.support, C ((Int.castRingHom ℂ) (p.coeff e)) * X 0 ^ e 0 * X 1 ^ e 1 * X 2 ^ (d-(e 0+e 1))
+  ∑ e ∈ p.support, C ((castRingHom ℂ) (p.coeff e)) * X 0 ^ e 0 * X 1 ^ e 1 * X 2 ^ (d-(e 0+e 1))
 
 private lemma clear_two (u v z c : ℂ) (hz : z ≠ 0) {a b d : ℕ} (h : a+b ≤ d) :
     c*u^a*v^b*z^(d-(a+b)) = z^d*(c*((u/z)^a*(v/z)^b)) := by
@@ -404,30 +404,30 @@ private lemma clear_two (u v z c : ℂ) (hz : z ≠ 0) {a b d : ℕ} (h : a+b �
 private lemma eval_homogenizeTo (p : MvPolynomial (Fin 2) ℤ) (d : ℕ) (hd : p.totalDegree ≤ d)
     (x : Fin 3 → ℂ) (hz : x 2 ≠ 0) :
     eval x (homogenizeTo p d) =
-      x 2 ^ d * p.eval₂ (Int.castRingHom ℂ) ![x 0 / x 2,x 1 / x 2] := by
+      x 2 ^ d * p.eval₂ (castRingHom ℂ) ![x 0 / x 2,x 1 / x 2] := by
   classical
-  rw [eval₂_eq',Finset.mul_sum]
+  rw [eval₂_eq',mul_sum]
   simp only [homogenizeTo,map_sum,map_mul,map_pow,eval_C,eval_X]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro e he
   have hb := (le_totalDegree he).trans hd
   rw [e.sum_fintype (fun _ t => t) (fun _ => rfl), Fin.sum_univ_two] at hb
-  simpa [Fin.prod_univ_two] using clear_two (x 0) (x 1) (x 2) ((Int.castRingHom ℂ) (p.coeff e)) hz hb
+  simpa [Fin.prod_univ_two] using clear_two (x 0) (x 1) (x 2) ((castRingHom ℂ) (p.coeff e)) hz hb
 
 private lemma eval_triangularHom (n : ℕ) (x : Fin 3 → ℂ) (hz : x 2 ≠ 0) :
     eval x (triangularHom n) =
-      x 2 ^ n * (triangular n).eval₂ (Int.castRingHom ℂ) ![x 0 / x 2,x 1 / x 2] := by
+      x 2 ^ n * (triangular n).eval₂ (castRingHom ℂ) ![x 0 / x 2,x 1 / x 2] := by
   classical
   simp only [triangularHom,triangular,map_sum,map_mul,map_pow,eval_X,eval₂_sum,eval₂_mul,
-    eval₂_pow,eval₂_X,Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
+    eval₂_pow,eval₂_X,cons_val_zero,cons_val_one]
+  rw [mul_sum]
+  apply sum_congr rfl
   intro a ha
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
+  rw [mul_sum]
+  apply sum_congr rfl
   intro b hb
-  simp only [Finset.mem_range] at ha hb
-  simpa [Nat.sub_sub,one_mul] using clear_two (x 0) (x 1) (x 2) 1 hz (show a+b≤n by omega)
+  simp only [mem_range] at ha hb
+  simpa [sub_sub,one_mul] using clear_two (x 0) (x 1) (x 2) 1 hz (show a+b≤n by omega)
 
 private theorem triangular_degree_le (n : ℕ) : (triangular n).totalDegree ≤ n := by
   apply totalDegree_finsetSum_le
@@ -436,22 +436,22 @@ private theorem triangular_degree_le (n : ℕ) : (triangular n).totalDegree ≤ 
   intro b hb
   refine (totalDegree_mul _ _).trans ?_
   simp only [totalDegree_X_pow]
-  simp only [Finset.mem_range] at ha hb
+  simp only [mem_range] at ha hb
   omega
 
 private theorem triangular_constant (n : ℕ) : constantCoeff (triangular n) = 1 := by
   classical
-  simp [triangular, zero_pow_eq, mul_ite, Finset.sum_ite_eq']
+  simp [triangular, zero_pow_eq, mul_ite, sum_ite_eq']
 
 private theorem triangular_eval_one_zero (n : ℕ) : eval ![(1 : ℤ),0] (triangular n) = (n+1 : ℕ) := by
   classical
-  simp [triangular, zero_pow_eq, Finset.sum_ite_eq']
+  simp [triangular, zero_pow_eq, sum_ite_eq']
 
 private lemma unit_factor_of_homogenize (p : MvPolynomial (Fin 2) ℤ) (d : ℕ) (hd : p.totalDegree≤d)
     (hc : IsUnit (constantCoeff p)) (hu : IsUnit (homogenizeTo p d)) : IsUnit p := by
   classical
   obtain ⟨r,_,he⟩ := isUnit_iff_eq_C_of_isReduced.mp hu
-  have hp : map (Int.castRingHom ℂ) p = C r := by
+  have hp : map (castRingHom ℂ) p = C r := by
     apply MvPolynomial.funext
     intro v
     have hv := eval_homogenizeTo p d ![v 0,v 1,1] (hd := hd) (by simp)
@@ -459,9 +459,9 @@ private lemma unit_factor_of_homogenize (p : MvPolynomial (Fin 2) ℤ) (d : ℕ)
     rw [← eval₂_eq_eval_map, eval_C]
     have eta : ![v 0,v 1] = v := by funext i; fin_cases i <;> rfl
     simpa [eta] using hv.symm
-  have hdeg : (map (Int.castRingHom ℂ) p).totalDegree = 0 := by rw [hp,totalDegree_C]
-  have hsame : (map (Int.castRingHom ℂ) p).totalDegree = p.totalDegree := by
-    simp only [totalDegree,support_map_of_injective p (f := Int.castRingHom ℂ) (Int.cast_injective (α:=ℂ))]
+  have hdeg : (map (castRingHom ℂ) p).totalDegree = 0 := by rw [hp,totalDegree_C]
+  have hsame : (map (castRingHom ℂ) p).totalDegree = p.totalDegree := by
+    simp only [totalDegree,support_map_of_injective p (f := castRingHom ℂ) (cast_injective (α:=ℂ))]
   exact isUnit_iff_totalDegree_of_isReduced.mpr ⟨hc,hsame ▸ hdeg⟩
 
 theorem irreducible_triangular_of_hom (n : ℕ) (hn : 0<n) (hh : Irreducible (triangularHom n)) :
@@ -470,7 +470,7 @@ theorem irreducible_triangular_of_hom (n : ℕ) (hn : 0<n) (hh : Irreducible (tr
   constructor
   · intro hu
     have h := hu.map (eval ![(1:ℤ),0])
-    rw [triangular_eval_one_zero,Int.isUnit_iff] at h
+    rw [triangular_eval_one_zero,isUnit_iff] at h
     omega
   · intro p q h
     have hc : constantCoeff p * constantCoeff q = 1 := by
@@ -486,9 +486,9 @@ theorem irreducible_triangular_of_hom (n : ℕ) (hn : 0<n) (hh : Irreducible (tr
     have de : d+e=n := by dsimp [d,e]; omega
     have hf : triangularHom n = homogenizeTo p d * homogenizeTo q e := by
       apply MvPolynomial.funext_set (fun _ => ({0} : Set ℂ)ᶜ)
-        (fun _ => (Set.finite_singleton _).infinite_compl)
+        (fun _ => (finite_singleton _).infinite_compl)
       intro x hx
-      have hz : x 2 ≠ 0 := hx 2 (Set.mem_univ _)
+      have hz : x 2 ≠ 0 := hx 2 (mem_univ _)
       rw [map_mul,eval_homogenizeTo p d le_rfl x hz,eval_homogenizeTo q e ep x hz,
         eval_triangularHom n x hz,h,eval₂_mul]
       rw [← de,pow_add]
@@ -507,28 +507,28 @@ namespace OMA.S_mo_341448
 open PlaneCurve MvPolynomial
 
 private lemma hom_series (n : ℕ) : triangularHom n =
-    PowerSeries.coeff n (three (X 0) (X 1) (X 2)) :=
+    coeff n (three (X 0) (X 1) (X 2)) :=
   (three_explicit _ _ _ n).symm
 
 private lemma hom_evaluated (x : Fin 3 → ℂ) (n : ℕ) :
-    aeval x (triangularHom n) = PowerSeries.coeff n (three (x 0) (x 1) (x 2)) := by
+    aeval x (triangularHom n) = coeff n (three (x 0) (x 1) (x 2)) := by
   rw [hom_series]
   change (aeval x).toRingHom _ = _
-  rw [← PowerSeries.coeff_map, three_map]
+  rw [← coeff_map, three_map]
   simp
 
 private lemma deriv_evaluated (x : Fin 3 → ℂ) (i : Fin 3) (n : ℕ) :
     aeval x (pderiv i (triangularHom (n+1))) =
-      PowerSeries.coeff n (four (x i) (x 0) (x 1) (x 2)) := by
+      coeff n (four (x i) (x 0) (x 1) (x 2)) := by
   rw [hom_series, gradient]
   change (aeval x).toRingHom _ = _
-  rw [← PowerSeries.coeff_map, four_map]
+  rw [← coeff_map, four_map]
   simp
 
 private lemma hom_smooth (n : ℕ) (hn : 0 < n) (x : Fin 3 → ℂ) (hx : x ≠ 0)
     (hz : aeval x (triangularHom n) = 0) :
     ∃ i : Fin 3, aeval x (pderiv i (triangularHom n)) ≠ 0 := by
-  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  obtain ⟨m,rfl⟩ := exists_eq_succ_of_ne_zero hn.ne'
   by_contra! hg
   rw [hom_evaluated] at hz
   have hd (i) := (deriv_evaluated x i m).symm.trans (hg i)
@@ -549,7 +549,7 @@ private lemma hom_homogeneous (n : ℕ) : (triangularHom n).IsHomogeneous n := b
   intro a ha
   apply IsHomogeneous.sum
   intro b hb
-  simp only [Finset.mem_range] at ha hb
+  simp only [mem_range] at ha hb
   have h := ((isHomogeneous_X_pow (R := ℂ) (0 : Fin 3) a).mul
     (isHomogeneous_X_pow 1 b)).mul (isHomogeneous_X_pow 2 (n-a-b))
   rwa [show a+b+(n-a-b)=n by omega] at h
