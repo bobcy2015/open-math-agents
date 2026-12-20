@@ -1,18 +1,18 @@
 import OMAStatements.S_oeis_a244240
 
 namespace OMA.P_oeis_a244240
-open OMA.S_oeis_a244240
+open OMA.S_oeis_a244240 Set Nat Finset PowerSeries Subtype
 
 /-- triples (p1, p2, p3) of the sorted parts; p4 = n - p1 - p2 - p3 -/
 def T (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.range (n / 4 + 1) ×ˢ Finset.range (n / 3 + 1) ×ˢ Finset.range (n / 2 + 1)).filter
+  (range (n / 4 + 1) ×ˢ range (n / 3 + 1) ×ˢ range (n / 2 + 1)).filter
     (fun t => 1 ≤ t.1 ∧ t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧ t.1 + t.2.1 + 2 * t.2.2 ≤ n ∧ t.1 ≠ 1 ∧
       t.2.1 ≠ 2 ∧ t.2.2 ≠ 3 ∧ t.1 + t.2.1 + t.2.2 + 4 ≠ n)
 
 lemma mem_T {n : ℕ} {t : ℕ × ℕ × ℕ} :
     t ∈ T n ↔ 1 ≤ t.1 ∧ t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧ t.1 + t.2.1 + 2 * t.2.2 ≤ n ∧ t.1 ≠ 1 ∧
       t.2.1 ≠ 2 ∧ t.2.2 ≠ 3 ∧ t.1 + t.2.1 + t.2.2 + 4 ≠ n := by
-  simp only [T, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  simp only [T, mem_filter, mem_product, mem_range]
   constructor
   · exact fun h => h.2
   · omega
@@ -38,10 +38,10 @@ lemma sort4 (x0 x1 x2 x3 : ℕ) (h1 : x0 ≤ x1) (h2 : x1 ≤ x2) (h3 : x2 ≤ x
     simp <;> omega
 
 lemma a_eq (n : ℕ) : a n = (T n).card := by
-  have hF : (T n).card = Nat.card {t // t ∈ T n} := by simp
+  have hF : (T n).card = card {t // t ∈ T n} := by simp
   rw [hF]
   unfold a
-  apply Nat.card_congr
+  apply card_congr
   exact
     { toFun := fun p => ⟨((p.1.parts.sort (· ≤ ·)).getD 0 0, (p.1.parts.sort (· ≤ ·)).getD 1 0,
           (p.1.parts.sort (· ≤ ·)).getD 2 0), by
@@ -77,7 +77,7 @@ lemma a_eq (n : ℕ) : a n = (T n).card := by
           interval_cases i <;> simp <;> omega⟩
       left_inv := fun p => by
         obtain ⟨x0, x1, x2, x3, hl, h0, h1, h2, h3, hs⟩ := sorted4 p.1 p.2.1
-        apply Subtype.ext
+        apply ext
         apply Nat.Partition.ext
         have he := Multiset.sort_eq p.1.parts (· ≤ ·)
         rw [hl] at he
@@ -89,7 +89,7 @@ lemma a_eq (n : ℕ) : a n = (T n).card := by
         rfl
       right_inv := fun t => by
         have hm := mem_T.1 t.2
-        apply Subtype.ext
+        apply ext
         dsimp only
         rw [sort4 _ _ _ _ (by omega) (by omega) (by omega)]
         rfl }
@@ -103,85 +103,85 @@ def W (n : ℕ) : Finset (ℕ × ℕ × ℕ) := (V n).filter (fun t => t.1 = t.2
 
 lemma split_card {α : Type} (s : Finset α) (P : α → Prop) [DecidablePred P] :
     (s.filter P).card + (s.filter (fun x => ¬ P x)).card = s.card := by
-  rw [Finset.card_filter, Finset.card_filter, Finset.card_eq_sum_ones, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+  rw [card_filter, card_filter, card_eq_sum_ones, ← sum_add_distrib]
+  apply sum_congr rfl
   intro x _
   by_cases hp : P x <;> simp [hp]
 
 lemma s1 (k : ℕ) : (T (k + 18)).filter (fun t => ¬ (t.1 + t.2.1 + 2 * t.2.2 = k + 18)) =
     T (k + 17) := by
   ext ⟨x, y, z⟩
-  simp only [Finset.mem_filter, mem_T]
+  simp only [mem_filter, mem_T]
   constructor <;> intro h <;> omega
 
 lemma e1 (k : ℕ) : (T (k + 18)).card = (U (k + 18)).card + (T (k + 17)).card := by
   rw [← s1 k, U, split_card]
 
 lemma s2 (k : ℕ) : ((U (k + 19)).filter (fun t => ¬ t.2.1 = t.2.2)).card = (U (k + 17)).card := by
-  apply Finset.card_nbij' (fun t => (t.1, t.2.1, t.2.2 - 1)) (fun t => (t.1, t.2.1, t.2.2 + 1))
+  apply card_nbij' (fun t => (t.1, t.2.1, t.2.2 - 1)) (fun t => (t.1, t.2.1, t.2.2 + 1))
   · rintro ⟨x, y, z⟩ h
-    simp only [U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h
     show (x, y, z - 1 + 1) = (x, y, z)
-    rw [Nat.sub_add_cancel (by omega : 1 ≤ z)]
+    rw [sub_add_cancel (by omega : 1 ≤ z)]
   · rintro ⟨x, y, z⟩ _
     show (x, y, z + 1 - 1) = (x, y, z)
-    rw [Nat.add_sub_cancel]
+    rw [add_sub_cancel]
 
 lemma e2 (k : ℕ) : (U (k + 19)).card = (V (k + 19)).card + (U (k + 17)).card := by
   rw [← s2 k, V, split_card]
 
 lemma s3 (k : ℕ) : ((V (k + 20)).filter (fun t => ¬ t.1 = t.2.1)).card = (V (k + 17)).card := by
-  apply Finset.card_nbij' (fun t => (t.1, t.2.1 - 1, t.2.2 - 1))
+  apply card_nbij' (fun t => (t.1, t.2.1 - 1, t.2.2 - 1))
     (fun t => (t.1, t.2.1 + 1, t.2.2 + 1))
   · rintro ⟨x, y, z⟩ h
-    simp only [V, U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [V, U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [V, U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [V, U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [V, U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [V, U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h
     show (x, y - 1 + 1, z - 1 + 1) = (x, y, z)
-    rw [Nat.sub_add_cancel (by omega : 1 ≤ y), Nat.sub_add_cancel (by omega : 1 ≤ z)]
+    rw [sub_add_cancel (by omega : 1 ≤ y), sub_add_cancel (by omega : 1 ≤ z)]
   · rintro ⟨x, y, z⟩ _
     show (x, y + 1 - 1, z + 1 - 1) = (x, y, z)
-    rw [Nat.add_sub_cancel, Nat.add_sub_cancel]
+    rw [add_sub_cancel, add_sub_cancel]
 
 lemma e3 (k : ℕ) : (V (k + 20)).card = (W (k + 20)).card + (V (k + 17)).card := by
   rw [← s3 k, W, split_card]
 
 lemma e4 (k : ℕ) : (W (k + 21)).card = (W (k + 17)).card := by
-  apply Finset.card_nbij' (fun t => (t.1 - 1, t.2.1 - 1, t.2.2 - 1))
+  apply card_nbij' (fun t => (t.1 - 1, t.2.1 - 1, t.2.2 - 1))
     (fun t => (t.1 + 1, t.2.1 + 1, t.2.2 + 1))
   · rintro ⟨x, y, z⟩ h
-    simp only [W, V, U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [W, V, U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [W, V, U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [W, V, U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [W, V, U, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
+    simp only [W, V, U, coe_filter, mem_setOf_eq, mem_filter,
       mem_T] at h
     show (x - 1 + 1, y - 1 + 1, z - 1 + 1) = (x, y, z)
-    rw [Nat.sub_add_cancel (by omega : 1 ≤ x), Nat.sub_add_cancel (by omega : 1 ≤ y),
-      Nat.sub_add_cancel (by omega : 1 ≤ z)]
+    rw [sub_add_cancel (by omega : 1 ≤ x), sub_add_cancel (by omega : 1 ≤ y),
+      sub_add_cancel (by omega : 1 ≤ z)]
   · rintro ⟨x, y, z⟩ _
     show (x + 1 - 1, y + 1 - 1, z + 1 - 1) = (x, y, z)
-    rw [Nat.add_sub_cancel, Nat.add_sub_cancel, Nat.add_sub_cancel]
+    rw [add_sub_cancel, add_sub_cancel, add_sub_cancel]
 
 lemma rec_T (m : ℕ) : ((T (m + 27)).card : ℤ) = (T (m + 26)).card + (T (m + 25)).card -
     2 * (T (m + 22)).card + (T (m + 19)).card + (T (m + 18)).card - (T (m + 17)).card := by
@@ -233,30 +233,30 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a244240.main := by
       a (m + 18) - a (m + 17) := by
     intro m; simp only [a_eq]; exact rec_T m
   refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  · obtain ⟨m, rfl⟩ := exists_eq_add_of_le' hn
     rw [show m + 27 - 1 = m + 26 by omega, show m + 27 - 2 = m + 25 by omega,
       show m + 27 - 5 = m + 22 by omega, show m + 27 - 8 = m + 19 by omega,
       show m + 27 - 9 = m + 18 by omega, show m + 27 - 10 = m + 17 by omega]
     exact hrec m
-  · set s := PowerSeries.mk (fun n => (a n : ℚ)) with hs
-    have hL : s * ((PowerSeries.X - 1) ^ 4 * (PowerSeries.X + 1) ^ 2 * (PowerSeries.X ^ 2 + 1) *
-        (PowerSeries.X ^ 2 + PowerSeries.X + 1)) =
-        s - s * PowerSeries.X ^ 1 - s * PowerSeries.X ^ 2 + 2 • (s * PowerSeries.X ^ 5) -
-          s * PowerSeries.X ^ 8 - s * PowerSeries.X ^ 9 + s * PowerSeries.X ^ 10 := by
+  · set s := mk (fun n => (a n : ℚ)) with hs
+    have hL : s * ((X - 1) ^ 4 * (X + 1) ^ 2 * (X ^ 2 + 1) *
+        (X ^ 2 + X + 1)) =
+        s - s * X ^ 1 - s * X ^ 2 + 2 • (s * X ^ 5) -
+          s * X ^ 8 - s * X ^ 9 + s * X ^ 10 := by
       ring
-    have hR : (PowerSeries.X : PowerSeries ℚ) ^ 14 * (-PowerSeries.X ^ 4 + PowerSeries.X + 1) *
-        (PowerSeries.X ^ 8 - PowerSeries.X ^ 5 - 2 * PowerSeries.X ^ 4 +
-          2 * PowerSeries.X + 1) =
-        PowerSeries.X ^ 14 + 3 • PowerSeries.X ^ 15 + 2 • PowerSeries.X ^ 16 - 3 • PowerSeries.X ^ 18 - 5 • PowerSeries.X ^ 19 - PowerSeries.X ^ 20 + 3 • PowerSeries.X ^ 22 + 2 • PowerSeries.X ^ 23 - PowerSeries.X ^ 26 := by
+    have hR : (X : PowerSeries ℚ) ^ 14 * (-X ^ 4 + X + 1) *
+        (X ^ 8 - X ^ 5 - 2 * X ^ 4 +
+          2 * X + 1) =
+        X ^ 14 + 3 • X ^ 15 + 2 • X ^ 16 - 3 • X ^ 18 - 5 • X ^ 19 - X ^ 20 + 3 • X ^ 22 + 2 • X ^ 23 - X ^ 26 := by
       ring
     rw [hL, hR]
     ext n
-    simp only [map_sub, map_add, map_nsmul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow,
-      hs, PowerSeries.coeff_mk]
+    simp only [map_sub, map_add, map_nsmul, coeff_mul_X_pow', coeff_X_pow,
+      hs, coeff_mk]
     simp only [nsmul_eq_mul]
     rcases lt_or_ge n 27 with h | h
     · interval_cases n <;> simp [a_eq, small] <;> norm_num
-    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h
+    · obtain ⟨m, rfl⟩ := exists_eq_add_of_le' h
       have e : ∀ d, d ≤ 10 → d ≤ m + 27 := fun d hd => by omega
       simp only [e 1 (by norm_num), e 2 (by norm_num), e 5 (by norm_num), e 8 (by norm_num),
         e 9 (by norm_num), e 10 (by norm_num), ↓reduceIte,
