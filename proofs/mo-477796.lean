@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_477796
 
-open OMA.S_mo_477796
+open OMA.S_mo_477796 Finset List Matrix Complex
 open scoped BigOperators Matrix
 
 private theorem push_notMem (c : Fin 7 → SpinMatrix)
@@ -10,8 +10,8 @@ private theorem push_notMem (c : Fin 7 → SpinMatrix)
   induction l with
   | nil => simp [word]
   | cons i l ih =>
-    have hji : j ≠ i ∧ j ∉ l := by simpa [List.mem_cons] using hj
-    rw [word, mul_assoc, ih hji.2, Matrix.mul_smul, ← mul_assoc, anti _ _ hji.1.symm,
+    have hji : j ≠ i ∧ j ∉ l := by simpa [mem_cons] using hj
+    rw [word, mul_assoc, ih hji.2, mul_smul, ← mul_assoc, anti _ _ hji.1.symm,
       neg_mul, mul_assoc]
     simp [pow_succ]
 
@@ -24,10 +24,10 @@ private theorem push_mem (c : Fin 7 → SpinMatrix)
   | cons i l ih =>
     have hn := List.nodup_cons.mp hl
     rcases List.mem_cons.mp hj with rfl | hj'
-    · rw [word, mul_assoc, push_notMem c anti _ _ hn.1, Matrix.mul_smul, ← mul_assoc]
+    · rw [word, mul_assoc, push_notMem c anti _ _ hn.1, mul_smul, ← mul_assoc]
       simp [pow_succ]
     · have hji : i ≠ j := fun h => hn.1 (h ▸ hj')
-      rw [word, mul_assoc, ih hn.2 hj', Matrix.mul_smul, ← mul_assoc, anti _ _ hji,
+      rw [word, mul_assoc, ih hn.2 hj', mul_smul, ← mul_assoc, anti _ _ hji,
         neg_mul, mul_assoc]
       simp [pow_succ]
 
@@ -44,7 +44,7 @@ private theorem adj_word (c : Fin 7 → SpinMatrix)
   | nil => simp [word, adjSign]
   | cons i l ih =>
     have hn := List.nodup_cons.mp hl
-    rw [word, Matrix.conjTranspose_mul, skew, ih hn.2, Matrix.smul_mul, mul_neg,
+    rw [word, conjTranspose_mul, skew, ih hn.2, smul_mul, mul_neg,
       push_notMem c anti _ _ hn.1]
     simp [adjSign, pow_succ, mul_smul, mul_comm]
 
@@ -54,7 +54,7 @@ private theorem unit_word (c : Fin 7 → SpinMatrix)
   induction l with
   | nil => simp [word]
   | cons i l ih =>
-    simp only [word, Matrix.conjTranspose_mul, mul_assoc, skew]
+    simp only [word, conjTranspose_mul, mul_assoc, skew]
     rw [← mul_assoc (-(c i)) (c i), neg_mul, sq, neg_neg, one_mul, ih]
 
 private theorem spin_hermitian (c : Fin 7 → SpinMatrix) (skew : ∀ i, (c i)ᴴ = -(c i))
@@ -65,37 +65,37 @@ private theorem spin_hermitian (c : Fin 7 → SpinMatrix) (skew : ∀ i, (c i)�
   change s.val.card = k + k at hk
   have hd : s.val.card = 0 ∨ s.val.card = 2 ∨ s.val.card = 4 ∨ s.val.card = 6 := by omega
   unfold spinWord
-  rw [Matrix.conjTranspose_smul, adj_word c skew anti _ (Finset.sort_nodup _ _),
-    Finset.length_sort, smul_smul]
-  rcases hd with h | h | h | h <;> rw [h] <;> norm_num [phase, adjSign, Complex.conj_I]
+  rw [conjTranspose_smul, adj_word c skew anti _ (sort_nodup _ _),
+    length_sort, smul_smul]
+  rcases hd with h | h | h | h <;> rw [h] <;> norm_num [phase, adjSign, conj_I]
 
 private theorem spin_unit (c : Fin 7 → SpinMatrix)
     (sq : ∀ i, c i * c i = -1) (skew : ∀ i, (c i)ᴴ = -(c i)) (s : EvenSets) :
     (spinWord c s)ᴴ * spinWord c s = 1 := by
   unfold spinWord
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, unit_word c sq skew]
+  rw [conjTranspose_smul, smul_mul, mul_smul, smul_smul, unit_word c sq skew]
   unfold phase
-  split <;> simp [Complex.conj_I, Complex.I_mul_I]
+  split <;> simp [conj_I, I_mul_I]
 
 private theorem commute_spin (c : Fin 7 → SpinMatrix)
     (anti : ∀ i j, i ≠ j → c i * c j = -(c j * c i)) (s : EvenSets) (i : Fin 7) :
     spinWord c s * c i = if i ∈ s.val then -(c i * spinWord c s) else c i * spinWord c s := by
   unfold spinWord
-  rw [Matrix.smul_mul, Matrix.mul_smul]
+  rw [smul_mul, mul_smul]
   have he := s.property.neg_one_pow (α := ℂ)
   by_cases h : i ∈ s.val
-  · rw [if_pos h, push_mem c anti _ _ (Finset.sort_nodup _ _) (by simpa using h),
-      Finset.length_sort, pow_succ, he, one_mul, neg_smul, one_smul, smul_neg]
-  · rw [if_neg h, push_notMem c anti _ _ (by simpa using h), Finset.length_sort, he, one_smul]
+  · rw [if_pos h, push_mem c anti _ _ (sort_nodup _ _) (by simpa using h),
+      length_sort, pow_succ, he, one_mul, neg_smul, one_smul, smul_neg]
+  · rw [if_neg h, push_notMem c anti _ _ (by simpa using h), length_sort, he, one_smul]
 
 private theorem trace_ortho (c : Fin 7 → SpinMatrix)
     (sq : ∀ i, c i * c i = -1) (skew : ∀ i, (c i)ᴴ = -(c i))
     (anti : ∀ i j, i ≠ j → c i * c j = -(c j * c i)) (s t : EvenSets) :
-    Matrix.trace ((spinWord c s)ᴴ * spinWord c t) = if s = t then 8 else 0 := by
+    trace ((spinWord c s)ᴴ * spinWord c t) = if s = t then 8 else 0 := by
   classical
   by_cases hst : s = t
   · subst t
-    rw [if_pos rfl, spin_unit c sq skew, Matrix.trace_one]
+    rw [if_pos rfl, spin_unit c sq skew, trace_one]
     norm_num
   rw [if_neg hst, spin_hermitian c skew anti]
   have hdiff : ∃ i : Fin 7, (i ∈ s.val ∧ i ∉ t.val) ∨ (i ∈ t.val ∧ i ∉ s.val) := by
@@ -117,30 +117,30 @@ private theorem trace_ortho (c : Fin 7 → SpinMatrix)
     · rw [if_neg hs'] at hs
       rw [if_pos ht'] at ht
       rw [mul_assoc, ht, mul_neg, ← mul_assoc, hs, mul_assoc]
-  have h₁ : Matrix.trace ((X * c i) * c i) = -Matrix.trace X := by
-    rw [mul_assoc, sq, mul_neg, mul_one, Matrix.trace_neg]
-  have h₂ : Matrix.trace ((X * c i) * c i) = Matrix.trace X := by
-    rw [hx, neg_mul, Matrix.trace_neg, Matrix.trace_mul_comm (c i * X) (c i),
-      ← mul_assoc, sq, neg_mul, one_mul, Matrix.trace_neg, neg_neg]
-  change Matrix.trace X = 0
+  have h₁ : trace ((X * c i) * c i) = -trace X := by
+    rw [mul_assoc, sq, mul_neg, mul_one, trace_neg]
+  have h₂ : trace ((X * c i) * c i) = trace X := by
+    rw [hx, neg_mul, trace_neg, trace_mul_comm (c i * X) (c i),
+      ← mul_assoc, sq, neg_mul, one_mul, trace_neg, neg_neg]
+  change trace X = 0
   linear_combination (h₂.symm.trans h₁) / 2
 
 private theorem coord_sum (c : Fin 7 → SpinMatrix)
     (orth : ∀ s t : EvenSets,
-      Matrix.trace ((spinWord c s)ᴴ * spinWord c t) = if s = t then 8 else 0)
+      trace ((spinWord c s)ᴴ * spinWord c t) = if s = t then 8 else 0)
     (a : EvenSets → ℂ) (s : EvenSets) :
     spinCoord c (∑ t : EvenSets, a t • spinWord c t) s = a s := by
   classical
   unfold spinCoord
-  simp only [Matrix.mul_sum, Matrix.trace_sum, Matrix.mul_smul, Matrix.trace_smul, orth,
-    smul_eq_mul, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [mul_sum, trace_sum, mul_smul, trace_smul, orth,
+    smul_eq_mul, mul_ite, mul_zero, sum_ite_eq, mem_univ, if_true]
   ring
 
 private theorem count_even : Fintype.card EvenSets = 64 := by decide
 
 private theorem expansion (c : Fin 7 → SpinMatrix)
     (orth : ∀ s t : EvenSets,
-      Matrix.trace ((spinWord c s)ᴴ * spinWord c t) = if s = t then 8 else 0) :
+      trace ((spinWord c s)ᴴ * spinWord c t) = if s = t then 8 else 0) :
     ∀ A : SpinMatrix, A = ∑ s : EvenSets, spinCoord c A s • spinWord c s := by
   have hli : LinearIndependent ℂ (spinWord c) := by
     rw [linearIndependent_iff_injective_fintypeLinearCombination]
@@ -171,13 +171,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_477796.main := by
     refine ⟨fun ha => funext (fun s => ?_), fun ha => ha ▸ exp A⟩
     rw [ha, coord_sum c orth]
   · intro A hA s
-    have h := Matrix.trace_conjTranspose ((spinWord c s)ᴴ * A)
-    rw [Matrix.conjTranspose_mul, hA, Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm] at h
+    have h := trace_conjTranspose ((spinWord c s)ᴴ * A)
+    rw [conjTranspose_mul, hA, conjTranspose_conjTranspose, trace_mul_comm] at h
     rw [herm s] at h
-    have hi := congrArg Complex.im h
-    have hz : (Matrix.trace ((spinWord c s)ᴴ * A)).im = 0 := by
+    have hi := congrArg im h
+    have hz : (trace ((spinWord c s)ᴴ * A)).im = 0 := by
       rw [herm s]
-      simp only [Complex.star_def, Complex.conj_im] at hi
+      simp only [star_def, conj_im] at hi
       linarith
     simp [spinCoord, hz]
   · intro A
