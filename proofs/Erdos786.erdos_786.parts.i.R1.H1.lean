@@ -3,7 +3,7 @@ import Mathlib
 
 -- READY step Erdos786.erdos_786.parts.i.R1.H1 | PR 78097 | by LD (claude-code, claude-opus-5-5)
 
-open Filter Real
+open Filter Real Set Nat Finset
 open scoped Topology
 open Erdos786
 
@@ -17,32 +17,32 @@ lemma mulcard (A : Set ℕ) (h0 : 0 ∉ A)
       a.prod id = b.prod id → a.card = b.card) : A.IsMulCardSet := by
   intro a b ha hb hab
   have e1 : (a \ b).prod id * (a ∩ b).prod id = a.prod id := by
-    rw [← Finset.prod_union (Finset.disjoint_sdiff_inter a b), Finset.sdiff_union_inter]
+    rw [← prod_union (disjoint_sdiff_inter a b), sdiff_union_inter]
   have e2 : (b \ a).prod id * (a ∩ b).prod id = b.prod id := by
-    rw [Finset.inter_comm, ← Finset.prod_union (Finset.disjoint_sdiff_inter b a),
-      Finset.sdiff_union_inter]
+    rw [inter_comm, ← prod_union (disjoint_sdiff_inter b a),
+      sdiff_union_inter]
   have hne : (a ∩ b).prod id ≠ 0 := by
-    rw [Finset.prod_ne_zero_iff]
+    rw [prod_ne_zero_iff]
     intro x hx h
-    have : x ∈ a := Finset.mem_of_mem_inter_left hx
-    have h2 := ha (Finset.mem_coe.2 this)
+    have : x ∈ a := mem_of_mem_inter_left hx
+    have h2 := ha (mem_coe.2 this)
     rw [show x = 0 from h] at h2
     exact h0 h2
-  have h3 := Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hne) (e1.trans (hab.trans e2.symm))
+  have h3 := eq_of_mul_eq_mul_right (pos_of_ne_zero hne) (e1.trans (hab.trans e2.symm))
   have hd : Disjoint (a \ b) (b \ a) := by
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro x hx hx'
-    exact (Finset.mem_sdiff.1 hx).2 (Finset.mem_sdiff.1 hx').1
+    exact (mem_sdiff.1 hx).2 (mem_sdiff.1 hx').1
   have hs1 : ((a \ b : Finset ℕ) : Set ℕ) ⊆ A := by
     intro x hx
-    exact ha (Finset.mem_coe.2 (Finset.mem_sdiff.1 (Finset.mem_coe.1 hx)).1)
+    exact ha (mem_coe.2 (mem_sdiff.1 (mem_coe.1 hx)).1)
   have hs2 : ((b \ a : Finset ℕ) : Set ℕ) ⊆ A := by
     intro x hx
-    exact hb (Finset.mem_coe.2 (Finset.mem_sdiff.1 (Finset.mem_coe.1 hx)).1)
+    exact hb (mem_coe.2 (mem_sdiff.1 (mem_coe.1 hx)).1)
   have h4 := hD _ _ hs1 hs2 hd h3
-  have c1 := Finset.card_sdiff_add_card_inter a b
-  have c2 := Finset.card_sdiff_add_card_inter b a
-  rw [Finset.inter_comm b a] at c2
+  have c1 := card_sdiff_add_card_inter a b
+  have c2 := card_sdiff_add_card_inter b a
+  rw [inter_comm b a] at c2
   omega
 
 lemma key (M N m cM cN : ℕ) (hM : 0 < M) (hN : 0 < N) (hm : 0 < m)
@@ -56,14 +56,14 @@ lemma key (M N m cM cN : ℕ) (hM : 0 < M) (hN : 0 < N) (hm : 0 < m)
   nlinarith
 
 lemma pd (A : Set ℕ) (b : ℕ) :
-    A.partialDensity Set.univ b =
-      (((Finset.range b).filter (· ∈ A)).card : ℝ) / b := by
-  have h1 : (A ∩ Set.univ ∩ Set.Iio b) = ((Finset.range b).filter (· ∈ A) : Finset ℕ) := by
+    A.partialDensity univ b =
+      (((range b).filter (· ∈ A)).card : ℝ) / b := by
+  have h1 : (A ∩ univ ∩ Iio b) = ((range b).filter (· ∈ A) : Finset ℕ) := by
     ext x; simp [and_comm]
-  have h2 : (Set.univ ∩ Set.Iio b : Set ℕ) = ((Finset.range b : Finset ℕ) : Set ℕ) := by
+  have h2 : (univ ∩ Iio b : Set ℕ) = ((range b : Finset ℕ) : Set ℕ) := by
     ext x; simp
-  unfold Set.partialDensity
-  rw [h1, h2, Set.ncard_coe_finset, Set.ncard_coe_finset, Finset.card_range]
+  unfold partialDensity
+  rw [h1, h2, ncard_coe_finset, ncard_coe_finset, card_range]
 
 theorem solution : OMA.R_Erdos786_erdos_786_parts_i_R1.H1 := by
   intro h ε hε hε1
@@ -72,7 +72,7 @@ theorem solution : OMA.R_Erdos786_erdos_786_parts_i_R1.H1 := by
   have hk1 : 1 ≤ k := by omega
   obtain ⟨A, h0, ⟨N0, hN0⟩, hC, hD⟩ := h k hk1
   refine ⟨A, ?_⟩
-  set c : ℕ → ℝ := fun N => (((Finset.range N).filter (· ∈ A)).card : ℝ) with hc
+  set c : ℕ → ℝ := fun N => (((range N).filter (· ∈ A)).card : ℝ) with hc
   set r : ℕ → ℝ := fun N => c N / N with hr
   have hcau : CauchySeq r := by
     rw [Metric.cauchySeq_iff]
@@ -109,8 +109,8 @@ theorem solution : OMA.R_Erdos786_erdos_786_parts_i_R1.H1 := by
     have hh := hN0 N hN0'
     have hh' : (2 * (k : ℝ) - 1) * N ≤ 2 * k * c N := by
       have : ((2 * k - 1 : ℕ) : ℝ) = 2 * (k : ℝ) - 1 := by
-        rw [Nat.cast_sub (by omega)]; push_cast; ring
-      have h5 : (((2 * k - 1) * N : ℕ) : ℝ) ≤ ((2 * k * ((Finset.range N).filter (· ∈ A)).card : ℕ) : ℝ) := by
+        rw [cast_sub (by omega)]; push_cast; ring
+      have h5 : (((2 * k - 1) * N : ℕ) : ℝ) ≤ ((2 * k * ((range N).filter (· ∈ A)).card : ℕ) : ℝ) := by
         exact_mod_cast hh
       push_cast at h5
       rw [this] at h5
@@ -130,8 +130,8 @@ theorem solution : OMA.R_Erdos786_erdos_786_parts_i_R1.H1 := by
   · have : (2 * (k : ℝ) - 1) / (2 * k) = 1 - 1 / (2 * k) := by
       field_simp
     linarith
-  · unfold Set.HasDensity
-    have : (fun b : ℕ => A.partialDensity Set.univ b) = r := by
+  · unfold HasDensity
+    have : (fun b : ℕ => A.partialDensity univ b) = r := by
       funext b; exact pd A b
     rw [this]
     exact hδ
