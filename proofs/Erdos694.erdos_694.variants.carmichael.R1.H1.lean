@@ -46,8 +46,8 @@ private lemma odd_le_totient_sq : ∀ x : ℕ, Odd x → x ≤ (totient x) ^ 2 :
       omega
     have hpk_dvd : p ^ k ∣ x := ordProj_dvd x p
     let y := x / p ^ k
-    have hxy : p ^ k * y = x := mul_div_cancel' hpk_dvd
-    have hcop : Coprime (p ^ k) y := by
+    have hxy : p ^ k * y = x := Nat.mul_div_cancel' hpk_dvd
+    have hcop : Nat.Coprime (p ^ k) y := by
       refine Coprime.pow_left k (hp.coprime_iff_not_dvd.mpr fun hpy => ?_)
       have : p ^ (k + 1) ∣ x := by
         rw [← hxy, pow_succ]
@@ -72,7 +72,7 @@ private lemma odd_le_totient_sq : ∀ x : ℕ, Odd x → x ≤ (totient x) ^ 2 :
     have htot : totient x = totient (p ^ k) * totient y := by
       rw [← hxy, totient_mul hcop]
     rw [htot, mul_pow, ← hxy]
-    exact mul_le_mul h1 h2
+    exact Nat.mul_le_mul h1 h2
 
 private lemma le_two_mul_totient_sq (x : ℕ) : x ≤ 2 * (totient x) ^ 2 := by
   by_cases hx0 : x = 0
@@ -111,8 +111,8 @@ private lemma le_two_mul_totient_sq (x : ℕ) : x ≤ 2 * (totient x) ^ 2 := by
       rw [totient_prime_pow prime_two (by omega : 0 < k)]
       simp only [reduceSub, mul_one, ← pow_mul]
       rw [← pow_succ']
-      exact pow_le_pow_right (by omega : 1 ≤ 2) (by omega)
-    calc 2 ^ k * y ≤ (2 * (totient (2 ^ k)) ^ 2) * (totient y) ^ 2 :=
+      exact Nat.pow_le_pow_right (by omega : 1 ≤ 2) (by omega)
+    calc 2 ^ k * y ≤ (2 * (Nat.totient (2 ^ k)) ^ 2) * (Nat.totient y) ^ 2 :=
           Nat.mul_le_mul h2k_le hy_le
       _ = 2 * ((totient (2 ^ k)) ^ 2 * (totient y) ^ 2) := by ring
 
