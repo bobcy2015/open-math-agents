@@ -79,6 +79,10 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
 
 set_option maxHeartbeats 400000 in
 open Set Nat PowerSeries
+
+abbrev X := PowerSeries.X
+abbrev C : ℚ →+* PowerSeries ℚ := PowerSeries.C
+abbrev mk (f : ℕ → ℚ) := PowerSeries.mk f
 open OMA.S_oeis_a281387 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
   obtain ⟨c, d, hc0, hd0, hcs, hds⟩ : ∃ c d : ℕ → ℕ, c 0 = 1 ∧ d 0 = 3 ∧
@@ -226,13 +230,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
   have a4 : a 4 = 29 := by grind
   have hrecQ : ∀ k, (a (k + 5) : ℚ) = 3 * (a (k + 3) : ℚ) - (a (k + 1) : ℚ) := by
     intro k
-    have h := hrec (k + 5) (by omega)
-    rw [show k + 5 - 2 = k + 3 by omega, show k + 5 - 4 = k + 1 by omega] at h
-    have h' : ((a (k + 5) : ℤ) : ℚ) = ((3 * (a (k + 3) : ℤ) - (a (k + 1) : ℤ) : ℤ) : ℚ) := by
-      rw [h]
-    push_cast at h'
-    omega
-  have e : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
+    exact_mod_cast hrec (k + 5) (by omega)
+  have e : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
       (X ^ 4 - 3 * X ^ 2 + 1) =
       mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 4
         - (C : ℚ →+* PowerSeries ℚ) 3 *
