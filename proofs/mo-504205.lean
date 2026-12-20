@@ -3,6 +3,8 @@ import Mathlib
 
 namespace OMA.W232_504205
 
+open Nat Finset
+
 lemma altG : ∀ N : ℕ, ∀ t : ℕ → ℝ, (∀ i, 0 < t i) → (∀ i, t (i + 1) < t i) →
     0 < ∑ i ∈ range (N + 1), (-1 : ℝ) ^ i * t i ∧
       ∑ i ∈ range (N + 1), (-1 : ℝ) ^ i * t i ≤ t 0 := by
@@ -49,7 +51,7 @@ lemma leftT (x : ℝ) : ∀ m : ℕ, (m : ℝ) < x →
 
 end OMA.W232_504205
 
-open OMA.W232_504205 in Nat Finset
+open OMA.W232_504205 in
 theorem OMA.solution : type_of% @OMA.S_mo_504205.main := by
   intro n x
   unfold OMA.S_mo_504205.P
