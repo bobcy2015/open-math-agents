@@ -399,7 +399,7 @@ theorem card_Nf (Ns : ℕ → Finset ℕ) (i : ℕ) (h : ∀ m ∈ Ns i, m < i) 
     constructor
     · rintro ⟨x, hx, rfl⟩; exact hx
     · intro hm; exact ⟨⟨m, h m hm⟩, hm, rfl⟩
-  rw [← this, card_map]
+  rw [← this, Finset.card_map]
 
 /-- Closed form for the number of proper `k`-colourings along the elimination order. -/
 def chromCl (Ns : ℕ → Finset ℕ) : ℕ → ℕ → ℕ
@@ -451,7 +451,7 @@ theorem pairs_cl (k : ℕ) : ∀ i ≤ L, ∀ u : Fin i, pairsAt (Gr Ns i) k u =
 include hwf hcl in
 theorem pairs_sum (k : ℕ) :
     pairsCount (Gr Ns L) k = ∑ u ∈ range L, pairsCl Ns L u k := by
-  rw [pairs_eq, sum_congr rfl (fun u _ => pairs_cl Ns L hwf hcl k L le_rfl u)]
+  rw [pairs_eq, Finset.sum_congr rfl (fun u _ => pairs_cl Ns L hwf hcl k L le_rfl u)]
   exact Fin.sum_univ_eq_sum_range (fun u => pairsCl Ns L u k) L
 
 end cl
@@ -491,8 +491,8 @@ theorem poly_eq (k : ℕ) :
     have e2 : m + 4 - 2 = m + 2 := by omega
     have e3 : m + 4 - 3 = m + 1 := by omega
     have e4 : m + 4 - 4 = m := by omega
-    simp [sum_range_succ, pairsCl, chromCl, NsA, NsB, e1, e2, e3, e4]
-    apply cast_injective (R := ℚ)
+    simp [Finset.sum_range_succ, pairsCl, chromCl, NsA, NsB, e1, e2, e3, e4]
+    apply Nat.cast_injective (R := ℚ)
     push_cast [cast_choose_two]
     ring
 
