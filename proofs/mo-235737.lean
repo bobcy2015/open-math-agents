@@ -191,8 +191,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_235737.main := by
             (Uᴴ * A * U) * (Uᴴ * A * U) - ((Uᴴ * A * U) * B + B * (Uᴴ * A * U)) - B * B := by
           dsimp [K]; simp only [mul_add, add_mul, smul_add]; abel
         rw [e0, hDD, hDB]
-        simp only [mul_add, add_mul, mul_sub, sub_mul, mul_smul,
-          smul_mul, mul_one, one_mul, mul_assoc]; module
+        simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul,
+          Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc]; module
       rw [hid]
       have t2 := hp.conjTranspose_mul_mul_same (U - 1); rw [conjTranspose_sub, conjTranspose_one] at t2
       have t3 := hm.conjTranspose_mul_mul_same (U + 1); rw [conjTranspose_add, conjTranspose_one] at t3
@@ -203,8 +203,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_235737.main := by
       rw [conjTranspose_sub, conjTranspose_smul, conjTranspose_one, hKp.isHermitian.eq]; simp
     have hid8 : (lam : ℂ) • ((lam : ℂ) • (1 : M n) - K) =
         ((lam : ℂ) • K - K * K) + ((lam : ℂ) • (1 : M n) - K) * ((lam : ℂ) • (1 : M n) - K) := by
-      simp only [mul_sub, sub_mul, mul_smul, smul_mul, mul_one,
-        one_mul, smul_sub]; module
+      simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+        Matrix.one_mul, smul_sub]; module
     rw [hid8]
     have t := posSemidef_conjTranspose_mul_self ((lam : ℂ) • (1 : M n) - K)
     rw [hNh] at t; exact hMM.add t
