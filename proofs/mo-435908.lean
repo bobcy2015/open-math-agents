@@ -18,7 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_435908.main := by
   have hnorm : ∀ x : ℝ, ‖(4/5 : ℂ) * cexp ((3/5 : ℂ) * (x : ℂ) * I)‖ = 4/5 := by
     intro x
     have : (3/5 : ℂ) * (x : ℂ) * I = ((3/5 * x : ℝ) : ℂ) * I := by push_cast; ring
-    rw [norm_mul, this, norm_exp_ofReal_mul_I]
+    rw [norm_mul, this, Complex.norm_exp_ofReal_mul_I]
     norm_num
   refine ⟨fun p => (4/5 : ℂ) * cexp ((3/5 : ℂ) * (p.1 : ℂ) * I), ⟨?_, ?_⟩, ?_⟩
   · have hc : ContDiff ℝ 2 (fun p : ℝ × ℝ => (p.1 : ℂ)) :=
