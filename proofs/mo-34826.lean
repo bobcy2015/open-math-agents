@@ -99,7 +99,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_34826.main := by
     rw [← hFL j hj, ← insert_erase (Nat.one_mem_divisors.mpr (Nat.pos_iff_ne_zero.mp hj)),
       sum_insert (notMem_erase 1 _)]
     simp only [Pi.add_apply, div_one, OMA.m34826_weight_one, OMA.m34826_dilate_one, one_mul]
-    rfl
+    simp [OMA.S_mo_34826.step]
   have hB : ∀ k, (OMA.S_mo_34826.step (R := R))^[k] (fun j => toLaurent (L j)) n =
       (OMA.S_mo_34826.step (R := R))^[k] (fun j => toLaurent (F j)) n +
       (OMA.S_mo_34826.step (R := R))^[k + 1] (fun j => toLaurent (F j)) n := by
@@ -114,5 +114,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_34826.main := by
     sum_congr rfl (fun k _ => by rw [hB k])
   have htel := OMA.m34826_telescope
     (fun k => (OMA.S_mo_34826.step (R := R))^[k] (fun j => toLaurent (F j)) n) n
-  rw [hsum, htel, OMA.m34826_iter_vanish _ n n hn lt_two_pow_self, mul_zero, sub_zero]
+  rw [hsum, htel, OMA.m34826_iter_vanish _ n n hn Nat.lt_two_pow_self, mul_zero, sub_zero]
   rfl
