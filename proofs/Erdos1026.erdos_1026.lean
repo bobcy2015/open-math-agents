@@ -161,15 +161,15 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     rcases lt_or_gt_of_ne hij with hlt | hgt
     · exact haux hlt
     · exact (haux hgt).symm
-  have hR_vol : ∀ i : Fin n, volume (R i) = ofReal (x i ^ 2) := by
+  have hR_vol : ∀ i : Fin n, volume (R i) = ENNReal.ofReal (x i ^ 2) := by
     intro i
-    change volume (Ioc (A i - x i) (A i) ×ˢ Ioc (B i - x i) (B i)) = ofReal (x i ^ 2)
+    change volume (Ioc (A i - x i) (A i) ×ˢ Ioc (B i - x i) (B i)) = ENNReal.ofReal (x i ^ 2)
     rw [volume_eq_prod, prod_prod, volume_Ioc, volume_Ioc,
-      sub_sub_cancel, sub_sub_cancel, ← ofReal_mul (hx_pos i).le, sq]
-  have hbox_vol : volume (Ioc 0 M ×ˢ Ioc 0 M) = ofReal (M ^ 2) := by
+      _root_.sub_sub_cancel, sub_sub_cancel, ← ofReal_mul (hx_pos i).le, sq]
+  have hbox_vol : volume (Ioc 0 M ×ˢ Ioc 0 M) = ENNReal.ofReal (M ^ 2) := by
     rw [volume_eq_prod, prod_prod, volume_Ioc,
       sub_zero, ← ofReal_mul hM_nonneg, sq]
-  have hvol_le : ∑ i : Fin n, ofReal (x i ^ 2) ≤ ofReal (M ^ 2) := by
+  have hvol_le : ∑ i : Fin n, ENNReal.ofReal (x i ^ 2) ≤ ENNReal.ofReal (M ^ 2) := by
     calc
       ∑ i : Fin n, ofReal (x i ^ 2) = ∑ i ∈ univ, volume (R i) := by
         simp [hR_vol]
@@ -320,7 +320,7 @@ private lemma one_mem_upperBounds_admissibleConstants :
         exact Finset.mem_range.mpr (div_lt_of_lt_mul (by simpa [sq] using i.isLt))
       calc
         I.card = (I.image (fun i : Fin (k ^ 2) => i.val / k)).card :=
-          (card_image_of_injOn hinj).symm
+          (Finset.card_image_of_injOn hinj).symm
         _ ≤ (range k).card := card_le_card hsub
         _ = k := card_range k
     · have hinj : InjOn (fun i : Fin (k ^ 2) => i.val % k) ↑I := by
@@ -329,7 +329,7 @@ private lemma one_mem_upperBounds_admissibleConstants :
         by_contra hne
         have hq_eq : i.val / k = j.val / k := by
           rcases lt_or_gt_of_ne hne with hlt_ij | hgt_ij
-          · have hq_le : i.val / k ≤ j.val / k := div_le_div_right hlt_ij.le
+          · have hq_le : i.val / k ≤ j.val / k := Nat.div_le_div_right hlt_ij.le
             by_contra hq_ne
             have hq_lt : i.val / k < j.val / k := lt_of_le_of_ne hq_le hq_ne
             have hkey_lt' : key i < key j := hkey_diff_block hq_lt
@@ -339,7 +339,7 @@ private lemma one_mem_upperBounds_admissibleConstants :
               nlinarith
             have : key j ≤ key i := Nat.cast_le.mp hkey_ge
             omega
-          · have hq_le : j.val / k ≤ i.val / k := div_le_div_right hgt_ij.le
+          · have hq_le : j.val / k ≤ i.val / k := Nat.div_le_div_right hgt_ij.le
             by_contra hq_ne
             have hq_lt : j.val / k < i.val / k := lt_of_le_of_ne hq_le (Ne.symm hq_ne)
             have hkey_lt' : key j < key i := hkey_diff_block hq_lt
@@ -358,7 +358,7 @@ private lemma one_mem_upperBounds_admissibleConstants :
         exact Finset.mem_range.mpr (mod_lt _ hk_pos)
       calc
         I.card = (I.image (fun i : Fin (k ^ 2) => i.val % k)).card :=
-          (card_image_of_injOn hinj).symm
+          (Finset.card_image_of_injOn hinj).symm
         _ ≤ (range k).card := card_le_card hsub
         _ = k := card_range k
   have hS_le : S ≤ (k : ℝ) * (1 + δ / 2) := by
