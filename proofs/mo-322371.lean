@@ -7,32 +7,31 @@ open Polynomial PowerSeries
 open scoped RatFunc LaurentSeries
 
 lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : StrictMono e)
-    (hgap : ∀ k m, e k < m → m < e (k+1) → coeff m g = 0)
-    (hne : ∀ k, coeff (e k) g ≠ 0)
+    (hgap : ∀ k m, e k < m → m < e (k+1) → PowerSeries.coeff m g = 0)
+    (hne : ∀ k, PowerSeries.coeff (e k) g ≠ 0)
     (hgrow : ∀ D d : ℕ, ∃ k0, ∀ k, k0 ≤ k → D + d * e k < e (k+1))
-    (p : K[X][X]) (hp : p ≠ 0) : aeval g p ≠ 0 := by
+    (p : K[X][X]) (hp : p ≠ 0) : Polynomial.aeval g p ≠ 0 := by
   intro h0
   set T : ℕ → K[X] := fun k => trunc (e k + 1) g with hT
   have hdeg : ∀ k, (T k).natDegree ≤ e k := fun k =>
     Nat.lt_succ_iff.mp (natDegree_trunc_lt g (e k))
-  have hdvd : ∀ k, (X : K⟦X⟧)^(e (k+1)) ∣ g - (T k : K⟦X⟧) := by
+  have hdvd : ∀ k, (PowerSeries.X : K⟦X⟧)^(e (k+1)) ∣ g - (T k : K⟦X⟧) := by
     intro k
-    rw [PowerSeries.X_pow_dvd_iff]
+    rw [X_pow_dvd_iff]
     intro m hm
-  rw [map_sub, Polynomial.coeff_coe, coeff_trunc]
+    rw [map_sub, coeff_coe, coeff_trunc]
     split_ifs with h
     · simp
     · have := hgap k m (by omega) hm
       simp [this]
-  have hev : ∀ k, (X : K⟦X⟧)^(e (k+1)) ∣ ((p.eval (T k) : K[X]) : K⟦X⟧) := by
+  have hev : ∀ k, (PowerSeries.X : K⟦X⟧)^(e (k+1)) ∣ ((p.eval (T k) : K[X]) : K⟦X⟧) := by
     intro k
-    have h1 : g - (T k : K⟦X⟧) ∣ aeval g p - aeval (T k : K⟦X⟧) p := by
+    have h1 : g - (T k : K⟦X⟧) ∣ Polynomial.aeval g p - Polynomial.aeval (T k : K⟦X⟧) p := by
       rw [aeval_def, aeval_def, eval₂_eq_eval_map,
         eval₂_eq_eval_map]
       exact sub_dvd_eval_sub _ _ _
-    have h2 : aeval (T k : K⟦X⟧) p = ((p.eval (T k) : K[X]) : K⟦X⟧) := by
-      have := aeval_algebraMap_apply (A := K[X]) (K⟦X⟧) (T k) p
-      exact this
+    have h2 : Polynomial.aeval (T k : K⟦X⟧) p = ((p.eval (T k) : K[X]) : K⟦X⟧) :=
+      aeval_algebraMap_apply (A := K[X]) (K⟦X⟧) (T k) p
     rw [h0, zero_sub, h2] at h1
     exact (dvd_neg.mp ((hdvd k).trans h1))
   obtain ⟨k0, hk0⟩ := hgrow (p.support.sup (fun i => (p.coeff i).natDegree)) p.natDegree
@@ -53,15 +52,15 @@ lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : Stric
     intro k hk
     by_contra hq
     have h1 := hev k
-    rw [PowerSeries.X_pow_dvd_iff] at h1
+    rw [X_pow_dvd_iff] at h1
     have h2 := h1 (p.eval (T k)).natDegree (lt_of_le_of_lt (hbd k) (hk0 k hk))
-  rw [Polynomial.coeff_coe] at h2
-    exact hq (Polynomial.leadingCoeff_eq_zero.mp h2)
+    rw [coeff_coe] at h2
+    exact hq (leadingCoeff_eq_zero.mp h2)
   have hTinj : ∀ j k, j < k → T j ≠ T k := by
     intro j k hjk hE
     have h1 : (T j).coeff (e k) = 0 :=
       coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdeg j) (he hjk))
-    have h2 : (T k).coeff (e k) = coeff (e k) g := by
+    have h2 : (T k).coeff (e k) = PowerSeries.coeff (e k) g := by
       rw [hT]; simp [coeff_trunc]
     rw [hE, h2] at h1
     exact hne k h1
@@ -79,8 +78,8 @@ lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : Stric
   exact hroot (k0 + k) (by omega)
 
 lemma transc {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : StrictMono e)
-    (hgap : ∀ k m, e k < m → m < e (k+1) → coeff m g = 0)
-    (hne : ∀ k, coeff (e k) g ≠ 0)
+    (hgap : ∀ k m, e k < m → m < e (k+1) → PowerSeries.coeff m g = 0)
+    (hne : ∀ k, PowerSeries.coeff (e k) g ≠ 0)
     (hgrow : ∀ D d : ℕ, ∃ k0, ∀ k, k0 ≤ k → D + d * e k < e (k+1)) :
     Transcendental (RatFunc K) ((g : PowerSeries K) : LaurentSeries K) := by
   intro halg
@@ -94,7 +93,7 @@ lemma transc {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : St
   have h := aeval_algebraMap_apply (A := K⟦X⟧) (LaurentSeries K) g p
   have h3 : (algebraMap K⟦X⟧ (LaurentSeries K)) g = (g : LaurentSeries K) := rfl
   rw [h3, hpe] at h
-  have h4 : aeval g p = 0 := by
+  have h4 : Polynomial.aeval g p = 0 := by
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ)
     rw [map_zero]
     exact h.symm
