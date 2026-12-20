@@ -202,7 +202,7 @@ private lemma th_sdup :
     unfold tsign
     rw [mul_mul_mul_comm, ← zpow_add₀ (by norm_num : (-1:ℝ) ≠ 0)]
     rw [(show Even (x+y+(x-y)) from ⟨x, by ring⟩).neg_one_zpow, one_mul]
-    simp only [tg, ← exp_add]; congr 1; push_cast; ring) (by
+    simp only [tg, ← Real.exp_add]; congr 1; push_cast; ring) (by
     intro x y
     unfold tsign
     rw [mul_mul_mul_comm, ← zpow_add₀ (by norm_num : (-1:ℝ) ≠ 0)]
@@ -212,7 +212,7 @@ private lemma th_sdup :
 
 private lemma th_poisson :
     (∑' i, tsign i) = ∑' i,tg 1 (1/2) i := by
-  apply ofReal_injective
+  apply Complex.ofReal_injective
   rw [ofReal_tsum, ofReal_tsum]
   have hp := tsum_exp_neg_quadratic (a := 1) (by simp) (-I/2)
   simp only [one_cpow, div_one, one_mul] at hp
@@ -265,7 +265,7 @@ private lemma sq_sums {a : PowerSeries ℤ} {g : ℤ → ℝ} (hg : Summable g)
 
 private lemma sq_weight (n : ℕ) : q^(n^2) = exp (-pi * (n:ℝ)^2) := by
   unfold q
-  rw [← exp_nat_mul]
+  rw [← Complex.exp_nat_mul]
   congr 1
   push_cast
   ring
@@ -292,7 +292,7 @@ lemma theta4_eval : Evaluates theta4
   · intro n
     by_cases h : n = 0
     · subst n; simp [term, theta4]
-    · simp [term, theta4, IsSquare.sq, h, sq_weight, sqrt_eq', two_mul, add_mul]
+    · simp [term, theta4, IsSquare.sq, h, sq_weight, Nat.sqrt_eq', two_mul, add_mul]
 
 end A014972
 
