@@ -204,9 +204,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
     have h6 := hcfz (k + 6)
     push_cast at h1 h2 h3 h4 h5 h6
     linarith
-  · have e : mk (fun n => (a n : ℚ)) * (1 - X) ^ 5 =
-        mk (fun n => (a n : ℚ))
-          - (C : ℚ →+* PowerSeries ℚ) 5 *
+  · have e : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - PowerSeries.X) ^ 5 =
+        PowerSeries.mk (fun n => (a n : ℚ))
+          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
             (mk (fun n => (a n : ℚ)) * X ^ 1)
           + (C : ℚ →+* PowerSeries ℚ) 10 *
             (mk (fun n => (a n : ℚ)) * X ^ 2)
