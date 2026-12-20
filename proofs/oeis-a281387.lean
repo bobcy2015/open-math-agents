@@ -184,7 +184,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     · exact ⟨m, hxm, hym⟩
   have hxs : ∀ m, xs m = c (m + 1) := by
     intro m
-    show nth (fun x => ∃ y, x < y ∧ Sol x y) m = c (m + 1)
+    show Nat.nth (fun x => ∃ y, x < y ∧ Sol x y) m = c (m + 1)
     have hp : ∀ k, (∃ y, k < y ∧ Sol k y) ↔ ∃ i, c (i + 1) = k := by
       intro k
       constructor
@@ -203,7 +203,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       obtain ⟨j, hj1, hj2⟩ := hbwd (c (m + 1)) y hy'.1 hy'.2
       have hjm : m + 1 = j + 1 := hcm.injective hj1
       grind
-    exact huniq _ (sInf_mem ⟨_, hmem⟩)
+    exact huniq _ (Nat.sInf_mem ⟨_, hmem⟩)
   have ha : ∀ n, 1 ≤ n → a n = c (n / 2 + 1) := by
     intro n hn
     have hdef : a n = if n % 2 = 1 then xs (n / 2) else ys (n / 2 - 1) := rfl
@@ -232,7 +232,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       rw [h]
     push_cast at h'
     omega
-  have e : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
+  have e : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
       (X ^ 4 - 3 * X ^ 2 + 1) =
       mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 4
         - (C : ℚ →+* PowerSeries ℚ) 3 *
