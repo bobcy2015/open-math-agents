@@ -19,7 +19,7 @@ theorem hasDerivAt_term (n : ℕ) (w : ℂ) :
     (((n + 1 : ℕ) : ℂ) * ((n + 1).factorial : ℂ))).congr_deriv ?_
   have h₁ : ((n + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast succ_ne_zero n
   have h₂ : ((n + 1).factorial : ℂ) ≠ 0 := by exact_mod_cast factorial_ne_zero (n + 1)
-  simp only [add_sub_cancel, Pi.neg_apply, id_eq]
+  simp only [show 1 + n - 1 = n by omega, Pi.neg_apply, id_eq]
   field_simp <;> ring
 
 theorem hasDerivAt_series (w : ℂ) :
