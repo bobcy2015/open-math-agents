@@ -60,7 +60,7 @@ lemma c_step (B : ℕ) (hB : 0 < B) (d q : ℕ) :
     Nat.le_mul_of_pos_right _ (succ_pos q)
   have h := b_sub_step B hB d (B ^ (d + 1) * (q + 1)) hle
   have hsub : B ^ (d + 1) * (q + 1) - B ^ (d + 1) = B ^ (d + 1) * q := by
-    rw [mul_add, mul_one, add_sub_cancel]
+    rw [Nat.mul_add, mul_one, Nat.add_sub_cancel]
   have h4 : B ^ (d + 1) * (q + 1) = B ^ d * (B * (q + 1)) := by
     rw [pow_succ]; ring
   rw [hsub] at h
@@ -121,13 +121,13 @@ lemma c_conv (B : ℕ) (hB : 0 < B) : ∀ (d : ℕ) (u v : ℕ), 1 ≤ u → 1 �
             show B * (v' + 1) + 1 - 1 = B * (v' + 1) by omega]
         rw [sum_congr rfl hterm, ihd (B * u) (B * (v' + 1) + 1) (by have := mul_pos hB (show 0 < u by omega); omega) (by omega)]
         congr 1
-        rw [← add_assoc, add_sub_cancel]
+        rw [← Nat.add_assoc, Nat.add_sub_cancel]
         ring
       have hstep := c_step B hB d (u + v')
       have ihv' := ihv (succ_pos v')
       have h1 : u + (v' + 1 + 1) - 1 = u + v' + 1 := by omega
       have h2 : u + (v' + 1) - 1 = u + v' := by omega
-      simp only [add_sub_cancel] at ihv' ⊢
+      simp only [Nat.add_sub_cancel] at ihv' ⊢
       rw [h2] at ihv'
       rw [h1]
       linarith
@@ -157,7 +157,7 @@ theorem kernel_mul (B : ℕ) (hB : 0 < B)
     apply sum_congr rfl
     intro r hr
     have hrd : r ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
-    simp [hrd, add_sub_add_left, pow_add, mul_assoc]
+    simp [hrd, Nat.add_sub_add_left, pow_add, Nat.mul_assoc]
   · rw [kernel, if_neg h]
     apply sum_eq_zero
     intro k hk
@@ -239,4 +239,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a078536.main := by
   intro M lower column shift n k hk
   rw [partition_matrix 4 (by decide) M (lower 0) column shift]
   simp only [kernel, if_pos (le_of_lt hk), one_mul, c, b, prodPow, invPow]
-  rw [mul_sub_left_distrib, mul_one, ← pow_add, sub_add_cancel (le_of_lt hk)]
+  rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, Nat.sub_add_cancel (le_of_lt hk)]
