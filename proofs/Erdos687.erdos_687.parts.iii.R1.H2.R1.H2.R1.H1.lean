@@ -149,25 +149,25 @@ lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
     push_cast
     have e1 : (1 : ℝ) - (2 : ℝ)⁻¹ = (2 : ℝ)⁻¹ := by norm_num
     rw [e1, log_inv]
-    have e2 : log 2 / 2 / log 2 = 1 / 2 := by field_simp
+    have e2 : Real.log 2 / 2 / Real.log 2 = 1 / 2 := by field_simp
     rw [e2]
     linarith
   | succ n hn ih =>
     set S := (range (n + 1)).filter Nat.Prime with hS
     have hn1 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
-    have hL : 0 < log n := log_pos hn1
-    have hL' : 0 < log ((n : ℝ) + 1) := log_pos (by linarith)
-    have hLL : log n < log ((n : ℝ) + 1) := log_lt_log (by linarith) (by linarith)
+    have hL : 0 < Real.log n := Real.log_pos hn1
+    have hL' : 0 < Real.log ((n : ℝ) + 1) := Real.log_pos (by linarith)
+    have hLL : Real.log n < Real.log ((n : ℝ) + 1) := log_lt_log (by linarith) (by linarith)
     have hA := A_le n (by omega)
-    have hA0 : 0 ≤ ∑ p ∈ S, log p / p := by
+    have hA0 : 0 ≤ ∑ p ∈ S, Real.log p / p := by
       apply sum_nonneg
       intro p hp
       have hp' : p.Prime := (mem_filter.mp hp).2
       exact div_nonneg (log_nonneg (by exact_mod_cast hp'.one_lt.le)) (cast_nonneg p)
     -- the increment
-    have hinc : ∑ p ∈ (range (n + 1 + 1)).filter Prime, -log (1 - (p : ℝ)⁻¹)
-        - (∑ p ∈ (range (n + 1 + 1)).filter Prime, log p / p) / log ((n : ℝ) + 1)
-        ≤ ∑ p ∈ S, -log (1 - (p : ℝ)⁻¹) - (∑ p ∈ S, log p / p) / log ((n : ℝ) + 1)
+    have hinc : ∑ p ∈ (range (n + 1 + 1)).filter Nat.Prime, -Real.log (1 - (p : ℝ)⁻¹)
+        - (∑ p ∈ (range (n + 1 + 1)).filter Nat.Prime, Real.log p / p) / Real.log ((n : ℝ) + 1)
+        ≤ ∑ p ∈ S, -Real.log (1 - (p : ℝ)⁻¹) - (∑ p ∈ S, Real.log p / p) / Real.log ((n : ℝ) + 1)
           + (1 / (n : ℝ) - 1 / (n + 1 : ℝ)) := by
       rw [filter_succ]
       split_ifs with hpr
@@ -184,14 +184,14 @@ lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
           apply div_nonneg <;> nlinarith
         linarith
     -- the change of logarithm in the denominator
-    have hden : (∑ p ∈ S, log p / p) / log n - (∑ p ∈ S, log p / p) / log ((n : ℝ) + 1)
-        ≤ log (log ((n : ℝ) + 1)) - log (log n)
-          + log 4 / log n - log 4 / log ((n : ℝ) + 1) := by
-      have hd : 0 ≤ 1 / log n - 1 / log ((n : ℝ) + 1) := by
+    have hden : (∑ p ∈ S, Real.log p / p) / Real.log n - (∑ p ∈ S, Real.log p / p) / Real.log ((n : ℝ) + 1)
+        ≤ Real.log (Real.log ((n : ℝ) + 1)) - Real.log (Real.log n)
+          + Real.log 4 / Real.log n - Real.log 4 / Real.log ((n : ℝ) + 1) := by
+      have hd : 0 ≤ 1 / Real.log n - 1 / Real.log ((n : ℝ) + 1) := by
         rw [div_sub_div _ _ hL.ne' hL'.ne']
         apply div_nonneg <;> nlinarith
-      have h1 : (∑ p ∈ S, log p / p) * (1 / log n - 1 / log ((n : ℝ) + 1))
-          ≤ (log n + log 4) * (1 / log n - 1 / log ((n : ℝ) + 1)) :=
+      have h1 : (∑ p ∈ S, Real.log p / p) * (1 / Real.log n - 1 / Real.log ((n : ℝ) + 1))
+          ≤ (Real.log n + Real.log 4) * (1 / Real.log n - 1 / Real.log ((n : ℝ) + 1)) :=
         mul_le_mul_of_nonneg_right hA hd
       have h2 : 1 - (log ((n : ℝ) + 1) / log n)⁻¹ ≤ log (log ((n : ℝ) + 1) / log n) :=
         one_sub_inv_le_log_of_pos (by positivity)
@@ -208,25 +208,25 @@ lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
 
 theorem mertens_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ x : ℕ, 2 ≤ x →
     c₀ / log (x : ℝ) ≤
-      ∏ p ∈ (range (x + 1)).filter Prime, (1 - (p : ℝ)⁻¹) := by
-  have hl2 : 0 < log 2 := Real.log_pos (by norm_num)
+      ∏ p ∈ (range (x + 1)).filter Nat.Prime, (1 - (p : ℝ)⁻¹) := by
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hK : 0 ≤ Real.log 4 := log_nonneg (by norm_num)
   refine ⟨exp (-(1 + Real.log 4 / Real.log 2
     + (-Real.log (Real.log 2) + Real.log 4 / Real.log 2 + 1))), exp_pos _, ?_⟩
   intro x hx
   have hx1 : (1 : ℝ) < x := by exact_mod_cast (by omega : 1 < x)
-  have hL : 0 < log x := Real.log_pos hx1
+  have hL : 0 < Real.log x := Real.log_pos hx1
   have hind := main_ind x hx
   have hA := A_le x (by omega)
   have hL2 : Real.log 2 ≤ Real.log x := log_le_log (by norm_num) (by exact_mod_cast hx)
-  have hAdiv : (∑ p ∈ (range (x + 1)).filter Prime, log p / p) / log x
-      ≤ 1 + log 4 / log 2 := by
+  have hAdiv : (∑ p ∈ (range (x + 1)).filter Nat.Prime, Real.log p / p) / Real.log x
+      ≤ 1 + Real.log 4 / Real.log 2 := by
     rw [div_le_iff₀ hL]
     have h1 : log 4 ≤ log 4 / log 2 * log x := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       nlinarith
     nlinarith
-  have h4 : 0 ≤ log 4 / log x := div_nonneg hK hL.le
+  have h4 : 0 ≤ Real.log 4 / Real.log x := div_nonneg hK hL.le
   have h5 : 0 ≤ 1 / (x : ℝ) := by positivity
   have hG : ∑ p ∈ (range (x + 1)).filter Prime, -log (1 - (p : ℝ)⁻¹)
       ≤ log (log x) + (1 + log 4 / log 2
