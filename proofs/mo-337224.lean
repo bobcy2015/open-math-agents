@@ -2,7 +2,7 @@ import OMAStatements.S_mo_337224
 open OMA.S_mo_337224 Matrix
 
 lemma bar_mul337 (A B : M) : bar (A * B) = bar A * bar B := by
-  exact Matrix.map_mul
+  exact map_mul
 
 lemma bar_bar337 (A : M) : bar (bar A) = A := by
   ext i j
@@ -13,19 +13,19 @@ lemma inv_val337 (g : SU) : (g⁻¹ : SU).val = (bar g.val)ᵀ := by
   rfl
 
 lemma bar_su337 (g : SU) : bar g.val ∈ specialUnitaryGroup (Fin 3) ℂ := by
-  have hd : g.val.det = 1 := g.property.2
+  have hd := g.property.2
   change bar g.val ∈ unitaryGroup (Fin 3) ℂ ∧ (bar g.val).det = 1
   constructor
   · rw [mem_unitaryGroup_iff]
     have hg : g.val * (g⁻¹ : SU).val = (1 : M) :=
-      congrArg val (mul_inv_cancel g)
+      congrArg Subtype.val (mul_inv_cancel g)
     have ht : bar ((g⁻¹ : SU).val) = star (bar g.val) := by
       rw [inv_val337]
       rfl
     rw [← ht, ← bar_mul337, hg]
     exact map_one ((starRingEnd ℂ).mapMatrix : M →+* M)
   · change ((starRingEnd ℂ).mapMatrix g.val).det = 1
-    rw [← RingHom.map_det, hd, map_one]
+    rw [← map_det, hd, map_one]
 
 def conj337 : SU ≃* SU where
   toFun g := ⟨bar g.val, bar_su337 g⟩
@@ -50,8 +50,8 @@ def tau337 : sl ≃ₗ[ℂ] sl where
   map_smul' _c _X := Subtype.ext rfl
 
 def tauW337 : W ≃ₗ[ℂ] W :=
-  (LinearEquiv.refl ℂ sl).prodCongr
-    (tau337.prodCongr (tau337.prodCongr (LinearEquiv.refl ℂ (T × T))))
+  (LinearEquiv.refl _ _).prodCongr
+    (tau337.prodCongr (tau337.prodCongr (LinearEquiv.refl _ _)))
 
 lemma tau_adj337 (g : SU) (X : sl) : tau337 (adj (conj337 g) X) = adj g (tau337 X) := by
   apply Subtype.ext
@@ -86,7 +86,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_337224.main := by
     · rintro ⟨x, rfl⟩
       exact ⟨a337 x, rfl⟩
     · rintro ⟨x, rfl⟩
-      exact a337.surjective x
+      obtain ⟨z, rfl⟩ := a337.surjective x
+      exact ⟨z, rfl⟩
   · intro G V _ _ _ i ρ
     constructor
     · rintro ⟨e, he⟩
