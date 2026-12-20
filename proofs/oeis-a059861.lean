@@ -17,7 +17,7 @@ open OMA.S_oeis_a059861 Nat Finset
 abbrev S (m d : ℕ) : Type := {x : ZMod m // IsUnit x ∧ IsUnit (x + (d : ZMod m))}
 
 theorem card_mul (m₁ m₂ d : ℕ) [NeZero m₁] [NeZero m₂] (h : m₁.Coprime m₂) :
-    card (S (m₁ * m₂) d) = card (S m₁ d) * card (S m₂ d) := by
+    Nat.card (S (m₁ * m₂) d) = Nat.card (S m₁ d) * Nat.card (S m₂ d) := by
   let e := ZMod.chineseRemainder h
   have key : ∀ x : ZMod (m₁ * m₂), (IsUnit x ∧ IsUnit (x + (d : ZMod (m₁ * m₂)))) ↔
       ((IsUnit (e x).1 ∧ IsUnit ((e x).1 + (d : ZMod m₁))) ∧
@@ -33,7 +33,7 @@ theorem card_mul (m₁ m₂ d : ℕ) [NeZero m₁] [NeZero m₂] (h : m₁.Copri
   exact card_congr ((e.toEquiv.subtypeEquiv key).trans Equiv.subtypeProdEquivProd)
 
 theorem card_prime (p d : ℕ) (hp : p.Prime) (hd : ¬ p ∣ d) :
-    card (S p d) = p - 2 := by
+    Nat.card (S p d) = p - 2 := by
   classical
   haveI := Fact.mk hp
   have hd' : (d : ZMod p) ≠ 0 := by
@@ -56,7 +56,7 @@ theorem card_prime (p d : ℕ) (hp : p.Prime) (hd : ¬ p ∣ d) :
   have := congrArg Neg.neg h
   simpa using this.symm
 
-theorem card_two (d : ℕ) (hd : 2 ∣ d) : card (S 2 d) = 1 := by
+theorem card_two (d : ℕ) (hd : 2 ∣ d) : Nat.card (S 2 d) = 1 := by
   classical
   have hd' : (d : ZMod 2) = 0 := by rwa [ZMod.natCast_eq_zero_iff]
   haveI := Fact.mk prime_two
@@ -84,8 +84,8 @@ theorem a_succ (n : ℕ) (hn : 1 ≤ n) : a (n + 1) = a n * (prime (n + 1) - 2) 
 
 theorem prime_ge_three (n : ℕ) (hn : 1 ≤ n) : 3 ≤ prime (n + 1) := by
   unfold prime
-  simp only [add_sub_cancel]
-  rw [← nth_prime_one_eq_three]
+  simp only [Nat.add_sub_cancel]
+  rw [← Nat.nth_prime_one_eq_three]
   exact (nth_strictMono infinite_setOfPred_prime).monotone hn
 
 theorem coprime_new (n : ℕ) : (primorialN n).Coprime (prime (n + 1)) := by
@@ -100,8 +100,8 @@ theorem coprime_new (n : ℕ) : (primorialN n).Coprime (prime (n + 1)) := by
   omega
 
 theorem card_S (n d : ℕ) (hn : 1 ≤ n) (hd2 : 2 ∣ d) (hd : ∀ p, p.Prime → p ∣ d → p = 2) :
-    card (S (primorialN n) d) = a n := by
-  induction n, hn using le_induction with
+    Nat.card (S (primorialN n) d) = a n := by
+  induction n, hn using Nat.le_induction with
   | base =>
     have h1 : primorialN 1 = 2 := by simp [primorialN, prime, nth_prime_zero_eq_two]
     have h2 : a 1 = 1 := by simp [a]
@@ -111,7 +111,7 @@ theorem card_S (n d : ℕ) (hn : 1 ≤ n) (hd2 : 2 ∣ d) (hd : ∀ p, p.Prime �
     haveI : NeZero (primorialN n) := ⟨(primorialN_pos n).ne'⟩
     haveI : NeZero (prime (n + 1)) := ⟨(prime_pos _).ne_zero⟩
     have hP := primorial_succ n hn
-    have key : card (S (primorialN n * prime (n + 1)) d) = a (n + 1) := by
+    have key : Nat.card (S (primorialN n * prime (n + 1)) d) = a (n + 1) := by
       rw [card_mul _ _ _ (coprime_new n), ih, a_succ n hn]
       congr 1
       apply card_prime _ _ (prime_pos _)
@@ -139,8 +139,8 @@ theorem cop_not_dvd {q x m : ℕ} (hq : 1 < q) (hm : q ∣ m) (h : Coprime x m) 
 
 /-- The count of r in [0, m) with r, r + d coprime to m equals the card of S m d. -/
 theorem count_eq (m d : ℕ) [NeZero m] :
-    ((range m).filter (fun r => Coprime r m ∧ Coprime (r + d) m)).card =
-      card (S m d) := by
+    ((Finset.range m).filter (fun r => Nat.Coprime r m ∧ Nat.Coprime (r + d) m)).card =
+      Nat.card (S m d) := by
   classical
   rw [card_eq_fintype_card, Fintype.card_subtype]
   refine card_bij' (fun (r : ℕ) _ => ((r : ℕ) : ZMod m)) (fun (x : ZMod m) _ => x.val) ?_ ?_ ?_ ?_
@@ -168,7 +168,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a059861.main := by
   have h2 := two_dvd n (by omega)
   have h3 := three_dvd n hn
   constructor
-  · rw [← card_S n 2 (by omega) (dvd_refl 2) (fun p hp h => (prime_dvd_prime_iff_eq hp prime_two).1 h),
+  · rw [← card_S n 2 (by omega) (dvd_refl 2) (fun p hp h => (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h),
       ← count_eq]
     unfold gapCount
     congr 1
@@ -186,7 +186,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a059861.main := by
   · have h4 : ∀ p, p.Prime → p ∣ 4 → p = 2 := by
       intro p hp h
       have : p ∣ 2 ^ 2 := by norm_num; exact h
-      exact (prime_dvd_prime_iff_eq hp prime_two).1 (hp.dvd_of_dvd_pow this)
+      exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow this)
     rw [← card_S n 4 (by omega) (by norm_num) h4, ← count_eq]
     unfold gapCount
     congr 1
