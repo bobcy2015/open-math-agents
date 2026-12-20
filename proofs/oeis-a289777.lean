@@ -11,18 +11,18 @@ def indices (n : ℕ) := (range n).filter fun j => (j+1).Prime
 
 lemma power_eq (n k : ℕ) (t : ℝ) (ht : t = 2 * π * k / n) :
     power n k = ‖∑ j ∈ indices n, exp (((j:ℝ)*t : ℝ) * I)‖^2 := by
-  rw [sq_norm,normSq_apply,re_sum,im_sum]
+  rw [Complex.sq_norm,normSq_apply,re_sum,im_sum]
   have angle (j : ℕ) : (j:ℝ)*t = 2 * π * j * k / n := by rw [ht]; ring
   simp only [exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,angle,
     indices,Finset.sum_filter,power,pow_two]
 
 lemma pair_norm (t : ℝ) (j : ℕ) :
     ‖exp (((j:ℝ)*t : ℝ) * I) +
-      exp ((((j+2:ℕ):ℝ)*t : ℝ) * I)‖ = 2 * |cos t| := by
+      exp ((((j+2:ℕ):ℝ)*t : ℝ) * I)‖ = 2 * |Real.cos t| := by
   let e (x : ℝ) := exp ((x : ℂ) * I)
-  have add (x y : ℝ) : e (x+y) = e x * e y := by simp [e,add_mul,exp_add]
-  have mid : e (-t) + e t = ((2 * cos t : ℝ) : ℂ) := by
-    apply ext <;> simp only [e,add_re,add_im,exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,ofReal_re,ofReal_im,cos_neg,sin_neg] <;> ring
+  have add (x y : ℝ) : e (x+y) = e x * e y := by simp [e,add_mul,Complex.exp_add]
+  have mid : e (-t) + e t = ((2 * Real.cos t : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp only [e,add_re,add_im,exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,ofReal_re,ofReal_im,cos_neg,sin_neg] <;> ring
   change ‖e _ + e _‖ = _
   rw [show (j:ℝ)*t = ((j:ℝ)+1)*t + -t by ring,
     show ((j+2:ℕ):ℝ)*t = ((j:ℝ)+1)*t+t by push_cast; ring,
@@ -30,7 +30,7 @@ lemma pair_norm (t : ℝ) (j : ℕ) :
   rw [norm_exp_ofReal_mul_I,norm_real,norm_eq_abs,abs_mul]
   norm_num
 
-lemma deficit {n : ℕ} (hn : 32 ≤ n) (t : ℝ) (hc : |cos t| < 3/4) :
+lemma deficit {n : ℕ} (hn : 32 ≤ n) (t : ℝ) (hc : |Real.cos t| < 3/4) :
     ‖∑ j ∈ indices n, exp (((j:ℝ)*t : ℝ) * I)‖ < (indices n).card - (2:ℝ) := by
   classical
   let f (j : ℕ) := exp (((j:ℝ)*t : ℝ) * I)
@@ -42,7 +42,7 @@ lemma deficit {n : ℕ} (hn : 32 ≤ n) (t : ℝ) (hc : |cos t| < 3/4) :
       exact mem_filter.mpr ⟨mem_range.mpr (by omega),by decide⟩
   have size : D.card = 8 := by decide
   have hp (j : ℕ) : ‖f j + f (j+2)‖ < 3/2 := by
-    change ‖exp _ + exp _‖ < _
+    change ‖Complex.exp _ + Complex.exp _‖ < _
     rw [pair_norm t j]
     linarith
   have small : ‖∑ j ∈ D, f j‖ < 6 := by
@@ -74,7 +74,7 @@ lemma nyquist {m : ℕ} (hm : 16 ≤ m) :
     have hprime := (mem_filter.mp hmem).2
     have hpar := hprime.eq_two_or_odd
     have he : Even j := ⟨j/2,by omega⟩
-    apply ext <;> simp only [exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,cos_nat_mul_pi,sin_nat_mul_pi,he.neg_one_pow,one_re,one_im]
+    apply Complex.ext <;> simp only [exp_ofReal_mul_I_re,exp_ofReal_mul_I_im,cos_nat_mul_pi,sin_nat_mul_pi,he.neg_one_pow,one_re,one_im]
   change ‖∑ j ∈ P, exp (((j:ℝ)*π : ℝ) * I)‖^2 = _
   rw [← sum_erase_add _ _ h1,sum_congr rfl val]
   have hp := card_pos.mpr (show P.Nonempty from ⟨1,h1⟩)
