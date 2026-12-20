@@ -1,35 +1,35 @@
 import OMAStatements.S_mo_509987
 
-open Complex ModularForm Function OMA.S_mo_509987
+open Complex ModularForm Function OMA.S_mo_509987 Real
 open UpperHalfPlane (upperHalfPlaneSet)
 
 private theorem im_xy (x y : ℝ) : (atXY x y).im = y := by simp [atXY]
 
 private theorem qp (y : ℝ) : Periodic.qParam 1 (atXY 0 y) =
-    (Real.exp (-2 * Real.pi * y) : ℂ) := by
-  rw [Periodic.qParam, Complex.ofReal_exp]
+    (exp (-2 * pi * y) : ℂ) := by
+  rw [Periodic.qParam, ofReal_exp]
   congr 1
   push_cast
-  simp [atXY, mul_assoc, mul_left_comm Complex.I, I_mul_I]
+  simp [atXY, mul_assoc, mul_left_comm I, I_mul_I]
 
 private theorem factor_im (y : ℝ) (hy : 0 < y) (n : ℕ) :
-    ‖1 - eta_q n (atXY 0 y)‖ = 1 - Real.exp (-2 * Real.pi * y) ^ (n+1) := by
-  have hlt : Real.exp (-2 * Real.pi * y) < 1 := by
+    ‖1 - eta_q n (atXY 0 y)‖ = 1 - exp (-2 * pi * y) ^ (n+1) := by
+  have hlt : exp (-2 * pi * y) < 1 := by
     apply Real.exp_lt_one_iff.mpr
-    nlinarith [mul_pos Real.pi_pos hy]
-  have hn : 0 ≤ 1 - Real.exp (-2 * Real.pi * y) ^ (n+1) := by
-    exact sub_nonneg.mpr (pow_le_one₀ (Real.exp_pos _).le hlt.le)
+    nlinarith [mul_pos pi_pos hy]
+  have hn : 0 ≤ 1 - exp (-2 * pi * y) ^ (n+1) := by
+    exact sub_nonneg.mpr (pow_le_one₀ (exp_pos _).le hlt.le)
   unfold eta_q
   rw [qp]
-  rw [← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
-    Real.norm_of_nonneg hn]
+  rw [← ofReal_pow, ← ofReal_one, ← ofReal_sub, norm_real,
+    norm_of_nonneg hn]
 
 private theorem prodNorm (z : ℂ) (hz : 0 < z.im) :
     Multipliable (fun n => ‖1 - eta_q n z‖) :=
   (multipliable_one_sub_pow (Periodic.norm_qParam_lt_one (by norm_num) hz)).norm
 
 private theorem etanorm (z : ℂ) (hz : 0 < z.im) :
-    ‖ModularForm.eta z‖ = Real.exp (-2 * Real.pi * z.im / 24) * ∏' n, ‖1 - eta_q n z‖ := by
+    ‖ModularForm.eta z‖ = exp (-2 * pi * z.im / 24) * ∏' n, ‖1 - eta_q n z‖ := by
   rw [ModularForm.eta, norm_mul, Periodic.norm_qParam,
     (multipliable_one_sub_pow (Periodic.norm_qParam_lt_one (by norm_num) hz)).norm_tprod]
 
@@ -46,7 +46,7 @@ private theorem minY (y : ℝ) (hy : 0 < y) (x : ℝ) : ‖ModularForm.eta (atXY
   have h0 : 0 < (atXY 0 y).im := by simpa [im_xy] using hy
   have hx : 0 < (atXY x y).im := by simpa [im_xy] using hy
   rw [etanorm _ h0, etanorm _ hx, im_xy, im_xy]
-  apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+  apply mul_le_mul_of_nonneg_left _ (exp_pos _).le
   apply normProd_le _ _ h0 hx
   intro n
   rw [factor_im _ hy]
@@ -60,18 +60,18 @@ private theorem coeffMono (y₁ y₂ : ℝ) (h1 : 0 < y₁) (h12 : y₁ ≤ y₂
   intro n
   rw [factor_im _ h1, factor_im _ h2]
   apply sub_le_sub_left
-  apply pow_le_pow_left₀ (Real.exp_pos _).le
+  apply pow_le_pow_left₀ (exp_pos _).le
   apply Real.exp_le_exp.mpr
-  have h : 0 ≤ Real.pi * (y₂-y₁) := mul_nonneg Real.pi_pos.le (sub_nonneg.mpr h12)
+  have h : 0 ≤ pi * (y₂-y₁) := mul_nonneg Real.pi_pos.le (sub_nonneg.mpr h12)
   linarith only [h]
 
-private theorem norm_sqrt' (z : ℂ) : ‖Complex.sqrt z‖ = Real.sqrt ‖z‖ := by
-  rw [Complex.sqrt, Real.sqrt_eq_rpow, ← Complex.norm_cpow_real]
+private theorem norm_sqrt' (z : ℂ) : ‖sqrt z‖ = sqrt ‖z‖ := by
+  rw [sqrt, sqrt_eq_rpow, ← norm_cpow_real]
   congr 1
   norm_num
 
 private theorem etaInv (y : ℝ) (hy : 0 < y) :
-    ‖ModularForm.eta (atXY 0 y)‖ = ‖ModularForm.eta (atXY 0 y⁻¹)‖ / Real.sqrt y := by
+    ‖ModularForm.eta (atXY 0 y)‖ = ‖ModularForm.eta (atXY 0 y⁻¹)‖ / sqrt y := by
   have hm : atXY 0 y ∈ upperHalfPlaneSet := by change 0 < (atXY 0 y).im; simpa [im_xy]
   have trans := eta_comp_eq_csqrt_I_inv hm
   have hinv : -1 / atXY 0 y = atXY 0 y⁻¹ := by
@@ -81,10 +81,10 @@ private theorem etaInv (y : ℝ) (hy : 0 < y) :
     simp only [ofReal_zero, zero_add]
     field_simp [hc, I_ne_zero]
     simp [mul_assoc, I_mul_I]
-  change ModularForm.eta (-1 / atXY 0 y) = (Complex.sqrt I)⁻¹ * (Complex.sqrt (atXY 0 y) * ModularForm.eta (atXY 0 y)) at trans
+  change ModularForm.eta (-1 / atXY 0 y) = (sqrt I)⁻¹ * (sqrt (atXY 0 y) * ModularForm.eta (atXY 0 y)) at trans
   rw [hinv] at trans
   have h := congrArg (fun z : ℂ => ‖z‖) trans
-  simp only [norm_mul, norm_inv, norm_sqrt', norm_I, Real.sqrt_one, inv_one, one_mul] at h
+  simp only [norm_mul, norm_inv, norm_sqrt', norm_I, sqrt_one, inv_one, one_mul] at h
   have hnorm : ‖atXY 0 y‖ = y := by simp [atXY, norm_mul, abs_of_pos hy]
   rw [hnorm] at h
   exact (eq_div_iff (Real.sqrt_pos.2 hy).ne').2 (by rw [mul_comm]; exact h.symm)
@@ -95,7 +95,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_509987.main := by
     rw [← etaInv _ hy]
     exact ⟨⟨0, rfl⟩, by rintro _ ⟨x, rfl⟩; exact minY y hy x⟩
   have hI : I ∈ upperHalfPlaneSet := by simp
-  have hc : 0 < lowerConstant := mul_pos (norm_pos_iff.mpr (eta_ne_zero hI)) (Real.exp_pos _)
+  have hc : 0 < lowerConstant := mul_pos (norm_pos_iff.mpr (eta_ne_zero hI)) (exp_pos _)
   refine ⟨hc, ?_⟩
   intro x y hy hy1
   have hyi : 0 < y⁻¹ := inv_pos.mpr hy
@@ -105,12 +105,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_509987.main := by
   have hconst : lowerConstant = ∏' n, ‖1 - eta_q n (atXY 0 1)‖ := by
     unfold lowerConstant
     rw [← hI', etanorm _ (by simp [im_xy]), im_xy]
-    rw [mul_comm _ (Real.exp (Real.pi / 12)), ← mul_assoc, ← Real.exp_add]
-    rw [show Real.pi / 12 + -2 * Real.pi * 1 / 24 = 0 by ring, Real.exp_zero, one_mul]
+    rw [mul_comm _ (exp (pi / 12)), ← mul_assoc, ← exp_add]
+    rw [show pi / 12 + -2 * pi * 1 / 24 = 0 by ring, exp_zero, one_mul]
   rw [hconst]
   apply le_trans _ (minY y hy x)
   rw [etaInv _ hy, etanorm _ (by simpa [im_xy] using hyi), im_xy]
-  have he : -2 * Real.pi * y⁻¹ / 24 = -(Real.pi / (12 * y)) := by ring
-  rw [he, mul_comm (Real.exp _)]
+  have he : -2 * pi * y⁻¹ / 24 = -(pi / (12 * y)) := by ring
+  rw [he, mul_comm (exp _)]
   exact (div_le_div_iff_of_pos_right (Real.sqrt_pos.2 hy)).2
-    (mul_le_mul_of_nonneg_right hprod (Real.exp_pos _).le)
+    (mul_le_mul_of_nonneg_right hprod (exp_pos _).le)
