@@ -20,7 +20,7 @@ import OMAStatements.S_oeis_a183615
 
 
 namespace OMA.A183615
-open OMA.S_oeis_a183615
+open OMA.S_oeis_a183615 Function Nat Finset List PowerSeries Embedding
 
 abbrev Row := Fin 3 → Fin 5
 
@@ -40,7 +40,7 @@ theorem cntA : ∀ r : Row, (Finset.univ.filter (fun s => cb r s && tA s)).card 
 theorem cntB : ∀ r : Row, (Finset.univ.filter (fun s => cb r s && tB s)).card =
     if tA r then 6 else if tB r then 6 else 0 := by decide +kernel
 
-theorem inj4 : ∀ a b c d : Fin 5, Function.Injective ![a, b, c, d] ↔
+theorem inj4 : ∀ a b c d : Fin 5, Injective ![a, b, c, d] ↔
     (a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d) := by decide
 
 theorem compat_iff (r s : Row) : Compatible r s ↔ cb r s = true := by
@@ -58,50 +58,50 @@ theorem tA_tB : ∀ r : Row, tA r = true → tB r = false := by decide +kernel
 def T : ℕ → Row → Finset (List Row)
   | 0, r => {[r]}
   | n + 1, r => (Finset.univ.filter (fun s => cb r s)).biUnion
-      (fun s => (T n s).map ⟨List.cons r, List.cons_injective⟩)
+      (fun s => (T n s).map ⟨cons r, cons_injective⟩)
 
 theorem mem_T (n : ℕ) : ∀ (r : Row) (l : List Row),
     l ∈ T n r ↔ l.length = n + 1 ∧ l.IsChain Compatible ∧ l.head? = some r := by
   induction n with
   | zero =>
     intro r l
-    simp only [T, Finset.mem_singleton]
+    simp only [T, mem_singleton]
     constructor
-    · rintro rfl; exact ⟨rfl, List.isChain_singleton r, rfl⟩
+    · rintro rfl; exact ⟨rfl, isChain_singleton r, rfl⟩
     · rintro ⟨hl, -, hh⟩
       match l, hl with
       | [x], _ => simp at hh; rw [hh]
   | succ n ih =>
     intro r l
-    simp only [T, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_map, Function.Embedding.coeFn_mk, ih]
+    simp only [T, mem_biUnion, mem_filter, mem_univ, true_and,
+      mem_map, Function.coeFn_mk, ih]
     constructor
     · rintro ⟨s, hs, l', ⟨hl', hc', hh'⟩, rfl⟩
       cases l' with
       | nil => simp at hh'
       | cons t l'' =>
-        simp only [List.head?_cons, Option.some.injEq] at hh'
+        simp only [head?_cons, Option.some.injEq] at hh'
         subst hh'
-        refine ⟨by simp only [List.length_cons] at hl' ⊢; omega, ?_, rfl⟩
-        rw [List.isChain_cons_cons]
+        refine ⟨by simp only [length_cons] at hl' ⊢; omega, ?_, rfl⟩
+        rw [isChain_cons_cons]
         exact ⟨(compat_iff _ _).2 hs, hc'⟩
     · rintro ⟨hl, hc, hh⟩
       match l, hl, hc, hh with
       | x :: t :: l'', hl, hc, hh =>
-        simp only [List.head?_cons, Option.some.injEq] at hh
+        simp only [head?_cons, Option.some.injEq] at hh
         subst hh
-        rw [List.isChain_cons_cons] at hc
+        rw [isChain_cons_cons] at hc
         refine ⟨t, (compat_iff _ _).1 hc.1, t :: l'', ⟨by simpa using hl, hc.2, rfl⟩, rfl⟩
 
 theorem card_T_succ (n : ℕ) (r : Row) :
     (T (n + 1) r).card = ∑ s ∈ Finset.univ.filter (fun s => cb r s), (T n s).card := by
-  rw [T, Finset.card_biUnion]
+  rw [T, card_biUnion]
   · simp
   · intro s _ s' _ hss'
-    simp only [Function.onFun]
-    rw [Finset.disjoint_left]
+    simp only [onFun]
+    rw [disjoint_left]
     intro l h1 h2
-    simp only [Finset.mem_map, Function.Embedding.coeFn_mk] at h1 h2
+    simp only [mem_map, Function.coeFn_mk] at h1 h2
     obtain ⟨l1, hl1, rfl⟩ := h1
     obtain ⟨l2, hl2, he⟩ := h2
     rw [List.cons.injEq] at he
@@ -127,8 +127,8 @@ theorem sum_split (S : Finset Row) (X Y : ℕ) :
     by_cases h : tA s = true
     · simp [h, tA_tB s h]
     · simp [h]
-  rw [Finset.sum_congr rfl this, Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter,
-    Finset.sum_const, Finset.sum_const, smul_eq_mul, smul_eq_mul, mul_comm X, mul_comm Y]
+  rw [sum_congr rfl this, sum_add_distrib, ← sum_filter, ← sum_filter,
+    sum_const, sum_const, smul_eq_mul, smul_eq_mul, mul_comm X, mul_comm Y]
 
 theorem card_T (n : ℕ) : ∀ r : Row, (T (n + 1) r).card =
     if tA r then 6 * (xy n).1 else if tB r then 2 * (xy n).2 else 0 := by
@@ -136,12 +136,12 @@ theorem card_T (n : ℕ) : ∀ r : Row, (T (n + 1) r).card =
   | zero =>
     intro r
     rw [card_T_succ]
-    simp only [T, Finset.card_singleton, Finset.sum_const, smul_eq_mul, mul_one, cnt, xy]
+    simp only [T, card_singleton, sum_const, smul_eq_mul, mul_one, cnt, xy]
   | succ n ih =>
     intro r
     rw [card_T_succ]
     simp only [ih]
-    rw [sum_split, Finset.filter_filter, Finset.filter_filter]
+    rw [sum_split, filter_filter, filter_filter]
     have h1 := cntA r
     have h2 := cntB r
     simp only [Bool.and_eq_true] at h1 h2
@@ -149,12 +149,12 @@ theorem card_T (n : ℕ) : ∀ r : Row, (T (n + 1) r).card =
     split_ifs <;> ring
 
 theorem card_sol (n : ℕ) :
-    Nat.card {l : List Row // l.length = n + 1 ∧ IsSolution l} =
+    card {l : List Row // l.length = n + 1 ∧ IsSolution l} =
       ∑ r, (T n r).card := by
   have hmem : ∀ l : List Row, (l.length = n + 1 ∧ IsSolution l) ↔
       l ∈ Finset.univ.biUnion (T n) := by
     intro l
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, mem_T, IsSolution]
+    simp only [mem_biUnion, mem_univ, true_and, mem_T, IsSolution]
     constructor
     · rintro ⟨hl, hc⟩
       cases l with
@@ -162,11 +162,11 @@ theorem card_sol (n : ℕ) :
       | cons x t => exact ⟨x, hl, hc, rfl⟩
     · rintro ⟨r, hl, hc, -⟩
       exact ⟨hl, hc⟩
-  rw [Nat.card_congr (Equiv.subtypeEquivRight hmem), Nat.card_eq_fintype_card,
-    Fintype.card_coe, Finset.card_biUnion]
+  rw [card_congr (Equiv.subtypeEquivRight hmem), card_eq_fintype_card,
+    Fintype.card_coe, card_biUnion]
   intro r _ r' _ hrr'
-  simp only [Function.onFun]
-  rw [Finset.disjoint_left]
+  simp only [onFun]
+  rw [disjoint_left]
   intro l h1 h2
   have := ((mem_T n r l).1 h1).2.2
   have := ((mem_T n r' l).1 h2).2.2
@@ -188,22 +188,22 @@ theorem step_eq (c : ℚ) (hc : c ≠ 0) (g : ℚ⟦X⟧) (hg : constantCoeff g 
     simp [hh, hc, hg]
   have hgh : g * h = 2 * X * g + C c := by
     have e : g * (C c * g⁻¹) = C c * (g * g⁻¹) := by ring
-    rw [hh, mul_add, e, PowerSeries.mul_inv_cancel g hg]
+    rw [hh, mul_add, e, mul_inv_cancel g hg]
     ring
   have hu : 1 - 2 * X * h⁻¹ = C c * g⁻¹ * h⁻¹ := by
-    have : (1 : ℚ⟦X⟧) = h * h⁻¹ := (PowerSeries.mul_inv_cancel h hh0).symm
+    have : (1 : ℚ⟦X⟧) = h * h⁻¹ := (mul_inv_cancel h hh0).symm
     rw [this]
     nth_rewrite 1 [hh]
     ring
   have hinv : (1 - 2 * X * h⁻¹)⁻¹ = C c⁻¹ * (2 * X * g + C c) := by
     symm
-    rw [PowerSeries.eq_inv_iff_mul_eq_one]
+    rw [eq_inv_iff_mul_eq_one]
     · rw [hu, ← hgh]
       calc C c⁻¹ * (g * h) * (C c * g⁻¹ * h⁻¹)
           = (C c⁻¹ * C c) * (g * g⁻¹) * (h * h⁻¹) := by ring
         _ = 1 := by
-          rw [← map_mul, inv_mul_cancel₀ hc, PowerSeries.mul_inv_cancel g hg,
-            PowerSeries.mul_inv_cancel h hh0]
+          rw [← map_mul, inv_mul_cancel₀ hc, mul_inv_cancel g hg,
+            mul_inv_cancel h hh0]
           simp
     · rw [hu]; simp [hc, hg, hh0]
   rw [hinv, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hc, map_one, one_mul]
@@ -224,14 +224,14 @@ theorem recurrence : ∀ n ≥ 3, (a n : ℤ) = 12 * a (n - 1) - 24 * a (n - 2) 
   exact rec_xy m
 
 /-- The tails of the continued fraction: `G k = 1/(1-2x) + 2^k/(1-4x)`. -/
-noncomputable def Gt (k : ℕ) : ℚ⟦X⟧ := PowerSeries.mk (fun j => (2 : ℚ) ^ j * (1 + 2 ^ (k + j)))
+noncomputable def Gt (k : ℕ) : ℚ⟦X⟧ := mk (fun j => (2 : ℚ) ^ j * (1 + 2 ^ (k + j)))
 
 theorem coeff_two_X_mul (n : ℕ) (φ : ℚ⟦X⟧) :
     coeff n (2 * X * φ) = if n = 0 then 0 else 2 * coeff (n - 1) φ := by
   rcases n with _ | n
   · simp
-  · rw [mul_assoc, ← map_ofNat C 2, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_succ_X_mul]
+  · rw [mul_assoc, ← map_ofNat C 2, coeff_C_mul,
+      coeff_succ_X_mul]
     simp
 
 theorem Gt_eq (k : ℕ) : Gt k = 1 + C ((2 : ℚ) ^ k) + 2 * X * Gt (k + 1) := by
@@ -239,8 +239,8 @@ theorem Gt_eq (k : ℕ) : Gt k = 1 + C ((2 : ℚ) ^ k) + 2 * X * Gt (k + 1) := b
   rw [map_add, map_add, coeff_two_X_mul]
   rcases n with _ | n
   · simp [Gt]
-  · simp only [Gt, coeff_mk, coeff_one, PowerSeries.coeff_C]
-    simp only [Nat.succ_ne_zero, if_false, Nat.add_sub_cancel]
+  · simp only [Gt, coeff_mk, coeff_one, coeff_C]
+    simp only [succ_ne_zero, if_false, add_sub_cancel]
     ring_nf
 
 theorem tail : TailFamily Gt := by
@@ -267,19 +267,19 @@ theorem uniq (R : ℕ → ℚ⟦X⟧) (hR : TailFamily R) : R = Gt := by
     | succ n ih =>
       intro k
       rw [hrec k, Gt_eq k]
-      simp only [map_add, coeff_two_X_mul, Nat.succ_ne_zero, if_false, Nat.add_sub_cancel, ih]
+      simp only [map_add, coeff_two_X_mul, succ_ne_zero, if_false, add_sub_cancel, ih]
   funext k
   ext n
   exact this n k
 
 theorem coeff_F (n : ℕ) :
-    coeff n (PowerSeries.mk (fun n => (a (n + 1) : ℚ))) = (xy n).1 + (xy n).2 := by
+    coeff n (mk (fun n => (a (n + 1) : ℚ))) = (xy n).1 + (xy n).2 := by
   rw [coeff_mk, a_succ]
   push_cast
   ring
 
-theorem hF : PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * (1 - 12 * X + 24 * X ^ 2) = 6 - 16 * X := by
-  set F := PowerSeries.mk (fun n => (a (n + 1) : ℚ)) with hFdef
+theorem hF : mk (fun n => (a (n + 1) : ℚ)) * (1 - 12 * X + 24 * X ^ 2) = 6 - 16 * X := by
+  set F := mk (fun n => (a (n + 1) : ℚ)) with hFdef
   have e1 : F * (1 - 12 * X + 24 * X ^ 2) = F - C 12 * (F * X ^ 1) + C 24 * (F * X ^ 2) := by
     rw [map_ofNat, map_ofNat]; ring
   have e2 : (6 - 16 * X : ℚ⟦X⟧) = C 6 - C 16 * X ^ 1 := by
@@ -314,13 +314,13 @@ theorem hG : Gt 0 * (1 - 6 * X + 8 * X ^ 2) = 2 - 6 * X := by
     ring
 
 theorem final :
-    PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * (X * (3 - Gt 0)) = Gt 0 - 2 := by
+    mk (fun n => (a (n + 1) : ℚ)) * (X * (3 - Gt 0)) = Gt 0 - 2 := by
   have hD : (1 - 6 * X + 8 * X ^ 2 : ℚ⟦X⟧) ≠ 0 := by
     intro h
     have := congrArg constantCoeff h
     simp at this
   apply mul_right_cancel₀ hD
-  linear_combination X * hF - (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X + 1) * hG
+  linear_combination X * hF - (mk (fun n => (a (n + 1) : ℚ)) * X + 1) * hG
 
 end OMA.A183615
 
