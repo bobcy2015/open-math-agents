@@ -22,7 +22,6 @@ namespace Erdos1026Proof
 open Erdos1026 Filter MeasureTheory Set Function Nat Finset Measure Real ENNReal
 
 abbrev ofr := ENNReal.ofReal
-abbrev mf := Finset.mem_filter
 
 private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     (hx : Injective x) (hx_pos : ∀ i, 0 < x i) :
@@ -39,12 +38,12 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     Finset.univ.filter (fun I => i ∈ I ∧ (∀ k ∈ I, k ≤ i) ∧ AntitoneOn x ↑I)
   have hinc_mem_sing : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ incSets i := by
     intro i
-    simp only [incSets, mf, Finset.mem_univ, true_and, Finset.mem_singleton,
+    simp only [incSets, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
       forall_eq, le_refl, Finset.coe_singleton]
     exact fun a ha b hb _ => by simp_all
   have hdec_mem_sing : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ decSets i := by
     intro i
-    simp only [decSets, mf, Finset.mem_univ, true_and, Finset.mem_singleton,
+    simp only [decSets, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
       forall_eq, le_refl, Finset.coe_singleton]
     exact fun a ha b hb _ => by simp_all
   have hinc_ne : ∀ i : Fin n, ((incSets i).image (fun I => ∑ k ∈ I, x k)).Nonempty :=
@@ -56,12 +55,12 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   have hA_mem : ∀ i : Fin n, A i ∈ monotonicSubsequenceSums x := by
     intro i
     rcases Finset.mem_image.mp (max'_mem _ (hinc_ne i)) with ⟨I, hI, hsum⟩
-    have hI' := (mf.mp hI).2
+    have hI' := (Finset.mem_filter.mp hI).2
     exact ⟨I, Or.inl hI'.2.2, hsum⟩
   have hB_mem : ∀ i : Fin n, B i ∈ monotonicSubsequenceSums x := by
     intro i
     rcases Finset.mem_image.mp (max'_mem _ (hdec_ne i)) with ⟨I, hI, hsum⟩
-    have hI' := (mf.mp hI).2
+    have hI' := (Finset.mem_filter.mp hI).2
     exact ⟨I, Or.inr hI'.2.2, hsum⟩
   have hx_le_A : ∀ i : Fin n, x i ≤ A i := fun i =>
     le_max' _ _ (Finset.mem_image.mpr ⟨{i}, hinc_mem_sing i, by simp⟩)
@@ -70,10 +69,10 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   have hA_step : ∀ {i j : Fin n}, i < j → x i < x j → A i ≤ A j - x j := by
     intro i j hij hxij
     rcases Finset.mem_image.mp (max'_mem _ (hinc_ne i)) with ⟨I, hI, hsum⟩
-    rcases (mf.mp hI).2 with ⟨hiI, hIle, hImono⟩
+    rcases (Finset.mem_filter.mp hI).2 with ⟨hiI, hIle, hImono⟩
     have hj_not : j ∉ I := fun hjI => not_lt_of_ge (hIle j hjI) hij
     have hI'_mem : insert j I ∈ incSets j := by
-      refine mf.mpr ⟨Finset.mem_univ _, mem_insert_self j I, ?_, ?_⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, mem_insert_self j I, ?_, ?_⟩
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hkI
         · exact le_rfl
@@ -95,10 +94,10 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
   have hB_step : ∀ {i j : Fin n}, i < j → x j < x i → B i ≤ B j - x j := by
     intro i j hij hxji
     rcases Finset.mem_image.mp (max'_mem _ (hdec_ne i)) with ⟨I, hI, hsum⟩
-    rcases (mf.mp hI).2 with ⟨hiI, hIle, hIanti⟩
+    rcases (Finset.mem_filter.mp hI).2 with ⟨hiI, hIle, hIanti⟩
     have hj_not : j ∉ I := fun hjI => not_lt_of_ge (hIle j hjI) hij
     have hI'_mem : insert j I ∈ decSets j := by
-      refine mf.mpr ⟨Finset.mem_univ _, mem_insert_self j I, ?_, ?_⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, mem_insert_self j I, ?_, ?_⟩
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hkI
         · exact le_rfl
