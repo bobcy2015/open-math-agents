@@ -7,9 +7,9 @@ them. A single residue class in an initial interval has discrepancy at most one.
 namespace Progression69
 open Finset Nat
 
-lemma simultaneous (J : Finset ℕ) (hp : ∀ p ∈ J, Prime p) (i z : ℕ) :
+lemma simultaneous (J : Finset ℕ) (hp : ∀ p ∈ J, Nat.Prime p) (i z : ℕ) :
     i ≡ z [MOD ∏ p ∈ J,p] ↔ ∀ p ∈ J, i ≡ z [MOD p] := by
-  induction J using induction_on with
+  induction J using Finset.induction_on with
   | empty => simp [ModEq] <;> omega
   | @insert p J hnot ih =>
     have pj : ∀ q ∈ J, Prime q := fun q h => hp q (mem_insert_of_mem h)
@@ -20,7 +20,7 @@ lemma simultaneous (J : Finset ℕ) (hp : ∀ p ∈ J, Prime p) (i z : ℕ) :
     simp
 
 lemma residue_count (a Q k : ℕ) (h : ℕ → ℤ) (J : Finset ℕ)
-    (hp : ∀ p ∈ J, Prime p ∧ ¬ p ∣ Q) :
+    (hp : ∀ p ∈ J, Nat.Prime p ∧ ¬ p ∣ Q) :
     |((((range k).filter fun i => ∀ p ∈ J, (p:ℤ) ∣ ((a+Q*i:ℕ):ℤ)+h p).card : ℝ) -
       k/(∏ p ∈ J,(p:ℝ)))| ≤ 1 := by
   classical
@@ -61,7 +61,7 @@ end Progression69
 theorem OMA.solution : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H1 := by
   classical
   intro x Q b J h
-  let N := (Icc (x/2) x).filter fun n => n%Q=b%Q
+  let N := (Finset.Icc (x/2) x).filter fun n => n%Q=b%Q
   change 0 < Q → _ → |((N.filter _).card : ℝ) - N.card / _| ≤ 1
   intro hQ hp
   by_cases empty : N.Nonempty
