@@ -1,22 +1,22 @@
 import OMAStatements.S_mo_392135
 import Mathlib
 
-open OMA.S_mo_392135
+open OMA.S_mo_392135 Set Matrix Complex
 
 private theorem mul_period (a d : RMat) (t : ℂ) : period t (a * d) = act a (period t d) := by
   funext i
-  simp [period, act, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [period, act, mul_apply, Fin.sum_univ_two]
   ring
 
 private theorem period_inj (t : ℂ) (ht : t.im ≠ 0) : Function.Injective (period t) := by
   intro a d h
   ext i j
   have hi := congrFun h i
-  have him := congrArg Complex.im hi
-  have hre := congrArg Complex.re hi
-  simp [period, Complex.add_im, Complex.mul_im] at him
+  have him := congrArg im hi
+  have hre := congrArg re hi
+  simp [period, add_im, mul_im] at him
   have h0 := him.resolve_right ht
-  simp [period, Complex.add_re, Complex.mul_re, h0] at hre
+  simp [period, add_re, mul_re, h0] at hre
   fin_cases j
   · exact h0
   · exact hre
@@ -40,14 +40,14 @@ private theorem commute_scalar (O : Subring RMat)
       intro v
       have hadd (v : CVec) : act (a + d) v = act a v + act d v := by
         funext i
-        simp only [act, Pi.add_apply, Matrix.add_apply, Complex.ofReal_add, add_mul]
+        simp only [act, Pi.add_apply, Matrix.add_apply, add_mul]
         ring
       rw [hadd, map_add, ia, id, hadd]
     | smul r a ha ia =>
       intro v
       have hs (v : CVec) : act (r • a) v = (r : ℂ) • act a v := by
         funext i
-        simp only [act, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul]
+        simp only [act, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
         ring
       rw [hs, map_smul, ia, hs]
   let e : CVec := ![0, 1]
@@ -63,8 +63,8 @@ private theorem commute_scalar (O : Subring RMat)
 
 private theorem period_cross (w : ℂ) (b : RMat) :
     (period w b 0 * star (period w b 1)).im = b.det * w.im := by
-  simp [period, Matrix.det_fin_two, Complex.mul_im, Complex.mul_re, Complex.add_im,
-    Complex.add_re, Complex.conj_re, Complex.conj_im]
+  simp [period, det_fin_two, mul_im, mul_re, add_im,
+    add_re, conj_re, conj_im]
   ring
 
 private theorem denom_ne (w : ℂ) (hw : w.im ≠ 0) (b : RMat) (hb : b.det = 1) :
@@ -89,15 +89,15 @@ private theorem adj_mem (O : Subring RMat)
   obtain ⟨m, hm⟩ := hint (1 + b) (O.add_mem O.one_mem hb)
   have hn : b 0 0 + b 1 1 = ((m - 2 : ℤ) : ℝ) := by
     push_cast
-    simp [Matrix.det_fin_two, Matrix.add_apply] at hm hdet
+    simp [det_fin_two, Matrix.add_apply] at hm hdet
     linarith [hm, hdet]
   have he : b.adjugate = ((m - 2 : ℤ) : RMat) - b := by
     ext i j
-    rw [Matrix.adjugate_fin_two, Matrix.sub_apply, Matrix.intCast_apply]
+    rw [adjugate_fin_two, Matrix.sub_apply, intCast_apply]
     fin_cases i <;> fin_cases j <;> simp [← hn]
   refine ⟨b.adjugate, he ▸ O.sub_mem (intCast_mem O _) hb, ?_, ?_⟩
-  · rw [Matrix.mul_adjugate, hdet, one_smul]
-  · rw [Matrix.adjugate_mul, hdet, one_smul]
+  · rw [mul_adjugate, hdet, one_smul]
+  · rw [adjugate_mul, hdet, one_smul]
 
 theorem OMA.solution : type_of% @OMA.S_mo_392135.main := by
   intro O hspan hint hneg
@@ -105,8 +105,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_392135.main := by
       QMIsomorphic O z w ↔ ∃ b ∈ O, b.det = 1 ∧ z = period w b 0 / period w b 1 := by
     constructor
     · rintro ⟨F, hF, hG, hcomm⟩
-      obtain ⟨b, hb, hbF⟩ := hF (Set.mem_image_of_mem (period z) O.one_mem)
-      obtain ⟨c, hc, hcF⟩ := hG (Set.mem_image_of_mem (period w) O.one_mem)
+      obtain ⟨b, hb, hbF⟩ := hF (mem_image_of_mem (period z) O.one_mem)
+      obtain ⟨c, hc, hcF⟩ := hG (mem_image_of_mem (period w) O.one_mem)
       have hcb : c * b = 1 := by
         apply period_inj w hw
         calc
@@ -116,8 +116,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_392135.main := by
           _ = period w 1 := by rw [hcF, F.apply_symm_apply]
       obtain ⟨n, hn⟩ := hint b hb
       obtain ⟨m, hm⟩ := hint c hc
-      have hd := congrArg Matrix.det hcb
-      rw [Matrix.det_mul, Matrix.det_one, hm, hn] at hd
+      have hd := congrArg det hcb
+      rw [det_mul, det_one, hm, hn] at hd
       have hmn : m * n = 1 := by exact_mod_cast hd
       have hdet : b.det = 1 := by
         rcases Int.eq_one_or_neg_one_of_mul_eq_one (mul_comm m n ▸ hmn) with h | h
@@ -161,10 +161,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_392135.main := by
   obtain ⟨b, hb, hdet, hf⟩ := (classification z w hz.ne hw.ne').1 h
   have hcross := period_cross w b
   rw [hdet, one_mul] at hcross
-  have hpos : 0 < Complex.normSq (period w b 1) := Complex.normSq_pos.mpr (denom_ne w hw.ne' b hdet)
-  have heq : z.im = w.im / Complex.normSq (period w b 1) := by
+  have hpos : 0 < normSq (period w b 1) := Complex.normSq_pos.mpr (denom_ne w hw.ne' b hdet)
+  have heq : z.im = w.im / normSq (period w b 1) := by
     conv_lhs => rw [hf]
-    rw [Complex.div_im, ← sub_div, ← hcross]
-    simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]
+    rw [div_im, ← sub_div, ← hcross]
+    simp [mul_im, conj_re, conj_im]
     ring
   exact (not_lt_of_gt (heq.symm ▸ div_pos hw hpos)) hz
