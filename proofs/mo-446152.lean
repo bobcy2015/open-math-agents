@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_446152
 import Mathlib
+
+open MeasureTheory Real ENNReal
 theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
   classical
   intro α _ μ t ht f hf
@@ -11,9 +13,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
       simp [ht.ne']
     let m : ℝ := M.toReal
     let g : α → ℝ := fun x => max (-m) (min m (f x))
-    have hm : 0 ≤ m := ENNReal.toReal_nonneg
-    have hMm : ENNReal.ofReal m = M := by
-      simpa [m] using ENNReal.ofReal_toReal hM
+    have hm : 0 ≤ m := toReal_nonneg
+    have hMm : ofReal m = M := by
+      simpa [m] using ofReal_toReal hM
     have hc : Continuous (fun y : ℝ => max (-m) (min m y)) := by
       fun_prop
     have hg := hc.measurable.comp_aemeasurable hf
@@ -24,14 +26,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
       refine iSup_le fun s => ?_
       refine iSup_le fun hs => ?_
       have h_point (x : α)
-          (hx : s < ENNReal.ofReal |f x - g x|) :
-          s + M < ENNReal.ofReal |f x| := by
+          (hx : s < ofReal |f x - g x|) :
+          s + M < ofReal |f x| := by
         by_cases hfx : |f x| ≤ m
         · have hb := abs_le.mp hfx
           have hgx : g x = f x := by
             dsimp [g]
             rw [min_eq_right hb.2, max_eq_right hb.1]
-          rw [hgx, sub_self, abs_zero, ENNReal.ofReal_zero] at hx
+          rw [hgx, sub_self, abs_zero, ofReal_zero] at hx
           exact (not_lt_of_ge (show 0 ≤ s from bot_le) hx).elim
         · have hlt : m < |f x| := lt_of_not_ge hfx
           by_cases hf0 : 0 ≤ f x
@@ -43,17 +45,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
             have hres : |f x - m| = f x - m :=
               abs_of_nonneg (sub_nonneg.mpr hlt.le)
             rw [hgx, hres] at hx
-            have hsum : ENNReal.ofReal (f x - m) + ENNReal.ofReal m =
-                ENNReal.ofReal |f x| := by
-              rw [← ENNReal.ofReal_add (sub_nonneg.mpr hlt.le) hm]
-              apply congrArg ENNReal.ofReal
+            have hsum : ofReal (f x - m) + ofReal m =
+                ofReal |f x| := by
+              rw [← ofReal_add (sub_nonneg.mpr hlt.le) hm]
+              apply congrArg ofReal
               rw [habs]
               ring
             calc
-              s + M = s + ENNReal.ofReal m := by rw [hMm]
-              _ < ENNReal.ofReal (f x - m) + ENNReal.ofReal m :=
-                ENNReal.add_lt_add_right (by simp) hx
-              _ = ENNReal.ofReal |f x| := hsum
+              s + M = s + ofReal m := by rw [hMm]
+              _ < ofReal (f x - m) + ofReal m :=
+                add_lt_add_right (by simp) hx
+              _ = ofReal |f x| := hsum
           · have hfneg : f x < 0 := lt_of_not_ge hf0
             have habs : |f x| = -f x := abs_of_neg hfneg
             rw [habs] at hlt
@@ -67,20 +69,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
               ring
             rw [hgx, hres] at hx
             have hres_nonneg : 0 ≤ -f x - m := by linarith
-            have hsum : ENNReal.ofReal (-f x - m) + ENNReal.ofReal m =
-                ENNReal.ofReal |f x| := by
-              rw [← ENNReal.ofReal_add hres_nonneg hm]
-              apply congrArg ENNReal.ofReal
+            have hsum : ofReal (-f x - m) + ofReal m =
+                ofReal |f x| := by
+              rw [← ofReal_add hres_nonneg hm]
+              apply congrArg ofReal
               rw [habs]
               ring
             calc
-              s + M = s + ENNReal.ofReal m := by rw [hMm]
-              _ < ENNReal.ofReal (-f x - m) + ENNReal.ofReal m :=
-                ENNReal.add_lt_add_right (by simp) hx
-              _ = ENNReal.ofReal |f x| := hsum
+              s + M = s + ofReal m := by rw [hMm]
+              _ < ofReal (-f x - m) + ofReal m :=
+                add_lt_add_right (by simp) hx
+              _ = ofReal |f x| := hsum
       have hdist : OMA.S_mo_446152.distribution μ (f - g) s ≤
           OMA.S_mo_446152.distribution μ f (s + M) := by
-        apply MeasureTheory.measure_mono
+        apply measure_mono
         intro x hx
         exact h_point x hx
       calc
@@ -95,40 +97,40 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
       constructor
       · exact le_max_left _ _
       · exact max_le (neg_le_self hm) (min_le_left _ _)
-    have hg_norm : MeasureTheory.eLpNorm g ⊤ μ ≤ M := by
-      rw [MeasureTheory.eLpNorm_exponent_top]
+    have hg_norm : eLpNorm g ⊤ μ ≤ M := by
+      rw [eLpNorm_exponent_top]
       calc
-        MeasureTheory.eLpNormEssSup g μ ≤ ENNReal.ofReal m := by
-          apply MeasureTheory.eLpNormEssSup_le_of_ae_bound
+        eLpNormEssSup g μ ≤ ofReal m := by
+          apply eLpNormEssSup_le_of_ae_bound
           exact Filter.Eventually.of_forall fun x => by
-            simpa only [Real.norm_eq_abs] using hgb x
+            simpa only [norm_eq_abs] using hgb x
         _ = M := hMm
     calc
-      OMA.S_mo_446152.weakL1Norm μ (f - g) + t * MeasureTheory.eLpNorm g ⊤ μ ≤
+      OMA.S_mo_446152.weakL1Norm μ (f - g) + t * eLpNorm g ⊤ μ ≤
           (⨆ s : ENNReal, ⨆ (_ : 0 < s),
             s * OMA.S_mo_446152.distribution μ f (s + M)) + t * M :=
         add_le_add hW (by gcongr)
       _ = t * M + ⨆ s : ENNReal, ⨆ (_ : 0 < s),
           s * OMA.S_mo_446152.distribution μ f (s + M) := add_comm _ _
   · refine le_iInf fun g => ?_
-    by_cases hM : MeasureTheory.eLpNorm g.1 ⊤ μ = ⊤
+    by_cases hM : eLpNorm g.1 ⊤ μ = ⊤
     · simp [hM, ht.ne']
-    let M : ENNReal := MeasureTheory.eLpNorm g.1 ⊤ μ
+    let M : ENNReal := eLpNorm g.1 ⊤ μ
     have hnn : ∀ᵐ x ∂μ, (‖g.1 x‖₊ : ENNReal) ≤ M := by
-      change ∀ᵐ x ∂μ, (‖g.1 x‖₊ : ENNReal) ≤ MeasureTheory.eLpNorm g.1 ⊤ μ
-      rw [MeasureTheory.eLpNorm_exponent_top]
-      exact MeasureTheory.ae_le_eLpNormEssSup
+      change ∀ᵐ x ∂μ, (‖g.1 x‖₊ : ENNReal) ≤ eLpNorm g.1 ⊤ μ
+      rw [eLpNorm_exponent_top]
+      exact ae_le_eLpNormEssSup
     have hreal : ∀ᵐ x ∂μ, |g.1 x| ≤ M.toReal := hnn.mono fun x hx => by
-      have hxr := ENNReal.toReal_mono hM hx
-      simpa only [ENNReal.coe_toReal, coe_nnnorm, Real.norm_eq_abs] using hxr
+      have hxr := toReal_mono hM hx
+      simpa only [coe_toReal, coe_nnnorm, norm_eq_abs] using hxr
     have hdist (s : ENNReal) :
         OMA.S_mo_446152.distribution μ f (s + M) ≤
           OMA.S_mo_446152.distribution μ (f - g.1) s := by
-      apply MeasureTheory.measure_mono_ae
+      apply measure_mono_ae
       filter_upwards [hreal] with x hx
       intro hxf
-      change s + M < ENNReal.ofReal |f x| at hxf
-      change s < ENNReal.ofReal |f x - g.1 x|
+      change s + M < ofReal |f x| at hxf
+      change s < ofReal |f x - g.1 x|
       have htri : |f x| ≤ |f x - g.1 x| + M.toReal := by
         calc
           |f x| = |(f x - g.1 x) + g.1 x| := by
@@ -136,17 +138,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_446152.main := by
             ring
           _ ≤ |f x - g.1 x| + |g.1 x| := abs_add_le _ _
           _ ≤ |f x - g.1 x| + M.toReal := add_le_add (le_refl _) hx
-      have henn : ENNReal.ofReal |f x| ≤
-          ENNReal.ofReal |f x - g.1 x| + M := by
+      have henn : ofReal |f x| ≤
+          ofReal |f x - g.1 x| + M := by
         calc
-          ENNReal.ofReal |f x| ≤
-              ENNReal.ofReal (|f x - g.1 x| + M.toReal) :=
-            ENNReal.ofReal_le_ofReal htri
-          _ = ENNReal.ofReal |f x - g.1 x| + ENNReal.ofReal M.toReal :=
-            ENNReal.ofReal_add (abs_nonneg _) ENNReal.toReal_nonneg
-          _ = ENNReal.ofReal |f x - g.1 x| + M := by
-            rw [ENNReal.ofReal_toReal hM]
-      exact (ENNReal.add_lt_add_iff_right hM).mp (hxf.trans_le henn)
+          ofReal |f x| ≤
+              ofReal (|f x - g.1 x| + M.toReal) :=
+            ofReal_le_ofReal htri
+          _ = ofReal |f x - g.1 x| + ofReal M.toReal :=
+            ofReal_add (abs_nonneg _) toReal_nonneg
+          _ = ofReal |f x - g.1 x| + M := by
+            rw [ofReal_toReal hM]
+      exact (add_lt_add_iff_right hM).mp (hxf.trans_le henn)
     have hsup : (⨆ s : ENNReal, ⨆ (_ : 0 < s),
         s * OMA.S_mo_446152.distribution μ f (s + M)) ≤
         OMA.S_mo_446152.weakL1Norm μ (f - g.1) := by
