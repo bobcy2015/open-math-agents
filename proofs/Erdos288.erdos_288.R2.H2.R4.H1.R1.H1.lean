@@ -27,7 +27,7 @@ theorem sq_not_dvd_lcm {q : ℕ} (hq : q.Prime) (s : Finset ℕ) (h0 : ∀ x ∈
       rw [Ne, Finset.lcm_eq_zero_iff]
       intro hm
       exact h0 0 (mem_insert_of_mem (by simpa using hm)) rfl
-    have hl : Nat.lcm (id x) (s.Nat.lcm id) = Nat.lcm x (s.Nat.lcm id) := rfl
+    have hl : Nat.lcm (id x) (s.lcm id) = Nat.lcm x (s.lcm id) := rfl
     rw [hl] at hd
     have hne : lcm x (s.lcm id) ≠ 0 := lcm_ne_zero hx0 hs0
     have hf := (hq.pow_dvd_iff_le_factorization hne).mp hd
@@ -114,8 +114,8 @@ theorem main : ∀ a b c n : ℕ, 1 ≤ a → a < b → 2 * a ≤ b → b < c �
     by_contra hnc
     have hcop : Nat.Coprime q c := (Nat.Prime.coprime_iff_not_dvd hq).mpr hnc
     have h3 : q ∣ L / c := dvd_div_of_mul_dvd (hcop.symm.mul_dvd_of_dvd_of_dvd hcL'
-      (hdvdL q (mem_Icc.mpr ⟨hq.one_lt.le, h2⟩)))
-    have h4 : q ∣ L / q := (dvd_add_left h3).mp (key q hq h1 h2)
+      (hdvdL q (Finset.mem_Icc.mpr ⟨hq.one_lt.le, h2⟩)))
+    have h4 : q ∣ L / q := (Nat.dvd_add_left h3).mp (key q hq h1 h2)
     apply hq2 q hq h1
     rw [pow_two]
     exact mul_dvd_of_dvd_div (hdvdL q (mem_Icc.mpr ⟨hq.one_lt.le, h2⟩)) h4
