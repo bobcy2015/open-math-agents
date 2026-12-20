@@ -100,14 +100,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a317297.main := by
     have : ((q : ℝ) * (4 * (q : ℝ) ^ 2 + 1) : ℝ) ≠ 0 := by positivity
     exact_mod_cast this
   constructor
-  · rw [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def, ha]
+  · rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def, ha]
     have h := OMA.P317297.key q ((q : ℂ) * (4 * (q : ℂ) ^ 2 + 1))
     rw [sub_self, zero_mul, mul_zero] at h
     rcases mul_eq_zero.mp h with h0 | h0
     · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h0) hA0
     · exact h0
   · intro μ hμ
-    rw [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def] at hμ
+    rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def] at hμ
     have h := OMA.P317297.key q μ
     rw [hμ, mul_zero] at h
     have h3 : μ = 0 ∨ μ = (q : ℂ) * (4 * (q : ℂ) ^ 2 + 1) ∨ μ = -(q : ℂ) := by
