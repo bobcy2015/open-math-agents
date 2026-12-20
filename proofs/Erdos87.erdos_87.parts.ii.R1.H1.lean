@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos87_erdos_87_parts_ii_R1
 
 /-! Proof of H1. -/
 
-open Filter Nat Finset SimpleGraph Subtype
+open Filter Nat Finset
 
 private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
     ∃ m : ℕ, ∀ G : SimpleGraph (Fin m),
