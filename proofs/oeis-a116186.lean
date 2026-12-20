@@ -9,7 +9,7 @@ lemma key (n : ℕ) (g : Fin n → ℂ) (s : Finset ℂ)
   let A := Algebra.adjoin ℚ (range g)
   let B := Subalgebra.algebraicClosure A ℂ
   have : FaithfulSMul A B := (faithfulSMul_iff_algebraMap_injective A B).2
-    fun x y e => ext (congrArg val e :)
+    fun x y e => Subtype.ext (congrArg Subtype.val e :)
   have h0 : Algebra.trdeg A B = 0 := by
     refine nonpos_iff_eq_zero.1 (ciSup_le' fun t => ?_)
     rw [nonpos_iff_eq_zero, Cardinal.mk_eq_zero_iff]
@@ -20,7 +20,7 @@ lemma key (n : ℕ) (g : Fin n → ℂ) (s : Finset ℂ)
     rw [Algebra.adjoin_range_eq_range_aeval]
     open Algebra in
     refine (trdeg_le_of_surjective (MvPolynomial.aeval g).rangeRestrict
-      fun ⟨_, x, hx⟩ => ⟨x, ext hx⟩).trans ?_
+      fun ⟨_, x, hx⟩ => ⟨x, Subtype.ext hx⟩).trans ?_
     rw [MvPolynomial.trdeg_of_isDomain]
     simp
   have h2 : AlgebraicIndependent ℚ (fun x : s => (⟨x, h x x.2⟩ : B)) :=
@@ -40,15 +40,15 @@ lemma gen {n : ℕ} (g : Fin n → ℂ) (i : Fin n) :
 lemma up {n : ℕ} (g : Fin n → ℂ) {x : ℂ} (hx : IsAlgebraic ℚ x) :
     IsAlgebraic (Algebra.adjoin ℚ (range g)) x := by
   obtain ⟨q, hq, e⟩ := hx
-  refine ⟨q.map (algebraMap ℚ (Algebra.adjoin ℚ (range g))),
-    (map_ne_zero_iff (RingHom.injective _)).2 hq, ?_⟩
-  rwa [aeval_map_algebraMap]
+  refine ⟨q.map (algebraMap ℚ (Algebra.adjoin ℚ (Set.range g))),
+    (Polynomial.map_ne_zero_iff (RingHom.injective _)).2 hq, ?_⟩
+  rwa [Polynomial.aeval_map_algebraMap]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
   intro hS hα
-  obtain ⟨t, ht⟩ : ∃ t : ℝ, exp (-((pi : ℂ) / 2)) = t :=
-    ⟨exp (-(pi / 2)), by simp [ofReal_exp]⟩
-  have hII : I ^ I = (t : ℂ) := by
+  obtain ⟨t, ht⟩ : ∃ t : ℝ, Complex.exp (-((Real.pi : ℂ) / 2)) = t :=
+    ⟨Real.exp (-(Real.pi / 2)), by simp [Complex.ofReal_exp]⟩
+  have hII : Complex.I ^ Complex.I = (t : ℂ) := by
     rw [cpow_def_of_ne_zero I_ne_zero, log_I, mul_assoc,
       I_mul_I, mul_neg_one, ht]
   rw [hII, cpow_def_of_ne_zero I_ne_zero, log_I] at hα
@@ -56,7 +56,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
     ⟨X ^ 2 + C 1, X_pow_add_C_ne_zero two_pos 1, by simp⟩
   have hirr : ∀ r : ℚ, (t : ℂ) ≠ r := by
     intro r hr
-    have li : LinearIndependent ℚ ![(pi : ℂ), (pi : ℂ) * I] := by
+    have li : LinearIndependent ℚ ![(Real.pi : ℂ), (Real.pi : ℂ) * Complex.I] := by
       refine Fintype.linearIndependent_iff.2 fun c hc => ?_
       rw [Fin.sum_univ_two] at hc
       have h1 := congrArg re hc
@@ -88,8 +88,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
         obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 h <;> fin_cases i
       exacts [hp, mul_mem hp hI', he, hm]
     omega
-  have li : LinearIndependent ℚ ![(pi : ℂ) * I, -((pi : ℂ) / 2),
-      (pi : ℂ) / 2 * I * (t : ℂ)] := by
+  have li : LinearIndependent ℚ ![(Real.pi : ℂ) * Complex.I, -((Real.pi : ℂ) / 2),
+      (Real.pi : ℂ) / 2 * Complex.I * (t : ℂ)] := by
     refine Fintype.linearIndependent_iff.2 fun c hc => ?_
     rw [Fin.sum_univ_three] at hc
     have h1 := congrArg re hc
