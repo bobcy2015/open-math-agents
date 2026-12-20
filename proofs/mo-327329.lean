@@ -11,7 +11,7 @@ leftmost tile gives `b_{n+2} = b_{n+1} + b_n + (n+2) t_{n+1} + (n+2)(n+1) t_n`. 
 `S B = X (T₁ + T) + X^2 (T₂ + 3 T₁ + 2 T)`; eliminating `T, T₁, T₂` gives `S^4 B = P`.
 -/
 
-open PowerSeries OMA.S_mo_327329
+open PowerSeries OMA.S_mo_327329 List Polynomial
 
 namespace OMA.MO327329Proof
 
@@ -20,7 +20,7 @@ theorem sum_map_add_const (l : List (List ℕ)) (c : ℕ) (f : List ℕ → ℕ)
   induction l with
   | nil => simp
   | cons x l ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons, ih]
+    simp only [map_cons, sum_cons, length_cons, ih]
     ring
 
 /-- The number of tilings. -/
@@ -59,18 +59,18 @@ theorem b_succ_succ (n : ℕ) :
     simp only [weight]
     rw [if_neg (by norm_num), show (0 : ℕ) + 2 = 0 + 2 from rfl, weight_shift]
     simp
-  have hA : ((tilings (n + 1)).map (List.cons 1)).map (fun l => weight (n + 2) l 0) =
+  have hA : ((tilings (n + 1)).map (cons 1)).map (fun l => weight (n + 2) l 0) =
       (tilings (n + 1)).map (fun l => (n + 2) + weight (n + 1) l 0) := by
-    rw [List.map_map]
-    exact List.map_congr_left (fun l _ => h1 l)
-  have hB : ((tilings n).map (List.cons 2)).map (fun l => weight (n + 2) l 0) =
+    rw [map_map]
+    exact map_congr_left (fun l _ => h1 l)
+  have hB : ((tilings n).map (cons 2)).map (fun l => weight (n + 2) l 0) =
       (tilings n).map (fun l => (n + 2) * (n + 1) + weight n l 0) := by
-    rw [List.map_map]
-    exact List.map_congr_left (fun l _ => h2 l)
-  have hT : tilings (n + 2) = (tilings (n + 1)).map (List.cons 1) ++ (tilings n).map (List.cons 2) :=
+    rw [map_map]
+    exact map_congr_left (fun l _ => h2 l)
+  have hT : tilings (n + 2) = (tilings (n + 1)).map (cons 1) ++ (tilings n).map (cons 2) :=
     rfl
   unfold b
-  rw [hT, List.map_append, List.sum_append, hA, hB, sum_map_add_const, sum_map_add_const]
+  rw [hT, map_append, sum_append, hA, hB, sum_map_add_const, sum_map_add_const]
   simp only [t]
   ring
 
@@ -97,13 +97,13 @@ theorem cS2 (F : PowerSeries ℚ) (n : ℕ) :
   rw [S_mul, map_sub, map_sub, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
 
 theorem c2 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((2 : PowerSeries ℚ) * F) = 2 * coeff k F := by
-  rw [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2, coeff_C_mul]
+  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) 2, coeff_C_mul]
 
 theorem c3 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((3 : PowerSeries ℚ) * F) = 3 * coeff k F := by
-  rw [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3, coeff_C_mul]
+  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) 3, coeff_C_mul]
 
 theorem c4 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((4 : PowerSeries ℚ) * F) = 4 * coeff k F := by
-  rw [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4, coeff_C_mul]
+  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) 4, coeff_C_mul]
 
 theorem e1 : S * T = 1 := by
   ext n
@@ -173,11 +173,11 @@ end OMA.MO327329Proof
 
 open OMA.MO327329Proof in
 theorem OMA.solution : type_of% @OMA.S_mo_327329.main := by
-  refine ⟨Polynomial.X + Polynomial.X ^ 2 +
-      (Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4) -
-      (Polynomial.X ^ 5 + Polynomial.X ^ 5 + Polynomial.X ^ 5),
-    (1 - Polynomial.X - Polynomial.X ^ 2) ^ 4, ?_, ?_⟩
-  · rw [Polynomial.coeff_zero_eq_eval_zero]
+  refine ⟨X + X ^ 2 +
+      (X ^ 4 + X ^ 4 + X ^ 4 + X ^ 4 + X ^ 4) -
+      (X ^ 5 + X ^ 5 + X ^ 5),
+    (1 - X - X ^ 2) ^ 4, ?_, ?_⟩
+  · rw [coeff_zero_eq_eval_zero]
     simp
   · have h1 := e1
     have h2 := e2
@@ -186,8 +186,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_327329.main := by
     simp only [S] at h1 h2 h3 h4
     rw [mul_comm]
     change _ * B = _
-    simp only [Polynomial.coe_add, Polynomial.coe_sub, Polynomial.coe_pow, Polynomial.coe_X,
-      Polynomial.coe_one]
+    simp only [coe_add, coe_sub, coe_pow, coe_X,
+      coe_one]
     linear_combination (1 - X - X ^ 2) ^ 3 * h4 + X ^ 2 * (1 - X - X ^ 2) ^ 2 * h3 +
       (1 - X - X ^ 2) * (X * (1 - X - X ^ 2) + 3 * X ^ 2 * (1 - X - X ^ 2) + 2 * X ^ 3 +
         4 * X ^ 4) * h2 +
