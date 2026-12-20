@@ -12,8 +12,8 @@ theorem OMA.solution : OMA.R_Erdos999_erdos_999_variants_easy_direction_R1.H1 :=
   · have hqr : (0 : ℝ) < q := by exact_mod_cast hq
     have hqz : (0 : ℤ) < q := by exact_mod_cast hq
     let δ := f q / q
-    let E : Set ℝ := {x | 0 < q ∧ ∃ p : ℤ, gcd p q = 1 ∧ |x - p / q| < δ}
-    change (volume.restrict (Icc (0 : ℝ) 1)) E ≤ _
+    let E : Set ℝ := {x | 0 < q ∧ ∃ p : ℤ, Int.gcd p q = 1 ∧ |x - p / q| < δ}
+    change (volume.restrict (Set.Icc (0 : ℝ) 1)) E ≤ _
     rw [Measure.restrict_apply' measurableSet_Icc, mul_div_assoc]
     by_cases hlarge : 1 ≤ δ
     · have ht : (1 : ℝ) ≤ q.totient := by exact_mod_cast totient_pos.mpr hq
