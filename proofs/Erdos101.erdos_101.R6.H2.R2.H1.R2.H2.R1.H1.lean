@@ -98,7 +98,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
           · simp }
     have hcard_eq : (piece r0).card =
         ∑ t' : Rest → A, (univ.filter (fun a : A =>
-          v a ∈ Submodule.span ℝ (range (fun r : {r : Fin k // r < r0} =>
+          v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
             v (t' ⟨e r.1, fun h => (_root_.ne_of_lt r.2) (e.injective h)⟩))))).card := by
       have h1 : (piece r0).card = ((piece r0).map split.toEmbedding).card :=
         (card_map _).symm
@@ -108,7 +108,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
       have hmap : (piece r0).map split.toEmbedding =
           (univ.sigma (fun t' : Rest → A =>
             univ.filter (fun a : A =>
-              v a ∈ Submodule.span ℝ (range (fun r : {r : Fin k // r < r0} =>
+              v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
                 v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩)))))).map emb := by
         ext ⟨t', a⟩
         simp only [mem_map, Finset.mem_filter, mem_univ, true_and,
@@ -141,7 +141,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
       rw [hmap, card_map, card_sigma]
     have hfiber_lt : ∀ t' : Rest → A,
         ((univ.filter (fun a : A =>
-          v a ∈ Submodule.span ℝ (range (fun r : {r : Fin k // r < r0} =>
+          v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
             v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩))))).card : ℝ) <
         δ / (k : ℝ) * (Fintype.card A : ℝ) := by
       intro t'
@@ -203,7 +203,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
       exact inferInstance
     rw [hcard_eq, cast_sum]
     calc ∑ t' : Rest → A, ((univ.filter (fun a : A =>
-            v a ∈ Submodule.span ℝ (range (fun r : {r : Fin k // r < r0} =>
+            v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
               v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩))))).card : ℝ)
       _ < ∑ _t' : Rest → A, (δ / (k : ℝ) * (Fintype.card A : ℝ)) :=
           sum_lt_sum_of_nonempty hRest_ne (fun t' _ => hfiber_lt t')
