@@ -96,7 +96,7 @@ theorem cS2 (F : PowerSeries ℚ) (n : ℕ) :
     coeff (n + 1 + 1) (S * F) = coeff (n + 1 + 1) F - coeff (n + 1) F - coeff n F := by
   rw [S_mul, map_sub, map_sub, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
 
-theorem c (n : ℕ) (F : PowerSeries ℚ) (k : ℕ) :
+theorem c (n : ℕ) [AtLeastTwo n] (F : PowerSeries ℚ) (k : ℕ) :
     coeff k ((n : PowerSeries ℚ) * F) = n * coeff k F := by
   rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ) n, coeff_C_mul]
 
@@ -168,7 +168,9 @@ end OMA.MO327329Proof
 
 open OMA.MO327329Proof in
 theorem OMA.solution : type_of% @OMA.S_mo_327329.main := by
-  refine ⟨Polynomial.X + Polynomial.X ^ 2 + 5 * Polynomial.X ^ 4 - 3 * Polynomial.X ^ 5,
+  refine ⟨Polynomial.X + Polynomial.X ^ 2 +
+      (Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4) -
+      (Polynomial.X ^ 5 + Polynomial.X ^ 5 + Polynomial.X ^ 5),
     (1 - Polynomial.X - Polynomial.X ^ 2) ^ 4, ?_, ?_⟩
   · rw [Polynomial.coeff_zero_eq_eval_zero]
     simp
