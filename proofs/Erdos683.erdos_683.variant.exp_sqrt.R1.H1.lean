@@ -35,10 +35,10 @@ private lemma two_le_P {n k : ℕ} (hk : 0 < k) (hkn : 2 * k ≤ n) : 2 ≤ Erdo
 
 theorem OMA.solution : OMA.R_Erdos683_erdos_683_variant_exp_sqrt_R1.H1 := by
   rintro ⟨C, K₀, hC1, hbound⟩
-  have hlog2_pos : 0 < log 2 := log_pos (by norm_num)
+  have hlog2_pos : 0 < log 2 := Real.log_pos (by norm_num)
   set M : ℕ := max (4 * C) (K₀ + 1)
   have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (show 0 < M by omega)
-  refine ⟨log 2 / (M : ℝ), by positivity, fun n k ⟨hk0, hkn2⟩ => ?_⟩
+  refine ⟨Real.log 2 / (M : ℝ), by positivity, fun n k ⟨hk0, hkn2⟩ => ?_⟩
   have h2kn : 2 * k ≤ n := by omega
   by_cases hk_small : k < max K₀ (16 * C * C)
   · have hP2 : (2 : ℝ) ≤ (Erdos683.P n k : ℝ) := by exact_mod_cast two_le_P hk0 h2kn
@@ -51,21 +51,21 @@ theorem OMA.solution : OMA.R_Erdos683_erdos_683_variant_exp_sqrt_R1.H1 := by
         · have : K₀ + 1 ≤ M * M := le_trans hMK0 (le_mul_self M)
           omega
         · have : 16 * C * C = (4 * C) * (4 * C) := by ring
-          have : (4 * C) * (4 * C) ≤ M * M := mul_le_mul hM4C hM4C
+          have : (4 * C) * (4 * C) ≤ M * M := Nat.mul_le_mul hM4C hM4C
           omega
       have : (k : ℝ) < ((M * M : ℕ) : ℝ) := by exact_mod_cast hsq
       push_cast at this
       linarith
-    have hexp_lt2 : exp (log 2 / (M : ℝ) * sqrt (k : ℝ)) < 2 := by
-      have hlt : log 2 / (M : ℝ) * sqrt (k : ℝ) < log 2 := by
+    have hexp_lt2 : Real.exp (Real.log 2 / (M : ℝ) * Real.sqrt (k : ℝ)) < 2 := by
+      have hlt : Real.log 2 / (M : ℝ) * Real.sqrt (k : ℝ) < Real.log 2 := by
         rw [div_mul_eq_mul_div, div_lt_iff₀ hM_pos]
         exact mul_lt_mul_of_pos_left hsqrt_lt hlog2_pos
       calc
-        exp (log 2 / (M : ℝ) * sqrt (k : ℝ))
+        Real.exp (Real.log 2 / (M : ℝ) * Real.sqrt (k : ℝ))
             < exp (log 2) := exp_lt_exp.mpr hlt
         _ = 2 := exp_log (by norm_num)
     exact lt_of_le_of_lt (min_le_right _ _) (lt_of_lt_of_le hexp_lt2 hP2)
-  · have hk_geK0 : K₀ ≤ k := le_trans (le_max_left _ _) (le_of_not_lt hk_small)
+  · have hk_geK0 : K₀ ≤ k := le_trans (le_max_left _ _) (Nat.le_of_not_lt hk_small)
     have hk_ge16 : 16 * C * C ≤ k := le_trans (le_max_right _ _) (le_of_not_lt hk_small)
     obtain ⟨p, hp, hpdvd, hor⟩ := hbound n k hk_geK0 h2kn
     have hch_ne0 : n.choose k ≠ 0 := (choose_pos (by omega)).ne'
