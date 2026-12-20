@@ -1,12 +1,12 @@
 import OMAStatements.S_arxiv_2012_15851
-open OMA.S_arxiv_2012_15851
+open OMA.S_arxiv_2012_15851 Set Function Nat Finset Measure Topology Real Matrix Polynomial Complex Int
 open MeasureTheory Filter
 open scoped Topology
 
 open Matrix
 open scoped BigOperators
 
-abbrev OG (ι : Type) [Fintype ι] [DecidableEq ι] := Matrix.orthogonalGroup ι ℝ
+abbrev OG (ι : Type) [Fintype ι] [DecidableEq ι] := orthogonalGroup ι ℝ
 
 noncomputable instance ogMeas (ι : Type) [Fintype ι] [DecidableEq ι] :
     MeasurableSpace (OG ι) := borel _
@@ -16,31 +16,31 @@ instance ogBorel (ι : Type) [Fintype ι] [DecidableEq ι] :
 
 instance ogCompact (ι : Type) [Fintype ι] [DecidableEq ι] : CompactSpace (OG ι) := by
   apply isCompact_iff_compactSpace.mp
-  let s : Set (Matrix ι ι ℝ) := {A | ∀ i j, A i j ∈ Set.Icc (-1 : ℝ) 1}
+  let s : Set (Matrix ι ι ℝ) := {A | ∀ i j, A i j ∈ Icc (-1 : ℝ) 1}
   have hs : IsCompact s := isCompact_pi_infinite fun _ =>
     isCompact_pi_infinite fun _ => isCompact_Icc
   apply hs.of_isClosed_subset
-  · change IsClosed {A : Matrix ι ι ℝ | A ∈ Matrix.orthogonalGroup ι ℝ}
-    simp only [Matrix.mem_orthogonalGroup_iff]
+  · change IsClosed {A : Matrix ι ι ℝ | A ∈ orthogonalGroup ι ℝ}
+    simp only [mem_orthogonalGroup_iff]
     exact isClosed_eq (continuous_id.matrix_mul continuous_id.matrix_transpose) continuous_const
   · intro A hA i j
     have hh := congrArg (fun M : Matrix ι ι ℝ => M i i)
-      ((Matrix.mem_orthogonalGroup_iff ι ℝ).mp hA)
+      ((mem_orthogonalGroup_iff ι ℝ).mp hA)
     have hsum : ∑ l, A i l ^ 2 = 1 := by
-      simpa [Matrix.mul_apply, pow_two] using hh
+      simpa [mul_apply, pow_two] using hh
     have hj : A i j ^ 2 ≤ ∑ l, A i l ^ 2 :=
-      Finset.single_le_sum (fun l _ => sq_nonneg (A i l)) (Finset.mem_univ j)
+      single_le_sum (fun l _ => sq_nonneg (A i l)) (mem_univ j)
     change -1 ≤ A i j ∧ A i j ≤ 1
     constructor <;> nlinarith
 
 noncomputable def ogHaar (ι : Type) [Fintype ι] [DecidableEq ι] :
     Measure (OG ι) :=
-  Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, by simp⟩
+  haarMeasure ⟨⟨univ, isCompact_univ⟩, by simp⟩
 
 instance ogProbability (ι : Type) [Fintype ι] [DecidableEq ι] :
     IsProbabilityMeasure (ogHaar ι) := by
   constructor
-  exact Measure.haarMeasure_self
+  exact haarMeasure_self
 
 instance ogLeft (ι : Type) [Fintype ι] [DecidableEq ι] :
     (ogHaar ι).IsMulLeftInvariant := by
@@ -65,21 +65,21 @@ lemma oneBlock {a : Matrix (Fin 1) (Fin 1) ℝ} :
   ext i j
   fin_cases i
   fin_cases j
-  simp [Matrix.smul_apply]
+  simp [smul_apply]
 
 lemma entry_le_one {ι : Type} [Fintype ι] [DecidableEq ι] (A : OG ι) (i j : ι) :
     A.val i j ≤ 1 := by
   have hh := congrArg (fun M : Matrix ι ι ℝ => M i i)
-    ((Matrix.mem_orthogonalGroup_iff ι ℝ).mp A.property)
-  have hsum : ∑ l, A.val i l ^ 2 = 1 := by simpa [Matrix.mul_apply, pow_two] using hh
+    ((mem_orthogonalGroup_iff ι ℝ).mp A.property)
+  have hsum : ∑ l, A.val i l ^ 2 = 1 := by simpa [mul_apply, pow_two] using hh
   have hj : A.val i j ^ 2 ≤ ∑ l, A.val i l ^ 2 :=
-    Finset.single_le_sum (fun l _ => sq_nonneg (A.val i l)) (Finset.mem_univ j)
+    single_le_sum (fun l _ => sq_nonneg (A.val i l)) (mem_univ j)
   nlinarith
 
 lemma ogBlock {ι : Type} [Fintype ι] [DecidableEq ι]
     (B : OG ι) : fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 B.val ∈ OG (Fin 1 ⊕ ι) := by
-  rw [Matrix.mem_orthogonalGroup_iff, fromBlocks_transpose, fromBlocks_multiply]
-  simp [(Matrix.mem_orthogonalGroup_iff ι ℝ).mp B.property, fromBlocks_one]
+  rw [mem_orthogonalGroup_iff, fromBlocks_transpose, fromBlocks_multiply]
+  simp [(mem_orthogonalGroup_iff ι ℝ).mp B.property, fromBlocks_one]
 
 noncomputable def ogLift {ι : Type} [Fintype ι] [DecidableEq ι]
     (B : OG ι) : OG (Fin 1 ⊕ ι) := ⟨_, ogBlock B⟩
@@ -106,7 +106,7 @@ lemma blockFactor {ι : Type} [Fintype ι] [DecidableEq ι]
   let t : ℝ := 1-a
   have ht : t ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
   have hc : (t⁻¹ • c) * (t • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = c := by
-    rw [Matrix.mul_smul, Matrix.mul_one, smul_smul, mul_inv_cancel₀ ht, one_smul]
+    rw [mul_smul, mul_one, smul_smul, mul_inv_cancel₀ ht, one_smul]
   have h :
       fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 (t⁻¹ • c) 1 *
         (1 - fromBlocks (a • (1 : Matrix (Fin 1) (Fin 1) ℝ)) b c d) =
@@ -117,60 +117,60 @@ lemma blockFactor {ι : Type} [Fintype ι] [DecidableEq ι]
     simp only [one_mul, zero_mul, mul_zero, add_zero, zero_add]
     rw [show (1 : Matrix (Fin 1) (Fin 1) ℝ) + -(a • 1) = t • 1 by
       ext i j
-      simp [Matrix.add_apply, Matrix.neg_apply, Matrix.smul_apply, t, sub_mul, sub_eq_add_neg]
+      simp [add_apply, neg_apply, smul_apply, t, sub_mul, sub_eq_add_neg]
       ring]
     rw [hc]
-    simp [Matrix.zero_mul, Matrix.one_mul, Matrix.mul_neg, Matrix.smul_mul,
+    simp [zero_mul, one_mul, mul_neg, smul_mul,
       sub_eq_add_neg, add_assoc, add_comm, add_left_comm]
-  have hh := congrArg Matrix.det h
-  simpa [Matrix.det_mul, Matrix.det_fromBlocks_zero₁₂, Matrix.det_fromBlocks_zero₂₁,
-    Matrix.det_fin_one, Matrix.smul_apply, t] using hh
+  have hh := congrArg det h
+  simpa [det_mul, det_fromBlocks_zero₁₂, det_fromBlocks_zero₂₁,
+    det_fin_one, smul_apply, t] using hh
 
 lemma blockReduced {ι : Type} [Fintype ι] [DecidableEq ι]
     (a : ℝ) (b : Matrix (Fin 1) ι ℝ) (c : Matrix ι (Fin 1) ℝ)
     (d : Matrix ι ι ℝ) (ha : a ≠ 1)
     (h : fromBlocks (a • (1 : Matrix (Fin 1) (Fin 1) ℝ)) b c d ∈ OG (Fin 1 ⊕ ι)) :
     d + (1-a)⁻¹ • (c*b) ∈ OG ι := by
-  rw [Matrix.mem_orthogonalGroup_iff] at h ⊢
+  rw [mem_orthogonalGroup_iff] at h ⊢
   rw [fromBlocks_transpose, fromBlocks_multiply] at h
-  have h₁ := congrArg Matrix.toBlocks₁₁ h
-  have h₂ := congrArg Matrix.toBlocks₁₂ h
-  have h₃ := congrArg Matrix.toBlocks₂₁ h
-  have h₄ := congrArg Matrix.toBlocks₂₂ h
+  have h₁ := congrArg toBlocks₁₁ h
+  have h₂ := congrArg toBlocks₁₂ h
+  have h₃ := congrArg toBlocks₂₁ h
+  have h₄ := congrArg toBlocks₂₂ h
   rw [← fromBlocks_one (l := Fin 1) (m := ι) (α := ℝ)] at h₁ h₂ h₃ h₄
   simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂,
     toBlocks_fromBlocks₂₁, toBlocks_fromBlocks₂₂, transpose_smul, transpose_one] at h₁ h₂ h₃ h₄
   have hbb : b * bᵀ = (1-a*a) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
-    rw [smul_mul_assoc, Matrix.mul_smul, Matrix.one_mul, smul_smul, ← eq_sub_iff_add_eq'] at h₁
+    rw [smul_mul_assoc, mul_smul, one_mul, smul_smul, ← eq_sub_iff_add_eq'] at h₁
     rw [h₁, sub_smul, one_smul]
   have hbd : b * dᵀ = -(a • cᵀ) := by
-    simpa only [Matrix.smul_mul, Matrix.one_mul] using
+    simpa only [smul_mul, one_mul] using
       eq_neg_of_add_eq_zero_right h₂
   have hdb : d * bᵀ = -(a • c) := by
-    simpa [Matrix.mul_smul, Matrix.mul_one] using eq_neg_of_add_eq_zero_right h₃
+    simpa [mul_smul, mul_one] using eq_neg_of_add_eq_zero_right h₃
   have hdd : d * dᵀ = 1 - c * cᵀ := eq_sub_of_add_eq' h₄
   rw [transpose_add, transpose_smul, transpose_mul, add_mul, mul_add, mul_add,
-    Matrix.mul_smul, smul_mul_assoc, Matrix.mul_smul, hdd]
+    mul_smul, smul_mul_assoc, mul_smul, hdd]
   simp only [smul_mul_assoc, smul_smul]
   have e₁ : d * (bᵀ * cᵀ) = -(a • (c * cᵀ)) := by
-    rw [← Matrix.mul_assoc, hdb, Matrix.neg_mul, Matrix.smul_mul]
+    rw [← mul_assoc, hdb, neg_mul, smul_mul]
   have e₂ : c * b * dᵀ = -(a • (c * cᵀ)) := by
-    rw [Matrix.mul_assoc, hbd, Matrix.mul_neg, Matrix.mul_smul]
+    rw [mul_assoc, hbd, mul_neg, mul_smul]
   have e₃ : c * b * (bᵀ * cᵀ) = (1-a*a) • (c * cᵀ) := by
-    rw [← Matrix.mul_assoc (c*b), Matrix.mul_assoc c b bᵀ,
-      hbb, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
+    rw [← mul_assoc (c*b), mul_assoc c b bᵀ,
+      hbb, mul_smul, mul_one, smul_mul]
   rw [e₁, e₂, e₃]
   ext i j
-  simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.neg_apply, smul_eq_mul]
+  simp only [add_apply, sub_apply, smul_apply, neg_apply, smul_eq_mul]
   field_simp [sub_ne_zero.mpr (Ne.symm ha)]
   <;> ring
 
 noncomputable def ogReindex {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (e : ι ≃ κ) (A : OG ι) : OG κ :=
   ⟨reindex e e A.val, by
-    rw [Matrix.mem_orthogonalGroup_iff, reindex_apply, transpose_submatrix,
+    rw [mem_orthogonalGroup_iff, reindex_apply, transpose_submatrix,
       ← submatrix_mul _ _ _ _ _ e.symm.bijective,
-      (Matrix.mem_orthogonalGroup_iff ι ℝ).mp A.property, submatrix_one_equiv]⟩
+      (mem_orthogonalGroup_iff ι ℝ).mp A.property, submatrix_one_equiv]⟩
 
 lemma ogReindexCont {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (e : ι ≃ κ) : Continuous (ogReindex e) := by
@@ -187,20 +187,20 @@ lemma blockZero {ι : Type} [Fintype ι] [DecidableEq ι]
     (h : fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) b c d ∈ OG (Fin 1 ⊕ ι)) :
     (1 - fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) b c d).det = 0 := by
   have hh := congrArg (fun M : Matrix (Fin 1 ⊕ ι) (Fin 1 ⊕ ι) ℝ =>
-    M (Sum.inl 0) (Sum.inl 0)) ((Matrix.mem_orthogonalGroup_iff _ ℝ).mp h)
+    M (Sum.inl 0) (Sum.inl 0)) ((mem_orthogonalGroup_iff _ ℝ).mp h)
   have hs : ∑ j, b 0 j ^ 2 = 0 := by
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, pow_two] at hh
+    simp [mul_apply, Fintype.sum_sum_type, pow_two] at hh
     simpa [pow_two] using hh
   have hb : b = 0 := by
     ext i j
     fin_cases i
     have hj : b 0 j ^ 2 ≤ ∑ l, b 0 l ^ 2 :=
-      Finset.single_le_sum (fun l _ => sq_nonneg (b 0 l)) (Finset.mem_univ j)
+      single_le_sum (fun l _ => sq_nonneg (b 0 l)) (mem_univ j)
     simp
     nlinarith
   rw [hb, ← fromBlocks_one (l := Fin 1) (m := ι) (α := ℝ), sub_eq_add_neg,
     fromBlocks_neg, fromBlocks_add]
-  simp [Matrix.det_fromBlocks_zero₁₂, Matrix.det_fin_one]
+  simp [det_fromBlocks_zero₁₂, det_fin_one]
 
 lemma ogRecurrence {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (e : κ ≃ Fin 1 ⊕ ι) :
@@ -222,7 +222,7 @@ lemma ogRecurrence {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [De
     letI : SecondCountableTopology (OG κ) :=
       Topology.IsEmbedding.subtypeVal.secondCountableTopology
     infer_instance
-  have hprod : Integrable (Function.uncurry (fun B A => f (L B * A)))
+  have hprod : Integrable (uncurry (fun B A => f (L B * A)))
       ((ogHaar ι).prod (ogHaar κ)) :=
     (hf.comp ((hL.comp continuous_fst).mul continuous_snd)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
@@ -250,7 +250,7 @@ lemma ogRecurrence {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [De
         simp [L, ogReindex, reindex_apply, submatrix_apply]
       rw [hB, show reindex e e A.val = X.val from rfl, hX]
       change fromBlocks 1 0 0 B.val * fromBlocks _ _ _ _ = _
-      simp [fromBlocks_multiply, Matrix.zero_mul, Matrix.mul_zero, Matrix.one_mul]
+      simp [fromBlocks_multiply, zero_mul, mul_zero, one_mul]
     have hdet (B : OG ι) : (1-(L B * A).val).det =
         (1 - (ogReindex e (L B * A)).val).det := by
       rw [← det_reindex_self e (1-(L B * A).val)]
@@ -272,11 +272,11 @@ lemma ogRecurrence {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [De
         congr 1
         change (1 - (B.val*d + (1-a)⁻¹ • (B.val*c*b))).det ^ 4 =
           (1 - D.val*B.val).det ^ 4
-        rw [← Matrix.det_one_sub_mul_comm B.val D.val]
+        rw [← det_one_sub_mul_comm B.val D.val]
         congr 3
         change B.val*d + (1-a)⁻¹ • (B.val*c*b) =
           B.val * (d + (1-a)⁻¹ • (c*b))
-        rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_assoc]
+        rw [mul_add, mul_smul, mul_assoc]
       simp_rw [hval]
       rw [integral_const_mul]
       change _ * (∫ B, (fun Y : OG ι => (1-Y.val).det ^ 4) (D*B) ∂ogHaar ι) = _
@@ -297,18 +297,18 @@ lemma ogEntrySecond {ι : Type} [Fintype ι] [DecidableEq ι] (i j : ι) :
       ∫ A : OG ι, A.val i j ^ 2 ∂ogHaar ι := by
     let σ := Equiv.swap i r
     let P : OG ι := ⟨σ.permMatrix ℝ, by
-      rw [Matrix.mem_orthogonalGroup_iff, transpose_permMatrix, ← permMatrix_mul,
+      rw [mem_orthogonalGroup_iff, transpose_permMatrix, ← permMatrix_mul,
         inv_mul_cancel, permMatrix_one]⟩
     have hP (A : OG ι) : (P*A).val i j = A.val r j := by
-      have hh := congrFun (Matrix.permMatrix_mulVec (R := ℝ) σ
+      have hh := congrFun (permMatrix_mulVec (R := ℝ) σ
         (v := fun l => A.val l j)) i
-      simpa [P, σ, Matrix.mul_apply, Matrix.mulVec, dotProduct] using hh
+      simpa [P, σ, mul_apply, mulVec, dotProduct] using hh
     simpa only [hP] using
       (integral_mul_left_eq_self (μ := ogHaar ι) (fun A : OG ι => A.val i j ^ 2) P)
   have hs (A : OG ι) : ∑ r, A.val r j ^ 2 = 1 := by
     have hh := congrArg (fun M : Matrix ι ι ℝ => M j j)
-      ((Matrix.mem_orthogonalGroup_iff' ι ℝ).mp A.property)
-    simpa [Matrix.mul_apply, pow_two] using hh
+      ((mem_orthogonalGroup_iff' ι ℝ).mp A.property)
+    simpa [mul_apply, pow_two] using hh
   have hsum : (Fintype.card ι : ℝ) * (∫ A : OG ι, A.val i j ^ 2 ∂ogHaar ι) = 1 := by
     calc
       _ = ∑ r : ι, ∫ A : OG ι, A.val r j ^ 2 ∂ogHaar ι := by simp [he]
@@ -323,8 +323,8 @@ lemma ogEntrySecond {ι : Type} [Fintype ι] [DecidableEq ι] (i j : ι) :
 lemma ogEntryFourth {ι : Type} [Fintype ι] [DecidableEq ι] (i j : ι) :
     1 + 6 / (Fintype.card ι : ℝ) ≤
       ∫ A : OG ι, (1 - A.val i j)^4 ∂ogHaar ι := by
-  let N : OG ι := ⟨-1, by simp [Matrix.mem_orthogonalGroup_iff]⟩
-  have hN (A : OG ι) : (N*A).val i j = -A.val i j := by simp [N, Matrix.neg_mul]
+  let N : OG ι := ⟨-1, by simp [mem_orthogonalGroup_iff]⟩
+  have hN (A : OG ι) : (N*A).val i j = -A.val i j := by simp [N, neg_mul]
   have hc : Continuous (fun A : OG ι => A.val i j) :=
     (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
   have hh := integral_mul_left_eq_self (μ := ogHaar ι) (fun A : OG ι => (1-A.val i j)^4) N
@@ -357,74 +357,74 @@ lemma ogEntryFourth {ι : Type} [Fintype ι] [DecidableEq ι] (i j : ι) :
 open Polynomial
 
 lemma expModeIntegral (m : ℤ) :
-    (∫ x : ℝ in 0..(2*Real.pi), Complex.exp ((m : ℂ)*Complex.I*(x : ℂ))) =
-      if m = 0 then ((2*Real.pi : ℝ) : ℂ) else (0 : ℂ) := by
+    (∫ x : ℝ in 0..(2*pi), exp ((m : ℂ)*I*(x : ℂ))) =
+      if m = 0 then ((2*pi : ℝ) : ℂ) else (0 : ℂ) := by
   by_cases hm : m = 0
   · subst m
     simp
-  · have hc : (m : ℂ)*Complex.I ≠ 0 :=
-      mul_ne_zero (by exact_mod_cast hm) Complex.I_ne_zero
+  · have hc : (m : ℂ)*I ≠ 0 :=
+      mul_ne_zero (by exact_mod_cast hm) I_ne_zero
     rw [integral_exp_mul_complex hc, if_neg hm]
-    have he : (m : ℂ) * Complex.I * ((2 * Real.pi : ℝ) : ℂ) =
-        (m : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by push_cast; ring
-    rw [he, Complex.exp_int_mul_two_pi_mul_I]
+    have he : (m : ℂ) * I * ((2 * pi : ℝ) : ℂ) =
+        (m : ℂ) * (2 * (pi : ℂ) * I) := by push_cast; ring
+    rw [he, exp_int_mul_two_pi_mul_I]
     simp
 
 lemma polyCircle (p : ℂ[X]) :
     ‖p.eval 1‖ ≤ (p.natDegree + 1 : ℝ) *
-      circleAverage (fun x => ‖p.eval (Complex.exp ((x : ℂ)*Complex.I))‖) := by
-  let S := Finset.range (p.natDegree + 1)
-  let Z : ℝ → ℂ := fun x => Complex.exp ((x : ℂ)*Complex.I)
+      circleAverage (fun x => ‖p.eval (exp ((x : ℂ)*I))‖) := by
+  let S := range (p.natDegree + 1)
+  let Z : ℝ → ℂ := fun x => exp ((x : ℂ)*I)
   let v : ℝ → ℝ := fun x => ‖p.eval (Z x)‖
   have hv : Continuous v := by
     exact (p.continuous.comp (Complex.continuous_exp.comp
       (Complex.continuous_ofReal.mul continuous_const))).norm
-  have hpi : 0 < 2*Real.pi := by positivity
+  have hpi : 0 < 2*pi := by positivity
   have hcoeff (j : ℕ) (hj : j ∈ S) : ‖p.coeff j‖ ≤ circleAverage v := by
-    let W : ℝ → ℂ := fun x => Complex.exp (-(j : ℂ)*Complex.I*(x : ℂ))
+    let W : ℝ → ℂ := fun x => exp (-(j : ℂ)*I*(x : ℂ))
     have hm (i : ℕ) (x : ℝ) :
         p.coeff i * Z x ^ i * W x =
-          p.coeff i * Complex.exp (((i : ℤ) - (j : ℤ) : ℤ) * Complex.I * (x : ℂ)) := by
+          p.coeff i * exp (((i : ℤ) - (j : ℤ) : ℤ) * I * (x : ℂ)) := by
       unfold Z W
-      rw [← Complex.exp_nat_mul, mul_assoc, ← Complex.exp_add]
+      rw [← exp_nat_mul, mul_assoc, ← exp_add]
       push_cast
       congr 2
       ring
     have hex (x : ℝ) : p.eval (Z x) * W x =
         ∑ i ∈ S, p.coeff i *
-          Complex.exp (((i : ℤ) - (j : ℤ) : ℤ) * Complex.I * (x : ℂ)) := by
-      rw [Polynomial.eval_eq_sum_range, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun i _ => hm i x
-    have hi : (∫ x : ℝ in 0..(2*Real.pi), p.eval (Z x)*W x) =
-        p.coeff j * (2*Real.pi : ℝ) := by
+          exp (((i : ℤ) - (j : ℤ) : ℤ) * I * (x : ℂ)) := by
+      rw [eval_eq_sum_range, sum_mul]
+      exact sum_congr rfl fun i _ => hm i x
+    have hi : (∫ x : ℝ in 0..(2*pi), p.eval (Z x)*W x) =
+        p.coeff j * (2*pi : ℝ) := by
       simp_rw [hex]
       rw [intervalIntegral.integral_finset_sum]
       · simp_rw [intervalIntegral.integral_const_mul, expModeIntegral, sub_eq_zero,
-          Int.ofNat_inj]
-        rw [Finset.sum_eq_single j]
+          ofNat_inj]
+        rw [sum_eq_single j]
         · simp
         · intro i _ hij
           simp [hij]
         · exact fun h => (h hj).elim
       · intro i _
         exact (continuous_const.mul (Complex.continuous_exp.comp
-          (continuous_const.mul Complex.continuous_ofReal))).intervalIntegrable _ _
+          (continuous_const.mul continuous_ofReal))).intervalIntegrable _ _
     have hw (x : ℝ) : ‖W x‖ = 1 := by
-      have hh : -(j : ℂ)*Complex.I*(x : ℂ) = (((-(j : ℝ))*x : ℝ) : ℂ)*Complex.I := by
+      have hh : -(j : ℂ)*I*(x : ℂ) = (((-(j : ℝ))*x : ℝ) : ℂ)*I := by
         push_cast
         ring
       unfold W
       rw [hh]
-      exact Complex.norm_exp_ofReal_mul_I _
+      exact norm_exp_ofReal_mul_I _
     have hnorm := intervalIntegral.norm_integral_le_integral_norm
       (μ := volume) (f := fun x : ℝ => p.eval (Z x)*W x) hpi.le
-    rw [hi, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpi] at hnorm
+    rw [hi, norm_mul, norm_real, norm_eq_abs, abs_of_pos hpi] at hnorm
     simp only [norm_mul, hw, mul_one] at hnorm
     exact (le_div_iff₀ hpi).mpr hnorm
   calc
-    ‖p.eval 1‖ = ‖∑ j ∈ S, p.coeff j‖ := by rw [Polynomial.eval_eq_sum_range]; simp [S]
+    ‖p.eval 1‖ = ‖∑ j ∈ S, p.coeff j‖ := by rw [eval_eq_sum_range]; simp [S]
     _ ≤ ∑ j ∈ S, ‖p.coeff j‖ := norm_sum_le _ _
-    _ ≤ ∑ _j ∈ S, circleAverage v := Finset.sum_le_sum hcoeff
+    _ ≤ ∑ _j ∈ S, circleAverage v := sum_le_sum hcoeff
     _ = _ := by simp [S, v, Z]
 
 noncomputable def ogPoly {n : ℕ} (A : OG (Fin n)) : ℂ[X] :=
@@ -432,32 +432,32 @@ noncomputable def ogPoly {n : ℕ} (A : OG (Fin n)) : ℂ[X] :=
 
 lemma ogPoly_eval {n : ℕ} (A : OG (Fin n)) (z : ℂ) :
     (ogPoly A).eval z = (1 - z • A.val.map ((↑) : ℝ → ℂ)).det := by
-  let e := Polynomial.evalRingHom z
+  let e := evalRingHom z
   change e (ogPoly A) = _
   rw [ogPoly, e.map_det]
   congr 1
   ext i j
-  simp [e, RingHom.mapMatrix_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply,
+  simp [e, RingHom.mapMatrix_apply, sub_apply, smul_apply, one_apply,
     apply_ite]
   ring
 
 lemma ogPoly_degree {n : ℕ} (A : OG (Fin n)) : (ogPoly A).natDegree ≤ n := by
   unfold ogPoly
-  rw [Matrix.det_apply]
-  apply Polynomial.natDegree_sum_le_of_forall_le
+  rw [det_apply]
+  apply natDegree_sum_le_of_forall_le
   intro σ _
   have hh (i : Fin n) : ((1 - (X : ℂ[X]) •
         A.val.map (fun x => C (x : ℂ))) (σ i) i).natDegree ≤ 1 := by
-    simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul]
-    refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_)
-    · simp [Matrix.one_apply, apply_ite]
+    simp only [sub_apply, smul_apply, map_apply, smul_eq_mul]
+    refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
+    · simp [one_apply, apply_ite]
     · exact Polynomial.natDegree_mul_le.trans (by simp)
-  have hp := Polynomial.natDegree_prod_le Finset.univ
+  have hp := natDegree_prod_le univ
     (fun i => (1 - (X : ℂ[X]) • A.val.map (fun x => C (x : ℂ))) (σ i) i)
   have hs : (∑ i : Fin n, ((1 - (X : ℂ[X]) • A.val.map
        (fun x => C (x : ℂ))) (σ i) i).natDegree) ≤ n := by
-    simpa using Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin n))) => hh i)
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simpa [h] using hp.trans hs
+    simpa using sum_le_sum (fun i (_ : i ∈ (univ : Finset (Fin n))) => hh i)
+  rcases units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simpa [h] using hp.trans hs
 
 lemma ogAverageLower {n : ℕ} (A : OG (Fin n)) :
     |(1-A.val).det| ≤ (n+1 : ℝ) * circleAverage (charModulus A) := by
@@ -466,17 +466,17 @@ lemma ogAverageLower {n : ℕ} (A : OG (Fin n)) :
   change _ ≤ _ * circleAverage (charModulus A) at h
   have he : (1 - (1 : ℂ) • A.val.map ((↑) : ℝ → ℂ)).det = ((1-A.val).det : ℂ) := by
     rw [one_smul]
-    change _ = Complex.ofRealHom ((1-A.val).det)
+    change _ = ofRealHom ((1-A.val).det)
     rw [Complex.ofRealHom.map_det]
     congr 1
     ext i j
-    by_cases hij : i = j <;> simp [RingHom.mapMatrix_apply, Matrix.sub_apply, Matrix.one_apply, hij]
-  rw [he, Complex.norm_real, Real.norm_eq_abs] at h
+    by_cases hij : i = j <;> simp [RingHom.mapMatrix_apply, sub_apply, one_apply, hij]
+  rw [he, norm_real, norm_eq_abs] at h
   have hnon : 0 ≤ circleAverage (charModulus A) := by
     apply div_nonneg
     · exact intervalIntegral.integral_nonneg (by positivity) (fun _ _ => norm_nonneg _)
     · positivity
-  exact h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.succ_le_succ (ogPoly_degree A)) hnon)
+  exact h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast succ_le_succ (ogPoly_degree A)) hnon)
 
 lemma ogMoment_nonneg (ι : Type) [Fintype ι] [DecidableEq ι] :
     0 ≤ ogMoment ι := integral_nonneg fun _ => by positivity
@@ -491,31 +491,31 @@ lemma ogMoment_bound (n : ℕ) : ogProd (n : ℝ) ≤ ogMoment (Fin n) := by
     norm_num [ogProd, ogMoment, h]
   | succ n ih =>
     let e : Fin (n+1) ≃ Fin 1 ⊕ Fin n :=
-      (finCongr (Nat.add_comm n 1)).trans finSumFinEquiv.symm
+      (finCongr (add_comm n 1)).trans finSumFinEquiv.symm
     rw [ogRecurrence e]
     have hm := ogEntryFourth (e.symm (Sum.inl 0)) (e.symm (Sum.inl 0))
-    simp only [Fintype.card_fin, Nat.cast_succ] at hm
+    simp only [Fintype.card_fin, cast_succ] at hm
     have hn : (0 : ℝ) < (n : ℝ)+1 := by positivity
     have he : ogProd ((n : ℝ)+1) = (1 + 6 / ((n : ℝ)+1)) * ogProd (n : ℝ) := by
       unfold ogProd
       field_simp
       <;> ring
-    rw [Nat.cast_succ, he]
+    rw [cast_succ, he]
     exact (mul_le_mul_of_nonneg_left ih (by positivity)).trans
       (mul_le_mul_of_nonneg_right hm (ogMoment_nonneg (Fin n)))
 
 lemma ogCharCont (n : ℕ) :
-    Continuous (Function.uncurry (@charModulus n)) := by
+    Continuous (uncurry (@charModulus n)) := by
   have hm : Continuous (fun p : OG (Fin n) × ℝ => p.1.val.map ((↑) : ℝ → ℂ)) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
     exact Complex.continuous_ofReal.comp
       ((continuous_apply j).comp ((continuous_apply i).comp
         ((continuous_subtype_val : Continuous (fun A : OG (Fin n) => A.val)).comp continuous_fst)))
   have hz : Continuous (fun p : OG (Fin n) × ℝ =>
-      Complex.exp ((p.2 : ℂ)*Complex.I)) :=
+      exp ((p.2 : ℂ)*I)) :=
     Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp continuous_snd).mul continuous_const)
   have hc : Continuous (fun p : OG (Fin n) × ℝ =>
-      Complex.exp ((p.2 : ℂ)*Complex.I) • p.1.val.map ((↑) : ℝ → ℂ)) := by
+      exp ((p.2 : ℂ)*I) • p.1.val.map ((↑) : ℝ → ℂ)) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
     exact hz.mul ((continuous_apply j).comp ((continuous_apply i).comp hm))
   exact (continuous_const.sub hc).matrix_det.norm
@@ -554,26 +554,26 @@ lemma ogCircleBound (n : ℕ) : ((n : ℝ)+1)^2/720 ≤ ogCircleMoment n := by
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2012_15851.main) := by
   intro h
-  have hs : Real.sqrt (4 : ℝ) = 2 := by
-    convert Real.sqrt_sq (show (0 : ℝ) ≤ 2 by norm_num) using 1 <;> norm_num
+  have hs : sqrt (4 : ℝ) = 2 := by
+    convert sqrt_sq (show (0 : ℝ) ≤ 2 by norm_num) using 1 <;> norm_num
   have ht := h (fun n => ogHaar (Fin n)) (fun n => ogProbability (Fin n))
     (fun n => ogLeft (Fin n)) 4 (by norm_num)
   rw [hs] at ht
-  norm_num [Real.rpow_natCast] at ht
-  change Tendsto (fun n : ℕ => ogCircleMoment n / ((n : ℝ)*Real.log n))
+  norm_num [rpow_natCast] at ht
+  change Tendsto (fun n : ℕ => ogCircleMoment n / ((n : ℝ)*log n))
     atTop (𝓝 (constant 4)) at ht
-  have hl : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) :=
-    (Asymptotics.isLittleO_iff_tendsto (fun x hx => by simpa using congrArg Real.log hx)).mp
-      Real.isLittleO_log_id_atTop
+  have hl : Tendsto (fun x : ℝ => log x / x) atTop (𝓝 0) :=
+    (Asymptotics.isLittleO_iff_tendsto (fun x hx => by simpa using congrArg log hx)).mp
+      isLittleO_log_id_atTop
   have hzero := ht.mul (hl.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
   simp only [mul_zero] at hzero
   have he : ∀ᶠ n : ℕ in atTop, (1 : ℝ)/720 ≤
-      (ogCircleMoment n / ((n : ℝ)*Real.log n)) * (Real.log n / n) := by
+      (ogCircleMoment n / ((n : ℝ)*log n)) * (log n / n) := by
     filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
     have hn' : (1 : ℝ) < (n : ℝ) := by exact_mod_cast (show 1 < n by omega)
-    have hlog := Real.log_pos hn'
+    have hlog := log_pos hn'
     have hnp : (0 : ℝ) < (n : ℝ) := by linarith
-    have heq : ogCircleMoment n / ((n : ℝ)*Real.log n) * (Real.log n / n) =
+    have heq : ogCircleMoment n / ((n : ℝ)*log n) * (log n / n) =
         ogCircleMoment n / (n : ℝ)^2 := by
       field_simp
     rw [heq, le_div_iff₀ (by positivity)]
