@@ -46,24 +46,24 @@ private lemma col_den (j : ℕ) :
 
 private lemma clearing (j : ℕ) :
     ((den j ^2 : ℝ[X]) : PowerSeries ℝ)*seriesTerm j = (num j : PowerSeries ℝ) := by
-  rw [seriesTerm,num,coe_pow,coe_mul,coe_C,coe_pow,
+  rw [seriesTerm,num,Polynomial.coe_pow,coe_mul,coe_C,Polynomial.coe_pow,
     coe_X,show (2*j)=j*2 by omega,pow_mul,←col_den]
   ring
 
 private lemma remainder_poly (K j : ℕ) : ∃ r : ℝ[X],
-    num j-den j^2*trunc (K+1) (seriesTerm j) = X^(K+1)*r := by
+    num j-den j^2*trunc (K+1) (seriesTerm j) = Polynomial.X^(K+1)*r := by
   let T := trunc (K+1) (seriesTerm j)
   have he : (X : PowerSeries ℝ)^(K+1) ∣ seriesTerm j - (T:PowerSeries ℝ) := by
     apply PowerSeries.X_pow_dvd_iff.mpr
     intro i hi
-    simp [T,coeff_coe,coeff_trunc,hi]
+    simp [T,Polynomial.coeff_coe,coeff_trunc,hi]
   have hd : (X : PowerSeries ℝ)^(K+1) ∣
       ((num j-den j^2*T : ℝ[X]):PowerSeries ℝ) := by
-    rw [coe_sub,coe_mul,←clearing j,←mul_sub]
+    rw [Polynomial.coe_sub,coe_mul,←clearing j,←mul_sub]
     exact dvd_mul_of_dvd_right he _
   apply Polynomial.X_pow_dvd_iff.mpr
   intro i hi
-  simpa only [coeff_coe,T] using (PowerSeries.X_pow_dvd_iff.mp hd) i hi
+  simpa only [Polynomial.coeff_coe,T] using (PowerSeries.X_pow_dvd_iff.mp hd) i hi
 
 private lemma den_zero (j : ℕ) : (den j).eval 0=1 := by
   induction j with
@@ -139,7 +139,7 @@ private lemma endpoint (K j : ℕ) : ∃ B : ℝ, ∃ N : ℕ, ∀ n≥N,
 private lemma term_coeff (i j : ℕ) : coeff i (seriesTerm j) =
     ∑ pq ∈ Finset.HasAntidiagonal.antidiagonal i,
       ((j.factorial^2*stirlingSecond pq.1 j*stirlingSecond pq.2 j : ℕ):ℝ) := by
-  rw [seriesTerm,coeff_C_mul,pow_two (col _),coeff_mul,mul_sum]
+  rw [seriesTerm,PowerSeries.coeff_C_mul,pow_two (col _),coeff_mul,mul_sum]
   apply sum_congr rfl
   intro pq _
   simp [col,mul_assoc]
@@ -190,7 +190,7 @@ private lemma eval_sum (K : ℕ) (x : ℝ) :
     _ = ∑ i ∈ range (K+1), if 2 ≤ i then (a i:ℝ)*x^i else 0 := by
       apply sum_congr rfl
       intro i hi
-      rw [←sum_mul,diag i K (by simpa only [mem_range,lt_succ_iff] using hi)]
+      rw [←sum_mul,diag i K (by simpa only [mem_range,Nat.lt_succ_iff] using hi)]
       split_ifs <;> simp
     _ = ∑ i ∈ (range (K+1)).filter (fun i => 2 ≤ i), (a i:ℝ)*x^i := by rw [sum_filter]
     _ = _ := by
