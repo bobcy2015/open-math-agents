@@ -68,7 +68,7 @@ theorem G_filter (n : ℕ) : G n = ∑ d ∈ filter (fun d => IsPrimePow d) n.di
 
 theorem G_one : G 1 = -moebius 1 * W 1 := by
   unfold G W
-  rw [divisors_one, sum_singleton, c_one, mul_zero, primeFactors_one,
+  rw [Nat.divisors_one, sum_singleton, c_one, mul_zero, primeFactors_one,
     sum_empty, mul_zero]
 
 theorem G_pp (p k : ℕ) (hp : p.Prime) (hk : 0 < k) :
@@ -96,12 +96,12 @@ theorem G_pp (p k : ℕ) (hp : p.Prime) (hk : 0 < k) :
       apply sum_eq_zero
       intro i hi
       have hi' : i < m + 1 := Finset.mem_range.mp hi
-      rw [pow_div (show i ≤ m + 1 + 1 by omega) hp.pos,
+      rw [Nat.pow_div (show i ≤ m + 1 + 1 by omega) hp.pos,
         moebius_apply_prime_pow hp (show m + 1 + 1 - i ≠ 0 by omega),
         if_neg (show ¬(m + 1 + 1 - i = 1) by omega), zero_mul]
     unfold G
     rw [hs, sum_range_succ, sum_range_succ, hz,
-      pow_div (show m + 1 ≤ m + 1 + 1 by omega) hp.pos,
+      Nat.pow_div (show m + 1 ≤ m + 1 + 1 by omega) hp.pos,
       show m + 1 + 1 - (m + 1) = 1 by omega, pow_one,
       div_self (pow_pos hp.pos (m + 1 + 1)),
       c_pow p (m + 1) hp (by omega), c_pow p (m + 1 + 1) hp (by omega),
@@ -202,7 +202,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a140254.main := by
       · have ha : a n = -W n := by
           rw [hf, h]
           ring
-        rw [h, ha, abs_neg, abs_of_pos hW, neg_neg, ediv_self hW.ne']
+        rw [h, ha, abs_neg, abs_of_pos hW, neg_neg, Int.ediv_self hW.ne']
   · have h1' : n = 1 := by omega
     subst h1'
     rw [moebius_apply_one]
