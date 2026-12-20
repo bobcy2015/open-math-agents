@@ -40,7 +40,7 @@ lemma lucas_central (n p a : ℕ) (hp : p.Prime) (ha : 2 * n < p ^ a) :
 
 lemma dvd_centralBinom_iff (n p a : ℕ) (hp : p.Prime) (ha : 2 * n < p ^ a) :
     p ∣ n.centralBinom ↔ ∃ i ∈ range a, p ≤ 2 * ((n / p ^ i) % p) := by
-  rcases eq_zero_or_pos n with rfl | hn
+  rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp only [centralBinom_zero, dvd_one, zero_div, zero_mod, mul_zero,
       nonpos_iff_eq_zero]
     constructor
