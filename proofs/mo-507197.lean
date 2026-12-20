@@ -62,7 +62,7 @@ lemma m {ι : Type} [Fintype ι] (A : Matrix ι ι ℝ) (w : ℕ)
     Fintype.card ι ≤ w * A.rank := by
   classical
   obtain ⟨s, hs, hc, F, _⟩ :=
-    Submodule.exists_finset_span_eq_linearIndepOn ℝ (range A.row)
+    Submodule.exists_finset_span_eq_linearIndepOn ℝ (Set.range A.row)
   let supp (v : ι → ℝ) := univ.filter (fun j => v j ≠ 0)
   have C : univ ⊆ s.biUnion supp := by
     intro j _
@@ -89,7 +89,7 @@ lemma m {ι : Type} [Fintype ι] (A : Matrix ι ι ℝ) (w : ℕ)
 
 private lemma circulant_support {n : ℕ} [NeZero n] (v : ZMod n → ℝ)
     (hv : ∃ i, v i ≠ 0) :
-    n ≤ weight v * (circulant (fun i => v i ^ 2)).rank := by
+    n ≤ weight v * (Matrix.circulant (fun i => v i ^ 2)).rank := by
   classical
   apply (ZMod.card n) ▸ m _ _ ?_ ?_
   · intro j
@@ -205,7 +205,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_507197.main := by
     refine ⟨OMA.S_mo_507197.rank_square_entries (Matrix.circulant v),?_⟩
     intro hv
     have h := OMA.S_mo_507197.circulant_support v hv
-    refine ⟨h,fun hr => le_of_mul_le_mul_left (hr.trans h) ?_⟩
+    refine ⟨h,fun hr => Nat.le_of_mul_le_mul_left (hr.trans h) ?_⟩
     obtain ⟨i,hi⟩ := hv
     exact Finset.card_pos.mpr ⟨i,Finset.mem_filter.mpr ⟨mem_univ _,hi⟩⟩
   · exact OMA.S_mo_507197.periodic_examples
