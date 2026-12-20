@@ -207,7 +207,7 @@ theorem zc_isZeta (N : ℕ → ℕ) : IsZeta N (mk (zc N)) := by
   · ext n
     rw [PowerSeries.coeff_derivative, PowerSeries.coeff_mk, PowerSeries.coeff_mul,
       sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [coeff_mk]
+    simp only [PowerSeries.coeff_mk]
     rw [zc, Fin.sum_univ_eq_sum_range (fun k => (N k : ℚ) * zc N (n - k)),
       div_mul_cancel₀ _ (by positivity)]
 
@@ -228,13 +228,13 @@ theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
     push_cast at this ⊢
     linear_combination this
   have geom : ∀ c : ℚ,
-      (1 - PowerSeries.C c * PowerSeries.X) * mk (fun n => c ^ n) = 1 := by
+      (1 - PowerSeries.C c * PowerSeries.X) * PowerSeries.mk (fun n => c ^ n) = 1 := by
     intro c
     ext n
     rcases n with _ | n
     · simp
     · simp [sub_mul, mul_assoc, coeff_succ_X_mul, pow_succ]; ring
-  have geom1 : (1 - PowerSeries.X) * mk (fun _ => (1 : ℚ)) = 1 := by
+  have geom1 : (1 - PowerSeries.X) * PowerSeries.mk (fun _ => (1 : ℚ)) = 1 := by
     have := geom 1
     simp only [map_one, one_mul, one_pow] at this
     exact this
@@ -254,7 +254,7 @@ theorem part4 (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (Z : PowerSeries ℚ)
       ((1 - PowerSeries.X) * (1 - PowerSeries.C ((p ^ r : ℕ) : ℚ) * PowerSeries.X)) := by
     rw [← pow_succ, Nat.sub_add_cancel hp.one_le]
   apply PowerSeries.derivative.ext
-  · rw [sq Z, derivative_one]
+  · rw [sq Z, PowerSeries.derivative_one]
     simp only [Derivation.leibniz, derivative_pow, hd, map_sub,
       Derivation.map_one_eq_zero, derivative_X, derivative_C, smul_eq_mul]
     linear_combination
