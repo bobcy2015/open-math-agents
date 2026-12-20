@@ -68,7 +68,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
     have : s.card ≤ 1 := by
       refine key 1 ![(Real.pi : ℂ)] s hi (fun x hx => ?_)
       let B := Subalgebra.algebraicClosure
-        (Algebra.adjoin ℚ (range ![(pi : ℂ)])) ℂ
+        (Algebra.adjoin ℚ (Set.range ![(Real.pi : ℂ)])) ℂ
       show x ∈ B
       have hp : (pi : ℂ) ∈ B := gen ![(pi : ℂ)] 0
       have hI' : I ∈ B := up ![(pi : ℂ)] hI
@@ -113,7 +113,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
   have : s.card ≤ 2 := by
     refine key 2 ![(Real.pi : ℂ), (t : ℂ)] s hi (fun x hx => ?_)
     let B := Subalgebra.algebraicClosure
-      (Algebra.adjoin ℚ (range ![(pi : ℂ), (t : ℂ)])) ℂ
+      (Algebra.adjoin ℚ (Set.range ![(Real.pi : ℂ), (t : ℂ)])) ℂ
     show x ∈ B
     have hp : (pi : ℂ) ∈ B := gen ![(pi : ℂ), (t : ℂ)] 0
     have ht' : (t : ℂ) ∈ B := gen ![(pi : ℂ), (t : ℂ)] 1
