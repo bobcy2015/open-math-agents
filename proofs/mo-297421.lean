@@ -9,7 +9,7 @@ import Mathlib
 
 namespace OMA.Aux_mo_297421
 
-open OMA.S_mo_297421
+open OMA.S_mo_297421 Set Nat Finset Real Complex Int
 
 private noncomputable def weight (N : ℤ) : ℝ := 1 / ((N : ℝ) ^ 2 + 1)
 
@@ -20,7 +20,7 @@ private theorem weight_nonneg (N : ℤ) : 0 ≤ weight N := by
 private theorem weight_le_diff {k : ℕ} (hk : 1 ≤ k) :
     weight (k + 1 : ℤ) ≤ (k : ℝ)⁻¹ - ((k : ℝ) + 1)⁻¹ := by
   have hp : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  simp only [weight, Int.cast_add, Int.cast_natCast, Int.cast_one]
+  simp only [weight, cast_add, cast_natCast, cast_one]
   have he : (k : ℝ)⁻¹ - ((k : ℝ) + 1)⁻¹ = 1 / ((k : ℝ) * ((k : ℝ) + 1)) := by
     field_simp
     ring
@@ -29,26 +29,26 @@ private theorem weight_le_diff {k : ℕ} (hk : 1 ≤ k) :
   nlinarith
 
 private theorem sum_weight_le (M : ℕ) :
-    ∑ N ∈ Finset.Icc (-(M : ℤ)) M, weight N ≤ 4 := by
+    ∑ N ∈ Icc (-(M : ℤ)) M, weight N ≤ 4 := by
   have hs (k : ℕ) (hk : 1 ≤ k) :
-      ∑ N ∈ Finset.Icc (-(k : ℤ)) k, weight N ≤ 4 - 2 / (k : ℝ) := by
+      ∑ N ∈ Icc (-(k : ℤ)) k, weight N ≤ 4 - 2 / (k : ℝ) := by
     induction k with
     | zero => omega
     | succ k ih =>
       by_cases h : k = 0
       · subst k
-        have he : Finset.Icc (-1 : ℤ) 1 = {-1, 0, 1} := by decide
+        have he : Icc (-1 : ℤ) 1 = {-1, 0, 1} := by decide
         norm_num [he, weight]
       · have hk' : 1 ≤ k := by omega
         have hcast : ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 := by push_cast; rfl
         rw [hcast]
-        have he : Finset.Icc (-(↑k + 1) : ℤ) (↑k + 1) =
+        have he : Icc (-(↑k + 1) : ℤ) (↑k + 1) =
             insert (↑k + 1 : ℤ)
-              (insert (-(↑k + 1) : ℤ) (Finset.Icc (-(k : ℤ)) k)) := by
+              (insert (-(↑k + 1) : ℤ) (Icc (-(k : ℤ)) k)) := by
           ext i
-          simp only [Finset.mem_Icc, Finset.mem_insert]
+          simp only [mem_Icc, mem_insert]
           omega
-        rw [he, Finset.sum_insert (by simp; omega), Finset.sum_insert (by simp)]
+        rw [he, sum_insert (by simp; omega), sum_insert (by simp)]
         have hw : weight (-(↑k + 1) : ℤ) = weight (↑k + 1) := by simp [weight]; ring
         rw [hw]
         have hb := weight_le_diff hk'
@@ -63,18 +63,18 @@ private theorem sum_weight_le (M : ℕ) :
                                       linarith)
 
 private theorem interval_bounds {G : ℝ → ℂ} {a b B : ℝ} (hab : a ≤ b)
-    (hB : ∀ t ∈ Set.Icc a b, ‖G t‖ ≤ B) :
+    (hB : ∀ t ∈ Icc a b, ‖G t‖ ≤ B) :
     0 ≤ intervalSup G a b ∧ intervalSup G a b ≤ B := by
-  have hb : BddAbove ((fun t => ‖G t‖) '' Set.Icc a b) :=
+  have hb : BddAbove ((fun t => ‖G t‖) '' Icc a b) :=
     ⟨B, by rintro _ ⟨t, ht, rfl⟩; exact hB t ht⟩
-  have ha : ‖G a‖ ∈ (fun t => ‖G t‖) '' Set.Icc a b := ⟨a, ⟨le_rfl, hab⟩, rfl⟩
+  have ha : ‖G a‖ ∈ (fun t => ‖G t‖) '' Icc a b := ⟨a, ⟨le_rfl, hab⟩, rfl⟩
   exact ⟨(norm_nonneg _).trans (le_csSup hb ha), csSup_le ⟨_, ha⟩
     (by rintro _ ⟨t, ht, rfl⟩; exact hB t ht)⟩
 
 private theorem center_subset {M : ℕ} {N : ℤ}
-    (hN : N ∈ Finset.Icc (-(M : ℤ)) M) :
-    Set.Icc ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2) ⊆
-      Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2) := by
+    (hN : N ∈ Icc (-(M : ℤ)) M) :
+    Icc ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2) ⊆
+      Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2) := by
   obtain ⟨hl, hu⟩ := Finset.mem_Icc.mp hN
   have hl' : -(M : ℝ) ≤ (N : ℝ) := by exact_mod_cast hl
   have hu' : (N : ℝ) ≤ (M : ℝ) := by exact_mod_cast hu
@@ -82,41 +82,41 @@ private theorem center_subset {M : ℕ} {N : ℤ}
   exact ⟨by linarith, by linarith⟩
 
 private theorem upper (G : ℝ → ℂ) (M : ℕ) (B : ℝ) (hB : 0 ≤ B)
-    (hG : ∀ t ∈ Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2), ‖G t‖ ≤ B) :
+    (hG : ∀ t ∈ Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2), ‖G t‖ ≤ B) :
     halaszL G M ≤ 2 * B := by
   unfold halaszL
-  rw [Real.sqrt_le_left (by positivity)]
-  change (∑ N ∈ Finset.Icc (-(M : ℤ)) M, weight N * _) ≤ _
+  rw [sqrt_le_left (by positivity)]
+  change (∑ N ∈ Icc (-(M : ℤ)) M, weight N * _) ≤ _
   calc
-    _ ≤ ∑ N ∈ Finset.Icc (-(M : ℤ)) M, weight N * B ^ 2 := by
-      apply Finset.sum_le_sum
+    _ ≤ ∑ N ∈ Icc (-(M : ℤ)) M, weight N * B ^ 2 := by
+      apply sum_le_sum
       intro N hN
       obtain ⟨hl, hu⟩ := interval_bounds (G := G) (a := (N : ℝ) - 1 / 2)
         (b := (N : ℝ) + 1 / 2) (by linarith) fun t ht => hG t (center_subset hN ht)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hl hu 2) (weight_nonneg N)
-    _ = (∑ N ∈ Finset.Icc (-(M : ℤ)) M, weight N) * B ^ 2 := by rw [Finset.sum_mul]
+    _ = (∑ N ∈ Icc (-(M : ℤ)) M, weight N) * B ^ 2 := by rw [sum_mul]
     _ ≤ (2 * B) ^ 2 := by nlinarith [mul_le_mul_of_nonneg_right (sum_weight_le M) (sq_nonneg B)]
 
 private theorem upper_sup (G : ℝ → ℂ) (M : ℕ)
-    (h : BddAbove ((fun t => ‖G t‖) '' Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2))) :
+    (h : BddAbove ((fun t => ‖G t‖) '' Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2))) :
     halaszL G M ≤ 2 * intervalSup G (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2) := by
-  have hsup t (ht : t ∈ Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2)) :
+  have hsup t (ht : t ∈ Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2)) :
       ‖G t‖ ≤ intervalSup G (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2) :=
     le_csSup h ⟨t, ht, rfl⟩
-  have h0 : (0 : ℝ) ∈ Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2) := by
-    have := Nat.cast_nonneg (α := ℝ) M
+  have h0 : (0 : ℝ) ∈ Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2) := by
+    have := cast_nonneg (α := ℝ) M
     constructor <;> linarith
   exact upper G M _ ((norm_nonneg _).trans (hsup 0 h0)) hsup
 
 private theorem lower (G : ℝ → ℂ) (M : ℕ)
-    (h : BddAbove ((fun t => ‖G t‖) '' Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2)))
-    (t : ℝ) (ht : t ∈ Set.Icc (-(M : ℝ)) (M : ℝ)) :
-    ‖G t‖ / (Real.sqrt 2 * (1 + |t|)) ≤ halaszL G M := by
+    (h : BddAbove ((fun t => ‖G t‖) '' Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2)))
+    (t : ℝ) (ht : t ∈ Icc (-(M : ℝ)) (M : ℝ)) :
+    ‖G t‖ / (sqrt 2 * (1 + |t|)) ≤ halaszL G M := by
   let N := round t
   have hr : |t - (N : ℝ)| ≤ 1 / 2 := abs_sub_round t
-  have hN : N ∈ Finset.Icc (-(M : ℤ)) M := by
+  have hN : N ∈ Icc (-(M : ℤ)) M := by
     rcases abs_le.mp hr with ⟨hl, hu⟩
-    rw [Finset.mem_Icc]
+    rw [mem_Icc]
     constructor
     · by_contra! h
       have hh : N ≤ -(M : ℤ) - 1 := by omega
@@ -126,11 +126,11 @@ private theorem lower (G : ℝ → ℂ) (M : ℕ)
       have hh : (M : ℤ) + 1 ≤ N := by omega
       have hh' : (M : ℝ) + 1 ≤ (N : ℝ) := by exact_mod_cast hh
       linarith [ht.2]
-  have htN : t ∈ Set.Icc ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2) := by
+  have htN : t ∈ Icc ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2) := by
     rw [abs_le] at hr
     exact ⟨by linarith, by linarith⟩
-  have hloc : BddAbove ((fun u => ‖G u‖) '' Set.Icc ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2)) :=
-    h.mono (Set.image_mono (center_subset hN))
+  have hloc : BddAbove ((fun u => ‖G u‖) '' Icc ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2)) :=
+    h.mono (image_mono (center_subset hN))
   have hs : ‖G t‖ ≤ intervalSup G ((N : ℝ) - 1 / 2) ((N : ℝ) + 1 / 2) :=
     le_csSup hloc ⟨t, htN, rfl⟩
   have han : |(N : ℝ)| ≤ |t| + 1 / 2 := by
@@ -142,17 +142,17 @@ private theorem lower (G : ℝ → ℂ) (M : ℕ)
     have hc : |(N : ℝ)| ^ 2 ≤ (|t| + 1 / 2) ^ 2 := by gcongr
     rw [sq_abs] at hc
     nlinarith [abs_nonneg t, sq_nonneg |t|]
-  have hpos : 0 < Real.sqrt 2 * (1 + |t|) := by positivity
+  have hpos : 0 < sqrt 2 * (1 + |t|) := by positivity
   unfold halaszL
-  change _ ≤ Real.sqrt (∑ k ∈ Finset.Icc (-(M : ℤ)) M,
+  change _ ≤ sqrt (∑ k ∈ Icc (-(M : ℤ)) M,
     weight k * (intervalSup G ((k : ℝ) - 1 / 2) ((k : ℝ) + 1 / 2)) ^ 2)
-  rw [Real.le_sqrt (by positivity) (Finset.sum_nonneg fun k _ =>
+  rw [le_sqrt (by positivity) (sum_nonneg fun k _ =>
     mul_nonneg (weight_nonneg k) (sq_nonneg _))]
-  change _ ≤ ∑ k ∈ Finset.Icc (-(M : ℤ)) M, weight k * _
-  refine le_trans ?_ (Finset.single_le_sum (f := fun k =>
+  change _ ≤ ∑ k ∈ Icc (-(M : ℤ)) M, weight k * _
+  refine le_trans ?_ (single_le_sum (f := fun k =>
     weight k * (intervalSup G ((k : ℝ) - 1 / 2) ((k : ℝ) + 1 / 2)) ^ 2)
     (fun k _ => mul_nonneg (weight_nonneg k) (sq_nonneg _)) hN)
-  rw [div_pow, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [div_pow, mul_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   unfold weight
   rw [one_div_mul_eq_div]
   apply (div_le_div_iff₀ (by positivity) (by positivity)).2
@@ -166,61 +166,61 @@ private theorem profile_mono (u v : ℝ) (hu : 0 ≤ u) (huv : u ≤ v) (hv : v 
     by_cases hv' : v ≤ 0
     · simp [halaszProfile, hv']
     · simp only [halaszProfile, le_refl, if_true, hv', if_false]
-      exact mul_nonneg huv (by linarith [Real.log_nonpos huv hv])
+      exact mul_nonneg huv (by linarith [log_nonpos huv hv])
   · have hu₀ : 0 < u := lt_of_le_of_ne hu (Ne.symm hu')
     have hv₀ := hu₀.trans_le huv
     simp only [halaszProfile, hu₀.not_ge, hv₀.not_ge, if_false]
-    let g : ℝ → ℝ := fun x => x * (1 - Real.log x)
-    have hd (x : ℝ) (hx : 0 < x) : HasDerivAt g (-Real.log x) x := by
+    let g : ℝ → ℝ := fun x => x * (1 - log x)
+    have hd (x : ℝ) (hx : 0 < x) : HasDerivAt g (-log x) x := by
       have h := (hasDerivAt_id x).mul ((hasDerivAt_const x (1 : ℝ)).sub
-        (Real.hasDerivAt_log hx.ne'))
-      change HasDerivAt g (1 * (1 - Real.log x) + x * (0 - x⁻¹)) x at h
-      have he : 1 * (1 - Real.log x) + x * (0 - x⁻¹) = -Real.log x := by
+        (hasDerivAt_log hx.ne'))
+      change HasDerivAt g (1 * (1 - log x) + x * (0 - x⁻¹)) x at h
+      have he : 1 * (1 - log x) + x * (0 - x⁻¹) = -log x := by
         field_simp
         ring
       rw [he] at h
       exact h
-    have hm : MonotoneOn g (Set.Ioc 0 1) := by
+    have hm : MonotoneOn g (Ioc 0 1) := by
       apply monotoneOn_of_deriv_nonneg (convex_Ioc 0 1)
       · exact fun x hx => (hd x hx.1).continuousAt.continuousWithinAt
       · exact fun x hx => (hd x (interior_subset hx).1).differentiableAt.differentiableWithinAt
       · intro x hx
         have hx' := interior_subset hx
         rw [(hd x hx'.1).deriv]
-        exact neg_nonneg.mpr (Real.log_nonpos hx'.1.le hx'.2)
+        exact neg_nonneg.mpr (log_nonpos hx'.1.le hx'.2)
     exact hm ⟨hu₀, huv.trans hv⟩ ⟨hv₀, hv⟩ huv
 
 private theorem profile_exp (m : ℝ) (_ : 0 ≤ m) :
-    halaszProfile (Real.exp (-m)) = (1 + m) * Real.exp (-m) := by
-  simp [halaszProfile, (Real.exp_pos _).not_ge]
+    halaszProfile (exp (-m)) = (1 + m) * exp (-m) := by
+  simp [halaszProfile, (exp_pos _).not_ge]
   ring
 
 private theorem profile_bound (G : ℝ → ℂ) (M : ℕ) (x C₀ m : ℝ)
     (hx : 1 < x) (hC : 1 ≤ C₀) (hm : 0 ≤ m)
-    (hG : ∀ t ∈ Set.Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2),
-      ‖G t‖ ≤ C₀ * Real.log x * Real.exp (-m)) :
-    halaszProfile (min 1 (halaszL G M / Real.log x)) ≤
-      2 * C₀ * (1 + m) * Real.exp (-m) := by
-  have hx' := Real.log_pos hx
+    (hG : ∀ t ∈ Icc (-(M : ℝ) - 1 / 2) ((M : ℝ) + 1 / 2),
+      ‖G t‖ ≤ C₀ * log x * exp (-m)) :
+    halaszProfile (min 1 (halaszL G M / log x)) ≤
+      2 * C₀ * (1 + m) * exp (-m) := by
+  have hx' := log_pos hx
   have hc : 0 < C₀ := by linarith
-  have hu : 0 ≤ halaszL G M / Real.log x := div_nonneg (Real.sqrt_nonneg _) hx'.le
-  have hb : halaszL G M / Real.log x ≤ 2 * C₀ * Real.exp (-m) := by
+  have hu : 0 ≤ halaszL G M / log x := div_nonneg (sqrt_nonneg _) hx'.le
+  have hb : halaszL G M / log x ≤ 2 * C₀ * exp (-m) := by
     apply (div_le_iff₀ hx').2
     calc
-      _ ≤ 2 * (C₀ * Real.log x * Real.exp (-m)) := upper G M _ (by positivity) hG
+      _ ≤ 2 * (C₀ * log x * exp (-m)) := upper G M _ (by positivity) hG
       _ = _ := by ring
-  let z := 2 * C₀ * Real.exp (-m)
+  let z := 2 * C₀ * exp (-m)
   have hz : 0 < z := by dsimp [z]; positivity
   by_cases h : z ≤ 1
   · refine (profile_mono _ z (le_min zero_le_one hu) ((min_le_right _ _).trans hb) h).trans ?_
-    have he : Real.log z = Real.log (2 * C₀) - m := by
+    have he : log z = log (2 * C₀) - m := by
       unfold z
-      rw [Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]
+      rw [log_mul (by positivity) (exp_pos _).ne', log_exp]
       ring
-    have hp : 0 ≤ Real.log (2 * C₀) := Real.log_nonneg (by linarith)
+    have hp : 0 ≤ log (2 * C₀) := log_nonneg (by linarith)
     simp only [halaszProfile, hz.not_ge, if_false, he]
     calc
-      z * (1 - (Real.log (2 * C₀) - m)) ≤ z * (1 + m) :=
+      z * (1 - (log (2 * C₀) - m)) ≤ z * (1 + m) :=
         mul_le_mul_of_nonneg_left (by linarith) hz.le
       _ = _ := by dsimp [z]; ring
   · refine (profile_mono _ 1 (le_min zero_le_one hu) (min_le_left _ _) le_rfl).trans ?_
@@ -233,13 +233,13 @@ private theorem profile_bound (G : ℝ → ℂ) (M : ℕ) (x C₀ m : ℝ)
       _ = _ := by dsimp [z]; ring
 
 private noncomputable def phase (a x : ℝ) : ℂ :=
-  Complex.exp ((↑(a * x) : ℂ) * Complex.I)
+  exp ((↑(a * x) : ℂ) * I)
 
 private theorem norm_phase (a x : ℝ) : ‖phase a x‖ = 1 :=
-  Complex.norm_exp_ofReal_mul_I _
+  norm_exp_ofReal_mul_I _
 
 private theorem phase_add (a x y : ℝ) : phase a (x + y) = phase a x * phase a y := by
-  simp [phase, mul_add, add_mul, Complex.exp_add]
+  simp [phase, mul_add, add_mul, exp_add]
 
 private theorem phase_sub_le (a x y : ℝ) : ‖phase a x - phase a y‖ ≤ |a| * |x - y| := by
   have he : phase a x = phase a y * phase a (x - y) := by
@@ -247,17 +247,17 @@ private theorem phase_sub_le (a x y : ℝ) : ‖phase a x - phase a y‖ ≤ |a|
     congr 1
     ring
   rw [he, ← mul_sub_one, norm_mul, norm_phase, one_mul]
-  simpa [phase, mul_comm Complex.I, Real.norm_eq_abs, abs_mul] using
-    (Real.norm_exp_I_mul_ofReal_sub_one_le (x := a * (x - y)))
+  simpa [phase, mul_comm I, norm_eq_abs, abs_mul] using
+    (norm_exp_I_mul_ofReal_sub_one_le (x := a * (x - y)))
 
 private theorem log_increment {x : ℝ} (hx : 0 < x) :
-    (x + 1)⁻¹ ≤ Real.log (x + 1) - Real.log x ∧
-    Real.log (x + 1) - Real.log x ≤ x⁻¹ := by
+    (x + 1)⁻¹ ≤ log (x + 1) - log x ∧
+    log (x + 1) - log x ≤ x⁻¹ := by
   have hy : 0 < x + 1 := by positivity
-  have h₁ := Real.log_le_sub_one_of_pos (div_pos hx hy)
-  have h₂ := Real.log_le_sub_one_of_pos (div_pos hy hx)
-  rw [Real.log_div hx.ne' hy.ne'] at h₁
-  rw [Real.log_div hy.ne' hx.ne'] at h₂
+  have h₁ := log_le_sub_one_of_pos (div_pos hx hy)
+  have h₂ := log_le_sub_one_of_pos (div_pos hy hx)
+  rw [log_div hx.ne' hy.ne'] at h₁
+  rw [log_div hy.ne' hx.ne'] at h₂
   constructor
   · have he : x / (x + 1) - 1 = -(x + 1)⁻¹ := by field_simp; ring
     linarith
@@ -265,11 +265,11 @@ private theorem log_increment {x : ℝ} (hx : 0 < x) :
     linarith
 
 private theorem phase_error (a x : ℝ) (hx : 0 < x) :
-    ‖phase a (Real.log x) * ((x : ℂ)⁻¹) -
-        ∫ s in Real.log x..Real.log (x + 1), phase a s‖ ≤
+    ‖phase a (log x) * ((x : ℂ)⁻¹) -
+        ∫ s in log x..log (x + 1), phase a s‖ ≤
       (|a| + 1) * (1 / x ^ 2) := by
-  let l := Real.log x
-  let u := Real.log (x + 1)
+  let l := log x
+  let u := log (x + 1)
   have hd := log_increment hx
   change (x + 1)⁻¹ ≤ u - l ∧ u - l ≤ x⁻¹ at hd
   have hlu : l ≤ u := by linarith [inv_nonneg.mpr (show 0 ≤ x + 1 by positivity)]
@@ -280,7 +280,7 @@ private theorem phase_error (a x : ℝ) (hx : 0 < x) :
       _ ≤ (|a| * x⁻¹) * |u - l| := by
         apply intervalIntegral.norm_integral_le_of_norm_le_const
         intro s hs
-        rw [Set.uIoc_of_le hlu] at hs
+        rw [uIoc_of_le hlu] at hs
         refine (phase_sub_le a l s).trans ?_
         rw [abs_of_nonpos (sub_nonpos.mpr hs.1.le)]
         exact mul_le_mul_of_nonneg_left (by linarith [hs.2, hd.2]) (abs_nonneg _)
@@ -307,46 +307,46 @@ private theorem phase_error (a x : ℝ) (hx : 0 < x) :
               (∫ s in l..u, phase a s))
     _ ≤ 1 / x ^ 2 + |a| * (1 / x ^ 2) := by
       apply add_le_add _ hdiff
-      rw [Complex.real_smul, mul_comm ((↑(u - l)) : ℂ), ← mul_sub, norm_mul, norm_phase, one_mul,
-        ← Complex.ofReal_inv, ← Complex.ofReal_sub, Complex.norm_real,
-        Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hd.2)]
+      rw [real_smul, mul_comm ((↑(u - l)) : ℂ), ← mul_sub, norm_mul, norm_phase, one_mul,
+        ← ofReal_inv, ← ofReal_sub, norm_real,
+        norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hd.2)]
       exact hinv
     _ = _ := by ring
 
-private noncomputable def twisted (a : ℝ) (n : ℕ) : ℂ := phase a (Real.log n)
+private noncomputable def twisted (a : ℝ) (n : ℕ) : ℂ := phase a (log n)
 
 private theorem twisted_bounded (a : ℝ) : IsCompletelyMultiplicativeBounded (twisted a) := by
   refine ⟨by simp [twisted, phase], ?_, fun n => (norm_phase a _).le⟩
   intro m n hm hn
   have hm' : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
   have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  simp only [twisted, Nat.cast_mul, Real.log_mul hm'.ne' hn'.ne', phase_add]
+  simp only [twisted, cast_mul, log_mul hm'.ne' hn'.ne', phase_add]
 
 private theorem trunc_twisted (T : ℝ) (X : ℕ) (t : ℝ) :
     truncDirichlet (twisted T) X t =
-      ∑ n ∈ Finset.Icc 1 X, phase (T - t) (Real.log n) * (((n : ℝ) : ℂ)⁻¹) := by
+      ∑ n ∈ Icc 1 X, phase (T - t) (log n) * (((n : ℝ) : ℂ)⁻¹) := by
   unfold truncDirichlet
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro n _
   unfold twisted phase
-  rw [mul_right_comm, ← Complex.exp_add]
+  rw [mul_right_comm, ← exp_add]
   push_cast
   ring_nf
 
 private noncomputable def mass (X : ℕ) : ℝ :=
-  ∑ n ∈ Finset.Icc 1 X, (n : ℝ)⁻¹
+  ∑ n ∈ Icc 1 X, (n : ℝ)⁻¹
 
 private theorem mass_nonneg (X : ℕ) : 0 ≤ mass X := by
-  apply Finset.sum_nonneg
+  apply sum_nonneg
   intro n _
   positivity
 
 private theorem mass_le_norm_at (T : ℝ) (X : ℕ) :
     mass X = ‖truncDirichlet (twisted T) X T‖ := by
   rw [trunc_twisted]
-  simp only [sub_self, phase, zero_mul, Complex.ofReal_zero, Complex.exp_zero, one_mul]
-  simp_rw [← Complex.ofReal_inv]
-  rw [← Complex.ofReal_sum, Complex.norm_real, Real.norm_eq_abs]
+  simp only [sub_self, phase, zero_mul, ofReal_zero, exp_zero, one_mul]
+  simp_rw [← ofReal_inv]
+  rw [← ofReal_sum, norm_real, norm_eq_abs]
   exact (abs_of_nonneg (mass_nonneg X)).symm
 
 private theorem norm_le_mass (T : ℝ) (X : ℕ) (t : ℝ) :
@@ -354,10 +354,10 @@ private theorem norm_le_mass (T : ℝ) (X : ℕ) (t : ℝ) :
   rw [trunc_twisted]
   refine (norm_sum_le _ _).trans ?_
   unfold mass
-  apply Finset.sum_le_sum
+  apply sum_le_sum
   intro n _
-  rw [norm_mul, norm_phase, one_mul, ← Complex.ofReal_inv, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  rw [norm_mul, norm_phase, one_mul, ← ofReal_inv, norm_real,
+    norm_eq_abs, abs_of_nonneg (by positivity)]
 
 private noncomputable def inverseSquares : ℝ := ∑' n : ℕ, 1 / (n : ℝ) ^ 2
 
@@ -371,13 +371,13 @@ private theorem norm_twisted_off_peak (T t A : ℝ) (X : ℕ) (hX : 1 ≤ X)
     (h₁ : 1 ≤ |T - t|) (hA : |T - t| ≤ A) :
     ‖truncDirichlet (twisted T) X t‖ ≤ 2 + (A + 1) * inverseSquares := by
   let a := T - t
-  let l (n : ℕ) := Real.log (n : ℝ)
+  let l (n : ℕ) := log (n : ℝ)
   let F (n : ℕ) := phase a (l n) * (((n : ℝ) : ℂ)⁻¹)
   let J (n : ℕ) := ∫ s in l n..l (n + 1), phase a s
   have hc : Continuous (phase a) := by unfold phase; fun_prop
   have hj :
-      ∑ n ∈ Finset.Icc 1 X, J n = ∫ s in l 1..l (X + 1), phase a s := by
-    rw [← Finset.Ico_add_one_right_eq_Icc]
+      ∑ n ∈ Icc 1 X, J n = ∫ s in l 1..l (X + 1), phase a s := by
+    rw [← Ico_add_one_right_eq_Icc]
     exact intervalIntegral.sum_integral_adjacent_intervals_Ico (by omega)
       (fun k _ => hc.intervalIntegrable (l k) (l (k + 1)))
   have ha : a ≠ 0 := by
@@ -385,76 +385,76 @@ private theorem norm_twisted_off_peak (T t A : ℝ) (X : ℕ) (hX : 1 ≤ X)
     intro ha
     rw [ha] at h₁
     norm_num at h₁
-  have hc' : (↑a : ℂ) * Complex.I ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.mpr ha) Complex.I_ne_zero
-  have hphase (s : ℝ) : phase a s = Complex.exp (((↑a : ℂ) * Complex.I) * (s : ℂ)) := by
+  have hc' : (↑a : ℂ) * I ≠ 0 :=
+    mul_ne_zero (Complex.ofReal_ne_zero.mpr ha) I_ne_zero
+  have hphase (s : ℝ) : phase a s = exp (((↑a : ℂ) * I) * (s : ℂ)) := by
     unfold phase
     push_cast
     ring_nf
-  have hJ : ‖∑ n ∈ Finset.Icc 1 X, J n‖ ≤ 2 := by
+  have hJ : ‖∑ n ∈ Icc 1 X, J n‖ ≤ 2 := by
     rw [hj]
     simp_rw [hphase]
     rw [integral_exp_mul_complex hc']
     rw [norm_div]
-    simp only [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    simp only [norm_mul, norm_I, mul_one, norm_real, norm_eq_abs]
     apply (div_le_iff₀ (abs_pos.mpr ha)).2
     have hb := norm_sub_le (phase a (l (X + 1))) (phase a (l 1))
     simp only [norm_phase] at hb
     rw [← hphase, ← hphase]
     linarith
-  have hE : ‖∑ n ∈ Finset.Icc 1 X, (F n - J n)‖ ≤ (A + 1) * inverseSquares := by
+  have hE : ‖∑ n ∈ Icc 1 X, (F n - J n)‖ ≤ (A + 1) * inverseSquares := by
     refine (norm_sum_le _ _).trans ?_
     calc
-      _ ≤ ∑ n ∈ Finset.Icc 1 X, (A + 1) * (1 / (n : ℝ) ^ 2) := by
-        apply Finset.sum_le_sum
+      _ ≤ ∑ n ∈ Icc 1 X, (A + 1) * (1 / (n : ℝ) ^ 2) := by
+        apply sum_le_sum
         intro n hn
         have hnp : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by
           have := (Finset.mem_Icc.mp hn).1
           omega)
         have he := phase_error a (n : ℝ) hnp
-        simp only [F, J, l, Nat.cast_add, Nat.cast_one]
+        simp only [F, J, l, cast_add, cast_one]
         exact he.trans (mul_le_mul_of_nonneg_right (by dsimp [a]; linarith) (by positivity))
-      _ = (A + 1) * (∑ n ∈ Finset.Icc 1 X, 1 / (n : ℝ) ^ 2) := by rw [Finset.mul_sum]
+      _ = (A + 1) * (∑ n ∈ Icc 1 X, 1 / (n : ℝ) ^ 2) := by rw [mul_sum]
       _ ≤ _ := by
         apply mul_le_mul_of_nonneg_left
           (squares_summable.sum_le_tsum _ (fun n _ => by positivity))
         linarith [abs_nonneg (T - t)]
-  rw [Finset.sum_sub_distrib] at hE
+  rw [sum_sub_distrib] at hE
   rw [trunc_twisted]
-  change ‖∑ n ∈ Finset.Icc 1 X, F n‖ ≤ _
+  change ‖∑ n ∈ Icc 1 X, F n‖ ≤ _
   calc
-    _ ≤ ‖(∑ n ∈ Finset.Icc 1 X, F n) - ∑ n ∈ Finset.Icc 1 X, J n‖ +
-        ‖∑ n ∈ Finset.Icc 1 X, J n‖ := by
+    _ ≤ ‖(∑ n ∈ Icc 1 X, F n) - ∑ n ∈ Icc 1 X, J n‖ +
+        ‖∑ n ∈ Icc 1 X, J n‖ := by
           simpa only [dist_eq_norm, sub_zero] using
-            (dist_triangle (∑ n ∈ Finset.Icc 1 X, F n) (∑ n ∈ Finset.Icc 1 X, J n) (0 : ℂ))
+            (dist_triangle (∑ n ∈ Icc 1 X, F n) (∑ n ∈ Icc 1 X, J n) (0 : ℂ))
     _ ≤ _ := by linarith
 
 private theorem weight_summable : Summable weight := by
   apply (Real.summable_one_div_int_pow.mpr (by decide : 1 < 2)).of_norm_bounded_eventually
   filter_upwards [Filter.eventually_cofinite_ne (0 : ℤ)] with N hN
-  rw [Real.norm_eq_abs, abs_of_nonneg (weight_nonneg N)]
+  rw [norm_eq_abs, abs_of_nonneg (weight_nonneg N)]
   unfold weight
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast hN
   exact one_div_le_one_div_of_le (sq_pos_of_ne_zero hn) (by linarith)
 
 private theorem small_weight_tail {ε : ℝ} (hε : 0 < ε) :
-    ∃ K : ℕ, ∀ s : Finset ℤ, Disjoint s (Finset.Icc (-(K : ℤ)) K) →
+    ∃ K : ℕ, ∀ s : Finset ℤ, Disjoint s (Icc (-(K : ℤ)) K) →
       (∑ N ∈ s, weight N) < ε := by
   obtain ⟨s, hs⟩ := weight_summable.vanishing (Iio_mem_nhds hε)
-  let K := s.sup Int.natAbs
-  have hK : s ⊆ Finset.Icc (-(K : ℤ)) K := by
+  let K := s.sup natAbs
+  have hK : s ⊆ Icc (-(K : ℤ)) K := by
     intro N hN
-    have hh : N.natAbs ≤ K := Finset.le_sup (f := Int.natAbs) hN
+    have hh : N.natAbs ≤ K := le_sup (f := natAbs) hN
     have hh' : (N.natAbs : ℤ) ≤ (K : ℤ) := by exact_mod_cast hh
-    rw [← Int.abs_eq_natAbs, abs_le] at hh'
+    rw [← abs_eq_natAbs, abs_le] at hh'
     exact Finset.mem_Icc.mpr hh'
   exact ⟨K, fun t ht => hs t (ht.mono_right hK)⟩
 
-private theorem log_le_mass {X : ℕ} (hX : 1 ≤ X) : Real.log (X : ℝ) ≤ mass X := by
+private theorem log_le_mass {X : ℕ} (hX : 1 ≤ X) : log (X : ℝ) ≤ mass X := by
   have hpos : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
   calc
-    _ ≤ Real.log ((↑(X + 1)) : ℝ) :=
-      Real.log_le_log hpos (by exact_mod_cast Nat.le_succ X)
+    _ ≤ log ((↑(X + 1)) : ℝ) :=
+      log_le_log hpos (by exact_mod_cast le_succ X)
     _ ≤ (harmonic X : ℝ) := log_add_one_le_harmonic X
     _ = _ := by simp [mass, harmonic_eq_sum_Icc]
 
@@ -462,9 +462,9 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
     ∃ (X : ℕ) (f : ℕ → ℂ),
       3 ≤ X ∧
       IsCompletelyMultiplicativeBounded f ∧
-      halaszL (truncDirichlet f X) (Nat.floor ((Real.log (X : ℝ)) ^ 2) + 1) <
+      halaszL (truncDirichlet f X) (floor ((log (X : ℝ)) ^ 2) + 1) <
         c * intervalSup (truncDirichlet f X)
-          (-((Real.log (X : ℝ)) ^ 2)) ((Real.log (X : ℝ)) ^ 2) := by
+          (-((log (X : ℝ)) ^ 2)) ((log (X : ℝ)) ^ 2) := by
   obtain ⟨K, hK⟩ := small_weight_tail (ε := (c / 2) ^ 2) (by positivity)
   let T : ℝ := (K : ℝ) + 2
   let A : ℝ := 2 * T
@@ -474,30 +474,30 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
     have hb := mul_nonneg (show 0 ≤ A + 1 by dsimp [A]; positivity) inverseSquares_nonneg
     dsimp [B]
     linarith
-  obtain ⟨X, hX⟩ := exists_nat_gt (max 3 (Real.exp (max (T + 1) (4 * B / c))))
+  obtain ⟨X, hX⟩ := exists_nat_gt (max 3 (exp (max (T + 1) (4 * B / c))))
   have hX₃ : 3 ≤ X := by
     have h := (le_max_left (3 : ℝ) _).trans_lt hX
     exact_mod_cast h.le
-  have hlog : max (T + 1) (4 * B / c) < Real.log (X : ℝ) :=
-    (Real.lt_log_iff_exp_lt (by positivity)).2 ((le_max_right _ _).trans_lt hX)
+  have hlog : max (T + 1) (4 * B / c) < log (X : ℝ) :=
+    (lt_log_iff_exp_lt (by positivity)).2 ((le_max_right _ _).trans_lt hX)
   have hlog₁ := (le_max_left (T + 1) (4 * B / c)).trans_lt hlog
   have hlog₂ := (le_max_right (T + 1) (4 * B / c)).trans_lt hlog
-  have hlog_sq : T ≤ (Real.log (X : ℝ)) ^ 2 := by
-    nlinarith [sq_nonneg (Real.log (X : ℝ) - 1)]
+  have hlog_sq : T ≤ (log (X : ℝ)) ^ 2 := by
+    nlinarith [sq_nonneg (log (X : ℝ) - 1)]
   let H := mass X
-  have hHlog : Real.log (X : ℝ) ≤ H := log_le_mass (by omega)
+  have hHlog : log (X : ℝ) ≤ H := log_le_mass (by omega)
   have hH : 0 < H := by linarith
   have hBc : 4 * B < c * H := by
     have hh := (div_lt_iff₀ hc).1 (hlog₂.trans_le hHlog)
     linarith
-  let M := Nat.floor ((Real.log (X : ℝ)) ^ 2) + 1
+  let M := floor ((log (X : ℝ)) ^ 2) + 1
   let G := truncDirichlet (twisted T) X
   have hMK : K ≤ M := by
-    have h := Nat.le_floor (show (K : ℝ) ≤ (Real.log (X : ℝ)) ^ 2 by
+    have h := le_floor (show (K : ℝ) ≤ (log (X : ℝ)) ^ 2 by
       exact (show (K : ℝ) ≤ T by dsimp [T]; linarith).trans hlog_sq)
-    exact h.trans (Nat.le_succ _)
-  let small : Finset ℤ := Finset.Icc (-(K : ℤ)) K
-  let all : Finset ℤ := Finset.Icc (-(M : ℤ)) M
+    exact h.trans (le_succ _)
+  let small : Finset ℤ := Icc (-(K : ℤ)) K
+  let all : Finset ℤ := Icc (-(M : ℤ)) M
   have hsub : small ⊆ all := by
     intro N hN
     have hk : (K : ℤ) ≤ M := by exact_mod_cast hMK
@@ -524,39 +524,39 @@ private theorem counterexample (c : ℝ) (hc : 0 < c) :
   have hsmall_sum : (∑ N ∈ small, weight N * (V N) ^ 2) ≤ 4 * B ^ 2 := by
     calc
       _ ≤ ∑ N ∈ small, weight N * B ^ 2 := by
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro N hN
         exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hsmall N hN).1 (hsmall N hN).2 2)
           (weight_nonneg N)
       _ ≤ _ := by
-        rw [← Finset.sum_mul]
+        rw [← sum_mul]
         exact mul_le_mul_of_nonneg_right (sum_weight_le K) (sq_nonneg _)
   have htail_sum : (∑ N ∈ all \ small, weight N * (V N) ^ 2) ≤ (c / 2) ^ 2 * H ^ 2 := by
     calc
       _ ≤ ∑ N ∈ all \ small, weight N * H ^ 2 := by
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro N _
         exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hall N).1 (hall N).2 2)
           (weight_nonneg N)
       _ ≤ _ := by
-        rw [← Finset.sum_mul]
+        rw [← sum_mul]
         exact mul_le_mul_of_nonneg_right
-          (hK (all \ small) Finset.sdiff_disjoint).le (sq_nonneg _)
+          (hK (all \ small) sdiff_disjoint).le (sq_nonneg _)
   have hL : halaszL G M < c * H := by
     unfold halaszL
-    change Real.sqrt (∑ N ∈ all, weight N * (V N) ^ 2) < c * H
-    rw [Real.sqrt_lt' (mul_pos hc hH)]
-    rw [← Finset.sum_sdiff hsub]
+    change sqrt (∑ N ∈ all, weight N * (V N) ^ 2) < c * H
+    rw [sqrt_lt' (mul_pos hc hH)]
+    rw [← sum_sdiff hsub]
     have hsq : (4 * B) ^ 2 ≤ (c * H) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hBc.le 2
     have hp : 0 < (c * H) ^ 2 := by positivity
     nlinarith only [hsmall_sum, htail_sum, hsq, hp]
   refine ⟨X, twisted T, hX₃, twisted_bounded T, hL.trans_le ?_⟩
   apply mul_le_mul_of_nonneg_left _ hc.le
-  have hpeak : T ∈ Set.Icc (-(Real.log (X : ℝ) ^ 2)) (Real.log (X : ℝ) ^ 2) :=
-    ⟨by linarith [sq_nonneg (Real.log (X : ℝ))], hlog_sq⟩
+  have hpeak : T ∈ Icc (-(log (X : ℝ) ^ 2)) (log (X : ℝ) ^ 2) :=
+    ⟨by linarith [sq_nonneg (log (X : ℝ))], hlog_sq⟩
   have hbounded : BddAbove ((fun t => ‖G t‖) ''
-      Set.Icc (-(Real.log (X : ℝ) ^ 2)) (Real.log (X : ℝ) ^ 2)) :=
+      Icc (-(log (X : ℝ) ^ 2)) (log (X : ℝ) ^ 2)) :=
     ⟨H, by rintro _ ⟨t, _, rfl⟩; exact norm_le_mass T X t⟩
   exact (mass_le_norm_at T X).trans_le (le_csSup hbounded ⟨T, hpeak, rfl⟩)
 
