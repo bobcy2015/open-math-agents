@@ -198,12 +198,12 @@ theorem prime_s : Prime 488665087454221 := by
 
 def pl (i : ℕ) : ℕ := [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59].getD i 0
 
-theorem nth_pl : ∀ i < 17, nth Prime i = pl i := by
+theorem nth_pl : ∀ i < 17, Nat.nth Nat.Prime i = pl i := by
   intro i hi
-  have hc : ∀ i < 17, count Prime (pl i) = i := by decide
+  have hc : ∀ i < 17, Nat.count Nat.Prime (pl i) = i := by decide
   have hp : (pl i).Prime := by interval_cases i <;> norm_num [pl]
-  calc nth Prime i = nth Prime (count Prime (pl i)) := by rw [hc i hi]
-    _ = pl i := nth_count hp
+  calc Nat.nth Nat.Prime i = Nat.nth Nat.Prime (Nat.count Nat.Prime (pl i)) := by rw [hc i hi]
+    _ = pl i := Nat.nth_count hp
 
 theorem pf_pl (i : ℕ) (hi : i ≤ 17) : primorialFirst i = ∏ j ∈ range i, pl j := by
   unfold primorialFirst
@@ -216,11 +216,11 @@ theorem memS (q : ℕ) (hq : q.Prime) (hd : q ∣ 2 * 3 * 41 * 911 * 48866508745
   · rcases (Nat.Prime.dvd_mul hq).1 h1 with h2 | h2
     · rcases (Nat.Prime.dvd_mul hq).1 h2 with h3 | h3
       · rcases (Nat.Prime.dvd_mul hq).1 h3 with h4 | h4
-        · exact Or.inl ((prime_dvd_prime_iff_eq hq prime_two).1 h4)
-        · exact Or.inr (Or.inl ((prime_dvd_prime_iff_eq hq prime_three).1 h4))
-      · exact Or.inr (Or.inr (Or.inl ((prime_dvd_prime_iff_eq hq (by norm_num)).1 h3)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl ((prime_dvd_prime_iff_eq hq (by norm_num)).1 h2))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr ((prime_dvd_prime_iff_eq hq prime_s).1 h1))))
+        · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 h4)
+        · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1 h4))
+      · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).1 h3)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).1 h2))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq prime_s).1 h1))))
 
 theorem primeS : ∀ x ∈ ({2, 3, 41, 911, 488665087454221} : Finset ℕ), x.Prime := by
   intro x hx
@@ -245,10 +245,10 @@ theorem A349394_other (d : ℕ) (hd : d ∣ 2 * 3 * 41 * 911 * 488665087454221)
   obtain ⟨p, hp⟩ := Finset.card_eq_one.1 hcard
   have hd0 : d ≠ 0 := by rintro rfl; norm_num at hd
   have hpmem : p ∈ d.factorization.support := by rw [hp]; simp
-  have hpf : p ∈ d.primeFactors := by rwa [support_factorization] at hpmem
-  have hpp : p.Prime := prime_of_mem_primeFactors hpf
+  have hpf : p ∈ d.primeFactors := by rwa [Nat.support_factorization] at hpmem
+  have hpp : p.Prime := Nat.prime_of_mem_primeFactors hpf
   have hsingle := (Finsupp.support_eq_singleton.1 hp).2
-  have hdeq := eq_pow_of_factorization_eq_single hd0 hsingle
+  have hdeq := Nat.eq_pow_of_factorization_eq_single hd0 hsingle
   have he : d.factorization p ≠ 0 := Finsupp.mem_support_iff.1 hpmem
   have hpS := memS p hpp (dvd_trans (dvd_of_mem_primeFactors hpf) hd)
   by_cases h1 : d.factorization p = 1
@@ -276,12 +276,12 @@ theorem A380459_eq : A380459 (2 * 3 * 41 * 911 * 488665087454221) =
   symm
   apply prod_subset
   · intro x hx
-    rw [mem_divisors]
+    rw [Nat.mem_divisors]
     refine ⟨?_, by norm_num⟩
     simp only [mem_insert, mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num
   · intro d hd hdS
-    rw [A349394_other d (dvd_of_mem_divisors hd) hdS, pow_zero]
+    rw [A349394_other d (Nat.dvd_of_mem_divisors hd) hdS, pow_zero]
 
 theorem check : ∀ i < 17, ∑ x ∈ ({2, 3, 41, 911, 488665087454221} : Finset ℕ),
     (2 * 3 * 41 * 911 * 488665087454221 / x / ∏ j ∈ range i, pl j) % pl i < pl i := by
@@ -303,23 +303,23 @@ theorem ppS : IsPpFree (A380459 (2 * 3 * 41 * 911 * 488665087454221)) := by
   rw [pf_pl i (by omega), nth_pl i hi]
   exact check i hi
 
-theorem injS : Set.InjOn (count Prime)
+theorem injS : Set.InjOn (Nat.count Nat.Prime)
     (↑({2, 3, 41, 911, 488665087454221} : Finset ℕ) : Set ℕ) := by
   intro x hx y hy hxy
-  rw [← nth_count (primeS x hx), ← nth_count (primeS y hy), hxy]
+  rw [← Nat.nth_count (primeS x hx), ← Nat.nth_count (primeS y hy), hxy]
 
 end OMA.Aux162
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a392603.main) := by
   intro h
   let S : Finset ℕ := {2, 3, 41, 911, 488665087454221}
-  let I : Finset ℕ := S.image (count Prime)
+  let I : Finset ℕ := S.image (Nat.count Nat.Prime)
   have hcard : I.card = 5 := by
-    rw [card_image_of_injOn OMA.Aux162.injS]
+    rw [Finset.card_image_of_injOn OMA.Aux162.injS]
     decide
-  have hprod : ∏ i ∈ I, nth Prime i = 2 * 3 * 41 * 911 * 488665087454221 := by
-    rw [prod_image OMA.Aux162.injS]
-    rw [prod_congr rfl (fun x hx => nth_count (OMA.Aux162.primeS x hx))]
+  have hprod : ∏ i ∈ I, Nat.nth Nat.Prime i = 2 * 3 * 41 * 911 * 488665087454221 := by
+    rw [Finset.prod_image OMA.Aux162.injS]
+    rw [Finset.prod_congr rfl (fun x hx => Nat.nth_count (OMA.Aux162.primeS x hx))]
     decide
   have hk := h (∑ j ∈ I, OMA.S_oeis_a392603.primorialFirst j)
     ⟨OMA.Aux162.max_sum I, by
