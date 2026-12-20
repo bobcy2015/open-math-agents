@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_489081
 import Mathlib
 
-open Polynomial OMA.S_mo_489081
+open Polynomial OMA.S_mo_489081 Set Nat Finset
 
 namespace OMA.Aux489081
 
@@ -21,34 +21,34 @@ lemma inv_X_not_pow (p : ℕ) (hp : 2 ≤ p) (b : RatFunc F) :
   have h2 : y ^ p = X := by
     apply IsFractionRing.injective F[X] (RatFunc F)
     rw [map_pow, hy, h1]
-  have h3 := congrArg Polynomial.natDegree h2
-  rw [Polynomial.natDegree_pow, Polynomial.natDegree_X] at h3
+  have h3 := congrArg natDegree h2
+  rw [natDegree_pow, natDegree_X] at h3
   have h4 : p ∣ 1 := ⟨y.natDegree, h3.symm⟩
-  have h5 := Nat.le_of_dvd one_pos h4
+  have h5 := le_of_dvd one_pos h4
   omega
 
 lemma prim_Q (p : ℕ) (hp : 0 < p) :
     (C (X : F[X]) * X ^ p - 1 : (F[X])[X]).IsPrimitive := by
-  rw [Polynomial.isPrimitive_iff_isUnit_of_C_dvd]
+  rw [isPrimitive_iff_isUnit_of_C_dvd]
   intro r hr
-  have h0 := (Polynomial.C_dvd_iff_dvd_coeff r _).mp hr 0
+  have h0 := (C_dvd_iff_dvd_coeff r _).mp hr 0
   have hc : (C (X : F[X]) * X ^ p - 1 : (F[X])[X]).coeff 0 = -1 := by
-    rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_one_zero,
+    rw [coeff_sub, coeff_C_mul_X_pow, coeff_one_zero,
       if_neg hp.ne, zero_sub]
   rw [hc] at h0
   exact isUnit_of_dvd_unit h0 isUnit_one.neg
 
 lemma natDeg_Q (p : ℕ) :
     (C (X : F[X]) * X ^ p - 1 : (F[X])[X]).natDegree = p := by
-  rw [show (1 : (F[X])[X]) = C 1 from C_1.symm, Polynomial.natDegree_sub_C,
-    Polynomial.natDegree_C_mul_X_pow p _ X_ne_zero]
+  rw [show (1 : (F[X])[X]) = C 1 from C_1.symm, natDegree_sub_C,
+    natDegree_C_mul_X_pow p _ X_ne_zero]
 
 lemma coeff_Q_le (p j : ℕ) :
     ((C (X : F[X]) * X ^ p - 1 : (F[X])[X]).coeff j).natDegree ≤ 1 := by
-  rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_one]
-  refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_)
+  rw [coeff_sub, coeff_C_mul_X_pow, coeff_one]
+  refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
   · split_ifs
-    · exact Polynomial.natDegree_X_le
+    · exact natDegree_X_le
     · simp
   · split_ifs <;> simp
 
@@ -74,14 +74,14 @@ lemma weil_le (p : ℕ) (hp : p.Prime) (α : AlgebraicClosure (RatFunc F))
     ⟨C (X : F[X]) * X ^ p - 1, prim_Q p hp.pos, irred_Q p hp, ?_, rfl⟩ ?_
   · rintro h ⟨Q, -, -, -, rfl⟩
     positivity
-  · simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C,
-      Polynomial.map_X, Polynomial.map_one, RatFunc.algebraMap_X, map_sub, map_mul, map_pow,
+  · simp only [map_sub, map_mul, map_pow, map_C,
+      map_X, map_one, RatFunc.algebraMap_X, map_sub, map_mul, map_pow,
       aeval_C, aeval_X, map_one]
     rw [hα, mul_inv_cancel₀ hne, sub_self]
   · rw [natDeg_Q p]
-    have hs : ((((Finset.range (p + 1)).sup
+    have hs : ((((range (p + 1)).sup
         (fun j => ((C (X : F[X]) * X ^ p - 1 : (F[X])[X]).coeff j).natDegree) : ℕ) : ℝ)) ≤ 1 := by
-      exact_mod_cast Finset.sup_le (fun j _ => coeff_Q_le p j)
+      exact_mod_cast sup_le (fun j _ => coeff_Q_le p j)
     exact div_le_div_of_nonneg_right hs hp0.le
 
 lemma denom_ge (p : ℕ) (hp : 0 < p) (α : AlgebraicClosure (RatFunc F))
@@ -102,10 +102,10 @@ lemma denom_ge (p : ℕ) (hp : 0 < p) (α : AlgebraicClosure (RatFunc F))
         = algebraMap F[X] (AlgebraicClosure (RatFunc F)) (X ^ (p - 1)) := by
       rw [mul_pow, hα, map_pow, hX]
       obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
-      rw [pow_succ, Nat.add_sub_cancel, mul_assoc, mul_inv_cancel₀ hne, mul_one]
+      rw [pow_succ, add_sub_cancel, mul_assoc, mul_inv_cancel₀ hne, mul_one]
     rw [hpow]
     exact isIntegral_algebraMap
-  obtain ⟨δ, hmon, hdeg, hint⟩ := Nat.sInf_mem hnonempty
+  obtain ⟨δ, hmon, hdeg, hint⟩ := sInf_mem hnonempty
   by_contra hlt
   have h0 : δ.natDegree = 0 := by omega
   have hδ : δ = 1 := hmon.natDegree_eq_zero.mp h0
@@ -120,30 +120,30 @@ lemma denom_ge (p : ℕ) (hp : 0 < p) (α : AlgebraicClosure (RatFunc F))
   have h2 : y * X = 1 := by
     apply IsFractionRing.injective F[X] (RatFunc F)
     rw [map_mul, hy, RatFunc.algebraMap_X, map_one, inv_mul_cancel₀ RatFunc.X_ne_zero]
-  exact Polynomial.not_isUnit_X ⟨⟨X, y, (mul_comm X y).trans h2, h2⟩, rfl⟩
+  exact not_isUnit_X ⟨⟨X, y, (mul_comm X y).trans h2, h2⟩, rfl⟩
 
 lemma size_ge (α : AlgebraicClosure (RatFunc F)) (h : 1 ≤ denomDeg α) :
     (1 : ℝ) ≤ size α := by
   unfold size
   have hfin : ({r : ℝ | ∃ β : Omega F, β ≠ 0 ∧
-      Polynomial.aeval β (minpoly (RatFunc F) α) = 0 ∧ r = degOmega β}).Finite := by
-    refine ((Polynomial.rootSet_finite (minpoly (RatFunc F) α) (Omega F)).image degOmega).subset ?_
+      aeval β (minpoly (RatFunc F) α) = 0 ∧ r = degOmega β}).Finite := by
+    refine ((rootSet_finite (minpoly (RatFunc F) α) (Omega F)).image degOmega).subset ?_
     rintro r ⟨β, -, hβ, rfl⟩
     refine ⟨β, ?_, rfl⟩
     exact Polynomial.mem_rootSet'.mpr
-      ⟨Polynomial.map_ne_zero (minpoly.ne_zero (Algebra.IsIntegral.isIntegral α)), hβ⟩
-  refine le_trans ?_ (le_csSup (hfin.union (Set.finite_singleton _)).bddAbove
-    (Set.mem_union_right _ rfl))
+      ⟨map_ne_zero (minpoly.ne_zero (Algebra.IsIntegral.isIntegral α)), hβ⟩
+  refine le_trans ?_ (le_csSup (hfin.union (finite_singleton _)).bddAbove
+    (mem_union_right _ rfl))
   exact_mod_cast h
 
 end OMA.Aux489081
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_489081.main) := by
   intro hmain
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hfact : Fact (Prime 2) := ⟨prime_two⟩
   obtain ⟨c₁, c₂, hc₁, hc₂, h⟩ := hmain (ZMod 2)
   obtain ⟨n, hn⟩ := exists_nat_gt (1 / c₁)
-  obtain ⟨p, hpn, hp⟩ := Nat.exists_infinite_primes (n + 1)
+  obtain ⟨p, hpn, hp⟩ := exists_infinite_primes (n + 1)
   obtain ⟨α, hα⟩ := IsAlgClosed.exists_pow_nat_eq
     ((algebraMap (RatFunc (ZMod 2)) (AlgebraicClosure (RatFunc (ZMod 2))) RatFunc.X)⁻¹) hp.pos
   have h1 := (h α).1
