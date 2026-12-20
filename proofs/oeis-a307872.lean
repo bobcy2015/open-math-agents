@@ -59,7 +59,7 @@ theorem coeff_P (m : ℕ) : coeff m P = ∑ x ∈ indices m, (1 + (x.2 / 3 : ℕ
     simp only [mem_range] at hu
     rw [if_neg (by omega)]
 
-noncomputable def aZ (n : ℕ) : ℤ := a n
+def aZ n := a n
 
 /-- The parameters k-1, i-k and n-k-2i contribute respectively 3, 2 and 1 units
 to the perimeter beyond its minimum of three. -/
@@ -110,7 +110,7 @@ theorem hP : P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 2) * (1 - X)) = 1 := by
     rw [h]
     calc
       (mk (d0 3) + mk (d1 3)) * (1 - X ^ 3) ^ 2 =
-        (PowerSeries.mk (d0 3) * (1 - X ^ 3)) * (1 - X ^ 3) + mk (d1 3) * (1 - X ^ 3) ^ 2 := by ring
+        (PowerSeries.mk (d0 3) * (1 - X ^ 3)) * (1 - X ^ 3) + PowerSeries.mk (d1 3) * (1 - X ^ 3) ^ 2 := by ring
       _ = 1 := by rw [g0 3, g1 3]; ring
   calc
     P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 2) * (1 - X)) =
