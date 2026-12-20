@@ -324,8 +324,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_299844.main := by
       rw [Submodule.projectionOnto_apply_left]; simp [b.coord_apply, Finsupp.single_apply]
     have h_eval_prod := eval_prod_natCount evI (fun i => matDeriv (b i).1)
       (fun l => Θ (prodList l)) (by simp [prodList]) (fun i bs' p => by
-        simp only [prodList, reverse_cons, map_append, map_cons, map_nil,
-          prod_append, prod_cons, prod_nil, mul_one, map_mul,
+        simp only [prodList, List.reverse_cons, List.map_append, List.map_cons, List.map_nil,
+          List.prod_append, List.prod_cons, List.prod_nil, mul_one, map_mul,
           Module.End.mul_apply, hΘ_ι]; rfl) y hy0 hy_deriv
     have hev0 : evI (Θ u (l₀.map y).prod) = 0 := by rw [hu]; simp
     have hsum_eq : evI (Θ u (l₀.map y).prod) = c x₀.1 * (natCount l₀ l₀ : ℂ) := by
