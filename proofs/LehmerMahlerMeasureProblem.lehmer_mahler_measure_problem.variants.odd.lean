@@ -20,7 +20,7 @@ open scoped ComplexConjugate goldenRatio
 noncomputable section
 
 section
-open PowerSeries Nat Finset Real Polynomial Complex Int
+open PowerSeries Nat Finset Real Complex Int
 
 def En (n : ℕ) (p : PowerSeries ℂ) : ℝ :=
   ∑ i ∈ range n, normSq (coeff i p)
@@ -146,9 +146,9 @@ theorem rb {f : PowerSeries ℂ} (hf : Ct f)
     (h0 : D * constantCoeff f = 1) {k : ℕ} (hk : 0 < k) :
     |((D / M) * coeff k f).re| ≤ 1 - M⁻¹ ^ 2 := by
   have hz : ‖D / M‖ = 1 := by simp [hD, abs_of_pos hM, hM.ne']
-  have H := schur ((cC (z := D / M) (by rw [← sq_norm, hz]; norm_num)).mul hf) hk
+  have H := schur ((cC (z := D / M) (by rw [← Complex.sq_norm, hz]; norm_num)).mul hf) hk
   rwa [coeff_C_mul, map_mul, constantCoeff_C, div_mul_eq_mul_div D (M:ℂ) (constantCoeff f), h0, one_div,
-    ← ofReal_inv, ofReal_re] at H
+    ← Complex.ofReal_inv, Complex.ofReal_re] at H
 
 end
 
@@ -159,7 +159,7 @@ theorem ppr (s : Multiset ℂ) :
     let p : ℂ[X] := (s.map (fun z => X - C z)).prod
     ∃ d f g : PowerSeries ℂ, Ct f ∧ Ct g ∧
       d * f = ↑p ∧ d * g = ↑((p.map (starRingEnd ℂ)).reverse) ∧
-      ‖constantCoeff d‖ = p.mahlerMeasure := by
+      ‖PowerSeries.constantCoeff d‖ = p.mahlerMeasure := by
   dsimp only
   induction s using Multiset.induction_on with
   | empty =>
@@ -184,7 +184,7 @@ theorem pp (p : ℤ[X]) (hm : p.Monic) :
     let q := p.map (Int.castRingHom ℂ)
     ∃ d f g : PowerSeries ℂ, Ct f ∧ Ct g ∧
       d*f = ↑q ∧ d*g = ↑(p.reverse.map (Int.castRingHom ℂ)) ∧
-      ‖constantCoeff d‖ = q.mahlerMeasure := by
+      ‖PowerSeries.constantCoeff d‖ = q.mahlerMeasure := by
   intro q
   have H := ppr q.roots
   dsimp only at H
@@ -199,7 +199,7 @@ theorem qm :
   have hprod : (φ : ℂ) * (ψ : ℂ) = -1 := by exact_mod_cast Real.goldenRatio_mul_goldenConj
   have hfac : ((X^2-X-1 : ℤ[X]).map (Int.castRingHom ℂ)) =
       (X-C (φ : ℂ))*(X-C (ψ : ℂ)) := by
-    simp only [map_sub,map_pow,map_X,map_one]
+    simp only [Polynomial.map_sub,Polynomial.map_pow,Polynomial.map_X,Polynomial.map_one]
     have hsum' := congrArg (C : ℂ → ℂ[X]) hsum
     have hprod' := congrArg (C : ℂ → ℂ[X]) hprod
     simp only [map_add,map_mul,map_one,map_neg] at hsum' hprod'
@@ -208,7 +208,7 @@ theorem qm :
   simp only [Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.goldenRatio_pos,
     abs_of_neg Real.goldenConj_neg]
   rw [max_eq_right Real.one_lt_goldenRatio.le,
-    max_eq_left (by linarith [neg_one_lt_goldenConj] : -ψ ≤ 1), mul_one]
+    max_eq_left (by linarith [Real.neg_one_lt_goldenConj] : -ψ ≤ 1), mul_one]
 
 open PowerSeries in
 theorem mb (p : ℤ[X]) (hm : p.Monic)
