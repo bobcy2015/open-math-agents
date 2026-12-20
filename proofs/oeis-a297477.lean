@@ -226,16 +226,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a297477.main := by
     · simpa using P_closed m
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
     simpa using P_coeff m k
-  · rw [MR_charpoly_one, roots_X_sub_C]
+  · rw [MR_charpoly_one, Polynomial.roots_X_sub_C]
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
     simpa using MR_roots_two m
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     rcases m with _ | m
-    · rw [MR_charpoly_one, roots_X_sub_C]
+    · rw [MR_charpoly_one, Polynomial.roots_X_sub_C]
       simp
     · rw [MR_roots_two]
       have h1 := one_le_sqrt m
-      have h0 := sqrt_nonneg ((m + 2 : ℕ) : ℝ)
+      have h0 := Real.sqrt_nonneg ((m + 2 : ℕ) : ℝ)
       refine ⟨fun μ hμ => ?_, sqrt ((m + 2 : ℕ) : ℝ), by simp, abs_of_nonneg h0⟩
       simp only [Multiset.mem_cons, Multiset.mem_replicate] at hμ
       rcases hμ with rfl | rfl | ⟨_, rfl⟩
