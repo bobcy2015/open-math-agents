@@ -9,13 +9,13 @@ open Polynomial Matrix Nat Finset Real Complex Int
    at 31. The proof uses their block reduction from Corollary 1.6 and
    certifies the parity directly in a cyclotomic ring. -/
 
-private theorem prime31 : Prime 31 := by norm_num
+private theorem prime31 : Nat.Prime 31 := by norm_num
 
-private noncomputable def zeta : ℂ := exp (2 * pi * I / 31)
+private noncomputable def zeta : ℂ := Complex.exp (2 * Real.pi * Complex.I / 31)
 
 private theorem zeta_primitive : IsPrimitiveRoot zeta 31 := by
-  simpa only [zeta, cast_ofNat] using
-    isPrimitiveRoot_exp 31 (by decide)
+  simpa only [zeta, Nat.cast_ofNat] using
+    Complex.isPrimitiveRoot_exp 31 (by decide)
 
 /-- A polynomial giving half the secant at the relevant nontrivial roots. -/
 private def halfSec {R : Type*} [CommRing R] (x : R) : R :=
@@ -53,22 +53,22 @@ private theorem halfSec_mul {R : Type*} [CommRing R] (x : R)
 
 private theorem zeta_pow_exp (a : ℕ) :
     zeta ^ a =
-      exp ((((2 * pi * (a : ℝ) / 31 : ℝ) : ℂ)) * I) := by
-  rw [zeta, ← exp_nat_mul]
+      Complex.exp ((((2 * Real.pi * (a : ℝ) / 31 : ℝ) : ℂ)) * Complex.I) := by
+  rw [zeta, ← Complex.exp_nat_mul]
   congr 1
   push_cast
   ring
 
 private theorem secant_as_polynomial (a : ℕ) (ha : ¬ 31 ∣ a) :
-    (↑(1 / cos (2 * pi * (a : ℝ) / 31)) : ℂ) = 2 * halfSec (zeta ^ a) := by
-  have ha' : Coprime (a * 2) 31 :=
+    (↑(1 / Real.cos (2 * Real.pi * (a : ℝ) / 31)) : ℂ) = 2 * halfSec (zeta ^ a) := by
+  have ha' : Nat.Coprime (a * 2) 31 :=
     (prime31.coprime_iff_not_dvd.mpr
       (fun h => (prime31.dvd_mul.mp h).elim ha (by decide))).symm
   have hprim : IsPrimitiveRoot ((zeta ^ a) ^ 2) 31 := by
     rw [← pow_mul]
     exact (zeta_primitive.pow_iff_coprime (by decide) _).mpr ha'
   have hhalf := halfSec_mul (zeta ^ a) (hprim.geom_sum_eq_zero (by decide))
-  let u : ℝ := 2 * pi * (a : ℝ) / 31
+  let u : ℝ := 2 * Real.pi * (a : ℝ) / 31
   have he := zeta_pow_exp a
   change zeta ^ a = exp ((u : ℂ) * I) at he
   have he' : exp (-(u : ℂ) * I) * zeta ^ a = 1 := by
@@ -150,7 +150,7 @@ private theorem determinant_normalization {R : Type*} [CommRing R] (x : R) :
 private theorem original_determinant :
     (OMA.S_mo_321162.S 31 : ℂ) = 2 ^ 14 * (normalized zeta).det := by
   let M : Matrix (Fin 16) (Fin 16) ℝ :=
-    of fun i j => 1 / cos (2 * pi * ((i.val * j.val : ℕ) : ℝ) / 31)
+    Matrix.of fun i j => 1 / Real.cos (2 * Real.pi * ((i.val * j.val : ℕ) : ℝ) / 31)
   change (M.det : ℂ) = _
   rw [det_remove_border M (by intro j; simp [M]) (by intro i; simp [M])]
   change ofRealHom _ = _
@@ -197,7 +197,7 @@ private theorem cycle_sum {R : Type*} [CommRing R] (x : R) (hx : x ^ 31 = 1)
       2 * x ^ 30)) := by
     simp only [halfSec, sum_range_succ, sum_range_zero, zero_add,
       reduce_exponents x hx]
-    norm_num only [reduceMul, reduceAdd, reduceMod]
+    norm_num only [Nat.reduceMul, Nat.reduceAdd, Nat.reduceMod]
     ring
   rw [hpoly, h2, zero_mul, neg_zero]
 
@@ -278,10 +278,10 @@ private noncomputable def reduceModTwo : ℤ[X] →+* Reduced :=
   eval₂RingHom (castRingHom Reduced) theta
 
 private theorem reduce_cyclotomic : reduceModTwo (cyclotomic 31 ℤ) = 0 := by
-  have hf : (AdjoinRoot.of (cyclotomic 31 (ZMod 2))).comp (castRingHom (ZMod 2)) =
-      castRingHom Reduced := Subsingleton.elim _ _
-  change (cyclotomic 31 ℤ).eval₂ (castRingHom Reduced) theta = 0
-  rw [← hf, ← eval₂_map, map_cyclotomic_int]
+  have hf : (AdjoinRoot.of (cyclotomic 31 (ZMod 2))).comp (Int.castRingHom (ZMod 2)) =
+      Int.castRingHom Reduced := Subsingleton.elim _ _
+  change (cyclotomic 31 ℤ).eval₂ (Int.castRingHom Reduced) theta = 0
+  rw [← hf, ← Polynomial.eval₂_map, map_cyclotomic_int]
   exact AdjoinRoot.eval₂_root _
 
 private theorem reduce_X : reduceModTwo X = theta := eval₂_X _ _
@@ -331,6 +331,6 @@ end OMAProof_S_mo_321162
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_321162.main) := by
   intro h
-  let _ : Fact (Prime 31) := ⟨OMAProof_S_mo_321162.prime31⟩
+  let _ : Fact (Nat.Prime 31) := ⟨OMAProof_S_mo_321162.prime31⟩
   obtain ⟨m, hm, he⟩ := (h 31 (by decide)).2 (by decide)
   exact OMAProof_S_mo_321162.impossible_odd m hm (legendreSym 31 2) he
