@@ -225,7 +225,7 @@ theorem gaussian_window {n:ℕ} {T:ℝ} (hT:0<T) (c:Fin n→ℂ) :
   have hnn (y:ℝ) : 0≤Q y := sq_nonneg _
   have hInt : Integrable (fun y => gaussianPDFReal 0 1 y * Q y) :=
     (integrable_gaussianPDFReal 0 1).mul_bdd hcont.aestronglyMeasurable (c:=(∑ i,‖c i‖)^2)
-      (ae_of_all _ (fun y => by rw [norm_eq_abs,abs_of_nonneg (hnn y)];exact power_bound _ _ _))
+      (ae_of_all _ (fun y => by rw [Real.norm_eq_abs,abs_of_nonneg (hnn y)];exact power_bound _ _ _))
   have hle : -T≤T := by linarith
   have hlow (y:ℝ) (hy:y∈Ioc (-T) T) : gaussianPDFReal 0 1 T≤gaussianPDFReal 0 1 y := by
     simp only [gaussianPDFReal,NNReal.coe_one,mul_one,sub_zero]
