@@ -343,13 +343,13 @@ lemma qnum_eq {S : Set ℕ} (hS : IsNumericalSemigroup S) (hno : ¬ IsOrdinary S
     obtain ⟨h1, h2, h3⟩ := iter hS hno _ le_rfl
     show IsQuasiOrdinary _
     rw [qo_iff h1 h2]; omega
-  apply le_antisymm (sInf_le hmem)
+  apply le_antisymm (Nat.sInf_le hmem)
   by_contra hlt
   push Not at hlt
-  have hin := sInf_mem ⟨_, hmem⟩
+  have hin := Nat.sInf_mem ⟨_, hmem⟩
   obtain ⟨h1, h2, h3⟩ := iter hS hno _ hlt.le
   have hq : IsQuasiOrdinary
-      (quasiOrdinarization^[sInf {k | IsQuasiOrdinary (quasiOrdinarization^[k] S)}] S) := hin
+      (quasiOrdinarization^[Nat.sInf {k | IsQuasiOrdinary (quasiOrdinarization^[k] S)}] S) := hin
   rw [qo_iff h1 h2] at hq
   omega
 
@@ -360,7 +360,7 @@ lemma small_le {S : Set ℕ} (hS : IsNumericalSemigroup S) :
   have hne : (small S).Nonempty := Finset.card_pos.mp hpos
   have hg : 1 ≤ genus S := by
     obtain ⟨x, hx⟩ := hne
-    simp only [small, mem_filter, mem_Icc] at hx
+    simp only [small, Finset.mem_filter, Finset.mem_Icc] at hx
     omega
   have hF := frob_le hS hg
   set L := (small S).max' hne
