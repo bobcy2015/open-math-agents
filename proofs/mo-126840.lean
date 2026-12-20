@@ -36,7 +36,7 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
           PowerSeries.derivative_pow, derivative_exp]
         rcases j with _ | j
         · simp
-        · rw [pow_succ']
+        · rw [Nat.add_sub_cancel, pow_succ]
           have hnat : ((j : Polynomial K) : PowerSeries K) = (j : PowerSeries K) :=
             map_natCast (Polynomial.coeToPowerSeries.ringHom (R := K)) j
           push_cast
@@ -241,12 +241,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
   have ha0 : ∀ i, MvPowerSeries.constantCoeff (a i) = 0 := fun i => by
     fin_cases i <;> simp [a, U, V, expV]
   have ha : MvPowerSeries.HasSubst a := MvPowerSeries.hasSubst_of_constantCoeff_zero ha0
-  let φ : MvPowerSeries (Fin 4) ℚ →ₐ[ℚ] MvPowerSeries (Fin 2) ℚ :=
+  let phi : MvPowerSeries (Fin 4) ℚ →ₐ[ℚ] MvPowerSeries (Fin 2) ℚ :=
     MvPowerSeries.substAlgHom ha
-  let P : Ideal (MvPowerSeries (Fin 4) ℚ) := RingHom.ker φ.toRingHom
+  let P : Ideal (MvPowerSeries (Fin 4) ℚ) := RingHom.ker phi.toRingHom
   have : IsDomain (MvPowerSeries (Fin 2) ℚ) := NoZeroDivisors.to_isDomain _
   have : IsDomain (MvPowerSeries (Fin 4) ℚ) := NoZeroDivisors.to_isDomain _
-  have hP_prime : P.IsPrime := RingHom.ker_isPrime φ.toRingHom
+  have hP_prime : P.IsPrime := RingHom.ker_isPrime phi.toRingHom
   let b : Fin 4 → MvPowerSeries (Fin 3) ℚ :=
     ![MvPowerSeries.X 0, MvPowerSeries.X 0 * MvPowerSeries.X 2,
       MvPowerSeries.X 1, MvPowerSeries.X 2]
@@ -264,9 +264,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
   have hc : MvPowerSeries.HasSubst c := MvPowerSeries.hasSubst_of_constantCoeff_zero hc0
   let π : MvPowerSeries (Fin 3) ℚ →ₐ[ℚ] MvPowerSeries (Fin 2) ℚ :=
     MvPowerSeries.substAlgHom hc
-  have hcomp : π.comp ψ = φ := by
+  have hcomp : π.comp ψ = phi := by
     ext F
-    simp only [AlgHom.comp_apply, π, ψ, φ, MvPowerSeries.coe_substAlgHom]
+    simp only [AlgHom.comp_apply, π, ψ, phi, MvPowerSeries.coe_substAlgHom]
     rw [MvPowerSeries.subst_comp_subst_apply hb hc]
     have hfun : (fun s => MvPowerSeries.subst c (b s)) = a := by
       funext i
@@ -276,7 +276,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
     rw [hfun]
   have hP1_le : P₁ ≤ P := by
     intro x hx
-    change φ x = 0
+    change phi x = 0
     rw [← hcomp, AlgHom.comp_apply]
     change ψ x = 0 at hx
     rw [hx, map_zero]
@@ -302,17 +302,17 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
     refine lt_of_le_of_ne hP1_le fun heq => ?_
     let f₂ : MvPowerSeries (Fin 4) ℚ :=
       MvPowerSeries.X 2 - MvPowerSeries.X 1 * (PowerSeries.exp ℚ).toMvPowerSeries 3
-    have hexp_phi : φ ((PowerSeries.exp ℚ).toMvPowerSeries 3) = expV := by
-      dsimp [φ]
+    have hexp_phi : phi ((PowerSeries.exp ℚ).toMvPowerSeries 3) = expV := by
+      dsimp [phi]
       rw [MvPowerSeries.coe_substAlgHom ha, subst_toMvPowerSeries ha]
       simp [a, expV, V, toMvPowerSeries_eq_subst]
     have hf2_P : f₂ ∈ P := by
-      change φ f₂ = 0
+      change phi f₂ = 0
       simp only [f₂, map_sub, map_mul, hexp_phi]
-      have h1 : φ (MvPowerSeries.X 2) = U * V * expV := by
-        dsimp [φ]; rw [MvPowerSeries.substAlgHom_X]; rfl
-      have h2 : φ (MvPowerSeries.X 1) = U * V := by
-        dsimp [φ]; rw [MvPowerSeries.substAlgHom_X]; rfl
+      have h1 : phi (MvPowerSeries.X 2) = U * V * expV := by
+        dsimp [phi]; rw [MvPowerSeries.substAlgHom_X]; rfl
+      have h2 : phi (MvPowerSeries.X 1) = U * V := by
+        dsimp [phi]; rw [MvPowerSeries.substAlgHom_X]; rfl
       rw [h1, h2, sub_self]
     rw [← heq] at hf2_P
     change ψ f₂ = 0 at hf2_P
@@ -352,14 +352,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
   have hQ_bot : P.comap (MvPowerSeries.rename (R := ℚ) Fin.castSucc).toRingHom = ⊥ := by
     rw [eq_bot_iff]
     intro F hF
-    change φ (F.rename Fin.castSucc) = 0 at hF
+    change phi (F.rename Fin.castSucc) = 0 at hF
     let d_sub : Fin 3 → MvPowerSeries (Fin 2) ℚ := fun i => a i.castSucc
     have hd_sub0 : ∀ i, MvPowerSeries.constantCoeff (d_sub i) = 0 :=
       fun i => ha0 i.castSucc
     have hd_sub : MvPowerSeries.HasSubst d_sub :=
       MvPowerSeries.hasSubst_of_constantCoeff_zero hd_sub0
-    have hrename : φ (F.rename Fin.castSucc) = MvPowerSeries.subst d_sub F := by
-      dsimp [φ]
+    have hrename : phi (F.rename Fin.castSucc) = MvPowerSeries.subst d_sub F := by
+      dsimp [phi]
       rw [MvPowerSeries.rename_eq_subst, MvPowerSeries.coe_substAlgHom ha,
         MvPowerSeries.subst_comp_subst_apply (MvPowerSeries.HasSubst.X_comp Fin.castSucc) ha]
       have hfun2 : (fun s : Fin 3 =>
