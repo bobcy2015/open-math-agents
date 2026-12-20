@@ -99,7 +99,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
     have hcard_eq : (piece r0).card =
         ∑ t' : Rest → A, (univ.filter (fun a : A =>
           v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
-            v (t' ⟨e r.1, fun h => (_root_.ne_of_lt r.2) (e.injective h)⟩))))).card := by
+            v (t' ⟨e r.1, fun h => r.2.ne (e.injective h)⟩))))).card := by
       have h1 : (piece r0).card = ((piece r0).map split.toEmbedding).card :=
         (card_map _).symm
       rw [h1]
@@ -109,7 +109,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
           (univ.sigma (fun t' : Rest → A =>
             univ.filter (fun a : A =>
               v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
-                v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩)))))).map emb := by
+                v (t' ⟨e r.1, fun h => r.2.ne (e.injective h)⟩)))))).map emb := by
         ext ⟨t', a⟩
         simp only [mem_map, Finset.mem_filter, mem_univ, true_and,
           mem_sigma, Equiv.toEmbedding_apply, emb, Function.Embedding.coeFn_mk, piece]
@@ -119,10 +119,10 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
           have h2 : t (e r0) = a := (Prod.mk.inj hta).2
           refine ⟨⟨t', a⟩, ?_, rfl⟩
           rw [← h2]
-          have heq_f : (fun r : {r : Fin k // r < r0} => v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩)) =
+          have heq_f : (fun r : {r : Fin k // r < r0} => v (t' ⟨e r.1, fun h => r.2.ne (e.injective h)⟩)) =
               (fun r : {r : Fin k // r < r0} => v (t (e r.1))) := by
             funext r
-            exact congrArg v (congrFun h1 ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩).symm
+            exact congrArg v (congrFun h1 ⟨e r.1, fun h => r.2.ne (e.injective h)⟩).symm
           rw [heq_f]
           exact ht
         · rintro ⟨⟨t1, a1⟩, ha1, hpair⟩
@@ -132,9 +132,9 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
           have hval : split.symm (t1, a1) (e r0) = a1 := by simp [split]
           rw [hval]
           have heq_f : (fun r : {r : Fin k // r < r0} => v (split.symm (t1, a1) (e r.1))) =
-              (fun r : {r : Fin k // r < r0} => v (t1 ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩)) := by
+              (fun r : {r : Fin k // r < r0} => v (t1 ⟨e r.1, fun h => r.2.ne (e.injective h)⟩)) := by
             funext r
-            have hne : e r.1 ≠ e r0 := fun h => (ne_of_lt r.2) (e.injective h)
+            have hne : e r.1 ≠ e r0 := fun h => r.2.ne (e.injective h)
             simp [split, hne]
           rw [heq_f]
           exact ha1
@@ -142,18 +142,18 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
     have hfiber_lt : ∀ t' : Rest → A,
         ((univ.filter (fun a : A =>
           v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
-            v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩))))).card : ℝ) <
+            v (t' ⟨e r.1, fun h => r.2.ne (e.injective h)⟩))))).card : ℝ) <
         δ / (k : ℝ) * (Fintype.card A : ℝ) := by
       intro t'
       let f_gen : {r : Fin k // r < r0} → (I → ℝ) := fun r =>
-        v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩)
-      let W : Submodule ℝ (I → ℝ) := Submodule.span ℝ (range f_gen)
+        v (t' ⟨e r.1, fun h => r.2.ne (e.injective h)⟩)
+      let W : Submodule ℝ (I → ℝ) := Submodule.span ℝ (Set.range f_gen)
       have hWlt : W < ⊤ := by
         rw [lt_top_iff_ne_top]
         intro htop
         have hfin : Module.finrank ℝ W ≤ Fintype.card {r : Fin k // r < r0} := by
-          have h1 := finrank_span_le_card (R := ℝ) (range f_gen)
-          have h2 : (range f_gen).toFinset.card ≤ Fintype.card {r : Fin k // r < r0} := by
+          have h1 := finrank_span_le_card (R := ℝ) (Set.range f_gen)
+          have h2 : (Set.range f_gen).toFinset.card ≤ Fintype.card {r : Fin k // r < r0} := by
             rw [toFinset_range]
             exact card_image_le
           exact h1.trans h2
@@ -170,7 +170,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
         apply LinearMap.ext
         intro x
         have hx : x = ∑ j : I, x j • Pi.single j (1 : ℝ) := by
-          ext j; simp [sum_apply, Pi.single_apply]
+          ext j; simp [Finset.sum_apply, Pi.single_apply]
         rw [hx, map_sum]
         simp only [map_smul, smul_eq_mul, LinearMap.zero_apply]
         refine sum_eq_zero fun j _ => ?_
@@ -179,7 +179,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
       have hlin_eq : ∀ w : I → ℝ, lin w = ∑ j : I, c j * w j := by
         intro w
         conv_lhs => rw [show w = ∑ j : I, w j • Pi.single j (1 : ℝ) by
-          ext j; simp [sum_apply, Pi.single_apply]]
+          ext j; simp [Finset.sum_apply, Pi.single_apply]]
         rw [map_sum]
         refine sum_congr rfl fun j _ => ?_
         simp [c, mul_comm]
@@ -187,7 +187,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
           univ.filter (fun a : A => ∑ j : I, c j * v a j = 0) := by
         intro a ha
         have hva : v a ∈ W := (Finset.mem_filter.mp ha).2
-        have hker : φ (v a) = 0 := hWker hva
+        have hker : lin (v a) = 0 := hWker hva
         rw [hlin_eq (v a)] at hker
         exact Finset.mem_filter.mpr ⟨mem_univ a, hker⟩
       exact (cast_le.mpr (Finset.card_le_card hsub_a)).trans_lt (hlt c hc0)
@@ -201,18 +201,18 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
       rw [univ_nonempty_iff]
       have : Nonempty A := Fintype.card_pos_iff.mp hApos
       exact inferInstance
-    rw [hcard_eq, cast_sum]
+    rw [hcard_eq, Nat.cast_sum]
     calc ∑ t' : Rest → A, ((univ.filter (fun a : A =>
             v a ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} =>
-              v (t' ⟨e r.1, fun h => (ne_of_lt r.2) (e.injective h)⟩))))).card : ℝ)
+              v (t' ⟨e r.1, fun h => r.2.ne (e.injective h)⟩))))).card : ℝ)
       _ < ∑ _t' : Rest → A, (δ / (k : ℝ) * (Fintype.card A : ℝ)) :=
           sum_lt_sum_of_nonempty hRest_ne (fun t' _ => hfiber_lt t')
       _ = (Fintype.card (Rest → A) : ℝ) * (δ / (k : ℝ) * (Fintype.card A : ℝ)) := by
-          rw [sum_const, card_univ, nsmul_eq_mul]
+          rw [sum_const, Finset.card_univ, nsmul_eq_mul]
       _ = (δ / (k : ℝ)) * (Fintype.card A : ℝ) ^ k := by
           rw [hRest_card, cast_pow]
           have hpow : (Fintype.card A : ℝ) ^ (k - 1) * (Fintype.card A : ℝ) = (Fintype.card A : ℝ) ^ k := by
-            rw [← pow_succ, sub_add_cancel hkpos]
+            rw [← pow_succ, Nat.sub_add_cancel hkpos]
           calc (Fintype.card A : ℝ) ^ (k - 1) * (δ / (k : ℝ) * (Fintype.card A : ℝ))
             _ = (δ / (k : ℝ)) * ((Fintype.card A : ℝ) ^ (k - 1) * (Fintype.card A : ℝ)) := by ring
             _ = (δ / (k : ℝ)) * (Fintype.card A : ℝ) ^ k := by rw [hpow]
