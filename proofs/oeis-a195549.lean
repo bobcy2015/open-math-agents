@@ -8,82 +8,82 @@ the reduced denominator; the recurrence follows from F(m+12) + F(m) = 18 F(m+6) 
 F(m+6) = F(m) mod 2, and the generating function coefficientwise. -/
 
 namespace OMAA195549Helpers
-open OMA.S_oeis_a195549 PowerSeries
+open OMA.S_oeis_a195549 PowerSeries Nat
 
-theorem conv_eq (n : ℕ) : convergent n = (Nat.fib (n + 1), Nat.fib n) := by
+theorem conv_eq (n : ℕ) : convergent n = (fib (n + 1), fib n) := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    simp only [convergent, ih, Nat.fib_add_two, Prod.mk.injEq, and_true]
+    simp only [convergent, ih, fib_add_two, Prod.mk.injEq, and_true]
     exact add_comm _ _
 
-theorem gcd_eq (u v : ℕ) (h : Nat.Coprime u v) (hvu : v ≤ u) :
-    Nat.gcd (Nat.gcd (2 * (u * v)) (u ^ 2 + v ^ 2)) (u ^ 2 - v ^ 2) = Nat.gcd 2 (u ^ 2 + v ^ 2) := by
-  have hc : Nat.Coprime (u * v) (u ^ 2 + v ^ 2) := by
+theorem gcd_eq (u v : ℕ) (h : Coprime u v) (hvu : v ≤ u) :
+    gcd (gcd (2 * (u * v)) (u ^ 2 + v ^ 2)) (u ^ 2 - v ^ 2) = gcd 2 (u ^ 2 + v ^ 2) := by
+  have hc : Coprime (u * v) (u ^ 2 + v ^ 2) := by
     apply Nat.Coprime.mul_left
     · rw [show u ^ 2 + v ^ 2 = v ^ 2 + u * u by ring]
-      exact (Nat.coprime_add_mul_right_right u (v ^ 2) u).mpr (h.pow_right 2)
+      exact (coprime_add_mul_right_right u (v ^ 2) u).mpr (h.pow_right 2)
     · rw [show u ^ 2 + v ^ 2 = u ^ 2 + v * v by ring]
-      exact (Nat.coprime_add_mul_right_right v (u ^ 2) v).mpr (h.symm.pow_right 2)
+      exact (coprime_add_mul_right_right v (u ^ 2) v).mpr (h.symm.pow_right 2)
   rw [Nat.Coprime.gcd_mul_right_cancel 2 hc]
-  apply Nat.gcd_eq_left
-  have h1 : Nat.gcd 2 (u ^ 2 + v ^ 2) ∣ u ^ 2 + v ^ 2 := Nat.gcd_dvd_right _ _
-  have h2 : Nat.gcd 2 (u ^ 2 + v ^ 2) ∣ 2 * v ^ 2 := Dvd.dvd.mul_right (Nat.gcd_dvd_left _ _) _
-  have hle : v ^ 2 ≤ u ^ 2 := Nat.pow_le_pow_left hvu 2
+  apply gcd_eq_left
+  have h1 : gcd 2 (u ^ 2 + v ^ 2) ∣ u ^ 2 + v ^ 2 := gcd_dvd_right _ _
+  have h2 : gcd 2 (u ^ 2 + v ^ 2) ∣ 2 * v ^ 2 := Dvd.dvd.mul_right (gcd_dvd_left _ _) _
+  have hle : v ^ 2 ≤ u ^ 2 := pow_le_pow_left hvu 2
   have : u ^ 2 - v ^ 2 = (u ^ 2 + v ^ 2) - 2 * v ^ 2 := by
     generalize u ^ 2 = A at *
     generalize v ^ 2 = B at *
     omega
   rw [this]
-  exact Nat.dvd_sub h1 h2
+  exact dvd_sub h1 h2
 
 theorem a_eq (n : ℕ) (hn : 1 ≤ n) :
-    a n = Nat.fib (2 * n + 1) / Nat.gcd 2 (Nat.fib (2 * n + 1)) := by
+    a n = fib (2 * n + 1) / gcd 2 (fib (2 * n + 1)) := by
   simp only [a, if_neg (show n ≠ 0 by omega), conv_eq, hyp]
-  rw [gcd_eq _ _ (Nat.fib_coprime_fib_succ n).symm (Nat.fib_mono (Nat.le_succ n)),
-    Nat.fib_two_mul_add_one]
+  rw [gcd_eq _ _ (fib_coprime_fib_succ n).symm (fib_mono (le_succ n)),
+    fib_two_mul_add_one]
 
-theorem fib_ge (n : ℕ) (hn : 1 ≤ n) : 2 ≤ Nat.fib (2 * n + 1) := by
-  have := Nat.fib_mono (show 3 ≤ 2 * n + 1 by omega)
-  have h3 : Nat.fib 3 = 2 := by decide
+theorem fib_ge (n : ℕ) (hn : 1 ≤ n) : 2 ≤ fib (2 * n + 1) := by
+  have := fib_mono (show 3 ≤ 2 * n + 1 by omega)
+  have h3 : fib 3 = 2 := by decide
   omega
 
 theorem den_eq (n : ℕ) (hn : 1 ≤ n) :
-    (mkRat ((Nat.fib (2 * n + 1) : ℤ) - 2) (Nat.fib (2 * n + 1))).den =
-      Nat.fib (2 * n + 1) / Nat.gcd 2 (Nat.fib (2 * n + 1)) := by
+    (mkRat ((fib (2 * n + 1) : ℤ) - 2) (fib (2 * n + 1))).den =
+      fib (2 * n + 1) / gcd 2 (fib (2 * n + 1)) := by
   have hs := fib_ge n hn
-  generalize Nat.fib (2 * n + 1) = s at *
+  generalize fib (2 * n + 1) = s at *
   rw [Rat.den_mkRat, if_neg (by omega)]
   congr 1
   have h1 : ((s : ℤ) - 2).natAbs = s - 2 := by omega
   rw [h1]
   obtain ⟨t, rfl⟩ : ∃ t, s = t + 2 := ⟨s - 2, by omega⟩
-  rw [show t + 2 - 2 = t by omega, Nat.gcd_comm (t + 2) t, Nat.gcd_self_add_right,
-    Nat.gcd_add_self_right, Nat.gcd_comm]
+  rw [show t + 2 - 2 = t by omega, gcd_comm (t + 2) t, gcd_self_add_right,
+    gcd_add_self_right, gcd_comm]
 
-theorem fib6 (k : ℕ) : Nat.fib (k + 6) = 5 * Nat.fib k + 8 * Nat.fib (k + 1) := by
-  simp only [Nat.fib_add_two]; ring
+theorem fib6 (k : ℕ) : fib (k + 6) = 5 * fib k + 8 * fib (k + 1) := by
+  simp only [fib_add_two]; ring
 
-theorem fib12 (k : ℕ) : Nat.fib (k + 12) = 89 * Nat.fib k + 144 * Nat.fib (k + 1) := by
-  simp only [Nat.fib_add_two]; ring
+theorem fib12 (k : ℕ) : fib (k + 12) = 89 * fib k + 144 * fib (k + 1) := by
+  simp only [fib_add_two]; ring
 
-theorem g6 (k : ℕ) : Nat.gcd 2 (Nat.fib (k + 6)) = Nat.gcd 2 (Nat.fib k) := by
-  rw [fib6, show 5 * Nat.fib k + 8 * Nat.fib (k + 1) =
-    Nat.fib k + (2 * Nat.fib k + 4 * Nat.fib (k + 1)) * 2 by ring, Nat.gcd_add_mul_right_right]
+theorem g6 (k : ℕ) : gcd 2 (fib (k + 6)) = gcd 2 (fib k) := by
+  rw [fib6, show 5 * fib k + 8 * fib (k + 1) =
+    fib k + (2 * fib k + 4 * fib (k + 1)) * 2 by ring, gcd_add_mul_right_right]
 
 theorem rec (n : ℕ) (hn : 1 ≤ n) : a (n + 6) + a n = 18 * a (n + 3) := by
   rw [a_eq _ (by omega), a_eq _ hn, a_eq _ (by omega),
     show 2 * (n + 6) + 1 = (2 * n + 1) + 12 by ring, show 2 * (n + 3) + 1 = (2 * n + 1) + 6 by ring]
-  have hg12 : Nat.gcd 2 (Nat.fib (2 * n + 1 + 12)) = Nat.gcd 2 (Nat.fib (2 * n + 1)) := by
+  have hg12 : gcd 2 (fib (2 * n + 1 + 12)) = gcd 2 (fib (2 * n + 1)) := by
     rw [show 2 * n + 1 + 12 = (2 * n + 1 + 6) + 6 by ring, g6, g6]
   rw [hg12, g6]
   generalize hm : 2 * n + 1 = m
-  have hd : ∀ x, Nat.gcd 2 x ∣ x := fun x => Nat.gcd_dvd_right _ _
-  have hdm := hd (Nat.fib m)
-  have hd6 : Nat.gcd 2 (Nat.fib m) ∣ Nat.fib (m + 6) := by rw [← g6]; exact hd _
-  have hd12 : Nat.gcd 2 (Nat.fib m) ∣ Nat.fib (m + 12) := by
+  have hd : ∀ x, gcd 2 x ∣ x := fun x => gcd_dvd_right _ _
+  have hdm := hd (fib m)
+  have hd6 : gcd 2 (fib m) ∣ fib (m + 6) := by rw [← g6]; exact hd _
+  have hd12 : gcd 2 (fib m) ∣ fib (m + 12) := by
     rw [← g6, ← g6, show m + 6 + 6 = m + 12 by ring]; exact hd _
-  rw [← Nat.add_div_of_dvd_right hd12, ← Nat.mul_div_assoc _ hd6]
+  rw [← add_div_of_dvd_right hd12, ← mul_div_assoc _ hd6]
   congr 1
   rw [fib12, fib6]; ring
 
@@ -107,7 +107,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a195549.main := by
   rw [hL, hR]
   ext k
   simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow]
-  rcases Nat.lt_or_ge k 7 with hk | hk
+  rcases lt_or_ge k 7 with hk | hk
   · obtain ⟨s0, s1, s2, s3, s4, s5, s6⟩ := small
     interval_cases k <;> simp [s0, s1, s2, s3, s4, s5, s6]
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 7 := ⟨k - 7, by omega⟩
