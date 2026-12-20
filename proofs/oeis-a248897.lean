@@ -18,12 +18,12 @@ Write `P k n = ∏_{j=0}^{k} (3n + 3j + 1)` and `a k n = (-1)^|n| / P k n`, so t
 
 namespace OMA.A248897Proof
 
-open OMA.S_oeis_a248897
+open OMA.S_oeis_a248897 Set Function Nat Finset Real Complex Int
 
 noncomputable section
 
 /-- The denominator product `∏_{j=0}^{k} (3n + 3j + 1)`. -/
-def P (k : ℕ) (n : ℤ) : ℝ := ∏ j ∈ Finset.range (k + 1), ((3 * n + 3 * j + 1 : ℤ) : ℝ)
+def P (k : ℕ) (n : ℤ) : ℝ := ∏ j ∈ range (k + 1), ((3 * n + 3 * j + 1 : ℤ) : ℝ)
 
 /-- The `n`-th term of the `k`-th series. -/
 def a (k : ℕ) (n : ℤ) : ℝ := (-1 : ℝ) ^ n.natAbs / P k n
@@ -37,31 +37,31 @@ lemma P_ne_zero (k : ℕ) (n : ℤ) : P k n ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun j _ => factor_ne_zero n j
 
 lemma one_le_abs_factor (n : ℤ) (j : ℕ) : 1 ≤ |((3 * n + 3 * j + 1 : ℤ) : ℝ)| := by
-  rw [← Int.cast_abs]
-  exact_mod_cast Int.one_le_abs (by omega)
+  rw [← cast_abs]
+  exact_mod_cast one_le_abs (by omega)
 
 lemma P_succ (k : ℕ) (n : ℤ) : P (k + 1) n = P k n * (3 * (n : ℝ) + 3 * (k + 1) + 1) := by
   unfold P
-  rw [Finset.prod_range_succ]
+  rw [prod_range_succ]
   push_cast
   ring
 
 lemma P_succ' (k : ℕ) (n : ℤ) : P (k + 1) n = (3 * (n : ℝ) + 1) * P k (n + 1) := by
   unfold P
-  rw [Finset.prod_range_succ', mul_comm]
+  rw [prod_range_succ', mul_comm]
   congr 1
   · (push_cast; ring)
-  · refine Finset.prod_congr rfl fun j _ => ?_
+  · refine prod_congr rfl fun j _ => ?_
     (push_cast; ring)
 
 lemma P_one (n : ℤ) : P 1 n = (3 * (n : ℝ) + 1) * (3 * n + 4) := by
   unfold P
-  rw [Finset.prod_range_succ, Finset.prod_range_one]
+  rw [prod_range_succ, prod_range_one]
   push_cast
   ring
 
 lemma abs_P_one_le (k : ℕ) (hk : 1 ≤ k) (n : ℤ) : |P 1 n| ≤ |P k n| := by
-  induction k, hk using Nat.le_induction with
+  induction k, hk using le_induction with
   | base => exact le_rfl
   | succ k hk ih =>
     rw [P_succ k n, abs_mul]
@@ -75,12 +75,12 @@ lemma summable_inv_abs_P_one : Summable (fun n : ℤ => 1 / |P 1 n|) := by
   have hg : Summable (fun n : ℤ => 1 / (n : ℝ) ^ 2) :=
     Real.summable_one_div_int_pow.mpr (by norm_num)
   refine Summable.of_norm_bounded_eventually hg ?_
-  have hfin : ({0, -1} : Set ℤ).Finite := Set.toFinite _
+  have hfin : ({0, -1} : Set ℤ).Finite := toFinite _
   refine Filter.eventually_cofinite.mpr (hfin.subset ?_)
   intro n hn
-  simp only [Set.mem_ofPred_eq, not_le] at hn
+  simp only [mem_ofPred_eq, not_le] at hn
   by_contra hne
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hne
+  simp only [mem_insert_iff, mem_singleton_iff, not_or] at hne
   obtain ⟨h0, h1⟩ := hne
   have hpos_int : n ^ 2 ≤ (3 * n + 1) * (3 * n + 4) := by
     rcases le_or_gt 1 n with h | h
@@ -93,7 +93,7 @@ lemma summable_inv_abs_P_one : Summable (fun n : ℤ => 1 / |P 1 n|) := by
     rw [P_one]
     exact_mod_cast hpos_int
   have hPpos : 0 < P 1 n := lt_of_lt_of_le hpos hP
-  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), abs_of_pos hPpos] at hn
+  rw [norm_eq_abs, abs_of_nonneg (by positivity), abs_of_pos hPpos] at hn
   exact absurd (one_div_le_one_div_of_le hpos hP) (not_le.mpr hn)
 
 lemma summable_a (k : ℕ) (hk : 1 ≤ k) : Summable (a k) := by
@@ -101,11 +101,11 @@ lemma summable_a (k : ℕ) (hk : 1 ≤ k) : Summable (a k) := by
     (Filter.Eventually.of_forall fun n => ?_)
   have h1 : |P 1 n| ≤ |P k n| := abs_P_one_le k hk n
   have h0 : 0 < |P 1 n| := abs_pos.mpr (P_ne_zero 1 n)
-  rw [Real.norm_eq_abs, a, abs_div, abs_pow, abs_neg, abs_one, one_pow]
+  rw [norm_eq_abs, a, abs_div, abs_pow, abs_neg, abs_one, one_pow]
   exact one_div_le_one_div_of_le h0 h1
 
 lemma sign_succ (n : ℤ) : (-1 : ℝ) ^ (n + 1).natAbs = -(-1 : ℝ) ^ n.natAbs := by
-  rcases Int.even_or_odd n with h | h
+  rcases even_or_odd n with h | h
   · rw [(Int.natAbs_odd.mpr h.add_one).neg_one_pow, (Int.natAbs_even.mpr h).neg_one_pow]
   · rw [(Int.natAbs_even.mpr h.add_one).neg_one_pow, (Int.natAbs_odd.mpr h).neg_one_pow, neg_neg]
 
@@ -146,19 +146,19 @@ lemma S_succ (k : ℕ) (hk : 1 ≤ k) : S (k + 1) = 2 / (3 * ((k : ℝ) + 1)) * 
 lemma hasSum_int_even_add_odd {f : ℤ → ℂ} {x y : ℂ}
     (he : HasSum (fun m : ℤ => f (2 * m)) x) (ho : HasSum (fun m : ℤ => f (2 * m + 1)) y) :
     HasSum f (x + y) := by
-  have h2 : Function.Injective (fun m : ℤ => 2 * m) := mul_right_injective₀ (two_ne_zero' ℤ)
-  have h2' : Function.Injective (fun m : ℤ => 2 * m + 1) := (add_left_injective 1).comp h2
+  have h2 : Injective (fun m : ℤ => 2 * m) := mul_right_injective₀ (two_ne_zero' ℤ)
+  have h2' : Injective (fun m : ℤ => 2 * m + 1) := (add_left_injective 1).comp h2
   have he' := h2.hasSum_range_iff.2 he
   have ho' := h2'.hasSum_range_iff.2 ho
   refine he'.add_isCompl ?_ ho'
   constructor
-  · rw [Set.disjoint_left]
+  · rw [disjoint_left]
     rintro _ ⟨p, rfl⟩ ⟨q, hq⟩
     simp only at hq
     omega
   · rw [codisjoint_iff_le_sup]
     intro n _
-    rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
+    rcases even_or_odd' n with ⟨m, rfl | rfl⟩
     · exact Or.inl ⟨m, rfl⟩
     · exact Or.inr ⟨m, rfl⟩
 
@@ -202,8 +202,8 @@ lemma u_eq (m : ℤ) : u m =
   ring
 
 lemma mem_ic (c d : ℤ) (hd : d ≠ 0) (h : ∀ n : ℤ, d * n ≠ c) :
-    ((c : ℂ) / d) ∈ Complex.integerComplement := by
-  rw [Complex.mem_integerComplement_iff]
+    ((c : ℂ) / d) ∈ integerComplement := by
+  rw [mem_integerComplement_iff]
   rintro ⟨n, hn⟩
   apply h n
   have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd
@@ -212,42 +212,42 @@ lemma mem_ic (c d : ℤ) (hd : d ≠ 0) (h : ∀ n : ℤ, d * n ≠ c) :
     field_simp
   exact_mod_cast this
 
-lemma mem1 : (1 / 6 : ℂ) ∈ Complex.integerComplement := by
+lemma mem1 : (1 / 6 : ℂ) ∈ integerComplement := by
   have := mem_ic 1 6 (by norm_num) (fun n => by omega)
   push_cast at this
   exact this
 
-lemma mem2 : (2 / 3 : ℂ) ∈ Complex.integerComplement := by
+lemma mem2 : (2 / 3 : ℂ) ∈ integerComplement := by
   have := mem_ic 2 3 (by norm_num) (fun n => by omega)
   push_cast at this
   exact this
 
-lemma mem3 : (7 / 6 : ℂ) ∈ Complex.integerComplement := by
+lemma mem3 : (7 / 6 : ℂ) ∈ integerComplement := by
   have := mem_ic 7 6 (by norm_num) (fun n => by omega)
   push_cast at this
   exact this
 
-lemma cot1 : Complex.cot ((Real.pi : ℂ) * (1 / 6)) = ((Real.sqrt 3 / 2 / (1 / 2) : ℝ) : ℂ) := by
-  rw [show ((Real.pi : ℂ) * (1 / 6)) = ((Real.pi / 6 : ℝ) : ℂ) by push_cast; ring,
-    ← Complex.ofReal_cot, Real.cot_eq_cos_div_sin, Real.cos_pi_div_six, Real.sin_pi_div_six]
+lemma cot1 : cot ((pi : ℂ) * (1 / 6)) = ((sqrt 3 / 2 / (1 / 2) : ℝ) : ℂ) := by
+  rw [show ((pi : ℂ) * (1 / 6)) = ((pi / 6 : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_cot, cot_eq_cos_div_sin, cos_pi_div_six, sin_pi_div_six]
 
-lemma cot2 : Complex.cot ((Real.pi : ℂ) * (2 / 3)) =
-    ((-(1 / 2) / (Real.sqrt 3 / 2) : ℝ) : ℂ) := by
-  rw [show ((Real.pi : ℂ) * (2 / 3)) = ((Real.pi - Real.pi / 3 : ℝ) : ℂ) by push_cast; ring,
-    ← Complex.ofReal_cot, Real.cot_eq_cos_div_sin, Real.cos_pi_sub, Real.sin_pi_sub,
-    Real.cos_pi_div_three, Real.sin_pi_div_three]
+lemma cot2 : cot ((pi : ℂ) * (2 / 3)) =
+    ((-(1 / 2) / (sqrt 3 / 2) : ℝ) : ℂ) := by
+  rw [show ((pi : ℂ) * (2 / 3)) = ((pi - pi / 3 : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_cot, cot_eq_cos_div_sin, cos_pi_sub, sin_pi_sub,
+    cos_pi_div_three, sin_pi_div_three]
 
-lemma cot3 : Complex.cot ((Real.pi : ℂ) * (7 / 6)) =
-    ((-(Real.sqrt 3 / 2) / -(1 / 2) : ℝ) : ℂ) := by
-  rw [show ((Real.pi : ℂ) * (7 / 6)) = ((Real.pi / 6 + Real.pi : ℝ) : ℂ) by push_cast; ring,
-    ← Complex.ofReal_cot, Real.cot_eq_cos_div_sin, Real.cos_add_pi, Real.sin_add_pi,
-    Real.cos_pi_div_six, Real.sin_pi_div_six]
+lemma cot3 : cot ((pi : ℂ) * (7 / 6)) =
+    ((-(sqrt 3 / 2) / -(1 / 2) : ℝ) : ℂ) := by
+  rw [show ((pi : ℂ) * (7 / 6)) = ((pi / 6 + pi : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_cot, cot_eq_cos_div_sin, cos_add_pi, sin_add_pi,
+    cos_pi_div_six, sin_pi_div_six]
 
-lemma hC {x : ℂ} (hx : x ∈ Complex.integerComplement) :
-    ∑' n : ℕ, cotTerm x n = (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * x) - 1 / x :=
+lemma hC {x : ℂ} (hx : x ∈ integerComplement) :
+    ∑' n : ℕ, cotTerm x n = (pi : ℂ) * cot ((pi : ℂ) * x) - 1 / x :=
   (cot_series_rep' hx).symm
 
-lemma S_one : S 1 = 4 * Real.sqrt 3 * Real.pi / 27 := by
+lemma S_one : S 1 = 4 * sqrt 3 * pi / 27 := by
   have hsa := summable_a 1 le_rfl
   have hst : Summable tc := Complex.summable_ofReal.mpr hsa
   have hse : Summable (fun m : ℤ => tc (2 * m)) :=
@@ -274,39 +274,39 @@ lemma S_one : S 1 = 4 * Real.sqrt 3 * Real.pi / 27 := by
   have s2 := summable_cotTerm mem2
   have s3 := summable_cotTerm mem3
   have hsum : ∑' n : ℕ, (u (n + 1) + u (-(n + 1))) =
-      (1 / 18 : ℂ) * (((Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * (1 / 6)) - 1 / (1 / 6))
-        - 2 * ((Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * (2 / 3)) - 1 / (2 / 3))
-        + ((Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * (7 / 6)) - 1 / (7 / 6))) := by
+      (1 / 18 : ℂ) * (((pi : ℂ) * cot ((pi : ℂ) * (1 / 6)) - 1 / (1 / 6))
+        - 2 * ((pi : ℂ) * cot ((pi : ℂ) * (2 / 3)) - 1 / (2 / 3))
+        + ((pi : ℂ) * cot ((pi : ℂ) * (7 / 6)) - 1 / (7 / 6))) := by
     rw [tsum_congr hpair, tsum_mul_left, (s1.sub (s2.mul_left 2)).tsum_add s3,
       s1.tsum_sub (s2.mul_left 2), tsum_mul_left, hC mem1, hC mem2, hC mem3]
   have hu0 : u 0 = (1 / 18 : ℂ) * (1 / (1 / 6) - 2 / (2 / 3) + 1 / (7 / 6)) := by
     rw [u_eq]
     push_cast
     ring
-  have hkey : ((S 1 : ℝ) : ℂ) = (((1 / 18 : ℝ) * (Real.pi * (Real.sqrt 3 / 2 / (1 / 2))
-      - 2 * (Real.pi * (-(1 / 2) / (Real.sqrt 3 / 2)))
-      + Real.pi * (-(Real.sqrt 3 / 2) / -(1 / 2))) : ℝ) : ℂ) := by
-    rw [S_eq, Complex.ofReal_tsum]
+  have hkey : ((S 1 : ℝ) : ℂ) = (((1 / 18 : ℝ) * (pi * (sqrt 3 / 2 / (1 / 2))
+      - 2 * (pi * (-(1 / 2) / (sqrt 3 / 2)))
+      + pi * (-(sqrt 3 / 2) / -(1 / 2))) : ℝ) : ℂ) := by
+    rw [S_eq, ofReal_tsum]
     change ∑' n, tc n = _
     rw [h1, h2, add_right_comm, ← hsu1.tsum_add hsu2, hsum, hu0, cot1, cot2, cot3]
     push_cast
     ring
-  have hreal := Complex.ofReal_injective hkey
+  have hreal := ofReal_injective hkey
   rw [hreal]
-  have hs1 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  have hs0 : Real.sqrt 3 ≠ 0 := by positivity
+  have hs1 : sqrt 3 * sqrt 3 = 3 := mul_self_sqrt (by norm_num)
+  have hs0 : sqrt 3 ≠ 0 := by positivity
   field_simp
-  nlinarith [hs1, Real.pi_pos]
+  nlinarith [hs1, pi_pos]
 
 theorem main_proof : ∀ k : ℕ, 1 ≤ k →
-    2 * Real.sqrt 3 * Real.pi / 9 = (3 / 2 : ℝ) ^ k * k.factorial * S k := by
+    2 * sqrt 3 * pi / 9 = (3 / 2 : ℝ) ^ k * k.factorial * S k := by
   intro k hk
-  induction k, hk using Nat.le_induction with
+  induction k, hk using le_induction with
   | base =>
-    rw [S_one, pow_one, Nat.factorial_one, Nat.cast_one]
+    rw [S_one, pow_one, factorial_one, cast_one]
     ring
   | succ k hk ih =>
-    rw [ih, S_succ k hk, Nat.factorial_succ]
+    rw [ih, S_succ k hk, factorial_succ]
     push_cast
     field_simp
     ring
