@@ -73,7 +73,7 @@ theorem step (n : ℕ) (hn : 1 ≤ n) : a (n + 6) = a n + (n + 3) := by
 
 
 theorem rec (j : ℕ) : a (j + 7) + a (j + 3) + a (j + 2) = a (j + 6) + a (j + 5) + a (j + 1) := by
-  induction j using strong_induction_on with
+  induction j using Nat.strong_induction_on with
   | _ j ih =>
     by_cases hj : j < 6
     · have e7 := step 1 (by norm_num)
