@@ -51,10 +51,10 @@ theorem card_prime_square_dvd_affine_le {a b p N : ℕ} (ha : 0 < a) (hp : p.Pri
 /-- Union bound for a finite set of forbidden prime squares. -/
 theorem card_bad_for_primes_le {a b N : ℕ} (ha : 0 < a) {P : Finset ℕ}
     (hp : ∀ p ∈ P, p.Prime) (hap : ∀ p ∈ P, a < p) :
-    ((Icc 1 N).filter (fun n => ∃ p ∈ P, p ^ 2 ∣ a * n + b)).card ≤
+    ((Finset.Icc 1 N).filter (fun n => ∃ p ∈ P, p ^ 2 ∣ a * n + b)).card ≤
       ∑ p ∈ P, (N / p ^ 2 + 1) := by
   classical
-  let S (p : ℕ) := (Icc 1 N).filter (fun n => p ^ 2 ∣ a * n + b)
+  let S (p : ℕ) := (Finset.Icc 1 N).filter (fun n => p ^ 2 ∣ a * n + b)
   have heq : (Icc 1 N).filter (fun n => ∃ p ∈ P, p ^ 2 ∣ a * n + b) = P.biUnion S := by
     ext n
     simp only [mem_filter, mem_biUnion, S]
@@ -64,12 +64,12 @@ theorem card_bad_for_primes_le {a b N : ℕ} (ha : 0 < a) {P : Finset ℕ}
     (sum_le_sum fun p hpP => card_prime_square_dvd_affine_le ha (hp p hpP) (hap p hpP))
 
 private lemma inverse_square_tail_le (B T : ℕ) (hB : 0 < B) :
-    (∑ p ∈ Ioc B T, 1 / (p : ℝ) ^ 2) ≤ 1 / (B : ℝ) := by
+    (∑ p ∈ Finset.Ioc B T, 1 / (p : ℝ) ^ 2) ≤ 1 / (B : ℝ) := by
   let shift : ℕ ↪ ℕ := ⟨fun k => B + k + 1, by
     intro x y h
     change B + x + 1 = B + y + 1 at h
     omega⟩
-  have hIoc : (range (T - B)).map shift = Ioc B T := by
+  have hIoc : (Finset.range (T - B)).map shift = Finset.Ioc B T := by
     ext p
     simp only [mem_map, mem_range, mem_Ioc]
     change (∃ k : ℕ, k < T - B ∧ B + k + 1 = p) ↔ B < p ∧ p ≤ T
@@ -99,13 +99,13 @@ private lemma inverse_square_tail_le (B T : ℕ) (hB : 0 < B) :
 
 /-- Indices with a prime square divisor of `a * n + b` whose prime exceeds `B`. -/
 def largePrimeSquareRows (a b B N : ℕ) : Finset ℕ :=
-  (Icc 1 N).filter fun n =>
+  (Finset.Icc 1 N).filter fun n =>
     ∃ p ∈ (Ioc B (sqrt (a * N + b))).filter Prime, p ^ 2 ∣ a * n + b
 
 theorem mem_largePrimeSquareRows {a b B N n : ℕ} (ha : 0 < a) :
     n ∈ largePrimeSquareRows a b B N ↔
-      n ∈ Icc 1 N ∧ ∃ p, p.Prime ∧ B < p ∧ p ^ 2 ∣ a * n + b := by
-  rw [largePrimeSquareRows, mem_filter]
+      n ∈ Finset.Icc 1 N ∧ ∃ p, p.Prime ∧ B < p ∧ p ^ 2 ∣ a * n + b := by
+  rw [largePrimeSquareRows, Finset.mem_filter]
   refine and_congr_right fun hn => ⟨?_, ?_⟩
   · rintro ⟨p, hp, hd⟩
     obtain ⟨hpi, hp⟩ := mem_filter.mp hp
@@ -121,8 +121,8 @@ theorem mem_largePrimeSquareRows {a b B N n : ℕ} (ha : 0 < a) :
 
 /-- The total large-prime square loss is bounded by `N / B + sqrt (a * N + b)`. -/
 theorem card_largePrimeSquareRows_le {a b B N : ℕ} (ha : 0 < a) (haB : a ≤ B) :
-    ((largePrimeSquareRows a b B N).card : ℝ) ≤ N / (B : ℝ) + sqrt (a * N + b) := by
-  let T := sqrt (a * N + b)
+    ((largePrimeSquareRows a b B N).card : ℝ) ≤ N / (B : ℝ) + Nat.sqrt (a * N + b) := by
+  let T := Nat.sqrt (a * N + b)
   let P := (Ioc B T).filter Prime
   have hP : P ⊆ Ioc B T := filter_subset _ _
   have hcount : (largePrimeSquareRows a b B N).card ≤ ∑ p ∈ P, (N / p ^ 2 + 1) :=
@@ -152,8 +152,8 @@ theorem card_largePrimeSquareRows_le {a b B N : ℕ} (ha : 0 < a) (haB : a ≤ B
     _ = _ := by rw [mul_one_div]
 
 private lemma eventually_pow_log_le {r C : ℝ} (hr : 0 < r) (hC : 0 < C) :
-    ∀ᶠ x : ℝ in atTop, log x ^ (7 : ℕ) ≤ C * x ^ r := by
-  have ho : (fun x : ℝ => log x ^ (7 : ℕ)) =o[atTop] (fun x => x ^ r) := by
+    ∀ᶠ x : ℝ in atTop, Real.log x ^ (7 : ℕ) ≤ C * x ^ r := by
+  have ho : (fun x : ℝ => Real.log x ^ (7 : ℕ)) =o[atTop] (fun x => x ^ r) := by
     simpa only [rpow_natCast] using isLittleO_log_rpow_rpow_atTop (↑(7 : ℕ)) hr
   filter_upwards [(Asymptotics.isLittleO_iff.mp ho) hC, eventually_gt_atTop (1 : ℝ)] with x hx hx1
   have hx0 : 0 ≤ x := zero_le_one.trans hx1.le
@@ -164,10 +164,10 @@ private lemma eventually_pow_log_le {r C : ℝ} (hr : 0 < r) (hC : 0 < C) :
 `o(x / (log x)^7)` values. -/
 theorem square_loss (a b : ℕ) (ha : 0 < a) (δ K : ℝ) (hδ : 0 < δ) (hK : 0 < K) :
     ∀ᶠ x : ℝ in atTop,
-      K * (((Icc 1 ⌊x⌋₊).filter fun n =>
+      K * (((Finset.Icc 1 ⌊x⌋₊).filter fun n =>
         ∃ p ∈ (a * n + b).primeFactors, x ^ δ < (p : ℝ) ∧ p ^ 2 ∣ a * n + b).card : ℝ) ≤
-      x / (log x)^7 := by
-  let A : ℝ := sqrt ((a : ℝ) + b)
+      x / (Real.log x)^7 := by
+  let A : ℝ := Real.sqrt ((a : ℝ) + b)
   have haR : 0 < (a : ℝ) := by exact_mod_cast ha
   have hA : 0 < A := by dsimp [A]; positivity
   have hlarge := (tendsto_rpow_atTop hδ).eventually_ge_atTop (max 2 (a : ℝ))
