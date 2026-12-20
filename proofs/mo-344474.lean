@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_344474
 import Mathlib
 
+
 /-!
 # Signed permutation sum of reciprocals of prefix products
 
@@ -13,7 +14,6 @@ Vandermonde determinant then recovers the sign.
 
 namespace MO344Interp
 
-open Polynomial Finset Function Nat Matrix
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
 
@@ -203,7 +203,6 @@ end MO344Sign
 
 namespace MO344
 
-open Polynomial Finset Function Nat Matrix
 
 private theorem prodInitial {n : ℕ} (j : Fin n) (f : ℕ → ℚ) :
     (∏ i ∈ Iio j, f i.val) = ∏ i ∈ range j.val, f i := by
@@ -261,7 +260,6 @@ end MO344
 
 namespace MO344
 
-open Polynomial Finset Function Nat Matrix
 
 private def den {n : ℕ} (x : Fin n → ℚ) : ℚ :=
   ∏ i, ∑ j ∈ Iic i, x j
