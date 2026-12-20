@@ -27,9 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_435908.main := by
   · intro x y
     simp only [hnorm]
     rw [hderiv1]
-    have h3 : deriv (fun t : ℝ => (4/5 : ℂ) * cexp ((3/5 : ℂ) * (t : ℂ) * I) * ((3/5 : ℂ) * I)) x
-        = (4/5 : ℂ) * cexp ((3/5 : ℂ) * (x : ℂ) * I) * ((3/5 : ℂ) * I) * ((3/5 : ℂ) * I) :=
-      ((hd1 x).mul_const _).deriv
+    have h3 := ((hd1 x).mul_const _).deriv
     rw [h3]
     simp only [deriv_const']
     have hI : I * I = -1 := I_mul_I
@@ -53,16 +51,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_435908.main := by
         linear_combination h0p
       exact hne c.1 (by simp at this)
     subst hd
-    have hr : (0 : ℝ) ≤ 5 * pi / 6 := by positivity
-    have ha := h (5 * pi / 6) 0 hr
-    have hb := h (5 * pi / 6) pi hr
-    simp only [cos_zero, cos_pi, mul_one, Int.cast_zero, zero_mul,
-      exp_zero] at ha hb
-    have e1 : (3/5 : ℂ) * ((c.1 + 5 * pi / 6 : ℝ) : ℂ) * I
-        = (3/5 : ℂ) * (c.1 : ℂ) * I + (pi : ℂ) / 2 * I := by push_cast; ring
-    have e2 : (3/5 : ℂ) * ((c.1 + 5 * pi / 6 * -1 : ℝ) : ℂ) * I
-        = (3/5 : ℂ) * (c.1 : ℂ) * I + -((pi : ℂ) / 2 * I) := by push_cast; ring
-    rw [e1, exp_add, exp_pi_div_two_mul_I] at ha
+    have hr : (0 : ℝ) ≤ 5 * Real.pi / 6 := by positivity
+    have ha := h (5 * Real.pi / 6) 0 hr
+    have hb := h (5 * Real.pi / 6) Real.pi hr
+    simp only [Real.cos_zero, Real.cos_pi, mul_one, Int.cast_zero, zero_mul,
+      Complex.exp_zero] at ha hb
+    have e1 : (3/5 : ℂ) * ((c.1 + 5 * Real.pi / 6 : ℝ) : ℂ) * I
+        = (3/5 : ℂ) * (c.1 : ℂ) * I + (Real.pi : ℂ) / 2 * I := by push_cast; ring
+    have e2 : (3/5 : ℂ) * ((c.1 + 5 * Real.pi / 6 * -1 : ℝ) : ℂ) * I
+        = (3/5 : ℂ) * (c.1 : ℂ) * I + -((Real.pi : ℂ) / 2 * I) := by push_cast; ring
+    rw [e1, Complex.exp_add, Complex.exp_pi_div_two_mul_I] at ha
     rw [e2, exp_add, exp_neg, exp_pi_div_two_mul_I, inv_I] at hb
     have : (4/5 : ℂ) * cexp ((3/5 : ℂ) * (c.1 : ℂ) * I) * (2 * I) = 0 := by
       linear_combination ha - hb
