@@ -17,7 +17,7 @@ lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : Stric
     Nat.lt_succ_iff.mp (natDegree_trunc_lt g (e k))
   have hdvd : ∀ k, (PowerSeries.X : K⟦X⟧)^(e (k+1)) ∣ g - (T k : K⟦X⟧) := by
     intro k
-    rw [X_pow_dvd_iff]
+    rw [PowerSeries.X_pow_dvd_iff]
     intro m hm
     rw [map_sub, coeff_coe, coeff_trunc]
     split_ifs with h
@@ -52,7 +52,7 @@ lemma key {K : Type} [Field K] (g : PowerSeries K) (e : ℕ → ℕ) (he : Stric
     intro k hk
     by_contra hq
     have h1 := hev k
-    rw [X_pow_dvd_iff] at h1
+    rw [PowerSeries.X_pow_dvd_iff] at h1
     have h2 := h1 (p.eval (T k)).natDegree (lt_of_le_of_lt (hbd k) (hk0 k hk))
     rw [coeff_coe] at h2
     exact hq (leadingCoeff_eq_zero.mp h2)
