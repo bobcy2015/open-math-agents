@@ -82,4 +82,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R6_H2_R2_H2_R2.H2
       cases heq
       intro i hi
       simpa [diag] using hb
-  rw [he, card_image_of_injective _ (fun _ _ e => congrArg Prod.fst e), hc]
+  rw [he, Finset.card_image_of_injective _ (fun _ _ e => congrArg Prod.fst e), hc]
