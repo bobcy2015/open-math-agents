@@ -105,7 +105,7 @@ theorem den_four_div (O E : ℕ) (hO : O % 2 = 1) (hE : 0 < E) :
   have hrepr : (4 : ℚ) / q = (((4 * q.den : ℕ) : ℤ) : ℚ) / ((q.num : ℤ) : ℚ) := by
     calc (4 : ℚ) / q = 4 / ((q.num : ℚ) / (q.den : ℚ)) := by rw [hq']
       _ = (((4 * q.den : ℕ) : ℤ) : ℚ) / ((q.num : ℤ) : ℚ) := by
-        rw [div_div_eq_mul_div, cast_natCast, cast_mul, cast_ofNat]
+        rw [div_div_eq_mul_div, cast_natCast, Nat.cast_mul, cast_ofNat]
   rw [hrepr]
   exact Rat.den_div_eq_of_coprime hnum hcop
 
@@ -116,8 +116,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a004735.main := by
   intro n hn
   have hE0 : 0 < 2 ^ n * n.factorial := by positivity
   have hcast : (2 : ℚ) ^ n * (n.factorial : ℚ) = ((2 ^ n * n.factorial : ℕ) : ℚ) := by
-    rw [cast_mul, cast_pow, cast_ofNat]
-  have hd : d (2 * n) = (4 : ℚ) / (((∏ i ∈ range (n + 1), (2 * i + 1) : ℕ) : ℚ) /
+    rw [Nat.cast_mul, cast_pow, cast_ofNat]
+  have hd : d (2 * n) = (4 : ℚ) / (((∏ i ∈ Finset.range (n + 1), (2 * i + 1) : ℕ) : ℚ) /
       (2 ^ n * (n.factorial : ℚ))) := by
     rw [div_div_eq_mul_div, d, if_neg (show ¬ (2 * n % 2 = 1) by omega),
       show (2 * n - 1) / 2 + 1 = n by omega, show 2 * n / 2 + 1 = n + 1 by omega, E_eq n, O_eq n]
