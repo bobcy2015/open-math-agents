@@ -25,9 +25,9 @@ lemma mem_T (n d k z : ℕ) : (⟨d, ⟨k, z⟩⟩ : Σ _ : ℕ, Σ _ : ℕ, ℕ
     (d ∣ n ∧ n ≠ 0) ∧ (1 ≤ k ∧ k ≤ d) ∧ (z ∣ k * (d - k) ∧ k * (d - k) ≠ 0) := by
   simp only [T, mem_sigma, mem_Icc, mem_divisors]
 
-lemma L1 (z A B : ℕ) (hA : 0 < A) (h : z ∣ A * B) : z / gcd z A ∣ B := by
-  have hc : 0 < gcd z A := gcd_pos_of_pos_right z hA
-  have hcop : Coprime (z / gcd z A) (A / gcd z A) := coprime_div_gcd_div_gcd hc
+lemma L1 (z A B : ℕ) (hA : 0 < A) (h : z ∣ A * B) : z / Nat.gcd z A ∣ B := by
+  have hc : 0 < Nat.gcd z A := gcd_pos_of_pos_right z hA
+  have hcop : Coprime (z / Nat.gcd z A) (A / Nat.gcd z A) := coprime_div_gcd_div_gcd hc
   apply hcop.dvd_of_dvd_mul_left
   have h1 : gcd z A * (z / gcd z A) = z := mul_div_cancel' (gcd_dvd_left z A)
   have h2 : gcd z A * (A / gcd z A) = A := mul_div_cancel' (gcd_dvd_right z A)
@@ -67,8 +67,8 @@ lemma fwd_core (n k x y g : ℕ) (hk : 1 ≤ k) (hkn : k < n) (hx : x ∣ k) (hy
 
 lemma bwd_core (d g k z : ℕ) (hg : 0 < g) (hk1 : 1 ≤ k) (hkd : k < d)
     (hz : z ∣ k * (d - k)) :
-    (1 ≤ g * k ∧ g * k ≤ d * g) ∧ (gcd z k ∣ g * k ∧ g * k ≠ 0) ∧
-      (g * (z / gcd z k) ∣ d * g - g * k ∧ d * g - g * k ≠ 0) := by
+    (1 ≤ g * k ∧ g * k ≤ d * g) ∧ (Nat.gcd z k ∣ g * k ∧ g * k ≠ 0) ∧
+      (g * (z / Nat.gcd z k) ∣ d * g - g * k ∧ d * g - g * k ≠ 0) := by
   obtain ⟨e, rfl⟩ : ∃ e, d = k + e := ⟨d - k, by omega⟩
   have he : 0 < e := by omega
   rw [add_sub_cancel_left] at hz
@@ -81,8 +81,8 @@ lemma bwd_core (d g k z : ℕ) (hg : 0 < g) (hk1 : 1 ≤ k) (hkd : k < d)
 
 lemma left_core (n k x y g : ℕ) (hk : 1 ≤ k) (hkn : k < n) (hx : x ∣ k) (hy : y ∣ n - k)
     (hg1 : g ∣ k / x) (hg2 : g ∣ y) (hcop : Coprime (k / x / g) (y / g)) :
-    n / (n / g) * (k / g) = k ∧ gcd (x * (y / g)) (k / g) = x ∧
-      n / (n / g) * (x * (y / g) / gcd (x * (y / g)) (k / g)) = y := by
+    n / (n / g) * (k / g) = k ∧ Nat.gcd (x * (y / g)) (k / g) = x ∧
+      n / (n / g) * (x * (y / g) / Nat.gcd (x * (y / g)) (k / g)) = y := by
   have hx0 : 0 < x := pos_of_dvd_of_pos hx hk
   have hgk : g ∣ k := dvd_trans hg1 (div_dvd_of_dvd hx)
   have hgn : g ∣ n := by
@@ -102,10 +102,10 @@ lemma left_core (n k x y g : ℕ) (hk : 1 ≤ k) (hkn : k < n) (hx : x ∣ k) (h
 lemma right_core (n d k z : ℕ) (hd : d ∣ n) (hn : n ≠ 0) (hk1 : 1 ≤ k) :
     n / gcd (n / d * k / gcd z k) (n / d * (z / gcd z k)) = d ∧
     n / d * k / gcd (n / d * k / gcd z k) (n / d * (z / gcd z k)) = k ∧
-    gcd z k * (n / d * (z / gcd z k) /
+    Nat.gcd z k * (n / d * (z / Nat.gcd z k) /
       gcd (n / d * k / gcd z k) (n / d * (z / gcd z k))) = z := by
-  have hc : 0 < gcd z k := gcd_pos_of_pos_right z hk1
-  have hcop : Coprime (z / gcd z k) (k / gcd z k) := coprime_div_gcd_div_gcd hc
+  have hc : 0 < Nat.gcd z k := gcd_pos_of_pos_right z hk1
+  have hcop : Coprime (z / Nat.gcd z k) (k / Nat.gcd z k) := coprime_div_gcd_div_gcd hc
   have hd0 : 0 < d := pos_of_dvd_of_pos hd (pos_of_ne_zero hn)
   have hG : 0 < n / d := div_pos (le_of_dvd (pos_of_ne_zero hn) hd) hd0
   have e1 : n / d * k / gcd z k = n / d * (k / gcd z k) :=
@@ -121,8 +121,8 @@ lemma phi_mem (n : ℕ) : ∀ s ∈ S n, phi n s ∈ T n := by
   rw [mem_S] at hs
   obtain ⟨⟨hk1, hkn⟩, ⟨hxk, _⟩, ⟨hy, hnk⟩⟩ := hs
   have hy0 : 0 < y := pos_of_dvd_of_pos hy (pos_of_ne_zero hnk)
-  have hgpos : 0 < gcd (k / x) y := gcd_pos_of_pos_right _ hy0
-  obtain ⟨h1, h3, h4, h5, h6⟩ := fwd_core n k x y (gcd (k / x) y) hk1 (by omega) hxk hy
+  have hgpos : 0 < Nat.gcd (k / x) y := gcd_pos_of_pos_right _ hy0
+  obtain ⟨h1, h3, h4, h5, h6⟩ := fwd_core n k x y (Nat.gcd (k / x) y) hk1 (by omega) hxk hy
     (gcd_dvd_left _ _) (gcd_dvd_right _ _) hgpos
   show (⟨n / gcd (k / x) y, ⟨k / gcd (k / x) y, x * (y / gcd (k / x) y)⟩⟩ :
     Σ _ : ℕ, Σ _ : ℕ, ℕ) ∈ T n
@@ -138,7 +138,7 @@ lemma psi_mem (n : ℕ) : ∀ t ∈ T n, psi n t ∈ S n := by
   have hd0 : 0 < d := by omega
   have hGpos : 0 < G := pos_of_ne_zero (by rintro rfl; simp at hn0)
   have hG : d * G / d = G := mul_div_cancel_left G hd0
-  show (⟨d * G / d * k, (gcd z k, d * G / d * (z / gcd z k))⟩ : Σ _ : ℕ, ℕ × ℕ) ∈
+  show (⟨d * G / d * k, (Nat.gcd z k, d * G / d * (z / Nat.gcd z k))⟩ : Σ _ : ℕ, ℕ × ℕ) ∈
     S (d * G)
   rw [hG, mem_S]
   exact bwd_core d G k z hGpos hk1 hkd' hz
@@ -148,8 +148,8 @@ lemma left_inv (n : ℕ) : ∀ s ∈ S n, psi n (phi n s) = s := by
   rw [mem_S] at hs
   obtain ⟨⟨hk1, hkn⟩, ⟨hxk, _⟩, ⟨hy, hnk⟩⟩ := hs
   have hy0 : 0 < y := pos_of_dvd_of_pos hy (pos_of_ne_zero hnk)
-  have hgpos : 0 < gcd (k / x) y := gcd_pos_of_pos_right _ hy0
-  obtain ⟨h1, h2, h3⟩ := left_core n k x y (gcd (k / x) y) hk1 (by omega) hxk hy
+  have hgpos : 0 < Nat.gcd (k / x) y := gcd_pos_of_pos_right _ hy0
+  obtain ⟨h1, h2, h3⟩ := left_core n k x y (Nat.gcd (k / x) y) hk1 (by omega) hxk hy
     (gcd_dvd_left _ _) (gcd_dvd_right _ _) (coprime_div_gcd_div_gcd hgpos)
   exact Sigma.ext h1 (heq_of_eq (Prod.ext h2 h3))
 
@@ -164,6 +164,6 @@ end A072031
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a072031.main := by
   intro n _
-  convert card_nbij' (A072031.phi n) (A072031.psi n) (fun a => A072031.phi_mem n a)
+  convert Finset.card_nbij' (A072031.phi n) (A072031.psi n) (fun a => A072031.phi_mem n a)
     (fun a => A072031.psi_mem n a) (A072031.left_inv n) (A072031.right_inv n) using 1 <;>
   simp [A072031.S, A072031.T, OMA.S_oeis_a072031.tau, card_sigma]
