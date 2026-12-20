@@ -5,13 +5,13 @@ open OMA.S_oeis_a228781 Polynomial Nat Finset Real Complex Int
 
 /-- telescoping: (Σ_{k=1..n} 2 sin(kθ)) sin(θ/2) = cos(θ/2) - cos((2n+1)θ/2) -/
 theorem tele (θ : ℝ) (n : ℕ) :
-    (∑ k ∈ Icc 1 n, 2 * sin (k * θ)) * sin (θ / 2) =
-      cos (θ / 2) - cos ((2 * n + 1) * θ / 2) := by
+    (∑ k ∈ Finset.Icc 1 n, 2 * Real.sin (k * θ)) * Real.sin (θ / 2) =
+      Real.cos (θ / 2) - Real.cos ((2 * n + 1) * θ / 2) := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [sum_Icc_succ_top (by omega), add_mul, ih]
-    have h := cos_sub_cos ((2 * n + 1) * θ / 2) ((2 * (n + 1 : ℕ) + 1) * θ / 2)
+    rw [Finset.sum_Icc_succ_top (by omega), add_mul, ih]
+    have h := Real.cos_sub_cos ((2 * n + 1) * θ / 2) ((2 * (n + 1 : ℕ) + 1) * θ / 2)
     push_cast at h ⊢
     have e1 : ((2 * (n : ℝ) + 1) * θ / 2 + (2 * ((n : ℝ) + 1) + 1) * θ / 2) / 2 = ((n : ℝ) + 1) * θ := by ring
     have e2 : ((2 * (n : ℝ) + 1) * θ / 2 - (2 * ((n : ℝ) + 1) + 1) * θ / 2) / 2 = -(θ / 2) := by ring
@@ -217,7 +217,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a228781.main := by
     have e2 : ((2 * m + 1 : ℕ) : ℂ) * (h : ℂ) = ((Real.pi / 2 : ℝ) : ℂ) := by
       have : (2 * (m : ℂ) + 1) ≠ 0 := by exact_mod_cast (by omega : 2 * m + 1 ≠ 0)
       rw [hh]; push_cast; field_simp
-    rw [e2, ← ofReal_cos, ← ofReal_sin, cos_pi_div_two, sin_pi_div_two]
+    rw [e2, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]
     simp
   have hroot := OMA.P_oeis_a228781.root m y (Real.sin h) hs.ne' hy0 hkey
   have haeval : aeval (S2 (2 * m + 1)) (mustonen (2 * m + 1)) = 0 := by
