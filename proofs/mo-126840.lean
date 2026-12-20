@@ -17,7 +17,7 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
     intro c hc
     by_cases htop : c (n + 1) = 0
     · have hc' : ∑ j ∈ range (n + 1), (c j : PowerSeries K) * (exp K) ^ j = 0 := by
-        rw [sum_range_succ, htop, coe_zero, zero_mul, add_zero] at hc
+        rw [sum_range_succ, htop, Polynomial.coe_zero, zero_mul, add_zero] at hc
         exact hc
       intro j hj
       rcases eq_or_lt_of_le hj with rfl | hjlt
@@ -132,13 +132,13 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
                   have h2 : (c j).natDegree = 0 := by omega
                   rw [eq_C_of_natDegree_eq_zero h1,
                     eq_C_of_natDegree_eq_zero h2,
-                    derivative_C, derivative_C] at h0
+                    Polynomial.derivative_C, derivative_C] at h0
                   simp at h0
                 · omega
               · rw [natDegree_mul hd2 hcj]
                 have hlt2 := natDegree_derivative_lt (p := c (n + 1)) (by
                   intro hz
-                  rw [eq_C_of_natDegree_eq_zero hz, derivative_C] at hd2
+                  rw [eq_C_of_natDegree_eq_zero hz, Polynomial.derivative_C] at hd2
                   exact hd2 rfl)
                 omega
         rcases hdeg_lhs with hlt | heq0
@@ -150,11 +150,11 @@ private lemma exp_transcendental (K : Type*) [Field K] [CharZero K] :
         rw [sum_range_succ] at hc
         have hsum0 : ∑ j ∈ range (n + 1), (c j : PowerSeries K) * (exp K) ^ j = 0 :=
           sum_eq_zero fun j hj => by
-            rw [hc0 j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)), coe_zero, zero_mul]
+            rw [hc0 j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)), Polynomial.coe_zero, zero_mul]
         simpa [hsum0] using hc
       have hexp_ne : (exp K : PowerSeries K) ≠ 0 := by
         intro h
-        have := congrArg constantCoeff h
+        have := congrArg PowerSeries.constantCoeff h
         simp [constantCoeff_exp] at this
       have hcn : (c (n + 1) : PowerSeries K) = 0 :=
         (mul_eq_zero.mp hrem).resolve_right (pow_ne_zero (n + 1) hexp_ne)
@@ -236,7 +236,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
   have hmain := hall ℚ 3
   let U : MvPowerSeries (Fin 2) ℚ := MvPowerSeries.X 0
   let V : MvPowerSeries (Fin 2) ℚ := MvPowerSeries.X 1
-  let expV : MvPowerSeries (Fin 2) ℚ := (exp ℚ).toMvPowerSeries 1
+  let expV : MvPowerSeries (Fin 2) ℚ := (PowerSeries.exp ℚ).toMvPowerSeries 1
   let a : Fin 4 → MvPowerSeries (Fin 2) ℚ := ![U, U * V, U * V * expV, V]
   have ha0 : ∀ i, MvPowerSeries.constantCoeff (a i) = 0 := fun i => by
     fin_cases i <;> simp [a, U, V, expV]
@@ -301,8 +301,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
   have hP1_lt_P : P₁ < P := by
     refine lt_of_le_of_ne hP1_le fun heq => ?_
     let f₂ : MvPowerSeries (Fin 4) ℚ :=
-      MvPowerSeries.X 2 - MvPowerSeries.X 1 * (exp ℚ).toMvPowerSeries 3
-    have hexp_phi : φ ((exp ℚ).toMvPowerSeries 3) = expV := by
+      MvPowerSeries.X 2 - MvPowerSeries.X 1 * (PowerSeries.exp ℚ).toMvPowerSeries 3
+    have hexp_phi : φ ((PowerSeries.exp ℚ).toMvPowerSeries 3) = expV := by
       dsimp [φ]
       rw [MvPowerSeries.coe_substAlgHom ha, subst_toMvPowerSeries ha]
       simp [a, expV, V, toMvPowerSeries_eq_subst]
@@ -316,13 +316,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
       rw [h1, h2, sub_self]
     rw [← heq] at hf2_P
     change ψ f₂ = 0 at hf2_P
-    have hexp_psi : ψ ((exp ℚ).toMvPowerSeries 3) =
-        (exp ℚ).toMvPowerSeries 2 := by
+    have hexp_psi : ψ ((PowerSeries.exp ℚ).toMvPowerSeries 3) =
+        (PowerSeries.exp ℚ).toMvPowerSeries 2 := by
       dsimp [ψ]
       rw [MvPowerSeries.coe_substAlgHom hb, subst_toMvPowerSeries hb]
       simp [b, toMvPowerSeries_eq_subst]
     have hψf2 : ψ f₂ = MvPowerSeries.X 1 -
-        MvPowerSeries.X 0 * MvPowerSeries.X 2 * (exp ℚ).toMvPowerSeries 2 := by
+        MvPowerSeries.X 0 * MvPowerSeries.X 2 * (PowerSeries.exp ℚ).toMvPowerSeries 2 := by
       simp only [f₂, map_sub, map_mul, hexp_psi]
       have h1 : ψ (MvPowerSeries.X 2) = MvPowerSeries.X 1 := by
         dsimp [ψ]; rw [MvPowerSeries.substAlgHom_X]; rfl
@@ -333,7 +333,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_126840.main) := by
     have hcoeff := congrArg (MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)) hf2_P
     have hmul0 : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
         (MvPowerSeries.X 0 * MvPowerSeries.X 2 *
-          (exp ℚ).toMvPowerSeries 2 : MvPowerSeries (Fin 3) ℚ) = 0 := by
+          (PowerSeries.exp ℚ).toMvPowerSeries 2 : MvPowerSeries (Fin 3) ℚ) = 0 := by
       rw [mul_assoc, MvPowerSeries.X, MvPowerSeries.coeff_monomial_mul]
       split_ifs with hle
       · have := hle 0
