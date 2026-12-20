@@ -66,7 +66,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
       fin_cases i <;> assumption
     obtain ⟨s, hs, hc, hi⟩ := hS 2 _ li
     have : s.card ≤ 1 := by
-      refine key 1 ![(pi : ℂ)] s hi (fun x hx => ?_)
+      refine key 1 ![(Real.pi : ℂ)] s hi (fun x hx => ?_)
       let B := Subalgebra.algebraicClosure
         (Algebra.adjoin ℚ (range ![(pi : ℂ)])) ℂ
       show x ∈ B
@@ -94,8 +94,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
     rw [Fin.sum_univ_three] at hc
     have h1 := congrArg re hc
     have h2 := congrArg im hc
-    simp [Rat.smul_def, pi_ne_zero] at h1 h2
-    have h2' : pi * ((c 0 : ℝ) + (c 2 : ℝ) * t / 2) = 0 := by linear_combination h2
+    simp [Rat.smul_def, Real.pi_ne_zero] at h1 h2
+    have h2' : Real.pi * ((c 0 : ℝ) + (c 2 : ℝ) * t / 2) = 0 := by linear_combination h2
     have hc2 : c 2 = 0 := by
       by_contra h
       apply hirr (-2 * c 0 / c 2)
@@ -111,7 +111,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116186.main := by
     exacts [hc0, h1, hc2]
   obtain ⟨s, hs, hc, hi⟩ := hS 3 _ li
   have : s.card ≤ 2 := by
-    refine key 2 ![(pi : ℂ), (t : ℂ)] s hi (fun x hx => ?_)
+    refine key 2 ![(Real.pi : ℂ), (t : ℂ)] s hi (fun x hx => ?_)
     let B := Subalgebra.algebraicClosure
       (Algebra.adjoin ℚ (range ![(pi : ℂ), (t : ℂ)])) ℂ
     show x ∈ B
