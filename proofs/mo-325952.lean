@@ -2,7 +2,7 @@ import OMAStatements.S_mo_325952
 
 namespace GaussianTranslation
 
-open OMA.S_mo_325952 Set MeasureTheory ProbabilityTheory
+open OMA.S_mo_325952 Set MeasureTheory ProbabilityTheory Finset Measure Real ENNReal
 open scoped BigOperators ENNReal
 
 lemma q0 {n : ℕ} (c : Vec n) : Continuous (dot c) := by
@@ -14,21 +14,21 @@ lemma q1 {n : ℕ} (c : Vec n) (β : ℝ) :
   (isClosed_Iic.preimage (q0 c).neg).measurableSet
 
 lemma q2 (n : ℕ) (x : Vec n) :
-    density n x = (Real.sqrt (2 * Real.pi))⁻¹ ^ n * Real.exp (-dot x x / 2) := by
+    density n x = (sqrt (2 * pi))⁻¹ ^ n * exp (-dot x x / 2) := by
   simp only [density, gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
-  rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    ← Real.exp_sum]
+  rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin,
+    ← exp_sum]
   congr 2
-  simp only [dot, sq, ← Finset.sum_neg_distrib, Finset.sum_div]
+  simp only [dot, sq, ← sum_neg_distrib, sum_div]
 
 lemma q3 (n : ℕ) (x : Vec n) : 0 ≤ density n x :=
-  Finset.prod_nonneg fun i _ => gaussianPDFReal_nonneg 0 1 (x i)
+  prod_nonneg fun i _ => gaussianPDFReal_nonneg 0 1 (x i)
 
-lemma q4 (n : ℕ) : Measurable (fun x => ENNReal.ofReal (density n x)) := by
+lemma q4 (n : ℕ) : Measurable (fun x => ofReal (density n x)) := by
   apply Measurable.ennreal_ofReal
   have h : (fun x => density n x) =
-      fun x => (Real.sqrt (2 * Real.pi))⁻¹ ^ n *
-        Real.exp (-(∑ i : Fin n, x i * x i) / 2) := by
+      fun x => (sqrt (2 * pi))⁻¹ ^ n *
+        exp (-(∑ i : Fin n, x i * x i) / 2) := by
     funext x
     exact q2 n x
   change Measurable (fun x => density n x)
@@ -37,7 +37,7 @@ lemma q4 (n : ℕ) : Measurable (fun x => ENNReal.ofReal (density n x)) := by
 
 instance gaussian_probability (n : ℕ) : IsProbabilityMeasure (gaussian n) := by
   constructor
-  rw [gaussian, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+  rw [gaussian, withDensity_apply _ MeasurableSet.univ, restrict_univ]
   have hint : Integrable (density n) (volume : Measure (Vec n)) := by
     exact Integrable.fintype_prod (f := fun _ : Fin n => gaussianPDFReal 0 1)
       (fun _ => integrable_gaussianPDFReal 0 1)
@@ -45,7 +45,7 @@ instance gaussian_probability (n : ℕ) : IsProbabilityMeasure (gaussian n) := b
   simp [density, integral_fintype_prod_volume_eq_prod, integral_gaussianPDFReal_eq_one]
 
 noncomputable def q5 {n : ℕ} (c x : Vec n) : ℝ≥0∞ :=
-  ENNReal.ofReal (Real.exp (-dot c x - dot c c / 2))
+  ofReal (exp (-dot c x - dot c c / 2))
 
 lemma q6 {n : ℕ} (c : Vec n) : Measurable (q5 c) := by
   unfold q5
@@ -57,16 +57,16 @@ lemma q7 {n : ℕ} (c x : Vec n) :
   have hexp :
       dot (c + x) (c + x) = dot x x + 2 * dot c x + dot c c := by
     unfold dot
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by simp only [Pi.add_apply]; ring
+    rw [mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => by simp only [Pi.add_apply]; ring
   rw [hexp]
   ring
 
 lemma q8 {n : ℕ} (c x : Vec n) :
-    ENNReal.ofReal (density n (c + x)) =
-      ENNReal.ofReal (density n x) * q5 c x := by
-  rw [q5, ← ENNReal.ofReal_mul (q3 n x), q2, q2,
-    q7, Real.exp_add, mul_assoc]
+    ofReal (density n (c + x)) =
+      ofReal (density n x) * q5 c x := by
+  rw [q5, ← ofReal_mul (q3 n x), q2, q2,
+    q7, exp_add, mul_assoc]
 
 lemma q9 {n : ℕ} (c : Vec n) {A : Set (Vec n)} (hA : MeasurableSet A) :
     gaussian n (shiftSet c A) = ((gaussian n).withDensity (q5 c)) A := by
@@ -77,7 +77,7 @@ lemma q9 {n : ℕ} (c : Vec n) {A : Set (Vec n)} (hA : MeasurableSet A) :
       (q4 n) (q6 c) hA]
   rw [gaussian, withDensity_apply _ hT]
   calc
-    _ = ∫⁻ x in A, ENNReal.ofReal (density n (c + x)) ∂volume :=
+    _ = ∫⁻ x in A, ofReal (density n (c + x)) ∂volume :=
       ((measurePreserving_add_left volume c).setLIntegral_comp_emb he _ A).symm
     _ = _ := by simp only [Pi.mul_apply, q8]
 
@@ -87,8 +87,8 @@ lemma q10 {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (hlo : ∀ x ∈ A \ B, f x ≤ τ) (hhi : ∀ x ∈ B \ A, τ ≤ f x) :
     (μ.withDensity f) A ≤ (μ.withDensity f) B := by
   have hmass : μ (A \ B) ≤ μ (B \ A) := by
-    apply ENNReal.le_of_add_le_add_left (measure_ne_top μ (A ∩ B))
-    rw [measure_inter_add_sdiff A hB, Set.inter_comm A B, measure_inter_add_sdiff B hA]
+    apply le_of_add_le_add_left (measure_ne_top μ (A ∩ B))
+    rw [measure_inter_add_sdiff A hB, inter_comm A B, measure_inter_add_sdiff B hA]
     exact hAB
   let ν := μ.withDensity f
   have hdiff : ν (A \ B) ≤ ν (B \ A) := by
@@ -97,10 +97,10 @@ lemma q10 {X : Type*} [MeasurableSpace X] (μ : Measure X)
     calc
       _ ≤ ∫⁻ _ in A \ B, τ ∂μ := setLIntegral_mono' (hA.diff hB) hlo
       _ ≤ ∫⁻ _ in B \ A, τ ∂μ := by
-        simp only [lintegral_const, Measure.restrict_apply_univ]
+        simp only [lintegral_const, restrict_apply_univ]
         gcongr
       _ ≤ _ := setLIntegral_mono' (hB.diff hA) hhi
-  rw [← measure_inter_add_sdiff A hB, ← measure_inter_add_sdiff B hA, Set.inter_comm B A]
+  rw [← measure_inter_add_sdiff A hB, ← measure_inter_add_sdiff B hA, inter_comm B A]
   exact add_le_add le_rfl hdiff
 
 end GaussianTranslation
@@ -111,13 +111,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_325952.main := by
   intro n A hA c β
   dsimp only
   let H := lowerHalfspace c β
-  let τ := ENNReal.ofReal (Real.exp (β - dot c c / 2))
+  let τ := ofReal (exp (β - dot c c / 2))
   have hH := q1 c β
   have hlo (x : Vec n) (hx : x ∈ H) : q5 c x ≤ τ :=
-    ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (sub_le_sub_right hx _))
+    ofReal_le_ofReal (Real.exp_le_exp.mpr (sub_le_sub_right hx _))
   have hhi (x : Vec n) (hx : x ∈ Hᶜ) : τ ≤ q5 c x := by
     have hx' : ¬ -dot c x ≤ β := hx
-    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (sub_le_sub_right (le_of_not_ge hx') _))
+    exact ofReal_le_ofReal (Real.exp_le_exp.mpr (sub_le_sub_right (le_of_not_ge hx') _))
   constructor
   · intro hm
     rw [q9 c hH, q9 c hA]
