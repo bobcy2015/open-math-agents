@@ -21,12 +21,12 @@ theorem exists_closed_strip_cell (N : ℕ) (hN : 0 < N) (a x : ℝ) (hx : 0  ≤
 
 theorem source_rotation_pow (θ : ℝ) (n : ℕ) :
     exp ((θ:ℂ)*I)^n = exp (((n:ℝ)*θ:ℝ)*I) := by
-  rw [←exp_nat_mul]
+  rw [←Complex.exp_nat_mul]
   congr 1
   push_cast
   ring
 
-private theorem coefficient_phase_full (z : ℂ) :
+theorem coefficient_phase_full (z : ℂ) :
     ∃ φ ∈ Icc (0:ℝ) (2*pi), z=(‖z‖:ℂ)*exp ((φ:ℂ)*I) := by
   have eqn := (norm_mul_exp_arg_mul_I z).symm
   by_cases hz : 0 ≤ z.arg
