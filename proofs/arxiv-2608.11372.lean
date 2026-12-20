@@ -88,7 +88,7 @@ lemma denom (η : ℂ) (hη : IsIntegral ℚ η) (x : ℂ) (hx : x ∈ ℚ⟮η�
     rw [← adjoin_simple_toSubalgebra_of_isAlgebraic hη.isAlgebraic]; exact hx
   induction hx' using Algebra.adjoin_induction with
   | mem y hy => exact ⟨1, one_pos, by
-      rw [cast_one, one_mul]; exact Algebra.subset_adjoin hy⟩
+      rw [Nat.cast_one, one_mul]; exact Algebra.subset_adjoin hy⟩
   | algebraMap q =>
     refine ⟨q.den, q.den_pos, ?_⟩
     have : (q.den : ℂ) * algebraMap ℚ ℂ q = (q.num : ℂ) := by
@@ -124,14 +124,14 @@ lemma not_mem (η : ℂ) (n N : ℕ) (hn : Odd n) (hη : η ^ n = 1) (hN : Odd N
   have hj0 : 0 < j := Nat.totient_pos.mpr hn0
   have hj : η ^ 2 ^ j = η := by
     have h1 : 2 ^ j ≡ 1 [MOD n] := Nat.ModEq.pow_totient (Nat.coprime_two_left.mpr hn)
-    have h2 : 1 ≤ 2 ^ j := one_le_two_pow
+    have h2 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
     obtain ⟨m, hm⟩ := (modEq_iff_dvd' h2).mp h1.symm
     have : 2 ^ j = n * m + 1 := by omega
     rw [this, pow_succ, pow_mul, hη, one_pow, one_mul]
   classical
   have hex : ∃ d : ℕ, 0 < d ∧ (d : ℂ) * α ∈ Algebra.adjoin ℤ {η} :=
     denom η (hintZ.tower_top) α hmem
-  obtain ⟨hd, hβ⟩ := find_spec hex
+  obtain ⟨hd, hβ⟩ := Nat.find_spec hex
   set d := find hex with hddef
   obtain ⟨r, hr, hfr⟩ := frob η j hj _ hβ
   -- the square of `d * α` is twice an element
@@ -254,11 +254,11 @@ lemma gen (ω : ℂ) (m : ℕ) (hm : 0 < m) (hω : ω ^ m = 1) (hne : ω ≠ 1) 
 
 theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Coprime a M)
     (hodd : Odd M → Odd N) (θ : ℝ) (hθ : θ = a * pi / (2 * M)) (c : ℝ)
-    (hc : c = (1 / 4 : ℝ) * sqrt (2 / N) * cos θ / sin θ ^ 3) (hs : sin θ ≠ 0) :
+    (hc : c = (1 / 4 : ℝ) * Real.sqrt (2 / N) * Real.cos θ / Real.sin θ ^ 3) (hs : Real.sin θ ≠ 0) :
     IsAlgebraic ℚ c ∧ ((minpoly ℚ c).natDegree = M.totient ∨ (minpoly ℚ c).natDegree = 2 * M.totient) := by
   set m := 2 * M with hmdef
   have hm : 0 < m := by omega
-  set ω : ℂ := exp (2 * pi * I * (a / m)) with hωdef
+  set ω : ℂ := Complex.exp (2 * pi * I * (a / m)) with hωdef
   have hprim : IsPrimitiveRoot ω m := by
     have hcm : Coprime a m := Nat.Coprime.mul_right (Nat.coprime_two_right.mpr ha) hcop
     exact isPrimitiveRoot_exp_of_coprime a m hm.ne' hcm
@@ -267,14 +267,14 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
   set e : ℂ := exp (θ * I) with he
   have he0 : e ≠ 0 := exp_ne_zero _
   have hωe : ω = e ^ 2 := by
-    rw [he, ← exp_nat_mul, hωdef]
+    rw [he, ← Complex.exp_nat_mul, hωdef]
     congr 1
     rw [hθ, hmdef]
     have : (M : ℂ) ≠ 0 := by exact_mod_cast (by omega : M ≠ 0)
     push_cast
     field_simp
-  set C : ℂ := cos θ with hC
-  set Z : ℂ := sin θ with hZ
+  set C : ℂ := Complex.cos θ with hC
+  set Z : ℂ := Complex.sin θ with hZ
   have hsC : Z ≠ 0 := by
     rw [hZ, ← ofReal_sin]; exact_mod_cast hs
   have hCZ : C ^ 2 + Z ^ 2 = 1 := by rw [hC, hZ, add_comm]; exact sin_sq_add_cos_sq _
@@ -406,7 +406,7 @@ end Spec
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2608_11372.main := by
   intro N k hN hk hkN hkodd hg
-  set g := gcd N k with hgdef
+  set g := Nat.gcd N k with hgdef
   have hg0 : 0 < g := by omega
   obtain ⟨M, hM⟩ : g ∣ N := gcd_dvd_left N k
   obtain ⟨a, ha⟩ : g ∣ k := gcd_dvd_right N k
