@@ -21,8 +21,8 @@ namespace Erdos1026Proof
 
 open Erdos1026 Filter MeasureTheory Set Function Nat Finset Measure Real ENNReal
 
-abbrev ofr := ofr
-abbrev mf := mf
+abbrev ofr := ENNReal.ofReal
+abbrev mf := Finset.mem_filter
 
 private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     (hx : Injective x) (hx_pos : ∀ i, 0 < x i) :
