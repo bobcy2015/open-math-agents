@@ -35,7 +35,7 @@ private lemma two_le_P {n k : ℕ} (hk : 0 < k) (hkn : 2 * k ≤ n) : 2 ≤ Erdo
 
 theorem OMA.solution : OMA.R_Erdos683_erdos_683_variant_exp_sqrt_R1.H1 := by
   rintro ⟨C, K₀, hC1, hbound⟩
-  have hlog2_pos : 0 < log 2 := Real.log_pos (by norm_num)
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   set M : ℕ := max (4 * C) (K₀ + 1)
   have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (show 0 < M by omega)
   refine ⟨Real.log 2 / (M : ℝ), by positivity, fun n k ⟨hk0, hkn2⟩ => ?_⟩
@@ -66,7 +66,7 @@ theorem OMA.solution : OMA.R_Erdos683_erdos_683_variant_exp_sqrt_R1.H1 := by
         _ = 2 := exp_log (by norm_num)
     exact lt_of_le_of_lt (min_le_right _ _) (lt_of_lt_of_le hexp_lt2 hP2)
   · have hk_geK0 : K₀ ≤ k := le_trans (le_max_left _ _) (Nat.le_of_not_lt hk_small)
-    have hk_ge16 : 16 * C * C ≤ k := le_trans (le_max_right _ _) (le_of_not_lt hk_small)
+    have hk_ge16 : 16 * C * C ≤ k := le_trans (le_max_right _ _) (Nat.le_of_not_lt hk_small)
     obtain ⟨p, hp, hpdvd, hor⟩ := hbound n k hk_geK0 h2kn
     have hch_ne0 : n.choose k ≠ 0 := (choose_pos (by omega)).ne'
     have hp_le_P : p ≤ Erdos683.P n k :=
