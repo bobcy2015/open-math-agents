@@ -57,7 +57,7 @@ private lemma rgf_le (l : List ℕ) (h : IsRGF l) : ∀ x ∈ l, x ≤ l.length 
     have hl := ih h.1
     have hm := mx_le l _ hl
     intro x hx
-    simp only [mem_append, mem_singleton] at hx
+    simp only [mem_append, List.mem_singleton] at hx
     simp only [length_append, length_singleton]
     rcases hx with hx | rfl
     · have := hl x hx; omega
@@ -65,7 +65,7 @@ private lemma rgf_le (l : List ℕ) (h : IsRGF l) : ∀ x ∈ l, x ≤ l.length 
 
 private lemma mem_rgfs (n : ℕ) (l : List ℕ) : l ∈ rgfs n ↔ l.length = n ∧ IsRGF l := by
   unfold rgfs
-  simp only [mem_filter, mem_image, Fintype.mem_piFinset, mem_range]
+  simp only [mem_filter, mem_image, Fintype.mem_piFinset, Finset.mem_range]
   constructor
   · rintro ⟨⟨f, -, rfl⟩, h⟩
     exact ⟨length_ofFn, h⟩
@@ -77,7 +77,7 @@ private lemma mem_rgfs (n : ℕ) (l : List ℕ) : l ∈ rgfs n ↔ l.length = n 
 
 private lemma rgfs_zero : rgfs 0 = {[]} := by
   ext l
-  rw [mem_rgfs, mem_singleton, length_eq_zero_iff]
+  rw [mem_rgfs, Finset.mem_singleton, length_eq_zero_iff]
   constructor
   · exact fun h => h.1
   · rintro rfl; exact ⟨rfl, fun i => i.elim0⟩
@@ -107,7 +107,7 @@ private lemma sum_succ (L : ℕ) (g : List ℕ → ℕ) :
     simpa using h
   · intro l1 _ l2 _ hne
     simp only [Function.onFun]
-    rw [disjoint_left]
+    rw [Finset.disjoint_left]
     intro x hx1 hx2
     simp only [mem_image] at hx1 hx2
     obtain ⟨v1, -, rfl⟩ := hx1
@@ -141,7 +141,7 @@ private lemma innerS (x M c p : ℕ) :
       · rw [if_pos hp, if_pos hp.symm]
       · rw [if_neg hp, if_neg (Ne.symm hp)]
     · rw [if_neg h1, if_neg h0, add_zero]
-      apply sum_eq_zero
+      apply Finset.sum_eq_zero
       intro v hv
       simp only [mem_Icc] at hv
       rw [if_neg (by omega)]
@@ -191,7 +191,7 @@ private lemma A_rec (L M : ℕ) : A (L + 1) (M + 1) = (M + 1) * A L (M + 1) + A 
 private lemma A_zero (L : ℕ) : A (L + 1) 0 = 0 := by
   unfold A
   rw [sum_succ]
-  apply sum_eq_zero
+  apply Finset.sum_eq_zero
   intro l _
   apply sum_eq_zero
   intro v hv
@@ -201,7 +201,7 @@ private lemma A_zero (L : ℕ) : A (L + 1) 0 = 0 := by
 private lemma Cc_zero (L p : ℕ) : Cc (L + 1) 0 p = 0 := by
   unfold Cc
   rw [sum_succ]
-  apply sum_eq_zero
+  apply Finset.sum_eq_zero
   intro l _
   apply sum_eq_zero
   intro v hv
@@ -209,10 +209,10 @@ private lemma Cc_zero (L p : ℕ) : Cc (L + 1) 0 p = 0 := by
   rw [mx_append, if_neg (by omega)]
 
 private lemma A_base (M : ℕ) : A 0 M = if M = 0 then 1 else 0 := by
-  unfold A; rw [rgfs_zero, sum_singleton]; simp [mx, eq_comm]
+  unfold A; rw [rgfs_zero, Finset.sum_singleton]; simp [mx, eq_comm]
 
 private lemma Cc_base (M p : ℕ) : Cc 0 M p = 0 := by
-  unfold Cc; rw [rgfs_zero, sum_singleton]; simp; exact ite_self _
+  unfold Cc; rw [rgfs_zero, Finset.sum_singleton]; simp; exact ite_self _
 
 private lemma A_big (L : ℕ) : ∀ M, L < M → A L M = 0 := by
   induction L with
@@ -278,7 +278,7 @@ private lemma T_eq (L p : ℕ) : T L p = ∑ M ∈ range (L + 1), Cc L M p := by
   rw [sum_ite_eq, if_pos]
   rw [mem_rgfs] at hl
   have := mx_le l L (fun x hx => hl.1 ▸ rgf_le l hl.2 x hx)
-  simp only [mem_range]; omega
+  simp only [Finset.mem_range]; omega
 
 private lemma X_eq (m : ℕ) : 2 * Cc (m + 2) (m + 1) (m + 1) = 2 * (m + 2) + (m + 1) * m := by
   rw [Cc_rec, Cc_diag (m + 1) (m + 1) (by omega) le_rfl, if_pos ⟨by omega, le_rfl⟩, A_diag,
@@ -287,13 +287,13 @@ private lemma X_eq (m : ℕ) : 2 * Cc (m + 2) (m + 1) (m + 1) = 2 * (m + 2) + (m
   omega
 
 private lemma T1 (m : ℕ) : T (m + 2) (m + 1) = Cc (m + 2) (m + 1) (m + 1) + 1 := by
-  rw [T_eq, sum_range_succ, sum_range_succ, sum_eq_zero
+  rw [T_eq, Finset.sum_range_succ, sum_range_succ, sum_eq_zero
     (fun M hM => Cc_small _ M _ (by simp at hM; omega)), Cc_diag (m + 2) (m + 1) (by omega) (by omega)]
   ring
 
 private lemma T2 (m : ℕ) : T (m + 3) (m + 1) = Cc (m + 3) (m + 1) (m + 1) +
     Cc (m + 3) (m + 2) (m + 1) + 1 := by
-  rw [T_eq, sum_range_succ, sum_range_succ, sum_range_succ, sum_eq_zero
+  rw [T_eq, Finset.sum_range_succ, sum_range_succ, sum_range_succ, sum_eq_zero
     (fun M hM => Cc_small _ M _ (by simp at hM; omega)), Cc_diag (m + 3) (m + 1) (by omega) (by omega)]
   ring
 
