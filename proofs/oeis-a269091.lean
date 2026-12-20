@@ -10,7 +10,7 @@ the closed form follow from the recurrence and the initial values. -/
 
 namespace OMAA269091Helpers
 
-open OMA.S_oeis_a269091
+open OMA.S_oeis_a269091 Nat Finset PowerSeries
 
 
 /-- The rows of the array. -/
@@ -49,7 +49,7 @@ lemma W_one (y : Fin 1 → R) : W y = hw (y 0) := by
 lemma N_zero (s : R) (j : ℕ) : N 0 s j = if hw s = j then 1 else 0 := by
   unfold N
   simp only [W_one]
-  rw [Finset.sum_eq_single (fun _ => s)]
+  rw [sum_eq_single (fun _ => s)]
   · simp
   · intro y _ hy
     rw [if_neg]
@@ -58,43 +58,43 @@ lemma N_zero (s : R) (j : ℕ) : N 0 s j = if hw s = j then 1 else 0 := by
     funext i
     have hi : i = 0 := Fin.ext (by have := i.isLt; omega)
     rw [hi, h0]
-  · intro h; exact absurd (Finset.mem_univ _) h
+  · intro h; exact absurd (mem_univ _) h
 
 lemma N_succ (L : ℕ) (s : R) (j : ℕ) (hj : j < 2) :
-    N (L + 1) s j = ∑ t : R, ∑ j' ∈ Finset.range 2, if hw s + vw s t + j' = j then N L t j' else 0 := by
+    N (L + 1) s j = ∑ t : R, ∑ j' ∈ range 2, if hw s + vw s t + j' = j then N L t j' else 0 := by
   have lhs : N (L + 1) s j = ∑ y : Fin (L + 1) → R, if hw s + vw s (y 0) + W y = j then 1 else 0 := by
     unfold N
-    rw [← (Fin.consEquiv (fun _ : Fin (L + 2) => R)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [← (Fin.consEquiv (fun _ : Fin (L + 2) => R)).sum_comp, Fintype.sum_prod_type, sum_comm]
+    apply sum_congr rfl
     intro y _
-    rw [Finset.sum_eq_single s]
+    rw [sum_eq_single s]
     · show (if (Fin.cons s y : Fin (L + 2) → R) 0 = s ∧ W (Fin.cons s y : Fin (L + 2) → R) = j then 1 else 0) = _
       rw [Fin.cons_zero, W_cons]
       simp
     · intro r _ hr
       show (if (Fin.cons r y : Fin (L + 2) → R) 0 = s ∧ W (Fin.cons r y : Fin (L + 2) → R) = j then 1 else 0) = 0
       rw [Fin.cons_zero, if_neg (fun h => hr h.1)]
-    · intro h; exact absurd (Finset.mem_univ s) h
+    · intro h; exact absurd (mem_univ s) h
   rw [lhs]
   unfold N
-  have e : ∀ t : R, ∀ j' ∈ Finset.range 2, (if hw s + vw s t + j' = j then
+  have e : ∀ t : R, ∀ j' ∈ range 2, (if hw s + vw s t + j' = j then
       ∑ y : Fin (L + 1) → R, (if y 0 = t ∧ W y = j' then 1 else 0) else 0) =
       ∑ y : Fin (L + 1) → R, if y 0 = t ∧ W y = j' ∧ hw s + vw s t + j' = j then 1 else 0 := by
     intro t j' _
     split_ifs with hc
-    · apply Finset.sum_congr rfl; intro y _
+    · apply sum_congr rfl; intro y _
       by_cases hy : y 0 = t ∧ W y = j'
       · rw [if_pos hy, if_pos ⟨hy.1, hy.2, hc⟩]
       · rw [if_neg hy, if_neg (fun h => hy ⟨h.1, h.2.1⟩)]
-    · symm; apply Finset.sum_eq_zero; intro y _
+    · symm; apply sum_eq_zero; intro y _
       rw [if_neg (fun h => hc h.2.2)]
-  rw [Finset.sum_congr rfl (fun t _ => Finset.sum_congr rfl (e t))]
-  rw [Finset.sum_congr rfl (fun t _ => Finset.sum_comm), Finset.sum_comm]
-  apply Finset.sum_congr rfl
+  rw [sum_congr rfl (fun t _ => sum_congr rfl (e t))]
+  rw [sum_congr rfl (fun t _ => sum_comm), sum_comm]
+  apply sum_congr rfl
   intro y _
-  rw [Finset.sum_eq_single (y 0)]
+  rw [sum_eq_single (y 0)]
   · by_cases hw2 : W y < 2
-    · rw [Finset.sum_eq_single (W y)]
+    · rw [sum_eq_single (W y)]
       · by_cases hc : hw s + vw s (y 0) + W y = j
         · rw [if_pos hc, if_pos ⟨rfl, rfl, hc⟩]
         · rw [if_neg hc, if_neg (fun h => hc h.2.2)]
@@ -102,12 +102,12 @@ lemma N_succ (L : ℕ) (s : R) (j : ℕ) (hj : j < 2) :
       · intro h; exact absurd (Finset.mem_range.mpr hw2) h
     · rw [if_neg (by omega)]
       symm
-      apply Finset.sum_eq_zero; intro j' hj'
+      apply sum_eq_zero; intro j' hj'
       rw [if_neg]; intro h; have := Finset.mem_range.mp hj'; omega
   · intro t _ ht
-    apply Finset.sum_eq_zero; intro j' _
+    apply sum_eq_zero; intro j' _
     rw [if_neg (fun h => ht h.1.symm)]
-  · intro h; exact absurd (Finset.mem_univ _) h
+  · intro h; exact absurd (mem_univ _) h
 
 /-- Index of a row in the class table. -/
 def code (r : R) : ℕ := (r 0 : ℕ) + (3 + 1) * (r 1 : ℕ)
@@ -134,7 +134,7 @@ def V : ℕ → ℕ → ℕ
 theorem cls_lt : ∀ s : R, ∀ j < 2, cls s j < 4 := by decide +kernel
 
 theorem cnt : ∀ s : R, ∀ j < 2, ∀ c < 4,
-    (∑ t : R, ∑ j' ∈ Finset.range 2, if hw s + vw s t + j' = j ∧ cls t j' = c then 1 else 0) =
+    (∑ t : R, ∑ j' ∈ range 2, if hw s + vw s t + j' = j ∧ cls t j' = c then 1 else 0) =
       Mt (cls s j) c := by
   decide +kernel
 
@@ -144,26 +144,26 @@ theorem tcnt : ∀ c < 4, (Finset.univ.filter (fun s : R => cls s 1 = c)).card =
   decide +kernel
 
 set_option maxHeartbeats 0 in
-theorem step (n : ℕ) : ∀ i < 4, (∑ c ∈ Finset.range 4, Mt i c * V n c) = V (n + 1) i := by
+theorem step (n : ℕ) : ∀ i < 4, (∑ c ∈ range 4, Mt i c * V n c) = V (n + 1) i := by
   intro i hi
-  interval_cases i <;> simp [Finset.sum_range_succ, Mt, V]
+  interval_cases i <;> simp [sum_range_succ, Mt, V]
 
 theorem regroup (s : R) (j : ℕ) (g : ℕ → ℕ) :
-    (∑ t : R, ∑ j' ∈ Finset.range 2, if hw s + vw s t + j' = j then g (cls t j') else 0) =
-      ∑ c ∈ Finset.range 4, (∑ t : R, ∑ j' ∈ Finset.range 2,
+    (∑ t : R, ∑ j' ∈ range 2, if hw s + vw s t + j' = j then g (cls t j') else 0) =
+      ∑ c ∈ range 4, (∑ t : R, ∑ j' ∈ range 2,
         if hw s + vw s t + j' = j ∧ cls t j' = c then 1 else 0) * g c := by
-  have h1 : ∀ t : R, ∀ j' ∈ Finset.range 2, (if hw s + vw s t + j' = j then g (cls t j') else 0) =
-      ∑ c ∈ Finset.range 4, if hw s + vw s t + j' = j ∧ cls t j' = c then g c else 0 := by
+  have h1 : ∀ t : R, ∀ j' ∈ range 2, (if hw s + vw s t + j' = j then g (cls t j') else 0) =
+      ∑ c ∈ range 4, if hw s + vw s t + j' = j ∧ cls t j' = c then g c else 0 := by
     intro t j' hj'
-    rw [Finset.sum_eq_single (cls t j')]
+    rw [sum_eq_single (cls t j')]
     · by_cases hc : hw s + vw s t + j' = j <;> simp [hc]
     · intro c _ hc; rw [if_neg (fun h => hc h.2.symm)]
     · intro h; exact absurd (Finset.mem_range.mpr (cls_lt t j' (Finset.mem_range.mp hj'))) h
-  rw [Finset.sum_congr rfl (fun t _ => Finset.sum_congr rfl (h1 t))]
-  rw [Finset.sum_congr rfl (fun t _ => Finset.sum_comm), Finset.sum_comm]
-  apply Finset.sum_congr rfl; intro c _
-  rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro t _
-  rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro j' _
+  rw [sum_congr rfl (fun t _ => sum_congr rfl (h1 t))]
+  rw [sum_congr rfl (fun t _ => sum_comm), sum_comm]
+  apply sum_congr rfl; intro c _
+  rw [sum_mul]; apply sum_congr rfl; intro t _
+  rw [sum_mul]; apply sum_congr rfl; intro j' _
   split_ifs <;> simp
 
 theorem N_eq (n : ℕ) : ∀ s : R, ∀ j < 2, N n s j = V n (cls s j) := by
@@ -172,12 +172,12 @@ theorem N_eq (n : ℕ) : ∀ s : R, ∀ j < 2, N n s j = V n (cls s j) := by
   | succ n ih =>
     intro s j hj
     rw [N_succ n s j hj]
-    have e : ∀ t : R, ∀ j' ∈ Finset.range 2, (if hw s + vw s t + j' = j then N n t j' else 0) =
+    have e : ∀ t : R, ∀ j' ∈ range 2, (if hw s + vw s t + j' = j then N n t j' else 0) =
         if hw s + vw s t + j' = j then V n (cls t j') else 0 := by
       intro t j' hj'
       rw [ih t j' (Finset.mem_range.mp hj')]
-    rw [Finset.sum_congr rfl (fun t _ => Finset.sum_congr rfl (e t)), regroup, ← step n (cls s j) (cls_lt s j hj)]
-    apply Finset.sum_congr rfl
+    rw [sum_congr rfl (fun t _ => sum_congr rfl (e t)), regroup, ← step n (cls s j) (cls_lt s j hj)]
+    apply sum_congr rfl
     intro c hc
     rw [cnt s j hj c (Finset.mem_range.mp hc)]
 
@@ -186,36 +186,36 @@ def U (n : ℕ) : ℕ := 12 * V n 1 + 4 * V n 3
 
 theorem a_eq (n : ℕ) : a (n + 1) = U n := by
   unfold a
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter]
+  rw [card_eq_fintype_card, Fintype.card_subtype, card_filter]
   have h1 : (∑ x : Fin (n + 1) → Fin 2 → Fin 4, if pairs (n + 1) x = 1 then 1 else 0) =
       ∑ s : R, N n s 1 := by
     unfold N
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [sum_comm]
+    apply sum_congr rfl
     intro y _
-    rw [Finset.sum_eq_single (y 0)]
+    rw [sum_eq_single (y 0)]
     · rw [pairs_eq]; by_cases h : W y = 1 <;> simp [h]
     · intro b _ hb; rw [if_neg (fun h => hb h.1.symm)]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    · intro h; exact absurd (mem_univ _) h
   rw [h1]
   simp only [fun s => N_eq n s 1 (by norm_num)]
-  have h2 : (∑ s : R, V n (cls s 1)) = ∑ c ∈ Finset.range 4, (Finset.univ.filter (fun s : R => cls s 1 = c)).card * V n c := by
-    have h3 : ∀ s : R, V n (cls s 1) = ∑ c ∈ Finset.range 4, if cls s 1 = c then V n c else 0 := by
+  have h2 : (∑ s : R, V n (cls s 1)) = ∑ c ∈ range 4, (Finset.univ.filter (fun s : R => cls s 1 = c)).card * V n c := by
+    have h3 : ∀ s : R, V n (cls s 1) = ∑ c ∈ range 4, if cls s 1 = c then V n c else 0 := by
       intro s
-      rw [Finset.sum_eq_single (cls s 1)]
+      rw [sum_eq_single (cls s 1)]
       · simp
       · intro c _ hc; rw [if_neg (fun h => hc h.symm)]
       · intro h; exact absurd (Finset.mem_range.mpr (cls_lt s 1 (by norm_num))) h
-    rw [Finset.sum_congr rfl (fun s _ => h3 s), Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [sum_congr rfl (fun s _ => h3 s), sum_comm]
+    apply sum_congr rfl
     intro c _
-    rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
+    rw [← sum_filter, sum_const, smul_eq_mul]
   rw [h2]
-  have h4 : ∀ c ∈ Finset.range 4, (Finset.univ.filter (fun s : R => cls s 1 = c)).card * V n c =
+  have h4 : ∀ c ∈ range 4, (Finset.univ.filter (fun s : R => cls s 1 = c)).card * V n c =
       ([0, 12, 0, 4] : List ℕ).getD c 0 * V n c := by
     intro c hc; rw [tcnt c (Finset.mem_range.mp hc)]
-  rw [Finset.sum_congr rfl h4]
-  simp [Finset.sum_range_succ, U]
+  rw [sum_congr rfl h4]
+  simp [sum_range_succ, U]
 
 theorem up0 (n : ℕ) : U n = 12 * V n 1 + 4 * V n 3 := rfl
 
@@ -263,19 +263,19 @@ theorem a_rec : ∀ m : ℕ, 4 ≤ m → (a m : ℤ) = 14 * (a (m - 1) : ℤ) - 
   have hz : 36 * (V k 2 : ℤ) = 0 := by exact_mod_cast h
   linear_combination hz
 
-theorem gf_eq : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) = G := by
-  rw [G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
-  set F' := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
-  have e1 : F' * ((1 - 7 * PowerSeries.X) ^ 2) = F' - PowerSeries.C (14 : ℚ) * (PowerSeries.X ^ 1 * F') + PowerSeries.C (49 : ℚ) * (PowerSeries.X ^ 2 * F') := by
+theorem gf_eq : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) = G := by
+  rw [G, eq_mul_inv_iff_mul_eq (by simp)]
+  set F' := mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
+  have e1 : F' * ((1 - 7 * X) ^ 2) = F' - C (14 : ℚ) * (X ^ 1 * F') + C (49 : ℚ) * (X ^ 2 * F') := by
     simp only [map_ofNat, map_one]
     ring
-  have e2 : (4 * PowerSeries.X * (1 + 10 * PowerSeries.X + PowerSeries.X ^ 2) : PowerSeries ℚ) = PowerSeries.C (4 : ℚ) * PowerSeries.X ^ 1 + PowerSeries.C (40 : ℚ) * PowerSeries.X ^ 2 + PowerSeries.C (4 : ℚ) * PowerSeries.X ^ 3 := by
+  have e2 : (4 * X * (1 + 10 * X + X ^ 2) : PowerSeries ℚ) = C (4 : ℚ) * X ^ 1 + C (40 : ℚ) * X ^ 2 + C (4 : ℚ) * X ^ 3 := by
     simp only [map_ofNat, map_one]
     ring
   rw [e1, e2]
   ext n
-  simp only [F', map_sub, map_add, map_neg, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk,
-    PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow, PowerSeries.coeff_C]
+  simp only [F', map_sub, map_add, map_neg, coeff_C_mul, coeff_mk,
+    coeff_X_pow_mul', coeff_X_pow, coeff_C]
   by_cases hn : n ≤ 3
   · interval_cases n <;> norm_num [a_v1, a_v2, a_v3]
   · obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
@@ -291,7 +291,7 @@ theorem a_v4 : a 4 = 11424 := by
 
 theorem cl_nat : ∀ m : ℕ, (a (m + 3) : ℚ) = 96 * 7 ^ m * (5 * (m : ℚ) + 12) := by
   intro m
-  induction m using Nat.strong_induction_on with
+  induction m using strong_induction_on with
   | _ m ih =>
     rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
     · norm_num [a_v3]
