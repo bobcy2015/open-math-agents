@@ -20,7 +20,7 @@ Given `closure Z ⊆ interior A`:
 -/
 
 namespace Aux451319
-open OMA.S_mo_451319
+open OMA.S_mo_451319 Set Function Subtype
 
 universe u v
 
@@ -32,34 +32,34 @@ theorem key (h : (X : Type u) → [TopologicalSpace X] → Set X → Type v) (F 
   -- step 1: excise the closed set `closure Z` from `(X, A)`
   have h1 := hc X A (closure Z) isClosed_closure hZ
   -- step 2: excise the closed set `closure Z \ Z` from `(X \ Z, A \ Z)`
-  have h2 := hc (↥Zᶜ) (Subtype.val ⁻¹' A) (Subtype.val ⁻¹' closure Z)
+  have h2 := hc (↥Zᶜ) (val ⁻¹' A) (val ⁻¹' closure Z)
     (isClosed_closure.preimage continuous_subtype_val)
-    (fun y hy => (interior_maximal (Set.preimage_mono interior_subset)
+    (fun y hy => (interior_maximal (preimage_mono interior_subset)
       (isOpen_interior.preimage continuous_subtype_val)) (hZ hy))
   unfold Excises at h1 h2 ⊢
   -- step 3: the two mutually inverse maps between `X \ closure Z` and `(X \ Z) \ (closure Z \ Z)`
-  let e : ↥(closure Z)ᶜ → ↥((Subtype.val : ↥Zᶜ → X) ⁻¹' closure Z)ᶜ :=
+  let e : ↥(closure Z)ᶜ → ↥((val : ↥Zᶜ → X) ⁻¹' closure Z)ᶜ :=
     fun x => ⟨⟨x.1, fun hx => x.2 (subset_closure hx)⟩, x.2⟩
-  let e' : ↥((Subtype.val : ↥Zᶜ → X) ⁻¹' closure Z)ᶜ → ↥(closure Z)ᶜ :=
+  let e' : ↥((val : ↥Zᶜ → X) ⁻¹' closure Z)ᶜ → ↥(closure Z)ᶜ :=
     fun y => ⟨y.1.1, y.2⟩
   have he : Continuous e := by fun_prop
   have he' : Continuous e' := by fun_prop
-  have me : Set.MapsTo e (Subtype.val ⁻¹' A)
-      (Subtype.val ⁻¹' ((Subtype.val : ↥Zᶜ → X) ⁻¹' A)) := fun _ hx => hx
-  have me' : Set.MapsTo e' (Subtype.val ⁻¹' ((Subtype.val : ↥Zᶜ → X) ⁻¹' A))
-      (Subtype.val ⁻¹' A) := fun _ hx => hx
+  have me : MapsTo e (val ⁻¹' A)
+      (val ⁻¹' ((val : ↥Zᶜ → X) ⁻¹' A)) := fun _ hx => hx
+  have me' : MapsTo e' (val ⁻¹' ((val : ↥Zᶜ → X) ⁻¹' A))
+      (val ⁻¹' A) := fun _ hx => hx
   have hee' : ∀ b, F.map e he me (F.map e' he' me' b) = b := fun b =>
     (F.map_comp e' e he' he me' me b).symm.trans (F.map_id _ b)
   have he'e : ∀ a, F.map e' he' me' (F.map e he me a) = a := fun a =>
     (F.map_comp e e' he he' me me' a).symm.trans (F.map_id _ a)
-  have hbe : Function.Bijective (F.map e he me) :=
+  have hbe : Bijective (F.map e he me) :=
     ⟨Function.LeftInverse.injective he'e, Function.RightInverse.surjective hee'⟩
   -- step 4: the inclusion of `X \ closure Z` in `X` factors through `e` and the two inclusions
-  have hcomp : ∀ a, F.map (A := Subtype.val ⁻¹' A) (B := A) (Subtype.val : ↥Zᶜ → X)
+  have hcomp : ∀ a, F.map (A := val ⁻¹' A) (B := A) (val : ↥Zᶜ → X)
       continuous_subtype_val (fun _ hx => hx)
-      (F.map (Subtype.val : ↥((Subtype.val : ↥Zᶜ → X) ⁻¹' closure Z)ᶜ → ↥Zᶜ)
+      (F.map (val : ↥((val : ↥Zᶜ → X) ⁻¹' closure Z)ᶜ → ↥Zᶜ)
         continuous_subtype_val (fun _ hx => hx) (F.map e he me a))
-      = F.map (A := Subtype.val ⁻¹' A) (B := A) (Subtype.val : ↥(closure Z)ᶜ → X)
+      = F.map (A := val ⁻¹' A) (B := A) (val : ↥(closure Z)ᶜ → X)
         continuous_subtype_val (fun _ hx => hx) a := fun a =>
     ((F.map_comp _ _ _ _ _ _ _).symm.trans (F.map_comp _ _ _ _ _ _ _).symm)
   have h3 := h2.comp hbe
