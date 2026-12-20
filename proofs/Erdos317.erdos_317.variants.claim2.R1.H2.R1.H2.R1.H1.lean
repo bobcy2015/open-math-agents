@@ -6,60 +6,60 @@ namespace A7E317
 open Finset Nat
 
 theorem small_part (n : ℕ) (n_pos : 0 < n) :
-    ∏ p ∈ Finset.range (2 * n / 3 + 1), p ^ (centralBinom n).factorization p ≤
-      (2 * n) ^ Nat.sqrt (2 * n) * 4 ^ (2 * n / 3) := by
+    ∏ p ∈ range (2 * n / 3 + 1), p ^ (centralBinom n).factorization p ≤
+      (2 * n) ^ sqrt (2 * n) * 4 ^ (2 * n / 3) := by
   have n2_pos : 1 ≤ 2 * n := mul_pos (zero_lt_two' ℕ) n_pos
-  let S := {p ∈ Finset.range (2 * n / 3 + 1) | Nat.Prime p}
+  let S := {p ∈ range (2 * n / 3 + 1) | Prime p}
   let f x := x ^ n.centralBinom.factorization x
-  have : ∏ x ∈ S, f x = ∏ x ∈ Finset.range (2 * n / 3 + 1), f x := by
-    refine Finset.prod_filter_of_ne fun p _ h => ?_
+  have : ∏ x ∈ S, f x = ∏ x ∈ range (2 * n / 3 + 1), f x := by
+    refine prod_filter_of_ne fun p _ h => ?_
     contrapose h; dsimp only [f]
-    rw [Nat.factorization_eq_zero_of_not_prime n.centralBinom h, _root_.pow_zero]
-  rw [← this, ← Finset.prod_filter_mul_prod_filter_not S (· ≤ Nat.sqrt (2 * n))]
+    rw [factorization_eq_zero_of_not_prime n.centralBinom h, _root_.pow_zero]
+  rw [← this, ← prod_filter_mul_prod_filter_not S (· ≤ sqrt (2 * n))]
   apply mul_le_mul'
-  · refine (Finset.prod_le_prod' fun p _ => (?_ : f p ≤ 2 * n)).trans ?_
-    · exact Nat.pow_factorization_choose_le (mul_pos two_pos n_pos)
-    have : (Finset.Icc 1 (Nat.sqrt (2 * n))).card = Nat.sqrt (2 * n) := by
+  · refine (prod_le_prod' fun p _ => (?_ : f p ≤ 2 * n)).trans ?_
+    · exact pow_factorization_choose_le (mul_pos two_pos n_pos)
+    have : (Icc 1 (sqrt (2 * n))).card = sqrt (2 * n) := by
       rw [Nat.card_Icc, Nat.add_sub_cancel]
-    rw [Finset.prod_const]
-    refine pow_right_mono₀ n2_pos ((Finset.card_le_card fun x hx => ?_).trans this.le)
+    rw [prod_const]
+    refine pow_right_mono₀ n2_pos ((card_le_card fun x hx => ?_).trans this.le)
     obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hx
     exact Finset.mem_Icc.mpr ⟨(Finset.mem_filter.1 h1).2.one_lt.le, h2⟩
   · refine le_trans ?_ (primorial_le_four_pow (2 * n / 3))
-    refine (Finset.prod_le_prod' fun p hp => (?_ : f p ≤ p)).trans ?_
+    refine (prod_le_prod' fun p hp => (?_ : f p ≤ p)).trans ?_
     · obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hp
       refine (pow_right_mono₀ (Finset.mem_filter.1 h1).2.one_lt.le ?_).trans (pow_one p).le
-      exact Nat.factorization_choose_le_one (Nat.sqrt_lt'.mp <| not_le.1 h2)
-    refine Finset.prod_le_prod_of_subset_of_one_le' (Finset.filter_subset _ _) ?_
+      exact factorization_choose_le_one (Nat.sqrt_lt'.mp <| not_le.1 h2)
+    refine prod_le_prod_of_subset_of_one_le' (filter_subset _ _) ?_
     exact fun p hp _ => (Finset.mem_filter.1 hp).2.one_lt.le
 
 theorem cb_bound (m : ℕ) (hm : 2 < m) :
     m.centralBinom ≤ (2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) *
       (2 * m) ^ ((Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime).card := by
   have hm0 : 0 < m := by omega
-  rw [← Nat.prod_pow_factorization_centralBinom m]
-  rw [← Finset.prod_range_mul_prod_Ico _ (show m + 1 ≤ 2 * m + 1 by omega)]
-  rw [← Finset.prod_range_mul_prod_Ico _ (show 2 * m / 3 + 1 ≤ m + 1 by omega)]
-  have hmid : ∏ p ∈ Finset.Ico (2 * m / 3 + 1) (m + 1), p ^ (centralBinom m).factorization p = 1 := by
-    apply Finset.prod_eq_one
+  rw [← prod_pow_factorization_centralBinom m]
+  rw [← prod_range_mul_prod_Ico _ (show m + 1 ≤ 2 * m + 1 by omega)]
+  rw [← prod_range_mul_prod_Ico _ (show 2 * m / 3 + 1 ≤ m + 1 by omega)]
+  have hmid : ∏ p ∈ Ico (2 * m / 3 + 1) (m + 1), p ^ (centralBinom m).factorization p = 1 := by
+    apply prod_eq_one
     intro p hp
-    rw [Finset.mem_Ico] at hp
-    rw [Nat.factorization_centralBinom_of_two_mul_self_lt_three_mul hm (by omega) (by omega),
+    rw [mem_Ico] at hp
+    rw [factorization_centralBinom_of_two_mul_self_lt_three_mul hm (by omega) (by omega),
       pow_zero]
   rw [hmid, mul_one]
-  apply Nat.mul_le_mul (small_part m hm0)
-  calc ∏ p ∈ Finset.Ico (m + 1) (2 * m + 1), p ^ (centralBinom m).factorization p
-      = ∏ p ∈ (Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime,
+  apply mul_le_mul (small_part m hm0)
+  calc ∏ p ∈ Ico (m + 1) (2 * m + 1), p ^ (centralBinom m).factorization p
+      = ∏ p ∈ (Ico (m + 1) (2 * m + 1)).filter Prime,
           p ^ (centralBinom m).factorization p := by
-        refine (Finset.prod_filter_of_ne (fun p _ h => ?_)).symm
+        refine (prod_filter_of_ne (fun p _ h => ?_)).symm
         by_contra hp
-        exact h (by rw [Nat.factorization_eq_zero_of_not_prime _ hp, pow_zero])
-    _ ≤ ∏ p ∈ (Finset.Ico (m + 1) (2 * m + 1)).filter Nat.Prime, (2 * m) :=
-        Finset.prod_le_prod' (fun p _ => Nat.pow_factorization_choose_le (by omega))
-    _ = _ := Finset.prod_const _
+        exact h (by rw [factorization_eq_zero_of_not_prime _ hp, pow_zero])
+    _ ≤ ∏ p ∈ (Ico (m + 1) (2 * m + 1)).filter Prime, (2 * m) :=
+        prod_le_prod' (fun p _ => pow_factorization_choose_le (by omega))
+    _ = _ := prod_const _
 
 theorem pow_big (k : ℕ) (hk : 12 ≤ k) : 96 * (k + 1) ≤ 2 ^ k := by
-  induction k, hk using Nat.le_induction with
+  induction k, hk using le_induction with
   | base => norm_num
   | succ k hk ih => rw [pow_succ]; omega
 
@@ -93,49 +93,49 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   have h4 := Nat.four_pow_lt_mul_centralBinom m (by omega)
   have h2m : 2 * m ≤ 2 ^ (ℓ + 1) := le_trans hmn hn2.le
   have hmm : m ≤ 2 ^ (ℓ + 1) := le_trans (by omega) h2m
-  have hexp : 2 * m < (ℓ + 1) + (ℓ + 1) * Nat.sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K := by
+  have hexp : 2 * m < (ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K := by
     have key : 2 ^ (2 * m) <
-        2 ^ ((ℓ + 1) + (ℓ + 1) * Nat.sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
+        2 ^ ((ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
       calc 2 ^ (2 * m) = 4 ^ m := by rw [pow_mul]; norm_num
         _ < m * m.centralBinom := h4
-        _ ≤ m * ((2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) * (2 * m) ^ K) :=
-          Nat.mul_le_mul_left _ hcb
-        _ ≤ 2 ^ (ℓ + 1) * ((2 ^ (ℓ + 1)) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) *
+        _ ≤ m * ((2 * m) ^ sqrt (2 * m) * 4 ^ (2 * m / 3) * (2 * m) ^ K) :=
+          mul_le_mul_left _ hcb
+        _ ≤ 2 ^ (ℓ + 1) * ((2 ^ (ℓ + 1)) ^ sqrt (2 * m) * 4 ^ (2 * m / 3) *
               (2 ^ (ℓ + 1)) ^ K) := by
           gcongr
-        _ = 2 ^ ((ℓ + 1) + (ℓ + 1) * Nat.sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
+        _ = 2 ^ ((ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
           rw [show (4:ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul, ← pow_mul]
           ring
-    exact (Nat.pow_lt_pow_iff_right (by norm_num)).1 key
-  have hD : 3 * (2 * m / 3) ≤ 2 * m := Nat.mul_div_le (2 * m) 3
-  have hs : Nat.sqrt (2 * m) ≤ Nat.sqrt n := Nat.sqrt_le_sqrt hmn
-  have hS2 : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
-  have hk : 48 * (ℓ + 1) ≤ Nat.sqrt n := by
+    exact (pow_lt_pow_iff_right (by norm_num)).1 key
+  have hD : 3 * (2 * m / 3) ≤ 2 * m := mul_div_le (2 * m) 3
+  have hs : sqrt (2 * m) ≤ sqrt n := sqrt_le_sqrt hmn
+  have hS2 : sqrt n * sqrt n ≤ n := sqrt_le n
+  have hk : 48 * (ℓ + 1) ≤ sqrt n := by
     have h12 : 12 ≤ ℓ / 2 := by omega
     have hpb := A7E317.pow_big (ℓ / 2) h12
-    have hsq : 2 ^ (ℓ / 2) ≤ Nat.sqrt n := by
-      rw [Nat.le_sqrt']
+    have hsq : 2 ^ (ℓ / 2) ≤ sqrt n := by
+      rw [le_sqrt']
       calc (2 ^ (ℓ / 2)) ^ 2 = 2 ^ (2 * (ℓ / 2)) := by rw [← pow_mul, mul_comm]
-        _ ≤ 2 ^ ℓ := Nat.pow_le_pow_right (by norm_num) (by omega)
+        _ ≤ 2 ^ ℓ := pow_le_pow_right (by norm_num) (by omega)
         _ ≤ n := hn1
     calc 48 * (ℓ + 1) ≤ 96 * (ℓ / 2 + 1) := by omega
       _ ≤ 2 ^ (ℓ / 2) := hpb
-      _ ≤ Nat.sqrt n := hsq
-  set s := Nat.sqrt (2 * m) with hsdef
-  set S := Nat.sqrt n with hSdef
+      _ ≤ sqrt n := hsq
+  set s := sqrt (2 * m) with hsdef
+  set S := sqrt n with hSdef
   set D := 2 * m / 3 with hDdef
-  have P1 := Nat.mul_le_mul_left (12 * ℓ) hexp
-  have P2 := Nat.mul_le_mul_left ℓ hD
-  have P3 := Nat.mul_le_mul_left (ℓ + 1) h4K
-  have P4 := Nat.mul_le_mul_left (ℓ + 1) hnm
-  have P5 := Nat.mul_le_mul_right m hℓ
+  have P1 := mul_le_mul_left (12 * ℓ) hexp
+  have P2 := mul_le_mul_left ℓ hD
+  have P3 := mul_le_mul_left (ℓ + 1) h4K
+  have P4 := mul_le_mul_left (ℓ + 1) hnm
+  have P5 := mul_le_mul_right m hℓ
   have hmQ : m ≤ 12 * (ℓ + 1) * (s + 1) + 1 := by
     by_contra h
     push_neg at h
-    have P6 := Nat.mul_le_mul_left ℓ h
+    have P6 := mul_le_mul_left ℓ h
     nlinarith
-  have Q1 := Nat.mul_le_mul_right (s + 1) hk
-  have Q2 := Nat.mul_le_mul_left S (show s + 1 ≤ S + 1 by omega)
+  have Q1 := mul_le_mul_right (s + 1) hk
+  have Q2 := mul_le_mul_left S (show s + 1 ≤ S + 1 by omega)
   have h48 : 48 ≤ S := by omega
-  have Q3 := Nat.mul_le_mul_right S h48
+  have Q3 := mul_le_mul_right S h48
   nlinarith
