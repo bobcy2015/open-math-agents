@@ -97,7 +97,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a179902.main := by
   · obtain rfl : n = 1 := by omega
     decide
   obtain ⟨X, hX⟩ := key n h2
-  have hr : n % 12 < 12 := mod_lt _ (by norm_num)
+  have hr : n % 12 < 12 := Nat.mod_lt _ (by norm_num)
   have h4 : n % 4 = (n % 12) % 4 := by omega
   generalize n % 12 = r at hX hr h4
   interval_cases r <;> norm_num at hX <;> split_ifs <;> omega
