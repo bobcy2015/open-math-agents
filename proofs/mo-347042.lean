@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_347042
 import Mathlib
 
-open MeasureTheory Filter Topology
+open MeasureTheory Filter Topology Set Function Measure Metric Real ENNReal Complex
 open scoped ENNReal NNReal
 
 namespace OMA.P_mo_347042
@@ -12,12 +12,12 @@ lemma dbar_norm_le (φ : ℂ → ℂ) (z : ℂ) : ‖dbar φ z‖ ≤ ‖fderiv 
   unfold dbar
   set D := fderiv ℝ φ z
   have h1 : ‖D 1‖ ≤ ‖D‖ := by simpa using D.le_opNorm 1
-  have h2 : ‖D Complex.I‖ ≤ ‖D‖ := by simpa using D.le_opNorm Complex.I
+  have h2 : ‖D I‖ ≤ ‖D‖ := by simpa using D.le_opNorm I
   rw [norm_div]
   have h2' : ‖(2:ℂ)‖ = 2 := by simp
   rw [h2', div_le_iff₀ (by norm_num : (0:ℝ) < 2)]
-  calc ‖D 1 + Complex.I * D Complex.I‖ ≤ ‖D 1‖ + ‖Complex.I * D Complex.I‖ := norm_add_le _ _
-    _ = ‖D 1‖ + ‖D Complex.I‖ := by rw [norm_mul, Complex.norm_I, one_mul]
+  calc ‖D 1 + I * D I‖ ≤ ‖D 1‖ + ‖I * D I‖ := norm_add_le _ _
+    _ = ‖D 1‖ + ‖D I‖ := by rw [norm_mul, norm_I, one_mul]
     _ ≤ ‖D‖ * 2 := by linarith
 
 lemma dbar_eq_zero_of_eventuallyEq (φ : ℂ → ℂ) (z c : ℂ) (h : φ =ᶠ[𝓝 z] fun _ => c) :
@@ -41,10 +41,10 @@ lemma phi_contDiff (R : ℝ) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (p
 lemma phi_eq_zero (R : ℝ) (hR : 0 < R) (z : ℂ) (hz : 2 * R ≤ ‖z‖) : phi R z = 0 := by
   have : g0 (R⁻¹ • z) = 0 := by
     by_contra hne
-    have hmem : R⁻¹ • z ∈ Function.support (g0 : ℂ → ℝ) := hne
+    have hmem : R⁻¹ • z ∈ support (g0 : ℂ → ℝ) := hne
     rw [g0.support_eq] at hmem
     have hr : g0.rOut = 2 := rfl
-    rw [hr, Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_inv,
+    rw [hr, mem_ball, dist_zero_right, norm_smul, norm_eq_abs, abs_inv,
       abs_of_pos hR, inv_mul_eq_div, div_lt_iff₀ hR] at hmem
     linarith
   unfold phi
@@ -55,7 +55,7 @@ lemma phi_eq_one (R : ℝ) (hR : 0 < R) (z : ℂ) (hz : ‖z‖ ≤ R) : phi R z
   have : g0 (R⁻¹ • z) = 1 := by
     apply g0.one_of_mem_closedBall
     have hr : g0.rIn = 1 := rfl
-    rw [hr, Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_inv,
+    rw [hr, mem_closedBall, dist_zero_right, norm_smul, norm_eq_abs, abs_inv,
       abs_of_pos hR, inv_mul_eq_div, div_le_one hR]
     exact hz
   unfold phi
@@ -64,7 +64,7 @@ lemma phi_eq_one (R : ℝ) (hR : 0 < R) (z : ℂ) (hz : ‖z‖ ≤ R) : phi R z
 
 lemma phi_hasCompactSupport (R : ℝ) (hR : 0 < R) : HasCompactSupport (phi R) :=
   HasCompactSupport.intro (isCompact_closedBall (0:ℂ) (2 * R)) (fun z hz => phi_eq_zero R hR z (by
-    simp only [Metric.mem_closedBall, dist_zero_right, not_le] at hz; exact hz.le))
+    simp only [mem_closedBall, dist_zero_right, not_le] at hz; exact hz.le))
 
 lemma dbar_phi_eq_zero (R : ℝ) (hR : 0 < R) (z : ℂ) (hz : ‖z‖ < R ∨ 2 * R < ‖z‖) :
     dbar (phi R) z = 0 := by
@@ -87,24 +87,24 @@ lemma fderiv_phi_norm_le (R : ℝ) (hR : 0 < R) (M : ℝ) (hM0 : 0 ≤ M)
   have hs : HasFDerivAt (fun w : ℂ => R⁻¹ • w) (R⁻¹ • ContinuousLinearMap.id ℝ ℂ) z :=
     (hasFDerivAt_id z).const_smul R⁻¹
   have h := Complex.ofRealCLM.hasFDerivAt.comp z (hg.comp z hs)
-  have hphi : phi R = Complex.ofRealCLM ∘ ((g0 : ℂ → ℝ) ∘ fun w : ℂ => R⁻¹ • w) := by
+  have hphi : phi R = ofRealCLM ∘ ((g0 : ℂ → ℝ) ∘ fun w : ℂ => R⁻¹ • w) := by
     funext w; simp [phi]
   rw [hphi, h.fderiv]
   have hB : ‖R⁻¹ • ContinuousLinearMap.id ℝ ℂ‖ ≤ R⁻¹ := by
     calc _ ≤ ‖R⁻¹‖ * ‖ContinuousLinearMap.id ℝ ℂ‖ := norm_smul_le _ _
       _ ≤ R⁻¹ * 1 := by
-        rw [Real.norm_eq_abs, abs_of_pos (inv_pos.2 hR)]
+        rw [norm_eq_abs, abs_of_pos (inv_pos.2 hR)]
         exact mul_le_mul_of_nonneg_left ContinuousLinearMap.norm_id_le (inv_pos.2 hR).le
       _ = R⁻¹ := mul_one _
   have hA : ‖(fderiv ℝ (g0 : ℂ → ℝ) (R⁻¹ • z)).comp (R⁻¹ • ContinuousLinearMap.id ℝ ℂ)‖
       ≤ M * R⁻¹ :=
     (ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul (hM _) hB (norm_nonneg _) hM0)
-  calc _ ≤ ‖Complex.ofRealCLM‖ *
+  calc _ ≤ ‖ofRealCLM‖ *
         ‖(fderiv ℝ (g0 : ℂ → ℝ) (R⁻¹ • z)).comp (R⁻¹ • ContinuousLinearMap.id ℝ ℂ)‖ :=
         ContinuousLinearMap.opNorm_comp_le _ _
     _ ≤ 1 * (M * R⁻¹) := by
-      rw [Complex.ofRealCLM_norm]
+      rw [ofRealCLM_norm]
       exact mul_le_mul_of_nonneg_left hA zero_le_one
     _ = M * R⁻¹ := one_mul _
 
@@ -115,22 +115,22 @@ lemma real_ineq (p q a R : ℝ) (hp0 : 0 < p) (hq : 1 / q = 1 - 1 / p) (ha0 : 0 
   have hR2 : 1 ≤ R ^ 2 := by nlinarith
   have hs0 : 0 ≤ a / p := div_nonneg ha0 hp0.le
   have h1 : (1 + 4 * R ^ 2) ^ (a / p) ≤ 5 ^ (a / p) * (R ^ 2) ^ (a / p) := by
-    rw [← Real.mul_rpow (by norm_num) (by positivity)]
-    exact Real.rpow_le_rpow (by positivity) (by linarith) hs0
+    rw [← mul_rpow (by norm_num) (by positivity)]
+    exact rpow_le_rpow (by positivity) (by linarith) hs0
   have h2 : ((2 * R) ^ 2) ^ (1 / q) = 4 ^ (1 / q) * (R ^ 2) ^ (1 / q) := by
-    rw [← Real.mul_rpow (by norm_num) (by positivity)]; congr 1; ring
+    rw [← mul_rpow (by norm_num) (by positivity)]; congr 1; ring
   have hexp : a / p + 1 / q ≤ 1 / 2 := by
     rw [hq]
     have : a / p - 1 / p ≤ -1 / 2 := by
       rw [div_sub_div_same, div_le_iff₀ hp0]; linarith
     linarith
   have h3 : (R ^ 2) ^ (a / p) * (R ^ 2) ^ (1 / q) ≤ R := by
-    rw [← Real.rpow_add (by positivity)]
+    rw [← rpow_add (by positivity)]
     calc (R ^ 2) ^ (a / p + 1 / q) ≤ (R ^ 2) ^ (1 / 2 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le hR2 hexp
-      _ = R := by rw [← Real.sqrt_eq_rpow, Real.sqrt_sq hR0.le]
+          rpow_le_rpow_of_exponent_le hR2 hexp
+      _ = R := by rw [← sqrt_eq_rpow, sqrt_sq hR0.le]
   have hRi : 0 ≤ R⁻¹ := inv_nonneg.2 hR0.le
-  have h4 : 0 ≤ ((2 * R) ^ 2) ^ (1 / q) := Real.rpow_nonneg (by positivity) _
+  have h4 : 0 ≤ ((2 * R) ^ 2) ^ (1 / q) := rpow_nonneg (by positivity) _
   calc R⁻¹ * (1 + 4 * R ^ 2) ^ (a / p) * ((2 * R) ^ 2) ^ (1 / q)
       ≤ R⁻¹ * (5 ^ (a / p) * (R ^ 2) ^ (a / p)) * ((2 * R) ^ 2) ^ (1 / q) :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 hRi) h4
@@ -144,14 +144,14 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
     (b : ℝ) (C : ℝ≥0) : ¬ HormanderLpEstimate p a b C := by
   intro H
   have hp0 : 0 < p := by linarith
-  set B : Set ℂ := Metric.closedBall (0:ℂ) 1 with hBdef
+  set B : Set ℂ := closedBall (0:ℂ) 1 with hBdef
   have hBm : MeasurableSet B := measurableSet_closedBall
   set f : ℂ → ℂ := B.indicator (fun _ => (1:ℂ)) with hfdef
   -- `f` is in `L^p_loc`
-  have hfloc : LocLp p Set.univ f := by
+  have hfloc : LocLp p univ f := by
     intro K hK _
     have : IsFiniteMeasure (volume.restrict K) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact hK.measure_lt_top⟩
+      ⟨by rw [restrict_apply_univ]; exact hK.measure_lt_top⟩
     refine MemLp.of_bound ((stronglyMeasurable_const.indicator hBm).aestronglyMeasurable) 1
       (Eventually.of_forall fun z => ?_)
     by_cases hz : z ∈ B <;> simp [hfdef, hz]
@@ -161,10 +161,10 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
     intro z
     by_cases hz : z ∈ B
     · simp [hfdef, hz]
-    · simp [hfdef, hz, Real.zero_rpow hp0.ne']
-  have hfint : wInt p b Set.univ f < ⊤ := by
+    · simp [hfdef, hz, zero_rpow hp0.ne']
+  have hfint : wInt p b univ f < ⊤ := by
     unfold wInt
-    rw [Measure.restrict_univ]
+    rw [restrict_univ]
     simp_rw [hfpt]
     have hcont : Continuous (fun z : ℂ => (1 + ‖z‖ ^ 2) ^ b) :=
       (continuous_const.add (continuous_norm.pow 2)).rpow_const
@@ -173,12 +173,12 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
       (integrable_indicator_iff hBm).2
         (hcont.continuousOn.integrableOn_compact (isCompact_closedBall _ _))
     exact hint.lintegral_lt_top
-  obtain ⟨u, hu, hweak, hest⟩ := H Set.univ isOpen_univ isConnected_univ f hfloc hfint
-  set h : ℂ → ℝ≥0∞ := fun z => ENNReal.ofReal (‖u z‖ ^ p * (1 + ‖z‖ ^ 2) ^ (-a)) with hhdef
+  obtain ⟨u, hu, hweak, hest⟩ := H univ isOpen_univ isConnected_univ f hfloc hfint
+  set h : ℂ → ℝ≥0∞ := fun z => ofReal (‖u z‖ ^ p * (1 + ‖z‖ ^ 2) ^ (-a)) with hhdef
   have hhfin : ∫⁻ z, h z ≠ ⊤ := by
-    have h1 := hest.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hfint)
-    have h2 : wInt p (-a) Set.univ u = ∫⁻ z, h z := by
-      simp only [wInt, Measure.restrict_univ, hhdef]
+    have h1 := hest.trans_lt (mul_lt_top coe_lt_top hfint)
+    have h2 : wInt p (-a) univ u = ∫⁻ z, h z := by
+      simp only [wInt, restrict_univ, hhdef]
     rw [h2] at h1
     exact h1.ne
   -- the tails of the weighted norm of `u` tend to zero
@@ -191,15 +191,15 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
       (s := fun n : ℕ => {z : ℂ | (n:ℝ) ≤ ‖z‖})
       (fun n => (hmeas n).nullMeasurableSet)
       (fun m n hmn z hz => by
-        simp only [Set.mem_ofPred_eq] at hz ⊢; exact le_trans (Nat.cast_le.2 hmn) hz) ⟨0, measure_ne_top _ _⟩
+        simp only [mem_ofPred_eq] at hz ⊢; exact le_trans (Nat.cast_le.2 hmn) hz) ⟨0, measure_ne_top _ _⟩
     have hempty : (⋂ n : ℕ, {z : ℂ | (n:ℝ) ≤ ‖z‖}) = ∅ := by
       ext z
-      simp only [Set.mem_iInter, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false,
+      simp only [mem_iInter, mem_ofPred_eq, mem_empty_iff_false, iff_false,
         not_forall, not_le]
       exact exists_nat_gt ‖z‖
     rw [hempty, measure_empty] at h1
     refine h1.congr (fun n => ?_)
-    simp only [Function.comp, hTdef]
+    simp only [comp, hTdef]
     exact withDensity_apply _ (hmeas n)
   -- constants
   obtain ⟨M0, hM0⟩ := ((g0.contDiff (n := 1)).continuous_fderiv one_ne_zero).bounded_above_of_compact_support
@@ -207,7 +207,7 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
   set M : ℝ := max M0 0 with hMdef
   have hM : ∀ x, ‖fderiv ℝ (g0 : ℂ → ℝ) x‖ ≤ M := fun x => (hM0 x).trans (le_max_left _ _)
   have hMnn : 0 ≤ M := le_max_right _ _
-  set q : ℝ := Real.conjExponent p with hqdef
+  set q : ℝ := conjExponent p with hqdef
   have hpq : p.HolderConjugate q := Real.HolderConjugate.conjExponent hp1
   have hq0 : 0 < q := hpq.symm.pos
   have hq1 : 0 ≤ 1 / q := (one_div_pos.2 hq0).le
@@ -215,18 +215,18 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
     simp only [one_div]; exact hpq.one_sub_inv.symm
   set s : ℝ := a / p with hsdef
   have hs0 : 0 ≤ s := div_nonneg ha0.le hp0.le
-  set V1 : ℝ≥0∞ := volume (Metric.closedBall (0:ℂ) 1) with hV1def
+  set V1 : ℝ≥0∞ := volume (closedBall (0:ℂ) 1) with hV1def
   have hV1 : V1 ≠ ⊤ := measure_closedBall_lt_top.ne
-  set L : ℝ≥0∞ := ENNReal.ofReal (M * (5 ^ s * 4 ^ (1 / q))) * V1 ^ (1 / q) with hLdef
+  set L : ℝ≥0∞ := ofReal (M * (5 ^ s * 4 ^ (1 / q))) * V1 ^ (1 / q) with hLdef
   have hL : L ≠ ⊤ :=
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.rpow_ne_top_of_nonneg hq1 hV1)
+    mul_ne_top ofReal_ne_top (rpow_ne_top_of_nonneg hq1 hV1)
   have hc0 : (∫ z, f z) ≠ 0 := by
     rw [hfdef, integral_indicator_const _ hBm]
     have hpos : 0 < volume.real B := by
       rw [measureReal_def]
-      exact ENNReal.toReal_pos (Metric.measure_closedBall_pos _ _ one_pos).ne'
+      exact toReal_pos (measure_closedBall_pos _ _ one_pos).ne'
         measure_closedBall_lt_top.ne
-    rw [Complex.real_smul, mul_one]
+    rw [real_smul, mul_one]
     exact_mod_cast hpos.ne'
   -- the key estimate
   have key : ∀ n : ℕ, 1 ≤ n → ‖∫ z, f z‖ₑ ≤ T n ^ (1 / p) * L := by
@@ -234,8 +234,8 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
     set R : ℝ := (n : ℝ) with hRdef
     have hR1 : 1 ≤ R := by rw [hRdef]; exact_mod_cast hn
     have hR0 : 0 < R := by linarith
-    have htest : IsTestFunction Set.univ (phi R) :=
-      ⟨phi_contDiff R, phi_hasCompactSupport R hR0, Set.subset_univ _⟩
+    have htest : IsTestFunction univ (phi R) :=
+      ⟨phi_contDiff R, phi_hasCompactSupport R hR0, subset_univ _⟩
     have hw := hweak (phi R) htest
     have hfphi : (fun z => f z * phi R z) = f := by
       funext z
@@ -260,16 +260,16 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
         (fun z hz => by simpa using hz.2)
     set G : ℝ := M * R⁻¹ * (1 + 4 * R ^ 2) ^ s with hGdef
     have hG0 : 0 ≤ G :=
-      mul_nonneg (mul_nonneg hMnn (inv_nonneg.2 hR0.le)) (Real.rpow_nonneg (by positivity) _)
+      mul_nonneg (mul_nonneg hMnn (inv_nonneg.2 hR0.le)) (rpow_nonneg (by positivity) _)
     have hpt : ∀ z, ‖u z * dbar (phi R) z‖ₑ ≤
-        S.indicator (fun z => ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)) *
-          ENNReal.ofReal G) z := by
+        S.indicator (fun z => ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)) *
+          ofReal G) z := by
       intro z
       by_cases hz : z ∈ S
-      · rw [Set.indicator_of_mem hz]
+      · rw [indicator_of_mem hz]
         have hX : 0 ≤ ‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s) := by positivity
-        rw [← ENNReal.ofReal_mul hX, ← ofReal_norm]
-        apply ENNReal.ofReal_le_ofReal
+        rw [← ofReal_mul hX, ← ofReal_norm]
+        apply ofReal_le_ofReal
         rw [norm_mul]
         have hd : ‖dbar (phi R) z‖ ≤ M * R⁻¹ :=
           (dbar_norm_le _ _).trans (fderiv_phi_norm_le R hR0 M hMnn hM z)
@@ -278,8 +278,8 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
         have hz2 : ‖z‖ ≤ 2 * R := hz.2
         have hwle : 1 + ‖z‖ ^ 2 ≤ 1 + 4 * R ^ 2 := by nlinarith [norm_nonneg z]
         have hkey : 1 ≤ (1 + ‖z‖ ^ 2) ^ (-s) * (1 + 4 * R ^ 2) ^ s := by
-          rw [Real.rpow_neg hwpos.le, inv_mul_eq_div, one_le_div (Real.rpow_pos_of_pos hwpos s)]
-          exact Real.rpow_le_rpow hwpos.le hwle hs0
+          rw [rpow_neg hwpos.le, inv_mul_eq_div, one_le_div (rpow_pos_of_pos hwpos s)]
+          exact rpow_le_rpow hwpos.le hwle hs0
         have hUM : 0 ≤ ‖u z‖ * (M * R⁻¹) :=
           mul_nonneg (norm_nonneg _) (mul_nonneg hMnn (inv_nonneg.2 hR0.le))
         calc ‖u z‖ * ‖dbar (phi R) z‖ ≤ ‖u z‖ * (M * R⁻¹) :=
@@ -295,62 +295,62 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
           exact hz'
         simp [h0]
     have hus : AEStronglyMeasurable u (volume.restrict S) :=
-      (hu S hSc (Set.subset_univ _)).aestronglyMeasurable
+      (hu S hSc (subset_univ _)).aestronglyMeasurable
     have hcs : Continuous (fun z : ℂ => (1 + ‖z‖ ^ 2) ^ (-s)) :=
       (continuous_const.add (continuous_norm.pow 2)).rpow_const
         (fun z => Or.inl (show (1:ℝ) + ‖z‖ ^ 2 ≠ 0 by positivity))
-    have hFm : AEMeasurable (fun z => ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)))
+    have hFm : AEMeasurable (fun z => ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)))
         (volume.restrict S) :=
       (hus.norm.aemeasurable.mul hcs.measurable.aemeasurable).ennreal_ofReal
-    have hHolder := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict S) hpq hFm
-      (aemeasurable_const (b := ENNReal.ofReal G))
-    have hF1 : ∫⁻ z in S, (ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s))) ^ p ≤ T n := by
-      have heq : ∀ z, (ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s))) ^ p = h z := by
+    have hHolder := lintegral_mul_le_Lp_mul_Lq (volume.restrict S) hpq hFm
+      (aemeasurable_const (b := ofReal G))
+    have hF1 : ∫⁻ z in S, (ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s))) ^ p ≤ T n := by
+      have heq : ∀ z, (ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s))) ^ p = h z := by
         intro z
         have hwpos : 0 < 1 + ‖z‖ ^ 2 := by positivity
         have hexp : -s * p = -a := by rw [hsdef]; field_simp
-        rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) hp0.le,
-          Real.mul_rpow (norm_nonneg _) (by positivity), ← Real.rpow_mul hwpos.le, hexp]
+        rw [ofReal_rpow_of_nonneg (by positivity) hp0.le,
+          mul_rpow (norm_nonneg _) (by positivity), ← rpow_mul hwpos.le, hexp]
       simp_rw [heq]
       exact lintegral_mono_set (fun z hz => hz.1)
-    have hvolS : volume S ≤ ENNReal.ofReal ((2 * R) ^ 2) * V1 := by
-      calc volume S ≤ volume (Metric.closedBall (0:ℂ) (2 * R)) :=
+    have hvolS : volume S ≤ ofReal ((2 * R) ^ 2) * V1 := by
+      calc volume S ≤ volume (closedBall (0:ℂ) (2 * R)) :=
             measure_mono (fun z hz => by simpa using hz.2)
-        _ = ENNReal.ofReal ((2 * R) ^ 2) * V1 := by
-            rw [Measure.addHaar_closedBall' volume (0:ℂ) (by positivity),
-              Complex.finrank_real_complex]
+        _ = ofReal ((2 * R) ^ 2) * V1 := by
+            rw [addHaar_closedBall' volume (0:ℂ) (by positivity),
+              finrank_real_complex]
     have hreal : G * ((2 * R) ^ 2) ^ (1 / q) ≤ M * (5 ^ s * 4 ^ (1 / q)) := by
       have := real_ineq p q a R hp0 hqeq ha0.le hap hR1
       calc G * ((2 * R) ^ 2) ^ (1 / q)
           = M * (R⁻¹ * (1 + 4 * R ^ 2) ^ s * ((2 * R) ^ 2) ^ (1 / q)) := by rw [hGdef]; ring
         _ ≤ M * (5 ^ s * 4 ^ (1 / q)) := mul_le_mul_of_nonneg_left this hMnn
-    have hG1 : (∫⁻ z in S, (ENNReal.ofReal G) ^ q) ^ (1 / q) ≤ L := by
+    have hG1 : (∫⁻ z in S, (ofReal G) ^ q) ^ (1 / q) ≤ L := by
       rw [setLIntegral_const]
-      calc (ENNReal.ofReal G ^ q * volume S) ^ (1 / q)
-          ≤ (ENNReal.ofReal G ^ q * (ENNReal.ofReal ((2 * R) ^ 2) * V1)) ^ (1 / q) := by
+      calc (ofReal G ^ q * volume S) ^ (1 / q)
+          ≤ (ofReal G ^ q * (ofReal ((2 * R) ^ 2) * V1)) ^ (1 / q) := by
             gcongr
-        _ = ENNReal.ofReal G * (ENNReal.ofReal ((2 * R) ^ 2) ^ (1 / q) * V1 ^ (1 / q)) := by
-            rw [ENNReal.mul_rpow_of_nonneg _ _ hq1, ENNReal.mul_rpow_of_nonneg _ _ hq1,
-              ← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
-        _ = ENNReal.ofReal (G * ((2 * R) ^ 2) ^ (1 / q)) * V1 ^ (1 / q) := by
-            rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) hq1, ← mul_assoc,
-              ← ENNReal.ofReal_mul hG0]
+        _ = ofReal G * (ofReal ((2 * R) ^ 2) ^ (1 / q) * V1 ^ (1 / q)) := by
+            rw [mul_rpow_of_nonneg _ _ hq1, mul_rpow_of_nonneg _ _ hq1,
+              ← rpow_mul, mul_one_div_cancel hq0.ne', rpow_one]
+        _ = ofReal (G * ((2 * R) ^ 2) ^ (1 / q)) * V1 ^ (1 / q) := by
+            rw [ofReal_rpow_of_nonneg (by positivity) hq1, ← mul_assoc,
+              ← ofReal_mul hG0]
         _ ≤ L := by
             rw [hLdef]
             gcongr
     calc ‖∫ z, f z‖ₑ ≤ ∫⁻ z, ‖u z * dbar (phi R) z‖ₑ := h1
-      _ ≤ ∫⁻ z, S.indicator (fun z => ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)) *
-            ENNReal.ofReal G) z := lintegral_mono hpt
-      _ = ∫⁻ z in S, ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)) * ENNReal.ofReal G :=
+      _ ≤ ∫⁻ z, S.indicator (fun z => ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)) *
+            ofReal G) z := lintegral_mono hpt
+      _ = ∫⁻ z in S, ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s)) * ofReal G :=
             lintegral_indicator hSm _
-      _ ≤ (∫⁻ z in S, (ENNReal.ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s))) ^ p) ^ (1 / p) *
-            (∫⁻ z in S, (ENNReal.ofReal G) ^ q) ^ (1 / q) := hHolder
+      _ ≤ (∫⁻ z in S, (ofReal (‖u z‖ * (1 + ‖z‖ ^ 2) ^ (-s))) ^ p) ^ (1 / p) *
+            (∫⁻ z in S, (ofReal G) ^ q) ^ (1 / q) := hHolder
       _ ≤ T n ^ (1 / p) * L := by
             gcongr
   have hlim : Tendsto (fun n : ℕ => T n ^ (1 / p) * L) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n => T n ^ (1 / p)) atTop (𝓝 ((0 : ℝ≥0∞) ^ (1 / p))) :=
-      ((ENNReal.continuous_rpow_const).tendsto 0).comp hT
-    rw [ENNReal.zero_rpow_of_pos (one_div_pos.2 hp0)] at h1
+      ((continuous_rpow_const).tendsto 0).comp hT
+    rw [zero_rpow_of_pos (one_div_pos.2 hp0)] at h1
     simpa using ENNReal.Tendsto.mul_const h1 (Or.inr hL)
   have hle : ‖∫ z, f z‖ₑ ≤ 0 := ge_of_tendsto hlim (eventually_atTop.2 ⟨1, key⟩)
   have hz : ‖∫ z, f z‖ₑ = 0 := nonpos_iff_eq_zero.1 hle
