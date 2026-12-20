@@ -22,7 +22,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
     univ.filter (fun t : I → A => (of (fun i j => v (t i) j)).det = 0)
   let piece : Fin k → Finset (I → A) := fun r0 =>
     univ.filter (fun t : I → A =>
-      v (t (e r0)) ∈ Submodule.span ℝ (range (fun r : {r : Fin k // r < r0} => v (t (e r.1)))))
+      v (t (e r0)) ∈ Submodule.span ℝ (Set.range (fun r : {r : Fin k // r < r0} => v (t (e r.1)))))
   have hsub : Sbad ⊆ univ.biUnion piece := by
     intro t ht
     have hdt : (of (fun i j => v (t i) j)).det = 0 := (Finset.mem_filter.mp ht).2
@@ -162,11 +162,11 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
         have hcard_lt : Fintype.card {r : Fin k // r < r0} < k := by
           simpa [Fintype.card_fin] using Fintype.card_subtype_lt (p := fun r : Fin k => r < r0) (lt_irrefl r0)
         omega
-      obtain ⟨φ, hφ0, hWker⟩ := Submodule.exists_le_ker_of_lt_top W hWlt
-      let c : I → ℝ := fun j => φ (Pi.single j 1)
+      obtain ⟨lin, hlin0, hWker⟩ := Submodule.exists_le_ker_of_lt_top W hWlt
+      let c : I → ℝ := fun j => lin (Pi.single j 1)
       have hc0 : c ≠ 0 := by
         intro hc
-        apply hφ0
+        apply hlin0
         apply LinearMap.ext
         intro x
         have hx : x = ∑ j : I, x j • Pi.single j (1 : ℝ) := by
@@ -174,9 +174,9 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
         rw [hx, map_sum]
         simp only [map_smul, smul_eq_mul, LinearMap.zero_apply]
         refine sum_eq_zero fun j _ => ?_
-        have hcj : φ (Pi.single j 1) = 0 := congrFun hc j
+        have hcj : lin (Pi.single j 1) = 0 := congrFun hc j
         rw [hcj, mul_zero]
-      have hφ_eq : ∀ w : I → ℝ, φ w = ∑ j : I, c j * w j := by
+      have hlin_eq : ∀ w : I → ℝ, lin w = ∑ j : I, c j * w j := by
         intro w
         conv_lhs => rw [show w = ∑ j : I, w j • Pi.single j (1 : ℝ) by
           ext j; simp [sum_apply, Pi.single_apply]]
@@ -188,7 +188,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R2_H1_R2_H2_R1.H1 := by
         intro a ha
         have hva : v a ∈ W := (Finset.mem_filter.mp ha).2
         have hker : φ (v a) = 0 := hWker hva
-        rw [hφ_eq (v a)] at hker
+        rw [hlin_eq (v a)] at hker
         exact Finset.mem_filter.mpr ⟨mem_univ a, hker⟩
       exact (cast_le.mpr (Finset.card_le_card hsub_a)).trans_lt (hlt c hc0)
     have hRest_card : Fintype.card (Rest → A) = Fintype.card A ^ (k - 1) := by
