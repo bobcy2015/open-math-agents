@@ -1,21 +1,21 @@
 import OMAStatements.S_mo_483772
 
-open MvPolynomial
+open MvPolynomial Finset Polynomial
 open scoped Polynomial
 
 private noncomputable def specialize (i : Fin 4) : ℚ[X] :=
-  if i = 0 then Polynomial.X else 1
+  if i = 0 then X else 1
 
 private theorem specialize_degree (p : MvPolynomial (Fin 4) ℚ) :
     (aeval specialize p).natDegree ≤ p.totalDegree := by
   conv_lhs => rw [p.as_sum, map_sum]
-  apply Polynomial.natDegree_sum_le_of_forall_le
+  apply natDegree_sum_le_of_forall_le
   intro m hm
-  rw [aeval_monomial, Polynomial.algebraMap_apply]
+  rw [aeval_monomial, algebraMap_apply]
   refine Polynomial.natDegree_mul_le.trans ?_
-  rw [Polynomial.natDegree_C, zero_add, Finsupp.prod]
-  refine (Polynomial.natDegree_prod_le _ _).trans ?_
-  refine (Finset.sum_le_sum fun i _ => ?_).trans (le_totalDegree hm)
+  rw [natDegree_C, zero_add, Finsupp.prod]
+  refine (natDegree_prod_le _ _).trans ?_
+  refine (sum_le_sum fun i _ => ?_).trans (le_totalDegree hm)
   by_cases hi : i = 0 <;> simp [specialize, hi]
 
 private theorem irreducible_from_specialization (p : MvPolynomial (Fin 4) ℚ)
@@ -29,7 +29,7 @@ private theorem irreducible_from_specialization (p : MvPolynomial (Fin 4) ℚ)
     exact hp0
   have hmap := congrArg (aeval specialize) he
   rw [map_mul] at hmap
-  have hn := Polynomial.natDegree_mul
+  have hn := natDegree_mul
     (show aeval specialize a ≠ 0 from fun hz => hp.ne_zero (by rw [hmap, hz, zero_mul]))
     (show aeval specialize b ≠ 0 from fun hz => hp.ne_zero (by rw [hmap, hz, mul_zero]))
   have hd := specialize_degree a
@@ -42,30 +42,30 @@ private theorem irreducible_from_specialization (p : MvPolynomial (Fin 4) ℚ)
     rw [hc]
     exact (isUnit_iff_ne_zero.mpr fun hz => hq (by rw [hc, hz, map_zero])).map C
   rcases hp.isUnit_or_isUnit hmap with hu | hu
-  · exact Or.inl (constant_isUnit a hab.1 (by have := Polynomial.natDegree_eq_zero_of_isUnit hu; omega))
-  · exact Or.inr (constant_isUnit b hab.2 (by have := Polynomial.natDegree_eq_zero_of_isUnit hu; omega))
+  · exact Or.inl (constant_isUnit a hab.1 (by have := natDegree_eq_zero_of_isUnit hu; omega))
+  · exact Or.inr (constant_isUnit b hab.2 (by have := natDegree_eq_zero_of_isUnit hu; omega))
 
-private theorem sextic_irreducible : Irreducible (Polynomial.X ^ 6 + Polynomial.C (2 : ℚ)) := by
-  let p : ℤ[X] := Polynomial.X ^ 6 + Polynomial.C 2
-  have hm : p.Monic := Polynomial.leadingCoeff_X_pow_add_C (by decide)
-  have hd : p.natDegree = 6 := Polynomial.natDegree_X_pow_add_C
+private theorem sextic_irreducible : Irreducible (X ^ 6 + C (2 : ℚ)) := by
+  let p : ℤ[X] := X ^ 6 + C 2
+  have hm : p.Monic := leadingCoeff_X_pow_add_C (by decide)
+  have hd : p.natDegree = 6 := natDegree_X_pow_add_C
   have hp : Irreducible p := by
-    apply Polynomial.irreducible_of_eisenstein_criterion (P := Ideal.span {(2 : ℤ)})
+    apply irreducible_of_eisenstein_criterion (P := Ideal.span {(2 : ℤ)})
     · exact (Ideal.span_singleton_prime (by decide)).mpr (by norm_num)
     · rw [hm.leadingCoeff, Ideal.mem_span_singleton]
       decide
     · intro n hn
-      have hn' : n < 6 := by rwa [Polynomial.degree_eq_natDegree hm.ne_zero, hd, Nat.cast_lt] at hn
-      change (Polynomial.X ^ 6 + Polynomial.C (2 : ℤ)).coeff n ∈ Ideal.span {(2 : ℤ)}
-      rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C, Ideal.mem_span_singleton]
+      have hn' : n < 6 := by rwa [degree_eq_natDegree hm.ne_zero, hd, Nat.cast_lt] at hn
+      change (X ^ 6 + C (2 : ℤ)).coeff n ∈ Ideal.span {(2 : ℤ)}
+      rw [coeff_add, coeff_X_pow, coeff_C, Ideal.mem_span_singleton]
       simp [ne_of_lt hn']
       split <;> decide
-    · rw [Polynomial.degree_eq_natDegree hm.ne_zero, hd]
+    · rw [degree_eq_natDegree hm.ne_zero, hd]
       decide
     · rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-      norm_num [p, Polynomial.coeff_X_pow]
+      norm_num [p, coeff_X_pow]
     · exact hm.isPrimitive
-  change Irreducible (Polynomial.X ^ 6 + (2 : ℚ[X]))
+  change Irreducible (X ^ 6 + (2 : ℚ[X]))
   simpa [p] using hm.isPrimitive.irreducible_iff_irreducible_map_fraction_map.mp hp
 
 private theorem sextic_splits :
@@ -75,31 +75,31 @@ private theorem sextic_splits :
       C 432 * (X 0 ^ 6 + C 2 * X 1 ^ 6) = ∏ i, L i := by
   classical
   let K := AlgebraicClosure ℚ
-  let p : K[X] := Polynomial.X ^ 6 - Polynomial.C (-2)
+  let p : K[X] := X ^ 6 - C (-2)
   have hs := IsAlgClosed.splits p
   have hsep : p.Separable :=
-    Polynomial.separable_X_pow_sub_C (-2 : K) (n := 6) (by norm_num) (by norm_num)
-  have hnd : p.roots.Nodup := Polynomial.nodup_roots hsep
+    separable_X_pow_sub_C (-2 : K) (n := 6) (by norm_num) (by norm_num)
+  have hnd : p.roots.Nodup := nodup_roots hsep
   let s := p.roots.toFinset
   have hcard : s.card = 6 := by
     rw [Multiset.toFinset_card_of_nodup hnd, ← hs.natDegree_eq_card_roots]
-    exact Polynomial.natDegree_X_pow_sub_C
-  let e : Fin 6 ≃ s := (Finset.equivFinOfCardEq hcard).symm
-  have hprod : p = ∏ z ∈ s, (Polynomial.X - Polynomial.C z) := by
-    rw [hs.eq_prod_roots_of_monic (Polynomial.monic_X_pow_sub_C _ (by decide))]
+    exact natDegree_X_pow_sub_C
+  let e : Fin 6 ≃ s := (equivFinOfCardEq hcard).symm
+  have hprod : p = ∏ z ∈ s, (X - C z) := by
+    rw [hs.eq_prod_roots_of_monic (monic_X_pow_sub_C _ (by decide))]
     change (p.roots.map _).prod = (p.roots.dedup.map _).prod
     rw [Multiset.dedup_eq_self.mpr hnd]
   have hsum : ∑ _ ∈ s, (1 : ℕ) = 6 := by simp [hcard]
   have hhom : p.homogenize 6 = ∏ z ∈ s, ((X 0 - C z * X 1) : MvPolynomial (Fin 2) K) := by
-    rw [← hsum, hprod, Polynomial.homogenize_finsetProd (n := fun _ => 1)]
-    · simp [Polynomial.homogenize_sub, Polynomial.homogenize_X (by decide : (1 : ℕ) ≠ 0)]
+    rw [← hsum, hprod, homogenize_finsetProd (n := fun _ => 1)]
+    · simp [homogenize_sub, homogenize_X (by decide : (1 : ℕ) ≠ 0)]
     · intro z hz
       simp
   let cast : Fin 2 → Fin 4 := fun i => Fin.castLE (by decide) i
   have hp' : (X 0 ^ 6 + C 2 * X 1 ^ 6 : MvPolynomial (Fin 4) K) =
       ∏ z ∈ s, (X 0 - C z * X 1) := by
     have hh := congrArg (rename cast) hhom
-    simp [p, Polynomial.homogenize_X_pow (by decide : 6 ≤ 6), cast] at hh
+    simp [p, homogenize_X_pow (by decide : 6 ≤ 6), cast] at hh
     exact hh
   obtain ⟨scale, hscale⟩ := IsAlgClosed.exists_pow_nat_eq (432 : K) (n := 6) (by decide)
   have hscale0 : scale ≠ 0 := by
@@ -122,10 +122,10 @@ private theorem sextic_splits :
     have hv := congrArg (eval ![(e i : K), 1, 0, 0]) heq
     rw [hEval, sub_self, mul_zero, map_mul, eval_C, hEval] at hv
     exact (mul_ne_zero hc (mul_ne_zero hscale0 (sub_ne_zero.mpr hdiff))) hv.symm
-  · simp only [L, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+  · simp only [L, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin,
       ← map_pow, hscale]
     congr 1
-    rw [hp', ← Finset.prod_finset_coe]
+    rw [hp', ← prod_finset_coe]
     exact (e.prod_comp fun i : s => (X 0 - C (i : K) * X 1 : MvPolynomial (Fin 4) K)).symm
 
 theorem OMA.solution : type_of% @OMA.S_mo_483772.main := by
@@ -137,15 +137,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_483772.main := by
     ring
   have hA : A.IsHomogeneous 2 := ((isHomogeneous_X ℚ 1).pow 2).C_mul 6
   have hB : B.IsHomogeneous 3 := ((isHomogeneous_X ℚ 0).pow 3).C_mul 4
-  have hspec : aeval specialize D = Polynomial.C 432 * (Polynomial.X ^ 6 + Polynomial.C 2) := by
+  have hspec : aeval specialize D = C 432 * (X ^ 6 + C 2) := by
     simp [hD, specialize]
   have hi : Irreducible (aeval specialize D) := by
     rw [hspec]
-    have hu : IsUnit (Polynomial.C (432 : ℚ)) :=
-      (isUnit_iff_ne_zero.mpr (by norm_num : (432 : ℚ) ≠ 0)).map Polynomial.C
+    have hu : IsUnit (C (432 : ℚ)) :=
+      (isUnit_iff_ne_zero.mpr (by norm_num : (432 : ℚ) ≠ 0)).map C
     exact (irreducible_isUnit_mul hu).2 sextic_irreducible
   have hd : (aeval specialize D).natDegree = 6 := by
-    rw [hspec, Polynomial.natDegree_C_mul (by norm_num), Polynomial.natDegree_X_pow_add_C]
+    rw [hspec, natDegree_C_mul (by norm_num), natDegree_X_pow_add_C]
   have hh : (X 0 ^ 6 + C 2 * X 1 ^ 6 : MvPolynomial (Fin 4) ℚ).IsHomogeneous 6 :=
     ((isHomogeneous_X ℚ 0).pow 6).add (((isHomogeneous_X ℚ 1).pow 6).C_mul _)
   have hdeg : D.totalDegree ≤ 6 := by rw [hD]; exact (hh.C_mul _).totalDegree_le
