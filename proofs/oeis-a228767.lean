@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a228767
 
-open PowerSeries
+open PowerSeries Nat Finset Polynomial
 
 open OMA.S_oeis_a228767
 
@@ -9,7 +9,7 @@ open OMA.S_oeis_a228767
 --
 -- Proof. Write B_k for the k-th Bernoulli polynomial.
 -- 1. For every rational x: sum_{k <= m+1} C(m+1,k) B_k(x) = (m+1) x^m + B_{m+1}(x)
---    (Polynomial.sum_bernoulli evaluated at x, plus the last term).
+--    (sum_bernoulli evaluated at x, plus the last term).
 -- 2. In `transformed (m+1)` the two signs multiply to (-1)^(m+1), so
 --    transformed (m+1) = (-1)^(m+1) ((m+1) + B_{m+1}(1) + (m+1) 2^m + B_{m+1}(2)) / 2.
 -- 3. For odd n = 2k+3: B_n(1) = 0 and B_n(2) = B_n(1) + n, which gives the closed form
@@ -21,33 +21,33 @@ open OMA.S_oeis_a228767
 namespace A228767Proof
 
 theorem sum_choose_bernoulli_eval (m : ℕ) (x : ℚ) :
-    ∑ k ∈ Finset.range (m + 1 + 1), ((m + 1).choose k : ℚ) * (Polynomial.bernoulli k).eval x =
-      (m + 1 : ℚ) * x ^ m + (Polynomial.bernoulli (m + 1)).eval x := by
-  have h := congrArg (Polynomial.eval x) (Polynomial.sum_bernoulli m)
-  rw [Polynomial.eval_finsetSum] at h
-  simp only [Polynomial.eval_smul, smul_eq_mul, Polynomial.eval_monomial] at h
-  rw [Finset.sum_range_succ, h, Nat.choose_self, Nat.cast_one, one_mul]
+    ∑ k ∈ range (m + 1 + 1), ((m + 1).choose k : ℚ) * (bernoulli k).eval x =
+      (m + 1 : ℚ) * x ^ m + (bernoulli (m + 1)).eval x := by
+  have h := congrArg (eval x) (sum_bernoulli m)
+  rw [eval_finsetSum] at h
+  simp only [eval_smul, smul_eq_mul, eval_monomial] at h
+  rw [sum_range_succ, h, choose_self, cast_one, one_mul]
 
 theorem transformed_succ (m : ℕ) :
     transformed (m + 1) =
-      (-1 : ℚ) ^ (m + 1) * ((m + 1 : ℚ) + (Polynomial.bernoulli (m + 1)).eval 1
-        + (m + 1 : ℚ) * 2 ^ m + (Polynomial.bernoulli (m + 1)).eval 2) / 2 := by
+      (-1 : ℚ) ^ (m + 1) * ((m + 1 : ℚ) + (bernoulli (m + 1)).eval 1
+        + (m + 1 : ℚ) * 2 ^ m + (bernoulli (m + 1)).eval 2) / 2 := by
   have h1 := sum_choose_bernoulli_eval m 1
   have h2 := sum_choose_bernoulli_eval m 2
   rw [one_pow, mul_one] at h1
-  have key : ∀ k ∈ Finset.range (m + 1 + 1),
+  have key : ∀ k ∈ range (m + 1 + 1),
       (-1 : ℚ) ^ (m + 1 - k) * ((m + 1).choose k : ℚ) * input k =
-      (-1 : ℚ) ^ (m + 1) / 2 * (((m + 1).choose k : ℚ) * (Polynomial.bernoulli k).eval 1 +
-        ((m + 1).choose k : ℚ) * (Polynomial.bernoulli k).eval 2) := by
+      (-1 : ℚ) ^ (m + 1) / 2 * (((m + 1).choose k : ℚ) * (bernoulli k).eval 1 +
+        ((m + 1).choose k : ℚ) * (bernoulli k).eval 2) := by
     intro k hk
     have hk' : k ≤ m + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     have hp : (-1 : ℚ) ^ (m + 1) = (-1 : ℚ) ^ (m + 1 - k) * (-1 : ℚ) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk']
+      rw [← pow_add, sub_add_cancel hk']
     rw [hp]
     unfold input
     ring
   unfold transformed
-  rw [Finset.sum_congr rfl key, ← Finset.mul_sum, Finset.sum_add_distrib, h1, h2]
+  rw [sum_congr rfl key, ← mul_sum, sum_add_distrib, h1, h2]
   ring
 
 theorem term_zero : term 0 = 0 := rfl
@@ -55,7 +55,7 @@ theorem term_zero : term 0 = 0 := rfl
 theorem term_one : term 1 = -2 := by
   show transformed (0 + 1) = -2
   rw [transformed_succ]
-  norm_num [Polynomial.bernoulli_one]
+  norm_num [bernoulli_one]
 
 theorem term_two_add (k : ℕ) :
     term (k + 2) = (8 + 4 ^ (k + 2)) * (1 - 2 * ((k : ℚ) + 2)) / 8 := by
@@ -63,11 +63,11 @@ theorem term_two_add (k : ℕ) :
   have e : 2 * (k + 1) + 1 = (2 * k + 2) + 1 := by ring
   rw [e, transformed_succ]
   have hodd : Odd (2 * k + 2 + 1) := ⟨k + 1, by ring⟩
-  have hb1 : (Polynomial.bernoulli (2 * k + 2 + 1)).eval (1 : ℚ) = 0 := by
-    rw [Polynomial.bernoulli_eval_one]
+  have hb1 : (bernoulli (2 * k + 2 + 1)).eval (1 : ℚ) = 0 := by
+    rw [bernoulli_eval_one]
     exact bernoulli'_eq_zero_of_odd hodd (by omega)
-  have hb2 : (Polynomial.bernoulli (2 * k + 2 + 1)).eval (2 : ℚ) = ((2 * k + 2 + 1 : ℕ) : ℚ) := by
-    have h := Polynomial.bernoulli_eval_one_add (2 * k + 2 + 1) (1 : ℚ)
+  have hb2 : (bernoulli (2 * k + 2 + 1)).eval (2 : ℚ) = ((2 * k + 2 + 1 : ℕ) : ℚ) := by
+    have h := bernoulli_eval_one_add (2 * k + 2 + 1) (1 : ℚ)
     rw [hb1, one_pow, mul_one, zero_add] at h
     have h11 : (1 : ℚ) + 1 = 2 := by norm_num
     rw [h11] at h
@@ -134,7 +134,7 @@ theorem gf :
   rcases lt_or_ge n 6 with h | h
   · interval_cases n <;>
       norm_num [term_zero, term_one, term_two, term_three, term_four, term_five]
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
+  · obtain ⟨m, rfl⟩ := exists_eq_add_of_le h
     have c0 : 0 ≤ 6 + m := by omega
     have c1 : 1 ≤ 6 + m := by omega
     have c2 : 2 ≤ 6 + m := by omega
