@@ -29,18 +29,18 @@ lemma norm_cexp_neg_I_mul (β x : ℝ) : ‖cexp (-(I * β * x))‖ = 1 := by
   rw [norm_exp]; simp
 
 lemma rpow_neg_half_eq (x : ℝ) :
-    (1 + x ^ 2) ^ (-(1 / 2 : ℝ)) = sqrt (pi / (1 + x ^ 2)) / sqrt pi := by
+    (1 + x ^ 2) ^ (-(1 / 2 : ℝ)) = Real.sqrt (Real.pi / (1 + x ^ 2)) / Real.sqrt Real.pi := by
   have h1 : 0 < 1 + x ^ 2 := by positivity
   rw [rpow_neg h1.le, ← sqrt_eq_rpow, sqrt_div' _ h1.le]
   have : sqrt pi ≠ 0 := (Real.sqrt_pos.2 pi_pos).ne'
   field_simp
 
 lemma integral_G_u (α β x : ℝ) :
-    ∫ u, G α β x u = (sqrt pi : ℂ) * integrand α β x := by
+    ∫ u, G α β x u = (Real.sqrt Real.pi : ℂ) * integrand α β x := by
   unfold G integrand
   rw [integral_mul_const]
-  have h1 : (∫ u : ℝ, ((exp (-(1 + x ^ 2) * u ^ 2) * exp (-α * x ^ 2) : ℝ) : ℂ)) =
-      ((sqrt (pi / (1 + x ^ 2)) * exp (-α * x ^ 2) : ℝ) : ℂ) := by
+  have h1 : (∫ u : ℝ, ((Real.exp (-(1 + x ^ 2) * u ^ 2) * Real.exp (-α * x ^ 2) : ℝ) : ℂ)) =
+      ((Real.sqrt (Real.pi / (1 + x ^ 2)) * Real.exp (-α * x ^ 2) : ℝ) : ℂ) := by
     rw [integral_complex_ofReal, integral_mul_const, integral_gaussian]
   rw [h1, rpow_neg_half_eq]
   have : sqrt pi ≠ 0 := (Real.sqrt_pos.2 pi_pos).ne'
@@ -48,23 +48,23 @@ lemma integral_G_u (α β x : ℝ) :
   field_simp
 
 lemma integral_G_x {α : ℝ} (hα : 0 < α) (β u : ℝ) :
-    ∫ x, G α β x u = ((sqrt pi * h α β u : ℝ) : ℂ) := by
+    ∫ x, G α β x u = ((Real.sqrt Real.pi * h α β u : ℝ) : ℂ) := by
   have hpos : 0 < α + u ^ 2 := by positivity
   have hG : ∀ x : ℝ, G α β x u = cexp (↑(-u ^ 2)) *
       cexp ((-((α : ℂ) + (u : ℂ) ^ 2)) * (x : ℂ) ^ 2 + (-(I * β)) * x + 0) := by
     intro x
     unfold G
     push_cast
-    rw [← exp_add, ← exp_add, ← exp_add]
+    rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
     congr 1
     ring
   simp_rw [hG]
   rw [integral_const_mul, integral_cexp_quadratic (by
     rw [show -((α : ℂ) + (u : ℂ) ^ 2) = ((-(α + u ^ 2) : ℝ) : ℂ) by push_cast; ring, ofReal_re]
     linarith)]
-  have h1 : ((pi : ℂ) / -(-((α : ℂ) + (u : ℂ) ^ 2))) ^ (1 / 2 : ℂ) =
-      ((sqrt (pi / (α + u ^ 2)) : ℝ) : ℂ) := by
-    rw [neg_neg, sqrt_eq_rpow, ofReal_cpow (by positivity)]
+  have h1 : ((Real.pi : ℂ) / -(-((α : ℂ) + (u : ℂ) ^ 2))) ^ (1 / 2 : ℂ) =
+      ((Real.sqrt (Real.pi / (α + u ^ 2)) : ℝ) : ℂ) := by
+    rw [neg_neg, Real.sqrt_eq_rpow, Complex.ofReal_cpow (by positivity)]
     push_cast
     ring_nf
   have h2 : (0 : ℂ) - (-(I * β)) ^ 2 / (4 * -((α : ℂ) + (u : ℂ) ^ 2)) =
@@ -80,16 +80,16 @@ lemma integral_G_x {α : ℝ} (hα : 0 < α) (β u : ℝ) :
   ring
 
 lemma integral_h {α : ℝ} (hα : 0 < α) (β : ℝ) :
-    ∫ u, h α β u = ∫ θ : ℝ, exp (-α * sinh θ ^ 2 - β ^ 2 / (4 * α * cosh θ ^ 2)) := by
-  have hsa : 0 < sqrt α := Real.sqrt_pos.2 hα
-  set f : ℝ → ℝ := fun θ => sqrt α * sinh θ with hf
-  have himg : f '' univ = univ := by
+    ∫ u, h α β u = ∫ θ : ℝ, Real.exp (-α * Real.sinh θ ^ 2 - β ^ 2 / (4 * α * Real.cosh θ ^ 2)) := by
+  have hsa : 0 < Real.sqrt α := Real.sqrt_pos.2 hα
+  set f : ℝ → ℝ := fun θ => Real.sqrt α * Real.sinh θ with hf
+  have himg : f '' Set.univ = Set.univ := by
     rw [image_univ, range_eq_univ]
     intro u
-    obtain ⟨θ, hθ⟩ := sinh_surjective (u / sqrt α)
+    obtain ⟨θ, hθ⟩ := Real.sinh_surjective (u / Real.sqrt α)
     exact ⟨θ, by simp only [hf, hθ]; field_simp⟩
-  have hinj : InjOn f univ := fun a _ b _ hab =>
-    sinh_injective (mul_left_cancel₀ hsa.ne' hab)
+  have hinj : Set.InjOn f Set.univ := fun a _ b _ hab =>
+    Real.sinh_injective (mul_left_cancel₀ hsa.ne' hab)
   have key := integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ
     (fun θ _ => ((hasDerivAt_sinh θ).const_mul (sqrt α)).hasDerivWithinAt) hinj (h α β)
   rw [himg, Measure.restrict_univ] at key
@@ -123,8 +123,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_47197.main := by
         rpow_le_one_of_one_le_of_nonpos (by nlinarith [sq_nonneg x]) (by norm_num)
       nlinarith [exp_pos (-α * x ^ 2)]
   refine ⟨hint, ?_⟩
-  have hGint : Integrable (uncurry (G α β)) (volume.prod volume) := by
-    have hb : Integrable (fun z : ℝ × ℝ => exp (-α * z.1 ^ 2) * exp (-1 * z.2 ^ 2))
+  have hGint : Integrable (Function.uncurry (G α β)) (volume.prod volume) := by
+    have hb : Integrable (fun z : ℝ × ℝ => Real.exp (-α * z.1 ^ 2) * Real.exp (-1 * z.2 ^ 2))
         (volume.prod volume) :=
       (integrable_exp_neg_mul_sq hα).mul_prod (integrable_exp_neg_mul_sq one_pos)
     refine hb.mono' ?_ (ae_of_all _ fun z => ?_)
@@ -134,16 +134,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_47197.main := by
         abs_of_nonneg (by positivity), mul_comm]
       gcongr
       nlinarith [sq_nonneg z.1, sq_nonneg z.2, mul_nonneg (sq_nonneg z.1) (sq_nonneg z.2)]
-  have hsp : (sqrt pi : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.2 pi_pos).ne'
-  have hA : ∀ x, integrand α β x = ((sqrt pi : ℂ))⁻¹ * ∫ u, G α β x u := by
+  have hsp : (Real.sqrt Real.pi : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.sqrt_pos.2 Real.pi_pos).ne'
+  have hA : ∀ x, integrand α β x = ((Real.sqrt Real.pi : ℂ))⁻¹ * ∫ u, G α β x u := by
     intro x; rw [integral_G_u]; field_simp
-  calc ∫ x, integrand α β x = ∫ x, ((sqrt pi : ℂ))⁻¹ * ∫ u, G α β x u := by
+  calc ∫ x, integrand α β x = ∫ x, ((Real.sqrt Real.pi : ℂ))⁻¹ * ∫ u, G α β x u := by
         simp_rw [hA]
-    _ = ((sqrt pi : ℂ))⁻¹ * ∫ x, ∫ u, G α β x u := integral_const_mul _ _
-    _ = ((sqrt pi : ℂ))⁻¹ * ∫ u, ∫ x, G α β x u := by
+    _ = ((Real.sqrt Real.pi : ℂ))⁻¹ * ∫ x, ∫ u, G α β x u := integral_const_mul _ _
+    _ = ((Real.sqrt Real.pi : ℂ))⁻¹ * ∫ u, ∫ x, G α β x u := by
         rw [integral_integral_swap hGint]
-    _ = ((sqrt pi : ℂ))⁻¹ * ∫ u, ((sqrt pi * h α β u : ℝ) : ℂ) := by
+    _ = ((Real.sqrt Real.pi : ℂ))⁻¹ * ∫ u, ((Real.sqrt Real.pi * h α β u : ℝ) : ℂ) := by
         simp_rw [integral_G_x hα]
     _ = ((∫ u, h α β u : ℝ) : ℂ) := by
         rw [integral_complex_ofReal, integral_const_mul]
