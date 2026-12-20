@@ -5,7 +5,7 @@ import OMAReductions.R_Erdos639_erdos_639_variants_exact_R1
 
 namespace Erdos639ExactH1
 
-open Erdos639 Set Function Nat Finset
+open Erdos639 Function Nat Finset
 
 /-- C_5-induced 2-coloring on `Fin n` (`n ≤ 5`): triangle-free in both colors. -/
 private def c5Color (n : ℕ) (e : Sym2 (Fin n)) : Fin 2 :=
@@ -51,7 +51,7 @@ private lemma bip_attains (n : ℕ) (hn : 7 ≤ n) :
     ext e
     induction e using Sym2.ind with
     | _ x y =>
-      simp only [uncoveredEdges, mem_ofPred_eq, Sym2.mk_isDiag_iff, mem_coe, cross,
+      simp only [uncoveredEdges, Set.mem_ofPred_eq, Sym2.mk_isDiag_iff, mem_coe, cross,
         mem_image, mem_product, A, B, mem_filter, mem_univ, true_and]
       constructor
       · rintro ⟨hxy, hno⟩
