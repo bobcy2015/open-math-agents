@@ -31,7 +31,7 @@ the origin and treating all remaining cells uniformly (`p7`, using `p6`).
 -/
 
 
-open OMA.S_oeis_a283508
+open OMA.S_oeis_a283508 PowerSeries Int
 
 /-! ## Rule 643: the grid stabilises after two steps -/
 
@@ -118,8 +118,8 @@ private lemma p11 (n : ℕ) : state (n+2) = p2 := by
 private lemma p12 (m : ℕ) : p2 m 0 = decide (m ≠ 1) := by
   by_cases h : m = 1
   · subst m; decide
-  · simp only [p2, Int.reduceNeg, Nat.one_lt_cast, Int.neg_pos, Int.reduceLT,
-      Int.natCast_eq_zero, and_true, false_or, Bool.decide_or, ne_eq, h,
+  · simp only [p2, reduceNeg, Nat.one_lt_cast, neg_pos, reduceLT,
+      natCast_eq_zero, and_true, false_or, Bool.decide_or, ne_eq, h,
       not_false_eq_true, decide_true, Bool.or_eq_true, decide_eq_true_eq]
     omega
 
@@ -168,9 +168,9 @@ private lemma p20 (n : ℕ) (hn : 2 < n) :
 
 /-- Multiplication by X^k shifts the sequence coefficients by k places. -/
 private lemma p21 (k n : ℕ) :
-    PowerSeries.coeff n (series * PowerSeries.X^k) =
+    coeff n (series * X^k) =
       if k ≤ n then (a (n-k) : ℤ) else 0 := by
-  simp only [PowerSeries.coeff_mul_X_pow', series, PowerSeries.coeff_mk]
+  simp only [coeff_mul_X_pow', series, coeff_mk]
 
 /-- The p20 makes every coefficient beyond degree 2 of
 `series * ((1 - X) * (1 - 10 * X))` vanish. -/
@@ -183,22 +183,22 @@ private lemma p22 (n : ℕ) :
 /-- For the product of series and its conjectured denominator, coefficients 0, 1, 2
 come from the initial values; all higher ones vanish by the p20. -/
 private lemma p23 :
-    series * ((1 - PowerSeries.X) * (1 - 10 * PowerSeries.X)) =
-      1 - PowerSeries.X + PowerSeries.X^2 := by
-  have expand : series * ((1 - PowerSeries.X) * (1 - 10 * PowerSeries.X)) =
-      series - PowerSeries.C 11 * (series * PowerSeries.X^1) +
-        PowerSeries.C 10 * (series * PowerSeries.X^2) := by
+    series * ((1 - X) * (1 - 10 * X)) =
+      1 - X + X^2 := by
+  have expand : series * ((1 - X) * (1 - 10 * X)) =
+      series - C 11 * (series * X^1) +
+        C 10 * (series * X^2) := by
     simp only [map_ofNat, pow_one]
     ring
   rw [expand]
   ext n
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, p21]
-  simp only [series, PowerSeries.coeff_mk]
+  simp only [map_add, map_sub, coeff_C_mul, p21]
+  simp only [series, coeff_mk]
   rcases n with _ | _ | _ | n
   · simp [p13]
   · simp [p14, p13]
-  · simp [p15, p14, p13, PowerSeries.coeff_X]
-  · simpa [PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
+  · simp [p15, p14, p13, coeff_X]
+  · simpa [coeff_one, coeff_X, coeff_X_pow]
       using p22 n
 
 /-! ## Rule 187: the centre column -/
