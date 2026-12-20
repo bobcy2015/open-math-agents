@@ -7,7 +7,7 @@ open Finset Nat
 
 theorem small_part (n : ℕ) (n_pos : 0 < n) :
     ∏ p ∈ range (2 * n / 3 + 1), p ^ (centralBinom n).factorization p ≤
-      (2 * n) ^ sqrt (2 * n) * 4 ^ (2 * n / 3) := by
+      (2 * n) ^ Nat.sqrt (2 * n) * 4 ^ (2 * n / 3) := by
   have n2_pos : 1 ≤ 2 * n := mul_pos (zero_lt_two' ℕ) n_pos
   let S := {p ∈ range (2 * n / 3 + 1) | Prime p}
   let f x := x ^ n.centralBinom.factorization x
@@ -15,11 +15,11 @@ theorem small_part (n : ℕ) (n_pos : 0 < n) :
     refine prod_filter_of_ne fun p _ h => ?_
     contrapose h; dsimp only [f]
     rw [factorization_eq_zero_of_not_prime n.centralBinom h, _root_.pow_zero]
-  rw [← this, ← prod_filter_mul_prod_filter_not S (· ≤ sqrt (2 * n))]
+  rw [← this, ← prod_filter_mul_prod_filter_not S (· ≤ Nat.sqrt (2 * n))]
   apply mul_le_mul'
   · refine (prod_le_prod' fun p _ => (?_ : f p ≤ 2 * n)).trans ?_
     · exact pow_factorization_choose_le (mul_pos two_pos n_pos)
-    have : (Icc 1 (sqrt (2 * n))).card = sqrt (2 * n) := by
+    have : (Icc 1 (Nat.sqrt (2 * n))).card = Nat.sqrt (2 * n) := by
       rw [Nat.card_Icc, Nat.add_sub_cancel]
     rw [prod_const]
     refine pow_right_mono₀ n2_pos ((card_le_card fun x hx => ?_).trans this.le)
@@ -93,36 +93,36 @@ theorem OMA.solution : OMA.R_Erdos317_erdos_317_variants_claim2_R1_H2_R1_H2_R1.H
   have h4 := Nat.four_pow_lt_mul_centralBinom m (by omega)
   have h2m : 2 * m ≤ 2 ^ (ℓ + 1) := le_trans hmn hn2.le
   have hmm : m ≤ 2 ^ (ℓ + 1) := le_trans (by omega) h2m
-  have hexp : 2 * m < (ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K := by
+  have hexp : 2 * m < (ℓ + 1) + (ℓ + 1) * Nat.sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K := by
     have key : 2 ^ (2 * m) <
-        2 ^ ((ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
+        2 ^ ((ℓ + 1) + (ℓ + 1) * Nat.sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
       calc 2 ^ (2 * m) = 4 ^ m := by rw [pow_mul]; norm_num
         _ < m * m.centralBinom := h4
-        _ ≤ m * ((2 * m) ^ sqrt (2 * m) * 4 ^ (2 * m / 3) * (2 * m) ^ K) :=
-          mul_le_mul_left _ hcb
-        _ ≤ 2 ^ (ℓ + 1) * ((2 ^ (ℓ + 1)) ^ sqrt (2 * m) * 4 ^ (2 * m / 3) *
+        _ ≤ m * ((2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) * (2 * m) ^ K) :=
+          Nat.mul_le_mul_left _ hcb
+        _ ≤ 2 ^ (ℓ + 1) * ((2 ^ (ℓ + 1)) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) *
               (2 ^ (ℓ + 1)) ^ K) := by
           gcongr
-        _ = 2 ^ ((ℓ + 1) + (ℓ + 1) * sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
+        _ = 2 ^ ((ℓ + 1) + (ℓ + 1) * Nat.sqrt (2 * m) + 2 * (2 * m / 3) + (ℓ + 1) * K) := by
           rw [show (4:ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul, ← pow_mul]
           ring
-    exact (pow_lt_pow_iff_right (by norm_num)).1 key
-  have hD : 3 * (2 * m / 3) ≤ 2 * m := mul_div_le (2 * m) 3
-  have hs : sqrt (2 * m) ≤ sqrt n := sqrt_le_sqrt hmn
-  have hS2 : sqrt n * sqrt n ≤ n := sqrt_le n
-  have hk : 48 * (ℓ + 1) ≤ sqrt n := by
+    exact (Nat.pow_lt_pow_iff_right (by norm_num)).1 key
+  have hD : 3 * (2 * m / 3) ≤ 2 * m := Nat.mul_div_le (2 * m) 3
+  have hs : Nat.sqrt (2 * m) ≤ Nat.sqrt n := Nat.sqrt_le_sqrt hmn
+  have hS2 : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
+  have hk : 48 * (ℓ + 1) ≤ Nat.sqrt n := by
     have h12 : 12 ≤ ℓ / 2 := by omega
     have hpb := A7E317.pow_big (ℓ / 2) h12
-    have hsq : 2 ^ (ℓ / 2) ≤ sqrt n := by
-      rw [le_sqrt']
+    have hsq : 2 ^ (ℓ / 2) ≤ Nat.sqrt n := by
+      rw [Nat.le_sqrt']
       calc (2 ^ (ℓ / 2)) ^ 2 = 2 ^ (2 * (ℓ / 2)) := by rw [← pow_mul, mul_comm]
         _ ≤ 2 ^ ℓ := pow_le_pow_right (by norm_num) (by omega)
         _ ≤ n := hn1
     calc 48 * (ℓ + 1) ≤ 96 * (ℓ / 2 + 1) := by omega
       _ ≤ 2 ^ (ℓ / 2) := hpb
-      _ ≤ sqrt n := hsq
-  set s := sqrt (2 * m) with hsdef
-  set S := sqrt n with hSdef
+      _ ≤ Nat.sqrt n := hsq
+  set s := Nat.sqrt (2 * m) with hsdef
+  set S := Nat.sqrt n with hSdef
   set D := 2 * m / 3 with hDdef
   have P1 := mul_le_mul_left (12 * ℓ) hexp
   have P2 := mul_le_mul_left ℓ hD
