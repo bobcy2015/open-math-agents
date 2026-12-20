@@ -3,20 +3,20 @@ import Mathlib
 
 namespace OMA.Aux_oeis_a337354
 
-open Filter Finset
+open Filter Finset Nat Real
 
 /-- The product over the blocks of four. -/
 def P (N : ℕ) : ℚ :=
   ∏ k ∈ range N, ((4 * (k : ℚ) + 4) * (4 * k + 1)) / ((4 * k + 3) * (4 * k + 2))
 
 theorem ceil_half (i : ℕ) : ⌈(i : ℚ) / 2⌉₊ = (i + 1) / 2 := by
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' i
+  obtain ⟨m, rfl | rfl⟩ := even_or_odd' i
   · have h1 : ((2 * m : ℕ) : ℚ) / 2 = (m : ℚ) := by push_cast; ring
-    rw [h1, Nat.ceil_natCast]; omega
+    rw [h1, ceil_natCast]; omega
   · have h2 : (2 * m + 1 + 1) / 2 = m + 1 := by omega
-    rw [h2, Nat.ceil_eq_iff (by omega)]
+    rw [h2, ceil_eq_iff (by omega)]
     constructor
-    · simp only [Nat.add_sub_cancel]; push_cast; linarith
+    · simp only [add_sub_cancel]; push_cast; linarith
     · push_cast; linarith
 
 theorem prod_four {M : Type*} [CommMonoid M] (h : ℕ → M) (N : ℕ) :
@@ -92,52 +92,52 @@ theorem alg (x y z w F a b c d p : ℝ) (hz : z ≠ 0) (hw : w ≠ 0) (hF : F �
   field_simp
 
 theorem Q_eq (n : ℕ) (hn : 1 ≤ n) :
-    Real.GammaSeq (3 / 4) n * Real.GammaSeq (1 / 2) n /
-      (Real.GammaSeq (1 / 4) n * Real.GammaSeq 1 n) = ((P (n + 1) : ℚ) : ℝ) := by
-  unfold Real.GammaSeq
+    GammaSeq (3 / 4) n * GammaSeq (1 / 2) n /
+      (GammaSeq (1 / 4) n * GammaSeq 1 n) = ((P (n + 1) : ℚ) : ℝ) := by
+  unfold GammaSeq
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hpos : ∀ s : ℝ, 0 < s → (∏ j ∈ range (n + 1), (s + j)) ≠ 0 := by
     intro s hs
     refine (prod_pos fun j _ => ?_).ne'
     positivity
-  refine alg _ _ _ _ _ _ _ _ _ _ (Real.rpow_pos_of_pos hn0 _).ne' (Real.rpow_pos_of_pos hn0 _).ne'
+  refine alg _ _ _ _ _ _ _ _ _ _ (rpow_pos_of_pos hn0 _).ne' (rpow_pos_of_pos hn0 _).ne'
     (by positivity) (hpos _ (by norm_num)) (hpos _ (by norm_num)) (hpos _ (by norm_num))
     (hpos _ (by norm_num)) ?_ (prods (n + 1))
-  rw [← Real.rpow_add hn0, ← Real.rpow_add hn0]
+  rw [← rpow_add hn0, ← rpow_add hn0]
   norm_num
 
 theorem const_eq :
-    Real.Gamma (3 / 4) * Real.Gamma (1 / 2) / (Real.Gamma (1 / 4) * Real.Gamma 1) =
-      (2 * Real.pi) ^ (-(1 / 2 : ℝ)) * Real.Gamma (3 / 4) ^ 2 := by
-  have hr := Real.Gamma_mul_Gamma_one_sub (1 / 4)
-  rw [show (1 : ℝ) - 1 / 4 = 3 / 4 by norm_num, show Real.pi * (1 / 4) = Real.pi / 4 by ring,
-    Real.sin_pi_div_four] at hr
-  have hG : 0 < Real.Gamma (3 / 4) := Real.Gamma_pos_of_pos (by norm_num)
-  have hG4 : 0 < Real.Gamma (1 / 4) := Real.Gamma_pos_of_pos (by norm_num)
-  have hs : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+    Gamma (3 / 4) * Gamma (1 / 2) / (Gamma (1 / 4) * Gamma 1) =
+      (2 * pi) ^ (-(1 / 2 : ℝ)) * Gamma (3 / 4) ^ 2 := by
+  have hr := Gamma_mul_Gamma_one_sub (1 / 4)
+  rw [show (1 : ℝ) - 1 / 4 = 3 / 4 by norm_num, show pi * (1 / 4) = pi / 4 by ring,
+    sin_pi_div_four] at hr
+  have hG : 0 < Gamma (3 / 4) := Gamma_pos_of_pos (by norm_num)
+  have hG4 : 0 < Gamma (1 / 4) := Gamma_pos_of_pos (by norm_num)
+  have hs : 0 < √pi := Real.sqrt_pos.mpr pi_pos
   have ht : 0 < √(2 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
-  have hs2 : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_pos.le
-  have ht2 : √(2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hc : (2 * Real.pi) ^ (-(1 / 2 : ℝ)) = (√2 * √Real.pi)⁻¹ := by
-    rw [Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow, Real.sqrt_mul (by norm_num)]
-  have hr' : Real.Gamma (1 / 4) * Real.Gamma (3 / 4) = √2 * √Real.pi ^ 2 := by
+  have hs2 : √pi ^ 2 = pi := sq_sqrt Real.pi_pos.le
+  have ht2 : √(2 : ℝ) ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hc : (2 * pi) ^ (-(1 / 2 : ℝ)) = (√2 * √pi)⁻¹ := by
+    rw [rpow_neg (by positivity), ← sqrt_eq_rpow, sqrt_mul (by norm_num)]
+  have hr' : Gamma (1 / 4) * Gamma (3 / 4) = √2 * √pi ^ 2 := by
     rw [hr, hs2, div_eq_iff (by positivity)]
-    linear_combination (-(Real.pi / 2)) * ht2
-  rw [hc, Real.Gamma_one, Real.Gamma_one_half_eq, mul_one]
+    linear_combination (-(pi / 2)) * ht2
+  rw [hc, Gamma_one, Gamma_one_half_eq, mul_one]
   rw [eq_comm, inv_mul_eq_div, div_eq_div_iff (by positivity) (by positivity)]
-  linear_combination Real.Gamma (3 / 4) * hr'
+  linear_combination Gamma (3 / 4) * hr'
 
 theorem tendsto_P :
     Tendsto (fun n : ℕ => ((P n : ℚ) : ℝ)) atTop
-      (nhds ((2 * Real.pi) ^ (-(1 / 2 : ℝ)) * Real.Gamma (3 / 4) ^ 2)) := by
-  have hG4 : 0 < Real.Gamma (1 / 4) := Real.Gamma_pos_of_pos (by norm_num)
-  have hG1 : 0 < Real.Gamma 1 := Real.Gamma_pos_of_pos (by norm_num)
-  have h := ((Real.GammaSeq_tendsto_Gamma (3 / 4)).mul (Real.GammaSeq_tendsto_Gamma (1 / 2))).div
-    ((Real.GammaSeq_tendsto_Gamma (1 / 4)).mul (Real.GammaSeq_tendsto_Gamma 1))
+      (nhds ((2 * pi) ^ (-(1 / 2 : ℝ)) * Gamma (3 / 4) ^ 2)) := by
+  have hG4 : 0 < Gamma (1 / 4) := Gamma_pos_of_pos (by norm_num)
+  have hG1 : 0 < Gamma 1 := Gamma_pos_of_pos (by norm_num)
+  have h := ((GammaSeq_tendsto_Gamma (3 / 4)).mul (GammaSeq_tendsto_Gamma (1 / 2))).div
+    ((GammaSeq_tendsto_Gamma (1 / 4)).mul (GammaSeq_tendsto_Gamma 1))
     (mul_pos hG4 hG1).ne'
   rw [const_eq] at h
   have h2 : Tendsto (fun n : ℕ => ((P (n + 1) : ℚ) : ℝ)) atTop
-      (nhds ((2 * Real.pi) ^ (-(1 / 2 : ℝ)) * Real.Gamma (3 / 4) ^ 2)) := by
+      (nhds ((2 * pi) ^ (-(1 / 2 : ℝ)) * Gamma (3 / 4) ^ 2)) := by
     refine h.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     exact Q_eq n hn
