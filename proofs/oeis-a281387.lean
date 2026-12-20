@@ -80,7 +80,6 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
 set_option maxHeartbeats 400000 in
 open Set Nat PowerSeries
 
-abbrev psX := PowerSeries.X
 abbrev C : ℚ →+* PowerSeries ℚ := PowerSeries.C
 abbrev mk (f : ℕ → ℚ) := PowerSeries.mk f
 open OMA.S_oeis_a281387 in
@@ -232,18 +231,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     intro k
     exact_mod_cast hrec (k + 5) (by omega)
   have e : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      (psX ^ 4 - 3 * psX ^ 2 + 1) =
-      mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * psX ^ 4
+      (X ^ 4 - 3 * X ^ 2 + 1) =
+      mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 4
         - (C : ℚ →+* PowerSeries ℚ) 3 *
-          (mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * psX ^ 2)
+          (mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * X ^ 2)
         + mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) := by
     rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
     ring
-  have e2 : (psX *
-      (-4 * psX ^ 3 - psX ^ 2 + 11 * psX + 4) : PowerSeries ℚ) =
-      psX ^ 2 * (C : ℚ →+* PowerSeries ℚ) 11
-        + psX ^ 1 * (C : ℚ →+* PowerSeries ℚ) 4
-        - psX ^ 4 * (C : ℚ →+* PowerSeries ℚ) 4 - psX ^ 3 := by
+  have e2 : (X *
+      (-4 * X ^ 3 - X ^ 2 + 11 * X + 4) : PowerSeries ℚ) =
+      X ^ 2 * (C : ℚ →+* PowerSeries ℚ) 11
+        + X ^ 1 * (C : ℚ →+* PowerSeries ℚ) 4
+        - X ^ 4 * (C : ℚ →+* PowerSeries ℚ) 4 - X ^ 3 := by
     rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 11,
       map_ofNat (C : ℚ →+* PowerSeries ℚ) 4]
     ring
