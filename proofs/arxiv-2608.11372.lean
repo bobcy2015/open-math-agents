@@ -1,8 +1,7 @@
 import OMAStatements.S_arxiv_2608_11372
-import Mathlib
 
 /-!
-Write `N = g M`, `k = g a` with `g = gcd N k`, let `ω = exp(π i a / M)` be a primitive `2M`-th root of
+Write `N = g M`, `k = g a` with `g = ng N k`, let `ω = exp(π i a / M)` be a primitive `2M`-th root of
 unity, `w = (ω+1)/(ω-1)`, `u = w (1 - w²)` and `δ = √(-2N)`. Then the coefficient is `c = δ u / (4N)`.
 * `ℚ(u) = ℚ(ω)`, because conjugates of `w` are purely imaginary and `t ↦ t + t³` is injective on `ℝ`.
 * Hence `ℚ(c, δ) = ℚ(ω, δ)`; as `c` is real and `δ` is not, `[ℚ(c) : ℚ] = [ℚ(ω, δ) : ℚ] / 2`.
@@ -13,6 +12,12 @@ unity, `w = (ω+1)/(ω-1)`, `u = w (1 - w²)` and `δ = √(-2N)`. Then the coef
 
 open IntermediateField Set Nat Real Polynomial Complex Int
 
+abbrev rp := rp
+abbrev rs := rs
+abbrev ci := ci
+abbrev mx := mx
+abbrev ng := ng
+
 namespace Spec
 
 /-- Adjoining a square root doubles the degree or leaves the field alone. -/
@@ -21,7 +26,7 @@ lemma sup_sqrt (A : IntermediateField ℚ ℂ) [FiniteDimensional ℚ A] (δ : �
     Module.finrank ℚ ↥(A ⊔ ℚ⟮δ⟯) = 2 * Module.finrank ℚ A := by
   have hint : IsIntegral A δ := by
     refine ⟨X ^ 2 - C (algebraMap ℚ A d),
-      monic_X_pow_sub_C _ two_ne_zero, ?_⟩
+      mx _ two_ne_zero, ?_⟩
     rw [← aeval_def]
     simp only [map_sub, map_pow, aeval_X, aeval_C, hd, sub_eq_zero]
     rw [← IsScalarTower.algebraMap_apply]
@@ -119,7 +124,7 @@ lemma not_mem (η : ℂ) (n N : ℕ) (hn : Odd n) (hη : η ^ n = 1) (hN : Odd N
   intro hmem
   have hn0 : 0 < n := hn.pos
   have hintZ : IsIntegral ℤ η := ⟨X ^ n - C 1,
-    monic_X_pow_sub_C _ hn0.ne', by simp [hη]⟩
+    mx _ hn0.ne', by simp [hη]⟩
   set j := totient n with hjdef
   have hj0 : 0 < j := Nat.totient_pos.mpr hn0
   have hj : η ^ 2 ^ j = η := by
@@ -182,7 +187,7 @@ lemma not_mem (η : ℂ) (n N : ℕ) (hn : Odd n) (hη : η ^ n = 1) (hN : Odd N
 
 
 /-- For `z ≠ 1` on the unit circle `(z+1)/(z-1)` is purely imaginary. -/
-lemma mob (z : ℂ) (hz : ‖z‖ = 1) (h1 : z ≠ 1) : ∃ t : ℝ, (z + 1) / (z - 1) = t * I := by
+lemma mob (z : ℂ) (hz : ‖z‖ = 1) (h1 : z ≠ 1) : ∃ t : ℝ, (z + 1) / (z - 1) = t * ci := by
   have h0 : z ≠ 0 := by rintro rfl; simp at hz
   have hc : (starRingEnd ℂ) z = z⁻¹ := by
     rw [inv_def, normSq_eq_norm_sq, hz]; simp
@@ -198,13 +203,13 @@ lemma mob (z : ℂ) (hz : ‖z‖ = 1) (h1 : z ≠ 1) : ∃ t : ℝ, (z + 1) / (
     simp only [conj_re, neg_re] at this
     linarith
   refine ⟨((z + 1) / (z - 1)).im, ?_⟩
-  apply ext <;> simp [hre]
+  apply Complex.ext <;> simp [hre]
 
 /-- `ω` lies in `ℚ(g)` for `g = w (1 - w²)`, `w = (ω+1)/(ω-1)`. -/
 lemma gen (ω : ℂ) (m : ℕ) (hm : 0 < m) (hω : ω ^ m = 1) (hne : ω ≠ 1) (g : ℂ)
     (hg : g = (ω + 1) / (ω - 1) * (1 - ((ω + 1) / (ω - 1)) ^ 2)) : ω ∈ ℚ⟮g⟯ := by
-  have hint : IsIntegral ℚ ω := ⟨X ^ m - C 1,
-    monic_X_pow_sub_C _ hm.ne', by simp [hω]⟩
+  have hint : IsIntegral ℚ ω := ⟨Polynomial.X ^ m - Polynomial.C 1,
+    mx _ hm.ne', by simp [hω]⟩
   have : FiniteDimensional ℚ ℚ⟮ω⟯ := adjoin.finiteDimensional hint
   set o : ℚ⟮ω⟯ := AdjoinSimple.gen ℚ ω with ho
   set G : ℚ⟮ω⟯ := (o + 1) / (o - 1) * (1 - ((o + 1) / (o - 1)) ^ 2) with hG
@@ -230,9 +235,9 @@ lemma gen (ω : ℂ) (m : ℕ) (hm : 0 < m) (hω : ω ^ m = 1) (hne : ω ≠ 1) 
     have e2 : (ω + 1) / (ω - 1) * (1 - ((ω + 1) / (ω - 1)) ^ 2) = ψ G := by
       rw [← hψ, ← hg, ← hGc]; rfl
     rw [← e2, ht, hs] at e1
-    have e3 : ((s + s ^ 3 : ℝ) : ℂ) * I = ((t + t ^ 3 : ℝ) : ℂ) * I := by
+    have e3 : ((s + s ^ 3 : ℝ) : ℂ) * ci = ((t + t ^ 3 : ℝ) : ℂ) * ci := by
       push_cast
-      linear_combination e1 + ((s : ℂ) ^ 3 - t ^ 3) * I * I_sq
+      linear_combination e1 + ((s : ℂ) ^ 3 - t ^ 3) * ci * I_sq
     have e4 : s + s ^ 3 = t + t ^ 3 := by
       exact_mod_cast mul_right_cancel₀ I_ne_zero e3
     have e5 : s = t := by
@@ -253,18 +258,18 @@ lemma gen (ω : ℂ) (m : ℕ) (hm : 0 < m) (hω : ω ^ m = 1) (hne : ω ≠ 1) 
   exact h3
 
 theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Coprime a M)
-    (hodd : Odd M → Odd N) (θ : ℝ) (hθ : θ = a * pi / (2 * M)) (c : ℝ)
-    (hc : c = (1 / 4 : ℝ) * Real.sqrt (2 / N) * Real.cos θ / Real.sin θ ^ 3) (hs : Real.sin θ ≠ 0) :
+    (hodd : Odd M → Odd N) (θ : ℝ) (hθ : θ = a * rp / (2 * M)) (c : ℝ)
+    (hc : c = (1 / 4 : ℝ) * rs (2 / N) * Real.cos θ / Real.sin θ ^ 3) (hs : Real.sin θ ≠ 0) :
     IsAlgebraic ℚ c ∧ ((minpoly ℚ c).natDegree = M.totient ∨ (minpoly ℚ c).natDegree = 2 * M.totient) := by
   set m := 2 * M with hmdef
   have hm : 0 < m := by omega
-  set ω : ℂ := Complex.exp (2 * pi * I * (a / m)) with hωdef
+  set ω : ℂ := Complex.exp (2 * rp * ci * (a / m)) with hωdef
   have hprim : IsPrimitiveRoot ω m := by
     have hcm : Coprime a m := Nat.Coprime.mul_right (Nat.coprime_two_right.mpr ha) hcop
-    exact isPrimitiveRoot_exp_of_coprime a m hm.ne' hcm
+    exact Complex.isPrimitiveRoot_exp_of_coprime a m hm.ne' hcm
   have hωm : ω ^ m = 1 := hprim.pow_eq_one
   have hne : ω ≠ 1 := hprim.ne_one (by omega)
-  set e : ℂ := exp (θ * I) with he
+  set e : ℂ := exp (θ * ci) with he
   have he0 : e ≠ 0 := exp_ne_zero _
   have hωe : ω = e ^ 2 := by
     rw [he, ← Complex.exp_nat_mul, hωdef]
@@ -278,17 +283,17 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
   have hsC : Z ≠ 0 := by
     rw [hZ, ← ofReal_sin]; exact_mod_cast hs
   have hCZ : C ^ 2 + Z ^ 2 = 1 := by rw [hC, hZ, add_comm]; exact sin_sq_add_cos_sq _
-  have hee : e = C + Z * I := by rw [he, exp_mul_I]
-  have hω1 : ω - 1 = 2 * I * Z * e := by
+  have hee : e = C + Z * ci := by rw [he, exp_mul_I]
+  have hω1 : ω - 1 = 2 * ci * Z * e := by
     rw [hωe, hee]; linear_combination hCZ - Z ^ 2 * I_sq
   have hω2 : ω + 1 = 2 * C * e := by
     rw [hωe, hee]; linear_combination -hCZ + Z ^ 2 * I_sq
-  have hw : (ω + 1) / (ω - 1) = C / (I * Z) := by
+  have hw : (ω + 1) / (ω - 1) = C / (ci * Z) := by
     rw [hω1, hω2]; field_simp
   set g : ℂ := (ω + 1) / (ω - 1) * (1 - ((ω + 1) / (ω - 1)) ^ 2) with hg
-  have hgv : g * I = C / Z ^ 3 := by
-    have hI : I ≠ 0 := I_ne_zero
-    have hw' : (ω + 1) / (ω - 1) = -I * (C / Z) := by
+  have hgv : g * ci = C / Z ^ 3 := by
+    have hI : ci ≠ 0 := I_ne_zero
+    have hw' : (ω + 1) / (ω - 1) = -ci * (C / Z) := by
       rw [hw, div_eq_iff (mul_ne_zero hI hsC)]
       field_simp
       linear_combination C * I_sq
@@ -297,9 +302,9 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
       linear_combination C * hCZ
     rw [hg, hw', ← hq]
     generalize C / Z = q
-    linear_combination (-q - q ^ 3 + q ^ 3 * I ^ 2) * I_sq
-  set δ : ℂ := I * (sqrt (2 * N) : ℂ) with hδ
-  have hsq : ((sqrt (2 * N) : ℝ) : ℂ) ^ 2 = 2 * N := by
+    linear_combination (-q - q ^ 3 + q ^ 3 * ci ^ 2) * I_sq
+  set δ : ℂ := ci * (rs (2 * N) : ℂ) with hδ
+  have hsq : ((rs (2 * N) : ℝ) : ℂ) ^ 2 = 2 * N := by
     rw [← ofReal_pow, sq_sqrt (by positivity)]; push_cast; ring
   have hδ2 : δ ^ 2 = -(2 * N : ℂ) := by
     rw [hδ, mul_pow, I_sq, hsq]; ring
@@ -308,21 +313,21 @@ theorem core (N M a : ℕ) (hN : 0 < N) (hM : 2 ≤ M) (ha : Odd a) (hcop : Copr
     have : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
     apply this; linear_combination hδ2 / 2
   have hcδ : (c : ℂ) = ((1 / (4 * N) : ℚ) : ℂ) * δ * g := by
-    have h1 : sqrt (2 / N) = sqrt (2 * N) / N := by
+    have h1 : rs (2 / N) = rs (2 * N) / N := by
       rw [show (2 / N : ℝ) = 2 * N / N ^ 2 by field_simp, sqrt_div (by positivity),
         sqrt_sq (by positivity)]
     have hNc : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
     rw [hc, h1]
     push_cast
     rw [← hC, ← hZ, hδ]
-    have : g * I = C / Z ^ 3 := hgv
-    rw [show (1 / (4 * N) : ℂ) * (I * (sqrt (2 * N) : ℂ)) * g
-      = (1 / (4 * N) : ℂ) * (sqrt (2 * N) : ℂ) * (g * I) by ring, this]
+    have : g * ci = C / Z ^ 3 := hgv
+    rw [show (1 / (4 * N) : ℂ) * (ci * (rs (2 * N) : ℂ)) * g
+      = (1 / (4 * N) : ℂ) * (rs (2 * N) : ℂ) * (g * ci) by ring, this]
     field_simp
-  have hint : IsIntegral ℚ ω := ⟨X ^ m - C 1,
-    monic_X_pow_sub_C _ hm.ne', by simp [hωm]⟩
-  have hδint : IsIntegral ℚ δ := ⟨X ^ 2 - C (-(2 * N : ℚ)),
-    monic_X_pow_sub_C _ two_ne_zero, by simp [hδ2]⟩
+  have hint : IsIntegral ℚ ω := ⟨Polynomial.X ^ m - Polynomial.C 1,
+    mx _ hm.ne', by simp [hωm]⟩
+  have hδint : IsIntegral ℚ δ := ⟨Polynomial.X ^ 2 - Polynomial.C (-(2 * N : ℚ)),
+    mx _ two_ne_zero, by simp [hδ2]⟩
   have hδq : δ ^ 2 = ((-(2 * N) : ℚ) : ℂ) := by rw [hδ2]; push_cast; ring
   have : FiniteDimensional ℚ ℚ⟮ω⟯ := adjoin.finiteDimensional hint
   have : FiniteDimensional ℚ ℚ⟮δ⟯ := adjoin.finiteDimensional hδint
@@ -406,29 +411,29 @@ end Spec
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2608_11372.main := by
   intro N k hN hk hkN hkodd hg
-  set g := Nat.gcd N k with hgdef
+  set g := ng N k with hgdef
   have hg0 : 0 < g := by omega
-  obtain ⟨M, hM⟩ : g ∣ N := gcd_dvd_left N k
-  obtain ⟨a, ha⟩ : g ∣ k := gcd_dvd_right N k
-  have hMeq : N / g = M := by rw [hM]; exact mul_div_cancel_left M hg0
+  obtain ⟨M, hM⟩ : g ∣ N := Nat.gcd_dvd_left N k
+  obtain ⟨a, ha⟩ : g ∣ k := Nat.gcd_dvd_right N k
+  have hMeq : N / g = M := by rw [hM]; exact Nat.mul_div_cancel_left M hg0
   have hgo : Odd g := Nat.Odd.of_mul_left (ha ▸ hkodd)
   have hao : Odd a := Nat.Odd.of_mul_right (ha ▸ hkodd)
   have ha0 : 0 < a := hao.pos
   have haM : a < M := by
     rw [hM, ha] at hkN; exact lt_of_mul_lt_mul_left hkN (zero_le g)
   have hcop : Coprime a M := by
-    have h : gcd N k = g * gcd M a := by
+    have h : ng N k = g * ng M a := by
       conv_lhs => rw [hM, ha]
       exact gcd_mul_left g M a
-    have h2 : g * gcd M a = g * 1 := by rw [← h, mul_one]
-    exact (eq_of_mul_eq_mul_left hg0 h2 : gcd M a = 1) |> Nat.Coprime.symm
-  have hθ : (k : ℝ) * pi / (2 * (N : ℝ)) = a * pi / (2 * M) := by
+    have h2 : g * ng M a = g * 1 := by rw [← h, mul_one]
+    exact (Nat.eq_of_mul_eq_mul_left hg0 h2 : ng M a = 1) |> Nat.Coprime.symm
+  have hθ : (k : ℝ) * rp / (2 * (N : ℝ)) = a * rp / (2 * M) := by
     have hgr : (g : ℝ) ≠ 0 := by exact_mod_cast hg0.ne'
     have hMr : (M : ℝ) ≠ 0 := by exact_mod_cast (by omega : M ≠ 0)
     have h1 : (N : ℝ) = g * M := by exact_mod_cast hM
     have h2 : (k : ℝ) = g * a := by exact_mod_cast ha
     rw [h1, h2]; field_simp
-  have hsin : sin ((k : ℝ) * pi / (2 * (N : ℝ))) ≠ 0 := by
+  have hsin : sin ((k : ℝ) * rp / (2 * (N : ℝ))) ≠ 0 := by
     have hk' : (0 : ℝ) < k := by exact_mod_cast hk
     have hN' : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
     have hkN' : (k : ℝ) < N := by exact_mod_cast hkN
