@@ -28,15 +28,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
     unfold Fl
     rw [hpow]
     generalize (q : ℝ) ^ ε = x at hx1 hxb ⊢
-    have hlogq : 0 < log q := log_pos hq1
+    have hlogq : 0 < Real.log q := Real.log_pos hq1
     have hden : 0 < x - 1 := by linarith
     have hnum : 0 < (q : ℝ) * x - 1 := by nlinarith
     have hR : 0 < ((q : ℝ) * x - 1) / (x - 1) := div_pos hnum hden
     have hAq : (q : ℝ) ≤ (q : ℝ) ^ (k + 1) := by
       calc (q : ℝ) = (q : ℝ) ^ 1 := (pow_one _).symm
         _ ≤ (q : ℝ) ^ (k + 1) := pow_le_pow_right₀ hq1.le (by omega)
-    have hlogA : ((k : ℝ) + 1) * log q = log ((q : ℝ) ^ (k + 1)) := by
-      rw [log_pow, cast_add, cast_one]
+    have hlogA : ((k : ℝ) + 1) * Real.log q = Real.log ((q : ℝ) ^ (k + 1)) := by
+      rw [Real.log_pow]; push_cast
     generalize hA : (q : ℝ) ^ (k + 1) = A at hAq hlogA ⊢
     have hApos : 0 < A := by linarith
     rw [Int.le_floor]
@@ -53,10 +53,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
       (h2 : (q ^ (k + 1 + 1) - 1) ^ b < q * (q ^ (k + 1 + 1) - q) ^ b) :
       kq ε q = k := by
     have c1 : q ≤ q ^ (k + 1) := by
-      simpa using pow_le_pow_right (show q > 0 by omega) (show 1 ≤ k + 1 by omega)
+      simpa using Nat.pow_le_pow_right (show q > 0 by omega) (show 1 ≤ k + 1 by omega)
     have c2 : 1 ≤ q ^ (k + 1) := le_trans (by omega) c1
     have c3 : q ≤ q ^ (k + 1 + 1) := by
-      simpa using pow_le_pow_right (show q > 0 by omega) (show 1 ≤ k + 1 + 1 by omega)
+      simpa using Nat.pow_le_pow_right (show q > 0 by omega) (show 1 ≤ k + 1 + 1 by omega)
     have c4 : 1 ≤ q ^ (k + 1 + 1) := le_trans (by omega) c3
     have r1 : (q : ℝ) * ((q : ℝ) ^ (k + 1) - q) ^ b ≤ ((q : ℝ) ^ (k + 1) - 1) ^ b := by
       have := (cast_le (α := ℝ)).2 h1
@@ -74,7 +74,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
 
   have L4 (q : ℕ) (hq : 37 ≤ q) (b : ℕ) (hb' : b ≤ 133) :
       ((q : ℝ) ^ (0 + 1 + 1) - 1) ^ b < (q : ℝ) * ((q : ℝ) ^ (0 + 1 + 1) - q) ^ b := by
-    have hq' : (37 : ℝ) ≤ q := by exact_mod_cast hq
     have e1 : (q : ℝ) ^ (0 + 1 + 1) - 1 = (q - 1) * (q + 1) := by ring
     have e2 : (q : ℝ) ^ (0 + 1 + 1) - q = q * (q - 1) := by ring
     rw [e1, e2, mul_pow, mul_pow]
@@ -99,11 +98,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
   have L5 (ε : ℝ) (b : ℕ) (hb : 0 < b) (hb' : b ≤ 133) (hεb : ε * b = 1) :
       ∀ q : ℕ, 37 ≤ q → kq ε q = 0 := by
     intro q hq
-    have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (show 1 ≤ q by omega)
     have r1 : (q : ℝ) * ((q : ℝ) ^ (0 + 1) - q) ^ b ≤ ((q : ℝ) ^ (0 + 1) - 1) ^ b := by
       simp only [zero_add, pow_one, sub_self, zero_pow hb.ne', mul_zero]
       exact pow_nonneg (by linarith) _
-    have a1 := (L2 q (by omega) ε b hb hεb 0).2 r1
     have a2 : ¬ (((0 + 1 : ℕ) : ℤ) + 1 ≤ Fl ε q) := fun h =>
       absurd ((L2 q (by omega) ε b hb hεb (0 + 1)).1 h) (not_le.2 (L4 q hq b hb'))
     rw [L1]
@@ -183,13 +180,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
     L3 31 (by decide) _ 133 (by decide) (by norm_num) 1 (by decide) (by decide)
 
   have N110 : N (1 / 110) = 2021649740510400 := by
-    refine Eq.trans (L6 (1 / 110) (L5 (1 / 110) 110 (by norm_num) (by norm_num) (by norm_num))
-      6 3 2 2 L7 L8 L9 L10 L11 L12 L13 L14 L15 L16 L17) ?_
+    rw [L6 (1 / 110) (L5 (1 / 110) 110 (by norm_num) (by norm_num) (by norm_num))
+      6 3 2 2 L7 L8 L9 L10 L11 L12 L13 L14 L15 L16 L17]
     norm_num
 
   have N133 : N (1 / 133) = 6064949221531200 := by
-    refine Eq.trans (L6 (1 / 133) (L5 (1 / 133) 133 (by norm_num) (by norm_num) (by norm_num))
-      6 4 2 2 L18 L19 L20 L21 L22 L23 L24 L25 L26 L27 L28) ?_
+    rw [L6 (1 / 133) (L5 (1 / 133) 133 (by norm_num) (by norm_num) (by norm_num))
+      6 4 2 2 L18 L19 L20 L21 L22 L23 L24 L25 L26 L27 L28]
     norm_num
 
   have L29 (j m : ℕ) (hm : Coprime 3 m) :
@@ -226,8 +223,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
         log_lt_log (by norm_num) (by norm_num)
       have h2 : log (2.7182818283 : ℝ) < 1 := by
         have := log_lt_log (by norm_num) exp_one_gt_d9
-        rwa [log_exp] at this
-      rw [log_pow, log_pow] at h1
+        rwa [Real.log_exp] at this
+      rw [Real.log_pow, Real.log_pow] at h1
       push_cast at h1
       linarith
     have hB : 109 / 3 < log (6064949221531200 : ℝ) := by
@@ -235,18 +232,18 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
         log_lt_log (by norm_num) (by norm_num)
       have h2 : 1 < log (2.7182818286 : ℝ) := by
         have := log_lt_log (exp_pos 1) exp_one_lt_d9
-        rwa [log_exp] at this
-      rw [log_pow, log_pow] at h1
+        rwa [Real.log_exp] at this
+      rw [Real.log_pow, Real.log_pow] at h1
       push_cast at h1
       linarith
-    have hpos : 0 < log (2021649740510400 : ℝ) := log_pos (by norm_num)
-    have hC : log (log (2021649740510400 : ℝ)) < log (141 / 4) :=
-      log_lt_log hpos hA
-    have hD : log (109 / 3) < log (log (6064949221531200 : ℝ)) :=
-      log_lt_log (by norm_num) hB
-    have hE : 121 * log (141 / 4 : ℝ) < 120 * log (109 / 3) := by
-      have := log_lt_log (by norm_num) (show ((141 / 4 : ℝ)) ^ 121 < (109 / 3) ^ 120 by norm_num)
-      rw [log_pow, log_pow] at this
+    have hpos : 0 < Real.log (2021649740510400 : ℝ) := Real.log_pos (by norm_num)
+    have hC : Real.log (Real.log (2021649740510400 : ℝ)) < Real.log (141 / 4) :=
+      Real.log_lt_log hpos hA
+    have hD : Real.log (109 / 3) < Real.log (Real.log (6064949221531200 : ℝ)) :=
+      Real.log_lt_log (by norm_num) hB
+    have hE : 121 * Real.log (141 / 4 : ℝ) < 120 * Real.log (109 / 3) := by
+      have := Real.log_lt_log (by norm_num) (show ((141 / 4 : ℝ)) ^ 121 < (109 / 3) ^ 120 by norm_num)
+      rw [Real.log_pow, Real.log_pow] at this
       push_cast at this
       linarith
     linarith
@@ -257,19 +254,18 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_395437.main) := by
     simp only [cast_ofNat]
     have hS : (0 : ℝ) < (ArithmeticFunction.sigma 1 74875916315200 : ℕ) := by
       exact_mod_cast ArithmeticFunction.sigma_pos 1 74875916315200 (by norm_num)
-    have hL := L30
-    have hl1 : 0 < log (log (2021649740510400 : ℝ)) := by
-      apply log_pos
-      rw [lt_log_iff_exp_lt (by norm_num)]
+    have hl1 : 0 < Real.log (Real.log (2021649740510400 : ℝ)) := by
+      apply Real.log_pos
+      rw [Real.lt_log_iff_exp_lt (by norm_num)]
       exact lt_trans exp_one_lt_d9 (by norm_num)
-    have hl2 : 0 < log (log (6064949221531200 : ℝ)) := by
-      apply log_pos
-      rw [lt_log_iff_exp_lt (by norm_num)]
+    have hl2 : 0 < Real.log (Real.log (6064949221531200 : ℝ)) := by
+      apply Real.log_pos
+      rw [Real.lt_log_iff_exp_lt (by norm_num)]
       exact lt_trans exp_one_lt_d9 (by norm_num)
     apply log_lt_log
     · exact div_pos (mul_pos (by norm_num) hS) (mul_pos (by norm_num) hl2)
     · rw [div_lt_div_iff₀ (mul_pos (by norm_num) hl2) (mul_pos (by norm_num) hl1)]
-      linarith [mul_lt_mul_of_pos_left hL hS]
+      linarith [mul_lt_mul_of_pos_left L30 hS]
   intro h
   have h1 := h (1 / 133) (1 / 110) (by norm_num) (by norm_num) (by norm_num)
   rw [N110, N133] at h1
