@@ -160,7 +160,7 @@ theorem OMA.solution : OMA.R_mo_306760_R2.H1 := by
       rw [Nat.perfect_iff_sum_divisors_eq_two_mul (Nat.mul_pos (by positivity) hq.pos)]
       have hL := sumL hq hodd (m + 1) id
       simp only [id] at hL
-      rw [hL, ← sum_mul]
+      rw [hL, ← Finset.sum_mul]
       have hgeo : ∑ i ∈ range (m + 1 + 1), 2 ^ i = q := by
         have := aux2 (m + 1 + 1)
         omega
