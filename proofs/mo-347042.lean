@@ -349,7 +349,7 @@ theorem solve (p : ℝ) (hp1 : 1 < p) (a : ℝ) (ha0 : 0 < a) (hap : a ≤ 1 - p
             gcongr
   have hlim : Tendsto (fun n : ℕ => T n ^ (1 / p) * L) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n => T n ^ (1 / p)) atTop (𝓝 ((0 : ℝ≥0∞) ^ (1 / p))) :=
-      ((continuous_rpow_const).tendsto 0).comp hT
+      ((ENNReal.continuous_rpow_const).tendsto 0).comp hT
     rw [zero_rpow_of_pos (one_div_pos.2 hp0)] at h1
     simpa using ENNReal.Tendsto.mul_const h1 (Or.inr hL)
   have hle : ‖∫ z, f z‖ₑ ≤ 0 := ge_of_tendsto hlim (eventually_atTop.2 ⟨1, key⟩)
