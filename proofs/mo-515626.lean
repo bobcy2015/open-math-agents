@@ -6,11 +6,11 @@ open Filter PowerSeries Function Nat Finset Polynomial
 
 abbrev Series := PowerSeries ℚ
 
-noncomputable def delta : Series := 1 - PowerSeries.X
+def delta : Series := 1 - PowerSeries.X
 
 def geometric : Series := PowerSeries.mk fun _ => 1
 
-lemma coeff_delta_succ (F : Series) (n : ℕ) :
+lemma cds (F : Series) (n : ℕ) :
     coeff (n + 1) (delta * F) = coeff (n + 1) F - coeff n F := by
   rw [mul_comm delta F, delta, mul_sub, mul_one, map_sub, coeff_succ_mul_X]
 
@@ -22,10 +22,10 @@ lemma delta_geometric : delta * geometric = 1 := by
     rw [mul_comm delta geometric, delta, mul_sub, mul_one, map_sub, coeff_zero_mul_X]
     simp [geometric, PowerSeries.coeff_one]
   | succ n =>
-    rw [coeff_delta_succ]
+    rw [cds]
     simp [geometric, PowerSeries.coeff_one]
 
-lemma coeff_geometric_mul (F : Series) (n : ℕ) :
+lemma cgm (F : Series) (n : ℕ) :
     coeff n (geometric * F) = ∑ i ∈ Finset.range (n + 1), coeff i F := by
   rw [mul_comm, PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
@@ -38,8 +38,8 @@ lemma coeff_delta_pow (F : Series) (d k : ℕ) :
   induction d generalizing k with
   | zero => simp
   | succ d ih =>
-    rw [show k + (d + 1) = (k + d) + 1 by omega, pow_succ, mul_assoc,
-      coeff_delta_succ, iterate_succ_apply', fwdDiff, ih, ih]
+    simpa [Nat.add_assoc, mul_comm, mul_assoc, iterate_succ_apply', fwdDiff, ih] using
+      cds (delta ^ d * F) (k + d)
 
 lemma diff_eval (P : Polynomial ℚ) (F : Series) {N : ℕ}
     (h : ∀ k ≥ N, coeff k F = P.eval (k : ℚ)) (d : ℕ) :
@@ -65,7 +65,7 @@ lemma normalize (P : Polynomial ℚ) (F : Series)
     have hs : k - P.natDegree + P.natDegree = k := by omega
     change coeff k (delta ^ P.natDegree * (geometric * F)) = _
     rw [← hs, coeff_delta_pow,
-      diff_eval P (geometric * F) (fun n hn => (coeff_geometric_mul F n).trans (hN n hn).symm)
+      diff_eval P (geometric * F) (fun n hn => (cgm F n).trans (hN n hn).symm)
         P.natDegree (k - P.natDegree) (by omega)]
     rw [P.fwdDiff_iter_degree_eq_factorial]
     simp [OMA.S_mo_515626.multiplicity, mul_comm]
@@ -77,7 +77,7 @@ lemma normalize (P : Polynomial ℚ) (F : Series)
     split_ifs with hk
     · rfl
     · obtain ⟨j, rfl⟩ := exists_eq_succ_of_ne_zero (show k ≠ 0 by omega)
-      rw [coeff_delta_succ, hc (j + 1) (by omega), hc j (by omega), sub_self]
+      rw [cds, hc (j + 1) (by omega), hc j (by omega), sub_self]
   have hg : geometric * (U : Series) = Z := by
     rw [hU, ← mul_assoc, mul_comm geometric delta, delta_geometric, one_mul]
   refine ⟨U, ?_, ?_⟩
@@ -92,7 +92,7 @@ lemma normalize (P : Polynomial ℚ) (F : Series)
       U.eval 1 = ∑ i ∈ range (k + 1), coeff i (U : Series) := by
         rw [eval_eq_sum_range' hd]
         simp [Polynomial.coeff_coe]
-      _ = coeff k (geometric * (U : Series)) := (coeff_geometric_mul _ _).symm
+      _ = coeff k (geometric * (U : Series)) := (cgm _ _).symm
       _ = OMA.S_mo_515626.multiplicity P := by rw [hg, hc k hl]
 
 lemma order_le (F : Series) (U V : Polynomial ℚ) (m n : ℕ)
@@ -140,4 +140,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_515626.main := by
   have e : W = U * V := by
     apply Polynomial.coe_injective
     rw [hW, hd, hUV]
-  exact ⟨hd, by rw [← hWe, e, eval_mul, hUe, hVe]⟩
+  exact ⟨hd, by rw [← hWe, e, Polynomial.eval_mul, hUe, hVe]⟩
