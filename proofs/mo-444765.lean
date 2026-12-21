@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.P_mo_444765
 
-open Filter Finset OMA.S_mo_444765
+open Filter Finset OMA.S_mo_444765 Set Nat Real
 open scoped BigOperators Topology
 
 lemma J_cont : Continuous J := by
@@ -11,38 +11,38 @@ lemma J_cont : Continuous J := by
 
 lemma J_even (t : ℝ) : J (-t) = J t := by
   unfold J
-  rw [show (1 + -t) / 2 = 1 - (1 + t) / 2 by ring, Real.binEntropy_one_sub]
+  rw [show (1 + -t) / 2 = 1 - (1 + t) / 2 by ring, binEntropy_one_sub]
 
 lemma J_nonneg (t : ℝ) : 0 ≤ J t := by
-  unfold J; linarith [Real.binEntropy_le_log_two (p := (1 + t) / 2)]
+  unfold J; linarith [binEntropy_le_log_two (p := (1 + t) / 2)]
 
 lemma J_zero : J 0 = 0 := by
   unfold J
-  rw [show (1 + (0 : ℝ)) / 2 = 2⁻¹ by norm_num, Real.binEntropy_two_inv, sub_self]
+  rw [show (1 + (0 : ℝ)) / 2 = 2⁻¹ by norm_num, binEntropy_two_inv, sub_self]
 
 lemma J_abs (t : ℝ) : J |t| = J t := by
   rcases abs_choice t with h | h <;> rw [h]; exact J_even t
 
 /-- J composed with exp, the convex function used for Jensen -/
-noncomputable def psi (u : ℝ) : ℝ := J (Real.exp u)
+noncomputable def psi (u : ℝ) : ℝ := J (exp u)
 
 noncomputable def dpsi (u : ℝ) : ℝ :=
-  (Real.log ((1 + Real.exp u) / 2) - Real.log (1 - (1 + Real.exp u) / 2)) * (Real.exp u / 2)
+  (log ((1 + exp u) / 2) - log (1 - (1 + exp u) / 2)) * (exp u / 2)
 
 lemma psi_hasDeriv (u : ℝ) (hu : u < 0) : HasDerivAt psi (dpsi u) u := by
-  have he : Real.exp u < 1 := (by simpa using Real.exp_lt_exp.2 hu)
-  have hp0 : (1 + Real.exp u) / 2 ≠ 0 := by positivity
-  have hp1 : (1 + Real.exp u) / 2 ≠ 1 := by intro h; linarith
-  have h1 := (Real.hasDerivAt_binEntropy hp0 hp1).comp u
-    (((Real.hasDerivAt_exp u).const_add 1).div_const 2)
-  have h2 := h1.const_sub (Real.log 2)
-  show HasDerivAt (fun x => Real.log 2 - (Real.binEntropy ∘ fun x => (1 + Real.exp x) / 2) x)
+  have he : exp u < 1 := (by simpa using Real.exp_lt_exp.2 hu)
+  have hp0 : (1 + exp u) / 2 ≠ 0 := by positivity
+  have hp1 : (1 + exp u) / 2 ≠ 1 := by intro h; linarith
+  have h1 := (hasDerivAt_binEntropy hp0 hp1).comp u
+    (((hasDerivAt_exp u).const_add 1).div_const 2)
+  have h2 := h1.const_sub (log 2)
+  show HasDerivAt (fun x => log 2 - (binEntropy ∘ fun x => (1 + exp x) / 2) x)
     (dpsi u) u
   exact h2.congr_deriv (by unfold dpsi; ring)
 
-lemma psi_convex : ConvexOn ℝ (Set.Iic 0) psi := by
+lemma psi_convex : ConvexOn ℝ (Iic 0) psi := by
   apply MonotoneOn.convexOn_of_deriv (convex_Iic 0)
-  · exact (J_cont.comp Real.continuous_exp).continuousOn
+  · exact (J_cont.comp continuous_exp).continuousOn
   · rw [interior_Iic]
     intro u hu
     exact (psi_hasDeriv u hu).differentiableAt.differentiableWithinAt
@@ -50,50 +50,50 @@ lemma psi_convex : ConvexOn ℝ (Set.Iic 0) psi := by
     intro u hu v hv huv
     rw [(psi_hasDeriv u hu).deriv, (psi_hasDeriv v hv).deriv]
     unfold dpsi
-    have eu := Real.exp_pos u
-    have ev := Real.exp_pos v
-    have euv : Real.exp u ≤ Real.exp v := Real.exp_le_exp.2 huv
-    have ev1 : Real.exp v < 1 := (by simpa using Real.exp_lt_exp.2 hv)
+    have eu := exp_pos u
+    have ev := exp_pos v
+    have euv : exp u ≤ exp v := Real.exp_le_exp.2 huv
+    have ev1 : exp v < 1 := (by simpa using Real.exp_lt_exp.2 hv)
     apply mul_le_mul _ (by linarith) (by positivity)
-    · have : Real.log (1 - (1 + Real.exp v) / 2) ≤ Real.log ((1 + Real.exp v) / 2) :=
-        Real.log_le_log (by linarith) (by linarith)
+    · have : log (1 - (1 + exp v) / 2) ≤ log ((1 + exp v) / 2) :=
+        log_le_log (by linarith) (by linarith)
       linarith
-    · have a1 : Real.log ((1 + Real.exp u) / 2) ≤ Real.log ((1 + Real.exp v) / 2) :=
-        Real.log_le_log (by positivity) (by linarith)
-      have a2 : Real.log (1 - (1 + Real.exp v) / 2) ≤ Real.log (1 - (1 + Real.exp u) / 2) :=
-        Real.log_le_log (by linarith) (by linarith)
+    · have a1 : log ((1 + exp u) / 2) ≤ log ((1 + exp v) / 2) :=
+        log_le_log (by positivity) (by linarith)
+      have a2 : log (1 - (1 + exp v) / 2) ≤ log (1 - (1 + exp u) / 2) :=
+        log_le_log (by linarith) (by linarith)
       linarith
 
 lemma jensen (k : ℕ) (hk : 0 < k) (t : Fin k → ℝ) (ht : ∀ i, |t i| ≤ 1) :
     (k : ℝ) * J (|∏ i, t i| ^ (1 / (k : ℝ))) ≤ ∑ i, J (t i) := by
   by_cases h0 : ∃ i, t i = 0
   · obtain ⟨i, hi⟩ := h0
-    rw [Finset.prod_eq_zero (Finset.mem_univ i) hi, abs_zero,
-      Real.zero_rpow (by positivity), J_zero, mul_zero]
-    exact Finset.sum_nonneg (fun i _ => J_nonneg _)
+    rw [prod_eq_zero (mem_univ i) hi, abs_zero,
+      zero_rpow (by positivity), J_zero, mul_zero]
+    exact sum_nonneg (fun i _ => J_nonneg _)
   push Not at h0
   have hpos : ∀ i, 0 < |t i| := fun i => abs_pos.2 (h0 i)
   have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
-  have hJ := psi_convex.map_sum_le (t := Finset.univ) (w := fun _ => 1 / (k : ℝ))
-    (p := fun i => Real.log |t i|) (fun _ _ => by positivity)
-    (by simp; field_simp) (fun i _ => Real.log_nonpos (abs_nonneg _) (ht i))
+  have hJ := psi_convex.map_sum_le (t := univ) (w := fun _ => 1 / (k : ℝ))
+    (p := fun i => log |t i|) (fun _ _ => by positivity)
+    (by simp; field_simp) (fun i _ => log_nonpos (abs_nonneg _) (ht i))
   simp only [psi, smul_eq_mul] at hJ
-  have e1 : Real.exp (∑ i, 1 / (k : ℝ) * Real.log |t i|) = |∏ i, t i| ^ (1 / (k : ℝ)) := by
-    rw [← Finset.mul_sum, ← Real.log_prod (fun i _ => (hpos i).ne'), Finset.abs_prod,
-      Real.rpow_def_of_pos (Finset.prod_pos (fun i _ => hpos i)), mul_comm]
-  have e2 : ∀ i, J (Real.exp (Real.log |t i|)) = J (t i) := fun i => by
-    rw [Real.exp_log (hpos i), J_abs]
+  have e1 : exp (∑ i, 1 / (k : ℝ) * log |t i|) = |∏ i, t i| ^ (1 / (k : ℝ)) := by
+    rw [← mul_sum, ← log_prod (fun i _ => (hpos i).ne'), abs_prod,
+      rpow_def_of_pos (prod_pos (fun i _ => hpos i)), mul_comm]
+  have e2 : ∀ i, J (exp (log |t i|)) = J (t i) := fun i => by
+    rw [exp_log (hpos i), J_abs]
   rw [e1] at hJ
   simp only [e2] at hJ
-  rw [← Finset.mul_sum] at hJ
+  rw [← mul_sum] at hJ
   have := mul_le_mul_of_nonneg_left hJ hkpos.le
   rwa [← mul_assoc, mul_one_div_cancel hkpos.ne', one_mul] at this
 
 lemma exp_mul_log (x : ℝ) (j : ℕ) (hx : 0 ≤ x) (h : x = 0 → j = 0) :
-    Real.exp (j * Real.log x) = x ^ j := by
+    exp (j * log x) = x ^ j := by
   rcases hx.eq_or_lt with h0 | h0
   · rw [← h0, h h0.symm]; simp
-  · rw [Real.exp_nat_mul, Real.exp_log h0]
+  · rw [exp_nat_mul, exp_log h0]
 
 /-- binomial term -/
 noncomputable def bt (n : ℕ) (p : ℝ) (j : ℕ) : ℝ := (n.choose j : ℝ) * p ^ j * (1 - p) ^ (n - j)
@@ -102,7 +102,7 @@ lemma bt_sum (n : ℕ) (p : ℝ) : ∑ j ∈ range (n + 1), bt n p j = 1 := by
   have := (add_pow p (1 - p) n).symm
   rw [show p + (1 - p) = 1 by ring, one_pow] at this
   rw [← this]
-  refine Finset.sum_congr rfl (fun j _ => ?_)
+  refine sum_congr rfl (fun j _ => ?_)
   unfold bt; ring
 
 lemma bt_nonneg (n : ℕ) (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (j : ℕ) : 0 ≤ bt n p j := by
@@ -113,7 +113,7 @@ lemma bt_nonneg (n : ℕ) (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (j : ℕ) : 0 
 lemma bt_ratio (n j : ℕ) (p : ℝ) (hj : j < n) :
     bt n p (j + 1) * ((j + 1) * (1 - p)) = bt n p j * ((n - j : ℕ) * p) := by
   unfold bt
-  have e := Nat.choose_succ_right_eq n j
+  have e := choose_succ_right_eq n j
   have e' : ((n.choose (j + 1) : ℕ) : ℝ) * (j + 1) = (n.choose j : ℝ) * ((n - j : ℕ) : ℝ) := by
     exact_mod_cast e
   have e2 : (1 - p) ^ (n - j) = (1 - p) ^ (n - (j + 1)) * (1 - p) := by
@@ -127,11 +127,11 @@ lemma bt_max (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) (j : ℕ) (hj : j ≤ n) :
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   have hp0 : 0 ≤ p := by positivity
   have hp1 : p ≤ 1 := by rw [hp, div_le_one hnr]; exact_mod_cast hm
-  rcases Nat.eq_zero_or_pos m with hm0 | hm0
+  rcases eq_zero_or_pos m with hm0 | hm0
   · subst hm0
-    simp only [hp, Nat.cast_zero, zero_div]
+    simp only [hp, cast_zero, zero_div]
     unfold bt
-    rcases Nat.eq_zero_or_pos j with hj0 | hj0
+    rcases eq_zero_or_pos j with hj0 | hj0
     · subst hj0; rfl
     · simp [zero_pow hj0.ne']
   rcases (show m = n ∨ m < n by omega) with hmn | hmn
@@ -201,7 +201,7 @@ lemma bt_max (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) (j : ℕ) (hj : j ≤ n) :
     rwa [show m + (j - m) = j by omega] at this
 
 lemma bt_m (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) :
-    bt n ((m : ℝ) / n) m = (n.choose m : ℝ) * Real.exp (-(n * Real.binEntropy ((m : ℝ) / n))) := by
+    bt n ((m : ℝ) / n) m = (n.choose m : ℝ) * exp (-(n * binEntropy ((m : ℝ) / n))) := by
   set p := (m : ℝ) / n with hp
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   have hp0 : 0 ≤ p := by positivity
@@ -209,13 +209,13 @@ lemma bt_m (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) :
   unfold bt
   rw [mul_assoc]
   congr 1
-  have e : -(n * Real.binEntropy p) = m * Real.log p + ((n - m : ℕ) : ℝ) * Real.log (1 - p) := by
-    unfold Real.binEntropy
-    rw [Real.log_inv, Real.log_inv]
+  have e : -(n * binEntropy p) = m * log p + ((n - m : ℕ) : ℝ) * log (1 - p) := by
+    unfold binEntropy
+    rw [log_inv, log_inv]
     push_cast [hm]
     have : (n : ℝ) * p = m := by rw [hp]; field_simp
-    linear_combination (Real.log p - Real.log (1 - p)) * this
-  rw [e, Real.exp_add, exp_mul_log p m hp0, exp_mul_log (1 - p) (n - m) (by linarith)]
+    linear_combination (log p - log (1 - p)) * this
+  rw [e, exp_add, exp_mul_log p m hp0, exp_mul_log (1 - p) (n - m) (by linarith)]
   · intro h
     have : (m : ℝ) = n := by
       have : p = 1 := by linarith
@@ -229,18 +229,18 @@ lemma bt_m (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) :
     · exact absurd h hnr.ne'
 
 lemma J_mean (n : ℕ) (hn : 0 < n) (m : Fin (n + 1)) :
-    Real.exp (-(n : ℝ) * J (mean n m)) =
-      Real.exp (n * Real.binEntropy ((m.val : ℝ) / n)) / 2 ^ n := by
+    exp (-(n : ℝ) * J (mean n m)) =
+      exp (n * binEntropy ((m.val : ℝ) / n)) / 2 ^ n := by
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   unfold J mean
   rw [show (1 + (2 * (m.val : ℝ) / n - 1)) / 2 = (m.val : ℝ) / n by ring]
-  rw [show -(n : ℝ) * (Real.log 2 - Real.binEntropy ((m.val : ℝ) / n)) =
-    n * Real.binEntropy ((m.val : ℝ) / n) - n * Real.log 2 by ring, Real.exp_sub]
+  rw [show -(n : ℝ) * (log 2 - binEntropy ((m.val : ℝ) / n)) =
+    n * binEntropy ((m.val : ℝ) / n) - n * log 2 by ring, exp_sub]
   congr 1
-  rw [Real.exp_nat_mul, Real.exp_log two_pos]
+  rw [exp_nat_mul, exp_log two_pos]
 
 lemma mass_upper (n : ℕ) (hn : 0 < n) (m : Fin (n + 1)) :
-    mass n m ≤ Real.exp (-(n : ℝ) * J (mean n m)) := by
+    mass n m ≤ exp (-(n : ℝ) * J (mean n m)) := by
   have hm : m.val ≤ n := Nat.lt_succ_iff.1 m.2
   rw [J_mean n hn m]
   unfold mass
@@ -249,39 +249,39 @@ lemma mass_upper (n : ℕ) (hn : 0 < n) (m : Fin (n + 1)) :
     rw [← bt_sum n ((m.val : ℝ) / n)]
     have hnr : (0 : ℝ) < n := by exact_mod_cast hn
     have hp1 : (m.val : ℝ) / n ≤ 1 := by rw [div_le_one hnr]; exact_mod_cast hm
-    exact Finset.single_le_sum (f := bt n ((m.val : ℝ) / n))
+    exact single_le_sum (f := bt n ((m.val : ℝ) / n))
       (fun j _ => bt_nonneg n _ (by positivity) hp1 j) (Finset.mem_range.2 (by omega))
   rw [hb] at hle
   have h2 : (0 : ℝ) < 2 ^ n := by positivity
   rw [div_le_div_iff_of_pos_right h2]
-  have hE := Real.exp_pos (n * Real.binEntropy ((m.val : ℝ) / n))
-  have : Real.exp (-(n * Real.binEntropy ((m.val : ℝ) / n))) *
-      Real.exp (n * Real.binEntropy ((m.val : ℝ) / n)) = 1 := by
-    rw [← Real.exp_add]; simp
+  have hE := exp_pos (n * binEntropy ((m.val : ℝ) / n))
+  have : exp (-(n * binEntropy ((m.val : ℝ) / n))) *
+      exp (n * binEntropy ((m.val : ℝ) / n)) = 1 := by
+    rw [← exp_add]; simp
   nlinarith
 
 lemma mass_lower (n : ℕ) (hn : 0 < n) (m : Fin (n + 1)) :
-    Real.exp (-(n : ℝ) * J (mean n m)) / (n + 1) ≤ mass n m := by
+    exp (-(n : ℝ) * J (mean n m)) / (n + 1) ≤ mass n m := by
   have hm : m.val ≤ n := Nat.lt_succ_iff.1 m.2
   rw [J_mean n hn m]
   unfold mass
   have hb := bt_m n m.val hn hm
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   have hge : 1 ≤ (n + 1) * bt n ((m.val : ℝ) / n) m.val := by
-    have := Finset.sum_le_sum (s := range (n + 1)) (fun j hj =>
+    have := sum_le_sum (s := range (n + 1)) (fun j hj =>
       bt_max n m.val hn hm j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)))
     rw [sum_const, card_range, nsmul_eq_mul, bt_sum] at this
     push_cast at this
     exact this
   rw [hb] at hge
   have h2 : (0 : ℝ) < 2 ^ n := by positivity
-  have hE := Real.exp_pos (n * Real.binEntropy ((m.val : ℝ) / n))
-  have : Real.exp (-(n * Real.binEntropy ((m.val : ℝ) / n))) *
-      Real.exp (n * Real.binEntropy ((m.val : ℝ) / n)) = 1 := by
-    rw [← Real.exp_add]; simp
+  have hE := exp_pos (n * binEntropy ((m.val : ℝ) / n))
+  have : exp (-(n * binEntropy ((m.val : ℝ) / n))) *
+      exp (n * binEntropy ((m.val : ℝ) / n)) = 1 := by
+    rw [← exp_add]; simp
   rw [div_div, div_le_div_iff₀ (by positivity) h2]
-  set A := Real.exp (-(n * Real.binEntropy ((m.val : ℝ) / n)))
-  set E := Real.exp (n * Real.binEntropy ((m.val : ℝ) / n))
+  set A := exp (-(n * binEntropy ((m.val : ℝ) / n)))
+  set E := exp (n * binEntropy ((m.val : ℝ) / n))
   calc E * 2 ^ n = 1 * (E * 2 ^ n) := by ring
     _ ≤ ((n + 1) * ((n.choose m.val : ℝ) * A)) * (E * 2 ^ n) :=
         mul_le_mul_of_nonneg_right hge (le_of_lt (mul_pos hE h2))
@@ -328,26 +328,26 @@ lemma poly_geom (k : ℕ) (a b : ℝ) (ha : 0 ≤ a) (hab : a < b) :
     _ = b ^ n := one_mul _
 
 lemma weight_eq (k : ℕ) (x : ℝ) (hx : |x| ≤ 1) :
-    weight k x = Real.exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ)))) := by
+    weight k x = exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ)))) := by
   unfold weight; rw [if_pos hx]
 
 lemma term_upper (n k : ℕ) (hn : 0 < n) (hk : 0 < k) (m : Fin k → Fin (n + 1)) :
     ∏ i, mass n (m i) ≤ weight k (∏ i, mean n (m i)) ^ n := by
   have hP : |∏ i, mean n (m i)| ≤ 1 := by
-    rw [Finset.abs_prod]
-    exact Finset.prod_le_one (fun i _ => abs_nonneg _) (fun i _ => mean_abs n hn (m i))
+    rw [abs_prod]
+    exact prod_le_one (fun i _ => abs_nonneg _) (fun i _ => mean_abs n hn (m i))
   rw [weight_eq k _ hP]
-  calc ∏ i, mass n (m i) ≤ ∏ i, Real.exp (-(n : ℝ) * J (mean n (m i))) :=
-        Finset.prod_le_prod (fun i _ => mass_nonneg n (m i)) (fun i _ => mass_upper n hn (m i))
-    _ = Real.exp (-(n : ℝ) * ∑ i, J (mean n (m i))) := by
-        rw [← Real.exp_sum, Finset.mul_sum]
-    _ ≤ Real.exp (-(n : ℝ) * ((k : ℝ) * J (|∏ i, mean n (m i)| ^ (1 / (k : ℝ))))) := by
+  calc ∏ i, mass n (m i) ≤ ∏ i, exp (-(n : ℝ) * J (mean n (m i))) :=
+        prod_le_prod (fun i _ => mass_nonneg n (m i)) (fun i _ => mass_upper n hn (m i))
+    _ = exp (-(n : ℝ) * ∑ i, J (mean n (m i))) := by
+        rw [← exp_sum, mul_sum]
+    _ ≤ exp (-(n : ℝ) * ((k : ℝ) * J (|∏ i, mean n (m i)| ^ (1 / (k : ℝ))))) := by
         apply Real.exp_le_exp.2
         have := jensen k hk (fun i => mean n (m i)) (fun i => mean_abs n hn (m i))
         have hnr : (0 : ℝ) ≤ n := by positivity
         nlinarith
-    _ = Real.exp (-(k : ℝ) * J (|∏ i, mean n (m i)| ^ (1 / (k : ℝ)))) ^ n := by
-        rw [← Real.exp_nat_mul]; ring_nf
+    _ = exp (-(k : ℝ) * J (|∏ i, mean n (m i)| ^ (1 / (k : ℝ)))) ^ n := by
+        rw [← exp_nat_mul]; ring_nf
 
 lemma part_c (k : ℕ) (hk : 0 < k) (F : Set ℝ) (a b : ℝ) (ha : 0 ≤ a) (hab : a < b)
     (hF : ∀ x ∈ F, weight k x ≤ a) : ∀ᶠ n : ℕ in atTop, prob n k F ≤ b ^ n := by
@@ -355,9 +355,9 @@ lemma part_c (k : ℕ) (hk : 0 < k) (F : Set ℝ) (a b : ℝ) (ha : 0 ≤ a) (ha
   refine le_trans ?_ hn
   classical
   unfold prob
-  have hcard : (Finset.univ : Finset (Fin k → Fin (n + 1))).card = (n + 1) ^ k := by
+  have hcard : (univ : Finset (Fin k → Fin (n + 1))).card = (n + 1) ^ k := by
     simp
-  have hb : ∀ m ∈ (Finset.univ : Finset (Fin k → Fin (n + 1))),
+  have hb : ∀ m ∈ (univ : Finset (Fin k → Fin (n + 1))),
       (if (∏ i : Fin k, mean n (m i)) ∈ F then ∏ i : Fin k, mass n (m i) else 0) ≤ a ^ n := by
     intro m _
     split_ifs with h
@@ -366,21 +366,21 @@ lemma part_c (k : ℕ) (hk : 0 < k) (F : Set ℝ) (a b : ℝ) (ha : 0 ≤ a) (ha
         unfold weight; split_ifs <;> positivity
       exact pow_le_pow_left₀ hw0 (hF _ h) n
     · positivity
-  convert Finset.sum_le_card_nsmul _ _ _ hb using 1
+  convert sum_le_card_nsmul _ _ _ hb using 1
   rw [hcard, nsmul_eq_mul]
   push_cast
   ring
 
 lemma part_a (k : ℕ) (hk : 0 < k) (c : ℝ) (hc : 0 < c) : IsCompact {x | c ≤ weight k x} := by
-  have hf : Continuous (fun x : ℝ => Real.exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))) := by
+  have hf : Continuous (fun x : ℝ => exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))) := by
     apply Real.continuous_exp.comp
     apply continuous_const.mul
     apply J_cont.comp
     exact continuous_abs.rpow_const (fun _ => Or.inr (by positivity))
   have e : {x | c ≤ weight k x} =
-      Set.Icc (-1) 1 ∩ {x | c ≤ Real.exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))} := by
+      Icc (-1) 1 ∩ {x | c ≤ exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))} := by
     ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_Icc, weight]
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_Icc, weight]
     rw [← abs_le]
     split_ifs with h
     · simp [h]
@@ -390,8 +390,8 @@ lemma part_a (k : ℕ) (hk : 0 < k) (c : ℝ) (hc : 0 < c) : IsCompact {x | c �
 
 /-- grid point below a target value -/
 noncomputable def grid (n : ℕ) (T : ℝ) (hT : T ≤ 1) : Fin (n + 1) :=
-  ⟨⌊(n : ℝ) * (T + 1) / 2⌋₊, Nat.lt_succ_iff.2 (Nat.floor_le_of_le (by nlinarith [
-    (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]))⟩
+  ⟨⌊(n : ℝ) * (T + 1) / 2⌋₊, Nat.lt_succ_iff.2 (floor_le_of_le (by nlinarith [
+    (cast_nonneg n : (0 : ℝ) ≤ n)]))⟩
 
 lemma grid_close (n : ℕ) (hn : 0 < n) (T : ℝ) (hT : T ≤ 1) (hT' : -1 ≤ T) :
     |mean n (grid n T hT) - T| ≤ 2 / n := by
@@ -399,9 +399,9 @@ lemma grid_close (n : ℕ) (hn : 0 < n) (T : ℝ) (hT : T ≤ 1) (hT' : -1 ≤ T
   unfold mean grid
   simp only
   set y := (n : ℝ) * (T + 1) / 2
-  have hy : 0 ≤ y := div_nonneg (mul_nonneg (Nat.cast_nonneg n) (by linarith)) (by norm_num)
-  have h1 := Nat.floor_le hy
-  have h2 := Nat.lt_floor_add_one y
+  have hy : 0 ≤ y := div_nonneg (mul_nonneg (cast_nonneg n) (by linarith)) (by norm_num)
+  have h1 := floor_le hy
+  have h2 := lt_floor_add_one y
   have eT : T = 2 * y / n - 1 := by simp only [y]; field_simp; ring
   rw [eT, abs_le]
   constructor
@@ -420,7 +420,7 @@ lemma grid_tendsto (T : ℝ) (hT : T ≤ 1) (hT' : -1 ≤ T) :
   refine squeeze_zero' (g := fun n : ℕ => 2 / (n : ℝ))
     (Eventually.of_forall (fun n => norm_nonneg _)) ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with n hn
-    rw [Real.norm_eq_abs]
+    rw [norm_eq_abs]
     exact grid_close n (by omega) T hT hT'
   · exact tendsto_const_div_atTop_nhds_zero_nat 2
 
@@ -434,7 +434,7 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
     linarith
   set τ := |x| ^ (1 / (k : ℝ)) with hτ
   have hτ0 : 0 ≤ τ := by positivity
-  have hτ1 : τ ≤ 1 := Real.rpow_le_one (abs_nonneg _) hx1 (by positivity)
+  have hτ1 : τ ≤ 1 := rpow_le_one (abs_nonneg _) hx1 (by positivity)
   set s : ℝ := if x < 0 then -1 else 1 with hs
   set T : Fin k → ℝ := fun i => if i.val = 0 then s * τ else τ with hTdef
   have hT1 : ∀ i, T i ≤ 1 := by
@@ -449,12 +449,12 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
   have hprodT : ∏ i, T i = x := by
     obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
     rw [Fin.prod_univ_succ]
-    simp only [hTdef, Fin.val_zero, if_true, Fin.val_succ, Nat.succ_ne_zero, if_false,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    simp only [hTdef, Fin.val_zero, if_true, Fin.val_succ, succ_ne_zero, if_false,
+      prod_const, card_univ, Fintype.card_fin]
     rw [mul_assoc, ← pow_succ']
     have : τ ^ (k' + 1) = |x| := by
       rw [hτ, one_div]
-      exact Real.rpow_inv_natCast_pow (abs_nonneg x) (by omega)
+      exact rpow_inv_natCast_pow (abs_nonneg x) (by omega)
     rw [this, hs]
     split_ifs with h
     · rw [abs_of_neg h]; ring
@@ -464,14 +464,14 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
   have hprod : Tendsto (fun n : ℕ => ∏ i, mean n (grid n (T i) (hT1 i))) atTop (𝓝 x) := by
     rw [← hprodT]; exact tendsto_finsetProd _ (fun i _ => hmean i)
   have hev1 := hprod.eventually (hG.mem_nhds hx)
-  have hJsum : Tendsto (fun n : ℕ => Real.exp (-(∑ i, J (mean n (grid n (T i) (hT1 i))))))
+  have hJsum : Tendsto (fun n : ℕ => exp (-(∑ i, J (mean n (grid n (T i) (hT1 i))))))
       atTop (𝓝 (weight k x)) := by
     have hs : Tendsto (fun n : ℕ => ∑ i, J (mean n (grid n (T i) (hT1 i)))) atTop
         (𝓝 (∑ i, J (T i))) :=
       tendsto_finsetSum _ (fun i _ => (J_cont.tendsto _).comp (hmean i))
-    have e : weight k x = Real.exp (-(∑ i, J (T i))) := by
+    have e : weight k x = exp (-(∑ i, J (T i))) := by
       rw [weight_eq k x hx1, ← hτ]
-      simp only [hJT, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      simp only [hJT, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
       congr 1; ring
     rw [e]
     exact (Real.continuous_exp.tendsto _).comp hs.neg
@@ -484,30 +484,30 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
   set m : Fin k → Fin (n + 1) := fun i => grid n (T i) (hT1 i) with hm
   have hterm : ∏ i, mass n (m i) ≤ prob n k G := by
     unfold prob
-    have := Finset.single_le_sum (s := Finset.univ)
+    have := single_le_sum (s := univ)
       (f := fun m : Fin k → Fin (n + 1) =>
         if (∏ i, mean n (m i)) ∈ G then ∏ i, mass n (m i) else 0)
       (fun m' _ => by
         split_ifs
-        · exact Finset.prod_nonneg (fun i _ => mass_nonneg n (m' i))
-        · exact le_refl _) (Finset.mem_univ m)
+        · exact prod_nonneg (fun i _ => mass_nonneg n (m' i))
+        · exact le_refl _) (mem_univ m)
     refine le_trans (le_of_eq ?_) this
     have h1' : (∏ i, mean n (m i)) ∈ G := h1
     rw [if_pos h1']
   have hlow : ρ ^ n / ((n : ℝ) + 1) ^ k ≤ ∏ i, mass n (m i) := by
     calc ρ ^ n / ((n : ℝ) + 1) ^ k
-        ≤ Real.exp (-(∑ i, J (mean n (m i)))) ^ n / ((n : ℝ) + 1) ^ k := by
+        ≤ exp (-(∑ i, J (mean n (m i)))) ^ n / ((n : ℝ) + 1) ^ k := by
           apply div_le_div_of_nonneg_right _ (by positivity)
           exact pow_le_pow_left₀ hρ0.le h2.le n
-      _ = ∏ i, (Real.exp (-(n : ℝ) * J (mean n (m i))) / ((n : ℝ) + 1)) := by
-          rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-            ← Real.exp_sum, ← Real.exp_nat_mul]
+      _ = ∏ i, (exp (-(n : ℝ) * J (mean n (m i))) / ((n : ℝ) + 1)) := by
+          rw [prod_div_distrib, prod_const, card_univ, Fintype.card_fin,
+            ← exp_sum, ← exp_nat_mul]
           congr 2
-          rw [mul_neg, Finset.mul_sum, ← Finset.sum_neg_distrib]
-          refine Finset.sum_congr rfl (fun i _ => ?_)
+          rw [mul_neg, mul_sum, ← sum_neg_distrib]
+          refine sum_congr rfl (fun i _ => ?_)
           ring
       _ ≤ ∏ i, mass n (m i) :=
-          Finset.prod_le_prod (fun i _ => by positivity) (fun i _ => mass_lower n hn0 (m i))
+          prod_le_prod (fun i _ => by positivity) (fun i _ => mass_lower n hn0 (m i))
   have h4 : r ^ n ≤ ρ ^ n / ((n : ℝ) + 1) ^ k := by
     rw [le_div_iff₀ (by positivity)]; linarith
   linarith
