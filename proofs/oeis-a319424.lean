@@ -264,7 +264,7 @@ private theorem extra_map (i m j : ℕ) :
   induction m generalizing i with
   | zero => rfl
   | succ m ih =>
-    simp only [range'_succ, map_cons, flatMap_cons, word, ← bit_succ, ih]
+    simp only [List.range'_succ, List.map_cons, List.flatMap_cons, word, ← bit_succ, ih]
     by_cases hi : i % 2 = 0
     · simp [bit, hi]
     · have hi' : i % 2 = 1 := by omega
@@ -279,10 +279,10 @@ private theorem map_all_zero (i m j : ℕ) (h : j < i ∨ i+m ≤ j) :
   | zero => rfl
   | succ m ih =>
     have hij : i ≠ j := by omega
-    simp [range'_succ, replicate_succ, hij, ih (i+1) (by omega)]
+    simp [List.range'_succ, List.replicate_succ, hij, ih (i+1) (by omega)]
 
 private theorem blocks_plain (m : ℕ) : word 1 2 (replicate m 0) = blocks m m := by
-  rw [blocks, range_eq_range', ← extra_map, map_all_zero 0 m m (Or.inr (by omega))]
+  rw [blocks, List.range_eq_range', ← extra_map, map_all_zero 0 m m (Or.inr (by omega))]
   rfl
 
 private theorem blocks_extra (p q : ℕ) (hb : bit p = 0) :
@@ -291,7 +291,7 @@ private theorem blocks_extra (p q : ℕ) (hb : bit p = 0) :
   have hp : p % 2 = 1 := by
     unfold bit at hb
     split at hb <;> omega
-  rw [blocks, range_eq_range', ← extra_map,
+  rw [blocks, List.range_eq_range', ← extra_map,
     show p+1+q = p+(q+1) by omega, ← range'_append]
   simp [range'_succ, map_all_zero 0 p p (Or.inr (by omega)),
     map_all_zero (p+1) q p (Or.inl (by omega)), hp, show bit 0 = 1 by rfl]
