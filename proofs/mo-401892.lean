@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_401892
 
-open MeasureTheory Set Filter Function Nat Finset Measure Metric Real ENNReal Complex
+open MeasureTheory Set Filter Nat Finset Measure Metric Real ENNReal Complex
 open scoped ContDiff Topology
 
 namespace Mo401892
@@ -13,7 +13,7 @@ noncomputable def Hk (k : ℕ) (p : ℝ × ℝ) : ℝ := (Z p ^ k).re
 
 noncomputable def Bb (p : ℝ × ℝ) : ℝ := (1 - p.1 ^ 2 - p.2 ^ 2) ^ 2
 
-noncomputable def uk (k : ℕ) (p : ℝ × ℝ) : ℝ := Hk k p + sqrt k * Bb p
+noncomputable def uk (k : ℕ) (p : ℝ × ℝ) : ℝ := Hk k p + Real.sqrt k * Bb p
 
 lemma contDiff_Z : ContDiff ℝ ∞ Z := by
   unfold Z
@@ -51,10 +51,10 @@ lemma trace (k : ℕ) (θ : ℝ) : uk k (circlePoint θ) = cos (k * θ) := by
 
 lemma deriv_fst (k : ℕ) (p : ℝ × ℝ) :
     fderiv ℝ (uk k) p ((1 : ℝ), (0 : ℝ)) =
-      ((k : ℂ) * Z p ^ (k - 1)).re + sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.1) := by
+      ((k : ℂ) * Z p ^ (k - 1)).re + Real.sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.1) := by
   obtain ⟨a, b⟩ := p
   have hslice : HasDerivAt (fun t : ℝ => uk k (t, b))
-      (((k : ℂ) * Z (a, b) ^ (k - 1)).re + sqrt k * (-4 * (1 - a ^ 2 - b ^ 2) * a)) a := by
+      (((k : ℂ) * Z (a, b) ^ (k - 1)).re + Real.sqrt k * (-4 * (1 - a ^ 2 - b ^ 2) * a)) a := by
     have hz : HasDerivAt (fun t : ℝ => (t : ℂ) + (b : ℂ) * I) 1 a :=
       ((hasDerivAt_id a).ofReal_comp).add_const _
     have hp := hz.pow k
@@ -64,7 +64,7 @@ lemma deriv_fst (k : ℕ) (p : ℝ × ℝ) :
       have h1 := (((hasDerivAt_pow 2 a).const_sub 1).sub_const (b ^ 2)).pow 2
       refine h1.congr_deriv ?_
       simp; ring
-    have := hre.add (hb.const_mul (sqrt k))
+    have := hre.add (hb.const_mul (Real.sqrt k))
     refine this.congr_deriv ?_
     simp [Z]
   have h2 : HasDerivAt (fun t : ℝ => ((t, b) : ℝ × ℝ)) ((1 : ℝ), (0 : ℝ)) a :=
@@ -75,11 +75,11 @@ lemma deriv_fst (k : ℕ) (p : ℝ × ℝ) :
 lemma deriv_snd (k : ℕ) (p : ℝ × ℝ) :
     fderiv ℝ (uk k) p ((0 : ℝ), (1 : ℝ)) =
       ((k : ℂ) * Z p ^ (k - 1) * I).re +
-        sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.2) := by
+        Real.sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.2) := by
   obtain ⟨a, b⟩ := p
   have hslice : HasDerivAt (fun t : ℝ => uk k (a, t))
       (((k : ℂ) * Z (a, b) ^ (k - 1) * I).re +
-        sqrt k * (-4 * (1 - a ^ 2 - b ^ 2) * b)) b := by
+        Real.sqrt k * (-4 * (1 - a ^ 2 - b ^ 2) * b)) b := by
     have hz : HasDerivAt (fun t : ℝ => (a : ℂ) + (t : ℂ) * I) I b := by
       have := (((hasDerivAt_id b).ofReal_comp).mul_const I).const_add (a : ℂ)
       simpa using this
@@ -90,7 +90,7 @@ lemma deriv_snd (k : ℕ) (p : ℝ × ℝ) :
       have h1 := (((hasDerivAt_pow 2 b).const_sub (1 - a ^ 2))).pow 2
       refine h1.congr_deriv ?_
       simp; ring
-    have := hre.add (hb.const_mul (sqrt k))
+    have := hre.add (hb.const_mul (Real.sqrt k))
     refine this.congr_deriv ?_
     simp [Z]
   have h2 : HasDerivAt (fun t : ℝ => ((a, t) : ℝ × ℝ)) ((0 : ℝ), (1 : ℝ)) b :=
@@ -127,12 +127,12 @@ lemma integrand_le (k : ℕ) (hk : 1 ≤ k) {p : ℝ × ℝ} (hp : p ∈ unitDis
     rw [e]
     have h1 : (1 - s) ^ 2 ≤ 1 := by nlinarith
     nlinarith
-  have hsk : sqrt k ^ 2 = k := sq_sqrt (cast_nonneg k)
+  have hsk : Real.sqrt k ^ 2 = k := sq_sqrt (cast_nonneg k)
   have hsq2 : ∀ a b : ℝ, (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := fun a b => by
     nlinarith [sq_nonneg (a - b)]
-  have e1 := hsq2 (Hk k p) (sqrt k * Bb p)
-  have e2 := hsq2 w.re (sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.1))
-  have e3 := hsq2 (w * I).re (sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.2))
+  have e1 := hsq2 (Hk k p) (Real.sqrt k * Bb p)
+  have e2 := hsq2 w.re (Real.sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.1))
+  have e3 := hsq2 (w * I).re (Real.sqrt k * (-4 * (1 - p.1 ^ 2 - p.2 ^ 2) * p.2))
   simp only [mul_pow, hsk] at e1 e2 e3
   have hk0 : (0 : ℝ) ≤ k := cast_nonneg k
   unfold uk
@@ -460,10 +460,10 @@ lemma lr_le (k : ℕ) {r : ℝ} (hr : 1 ≤ r) :
     _ = 2 * Real.pi := rpow_one _
 
 lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
-    1 / 2 * (k.sqrt k / 2 - 1) ≤ (∫ p in unitDisk, uk k p ^ 2) ^ (1 / 2 : ℝ) := by
+    1 / 2 * (Real.sqrt k / 2 - 1) ≤ (∫ p in unitDisk, uk k p ^ 2) ^ (1 / 2 : ℝ) := by
   have hk4 : (4 : ℝ) ≤ k := by exact_mod_cast hk
-  have hsk : 2 ≤ k.sqrt k := by
-    rw [show (2 : ℝ) = k.sqrt 4 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq]; norm_num]
+  have hsk : 2 ≤ Real.sqrt k := by
+    rw [show (2 : ℝ) = Real.sqrt 4 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq]; norm_num]
     exact sqrt_le_sqrt hk4
   set Q : Set (ℝ × ℝ) := Icc (-(1 / 4 : ℝ)) (1 / 4) ×ˢ Icc (-(1 / 4 : ℝ)) (1 / 4) with hQ
   have hQsub : Q ⊆ unitDisk := by
@@ -475,7 +475,7 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
     rw [hQ, volume_eq_prod, Measure.real, prod_prod, volume_Icc,
       toReal_mul, toReal_ofReal (by norm_num)]
     norm_num
-  have hbound : ∀ p ∈ Q, (k.sqrt k / 2 - 1) ^ 2 ≤ uk k p ^ 2 := by
+  have hbound : ∀ p ∈ Q, (Real.sqrt k / 2 - 1) ^ 2 ≤ uk k p ^ 2 := by
     intro p hp
     obtain ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩ := hp
     have hs : p.1 ^ 2 + p.2 ^ 2 ≤ 1 / 8 := by nlinarith
@@ -483,8 +483,8 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
     have hH : -1 ≤ Hk k p := by
       have h := (Hk_sq_le k p).trans (pow_le_one₀ (by positivity) (by linarith))
       nlinarith [sq_nonneg (Hk k p + 1)]
-    have hu : k.sqrt k / 2 - 1 ≤ uk k p := by
-      unfold uk; nlinarith [sqrt_nonneg k]
+    have hu : Real.sqrt k / 2 - 1 ≤ uk k p := by
+      unfold uk; nlinarith [Real.sqrt_nonneg k]
     exact pow_le_pow_left₀ (by linarith) hu 2
   have hsub : unitDisk ⊆ closedBall (0 : ℝ × ℝ) 1 := by
     intro p hp
@@ -496,8 +496,8 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
     (((contDiff_uk k).continuous.pow 2).continuousOn.integrableOn_compact
       (isCompact_closedBall 0 1)).mono_set hsub
   have hQmeas : MeasurableSet Q := measurableSet_Icc.prod measurableSet_Icc
-  have h1 : (k.sqrt k / 2 - 1) ^ 2 * (1 / 4) ≤ ∫ p in unitDisk, uk k p ^ 2 := by
-    calc (k.sqrt k / 2 - 1) ^ 2 * (1 / 4) = (k.sqrt k / 2 - 1) ^ 2 * volume.real Q := by
+  have h1 : (Real.sqrt k / 2 - 1) ^ 2 * (1 / 4) ≤ ∫ p in unitDisk, uk k p ^ 2 := by
+    calc (Real.sqrt k / 2 - 1) ^ 2 * (1 / 4) = (Real.sqrt k / 2 - 1) ^ 2 * volume.real Q := by
           rw [hQvol]
       _ ≤ ∫ p in Q, uk k p ^ 2 :=
           setIntegral_ge_of_const_le_real hQmeas
@@ -507,11 +507,11 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
           setIntegral_mono_set hint (Eventually.of_forall fun _ => sq_nonneg _)
             hQsub.eventuallyLE
   rw [← sqrt_eq_rpow]
-  calc 1 / 2 * (k.sqrt k / 2 - 1) = sqrt ((sqrt k / 2 - 1) ^ 2 * (1 / 4)) := by
+  calc 1 / 2 * (Real.sqrt k / 2 - 1) = Real.sqrt ((Real.sqrt k / 2 - 1) ^ 2 * (1 / 4)) := by
         rw [sqrt_mul (sq_nonneg _), sqrt_sq (by linarith),
           show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, sqrt_sq (by norm_num)]
         ring
-    _ ≤ k.sqrt (∫ p in unitDisk, uk k p ^ 2) := sqrt_le_sqrt h1
+    _ ≤ Real.sqrt (∫ p in unitDisk, uk k p ^ 2) := sqrt_le_sqrt h1
 
 theorem main_proof : type_of% @OMA.S_mo_401892.main := by
   refine ⟨2000, by norm_num, fun r hr K => ?_⟩
@@ -536,7 +536,7 @@ theorem main_proof : type_of% @OMA.S_mo_401892.main := by
       have h1 := le_ceil ((8 * Real.pi * K' + 4) ^ 2)
       have h2 : (⌈(8 * Real.pi * K' + 4) ^ 2⌉₊ : ℝ) ≤ k := by rw [hk]; push_cast; linarith
       linarith
-    have hsqrt : 8 * Real.pi * K' + 4 ≤ k.sqrt k :=
+    have hsqrt : 8 * Real.pi * K' + 4 ≤ Real.sqrt k :=
       le_sqrt_of_sq_le hkreal
     have hKlr : K * lrCircle r (fun θ => cos (k * θ)) ≤ K' * (2 * Real.pi) :=
       (mul_le_mul_of_nonneg_right hKK' hlr0).trans (mul_le_mul_of_nonneg_left hlr hK'0)
