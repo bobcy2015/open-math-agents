@@ -602,7 +602,7 @@ private lemma subgroupSeries_eq_inv {p : ℕ} (hp : p.Prime) (n : ℕ) :
 
 private lemma expand_poly (p n : ℕ) :
     doubleX (poly p n) =
-      (↑((OMA.S_mo_501665.F p n).comp (X ^ 2)) : PowerSeries ℚ) := by
+      (↑((OMA.S_mo_501665.F p n).comp (Polynomial.X ^ 2)) : PowerSeries ℚ) := by
   ext k
   rw [← expand_eq_comp_X_pow, coeff_coe,
     coeff_expand (by decide : 0 < 2), coeff_expand]
