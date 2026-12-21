@@ -12,31 +12,31 @@ import OMAReductions.R_Kakeya_kakeya_set_conjecture_R1_H2_R1_H2_R1
 
 namespace OMA.KakeyaDyadicH1
 
-open MeasureTheory AffineMap Metric
+open MeasureTheory AffineMap Metric ENNReal Real
 open scoped ENNReal RealInnerProductSpace
 
 private lemma dyadic_round {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     ∃ k : ℕ, r ≤ (1 / 2 : ℝ) ^ k ∧ (1 / 2 : ℝ) ^ k ≤ 2 * r := by
   have hinv_ge : (1 : ℝ) ≤ 1 / r := (le_div_iff₀ hr0).mpr (by linarith)
   have hinv_pos : (0 : ℝ) < 1 / r := by positivity
-  have hlog_nn : 0 ≤ Real.logb 2 (1 / r) :=
-    Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) hinv_ge
-  let k : ℕ := Nat.floor (Real.logb 2 (1 / r))
-  have hk_le : (k : ℝ) ≤ Real.logb 2 (1 / r) := Nat.floor_le hlog_nn
-  have hk_lt : Real.logb 2 (1 / r) < (k : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hlog_nn : 0 ≤ logb 2 (1 / r) :=
+    logb_nonneg (by norm_num : (1 : ℝ) < 2) hinv_ge
+  let k : ℕ := Nat.floor (logb 2 (1 / r))
+  have hk_le : (k : ℝ) ≤ logb 2 (1 / r) := Nat.floor_le hlog_nn
+  have hk_lt : logb 2 (1 / r) < (k : ℝ) + 1 := Nat.lt_floor_add_one _
   have h2k_pos : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
   have hpow_le : (2 : ℝ) ^ k ≤ 1 / r := by
-    calc (2 : ℝ) ^ k = (2 : ℝ) ^ (k : ℝ) := (Real.rpow_natCast 2 k).symm
-      _ ≤ (2 : ℝ) ^ (Real.logb 2 (1 / r)) :=
-        Real.rpow_le_rpow_of_exponent_le (by norm_num) hk_le
-      _ = 1 / r := Real.rpow_logb (by norm_num) (by norm_num) hinv_pos
+    calc (2 : ℝ) ^ k = (2 : ℝ) ^ (k : ℝ) := (rpow_natCast 2 k).symm
+      _ ≤ (2 : ℝ) ^ (logb 2 (1 / r)) :=
+        rpow_le_rpow_of_exponent_le (by norm_num) hk_le
+      _ = 1 / r := rpow_logb (by norm_num) (by norm_num) hinv_pos
   have hpow_gt : 1 / r < (2 : ℝ) ^ k * 2 := by
-    calc 1 / r = (2 : ℝ) ^ (Real.logb 2 (1 / r)) :=
-          (Real.rpow_logb (by norm_num) (by norm_num) hinv_pos).symm
+    calc 1 / r = (2 : ℝ) ^ (logb 2 (1 / r)) :=
+          (rpow_logb (by norm_num) (by norm_num) hinv_pos).symm
       _ < (2 : ℝ) ^ ((k : ℝ) + 1) :=
-          Real.rpow_lt_rpow_of_exponent_lt (by norm_num) hk_lt
-      _ = (2 : ℝ) ^ (k : ℝ) * (2 : ℝ) ^ (1 : ℝ) := Real.rpow_add (by norm_num) _ _
-      _ = (2 : ℝ) ^ k * 2 := by rw [Real.rpow_natCast, Real.rpow_one]
+          rpow_lt_rpow_of_exponent_lt (by norm_num) hk_lt
+      _ = (2 : ℝ) ^ (k : ℝ) * (2 : ℝ) ^ (1 : ℝ) := rpow_add (by norm_num) _ _
+      _ = (2 : ℝ) ^ k * 2 := by rw [rpow_natCast, rpow_one]
   refine ⟨k, ?_, ?_⟩
   · rw [one_div_pow, le_div_iff₀ h2k_pos]
     have hmul : (2 : ℝ) ^ k * r ≤ 1 := (le_div_iff₀ hr0).mp hpow_le
@@ -78,44 +78,44 @@ theorem OMA.solution : OMA.R_Kakeya_kakeya_set_conjecture_R1_H2_R1_H2_R1.H1 := b
           _ < r j := hdist
       rw [abs_lt] at habs
       exact ⟨by linarith, by linarith⟩
-    have hvol : (1 : ℝ≥0∞) ≤ 2 * ∑' j, ENNReal.ofReal (r j) := by
+    have hvol : (1 : ℝ≥0∞) ≤ 2 * ∑' j, ofReal (r j) := by
       calc (1 : ℝ≥0∞)
-          = volume (Set.Icc (0 : ℝ) 1) := by rw [Real.volume_Icc]; norm_num
+          = volume (Set.Icc (0 : ℝ) 1) := by rw [volume_Icc]; norm_num
         _ ≤ volume (⋃ j, Set.Ioo (c j - r j) (c j + r j)) := measure_mono hsub
         _ ≤ ∑' j, volume (Set.Ioo (c j - r j) (c j + r j)) := measure_iUnion_le _
-        _ = ∑' j, (2 : ℝ≥0∞) * ENNReal.ofReal (r j) := by
+        _ = ∑' j, (2 : ℝ≥0∞) * ofReal (r j) := by
             congr 1; ext j
-            rw [Real.volume_Ioo]
+            rw [volume_Ioo]
             have heq : c j + r j - (c j - r j) = 2 * r j := by ring
-            rw [heq, ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
+            rw [heq, ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
             norm_num
-        _ = 2 * ∑' j, ENNReal.ofReal (r j) := ENNReal.tsum_mul_left
-    have hmono : ∑' j, ENNReal.ofReal (r j) ≤ ∑' j, ENNReal.ofReal (r j) ^ s := by
-      refine ENNReal.tsum_le_tsum fun j => ?_
-      have hle1 : ENNReal.ofReal (r j) ≤ 1 := by
-        simpa using ENNReal.ofReal_le_ofReal (hr j).2
-      calc ENNReal.ofReal (r j)
-          = ENNReal.ofReal (r j) ^ (1 : ℝ) := (ENNReal.rpow_one _).symm
-        _ ≤ ENNReal.ofReal (r j) ^ s := ENNReal.rpow_le_rpow_of_exponent_ge hle1 hs1
-    have hmul : (2 : ℝ≥0∞) * ENNReal.ofReal (1 / 2) ≤ (2 : ℝ≥0∞) * ∑' j, ENNReal.ofReal (r j) ^ s := by
-      have htwo_half : (2 : ℝ≥0∞) * ENNReal.ofReal (1 / 2) = 1 := by
-        rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← ENNReal.ofReal_mul (by norm_num)]
+        _ = 2 * ∑' j, ofReal (r j) := tsum_mul_left
+    have hmono : ∑' j, ofReal (r j) ≤ ∑' j, ofReal (r j) ^ s := by
+      refine tsum_le_tsum fun j => ?_
+      have hle1 : ofReal (r j) ≤ 1 := by
+        simpa using ofReal_le_ofReal (hr j).2
+      calc ofReal (r j)
+          = ofReal (r j) ^ (1 : ℝ) := (rpow_one _).symm
+        _ ≤ ofReal (r j) ^ s := rpow_le_rpow_of_exponent_ge hle1 hs1
+    have hmul : (2 : ℝ≥0∞) * ofReal (1 / 2) ≤ (2 : ℝ≥0∞) * ∑' j, ofReal (r j) ^ s := by
+      have htwo_half : (2 : ℝ≥0∞) * ofReal (1 / 2) = 1 := by
+        rw [show (2 : ℝ≥0∞) = ofReal 2 by norm_num, ← ofReal_mul (by norm_num)]
         norm_num
       rw [htwo_half]
       exact hvol.trans (by gcongr)
-    exact (ENNReal.mul_le_mul_iff_right (by norm_num) (by norm_num)).mp hmul
+    exact (mul_le_mul_iff_right (by norm_num) (by norm_num)).mp hmul
   · intro n _ F s hs x r hcov hr
     choose k hk_ge hk_le using fun j => dyadic_round (hr j).1 (hr j).2
     refine ⟨k, ?_, ?_⟩
     · refine hcov.trans (Set.iUnion_mono fun j => Metric.ball_subset_ball (hk_ge j))
-    · rw [← ENNReal.tsum_mul_left]
-      refine ENNReal.tsum_le_tsum fun j => ?_
-      calc ENNReal.ofReal ((1 / 2 : ℝ) ^ k j) ^ s
-          ≤ ENNReal.ofReal (2 * r j) ^ s :=
-            ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hk_le j)) hs.le
-        _ = (ENNReal.ofReal 2 * ENNReal.ofReal (r j)) ^ s := by
-            rw [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
-        _ = ENNReal.ofReal 2 ^ s * ENNReal.ofReal (r j) ^ s :=
-            ENNReal.mul_rpow_of_nonneg _ _ hs.le
-        _ = ENNReal.ofReal ((2 : ℝ) ^ s) * ENNReal.ofReal (r j) ^ s := by
-            rw [ENNReal.ofReal_rpow_of_pos (by norm_num : (0 : ℝ) < 2)]
+    · rw [← tsum_mul_left]
+      refine tsum_le_tsum fun j => ?_
+      calc ofReal ((1 / 2 : ℝ) ^ k j) ^ s
+          ≤ ofReal (2 * r j) ^ s :=
+            rpow_le_rpow (ofReal_le_ofReal (hk_le j)) hs.le
+        _ = (ofReal 2 * ofReal (r j)) ^ s := by
+            rw [ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
+        _ = ofReal 2 ^ s * ofReal (r j) ^ s :=
+            mul_rpow_of_nonneg _ _ hs.le
+        _ = ofReal ((2 : ℝ) ^ s) * ofReal (r j) ^ s := by
+            rw [ofReal_rpow_of_pos (by norm_num : (0 : ℝ) < 2)]
