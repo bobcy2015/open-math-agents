@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_513380
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
-import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.LinearAlgebra.SchurComplement
+import Mathlib.Data.ColumnRowPartitioned
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 
@@ -14,17 +14,17 @@ lemma independent (g f : ChainContraction C) :
   let N := (fromBlocks g.Γ₀ C.d₂ 0 g.Γ₂).submatrix (evenToOddEquiv C) id
   have aux (t : ChainContraction C) : reidemeisterTorsion C t * N.det = 1 := by
     have e : C.d₂ * (t.Γ₁ - g.Γ₁) = (g.Γ₀ - t.Γ₀) * C.d₁ := by
-      rw [Matrix.mul_sub, Matrix.sub_mul, eq_sub_iff_add_eq'.mpr t.h₁,
+      rw [mul_sub, sub_mul, eq_sub_iff_add_eq'.mpr t.h₁,
         eq_sub_iff_add_eq'.mpr g.h₁]
       abel
     have h : t.Γ₁ * C.d₂ + C.d₃ * g.Γ₂ = 1 + (t.Γ₁ - g.Γ₁) * C.d₂ := by
-      rw [Matrix.sub_mul, ← g.h₂]
+      rw [sub_mul, ← g.h₂]
       abel
     unfold reidemeisterTorsion torsionMatrix N
     rw [← det_mul, submatrix_mul_equiv, submatrix_id_id, fromBlocks_multiply,
-      g.h₀, C.d₁₂, h, Matrix.zero_mul, Matrix.zero_mul, add_zero, add_zero,
+      g.h₀, C.d₁₂, h, zero_mul, zero_mul, add_zero, add_zero,
       det_fromBlocks_zero₁₂, det_one, one_mul, det_one_add_mul_comm, e,
-      det_one_add_mul_comm, Matrix.mul_sub, g.h₀, t.h₀, sub_self, add_zero, det_one]
+      det_one_add_mul_comm, mul_sub, g.h₀, t.h₀, sub_self, add_zero, det_one]
   have u : IsUnit N.det := ⟨⟨_, _, (mul_comm ..).trans (aux g), aux g⟩, rfl⟩
   exact ⟨⟨⟨_, _, aux g, (mul_comm ..).trans (aux g)⟩, rfl⟩,
     u.mul_left_inj.mp ((aux f).trans (aux g).symm)⟩
@@ -45,49 +45,49 @@ def lift : ChainContraction S.total where
     unfold BasedSES.total
     simp only [reindex_apply]
     repeat rw [submatrix_mul_equiv, fromBlocks_multiply]
-    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_neg,
-      ← Matrix.mul_assoc, g.h₀, f.h₀, Matrix.one_mul, neg_add_cancel, neg_zero, fromBlocks_one,
+    simp only [mul_zero, zero_mul, add_zero, zero_add, mul_neg,
+      ← mul_assoc, g.h₀, f.h₀, one_mul, neg_add_cancel, neg_zero, fromBlocks_one,
       submatrix_one_equiv]
   h₁ := by
     have e : g.Γ₀ * S.φ₁ + -(g.Γ₀ * S.φ₁ * f.Γ₀) * D.d₁ +
         (C.d₂ * -(g.Γ₁ * S.φ₂ * f.Γ₁) + S.φ₂ * f.Γ₁) = 0 := by
-      rw [Matrix.neg_mul, Matrix.mul_neg, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-        eq_sub_iff_add_eq'.mpr g.h₁, Matrix.sub_mul, Matrix.one_mul,
-        Matrix.mul_assoc g.Γ₀ C.d₁, eq_neg_of_add_eq_zero_left S.h₁₂,
-        Matrix.mul_neg, Matrix.sub_mul, Matrix.neg_mul,
-        Matrix.mul_assoc (g.Γ₀ * S.φ₁), eq_sub_iff_add_eq.mpr f.h₁,
-        Matrix.mul_sub, Matrix.mul_one]
-      simp only [Matrix.mul_assoc]
+      rw [neg_mul, mul_neg, ← mul_assoc, ← mul_assoc,
+        eq_sub_iff_add_eq'.mpr g.h₁, sub_mul, one_mul,
+        mul_assoc g.Γ₀ C.d₁, eq_neg_of_add_eq_zero_left S.h₁₂,
+        mul_neg, sub_mul, neg_mul,
+        mul_assoc (g.Γ₀ * S.φ₁), eq_sub_iff_add_eq.mpr f.h₁,
+        mul_sub, mul_one]
+      simp only [mul_assoc]
       abel
     unfold BasedSES.total
     simp only [reindex_apply]
     repeat rw [submatrix_mul_equiv, fromBlocks_multiply]
-    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+    simp only [mul_zero, zero_mul, add_zero, zero_add]
     rw [← subadd]
     rw [fromBlocks_add, g.h₁, f.h₁, e, zero_add, fromBlocks_one, submatrix_one_equiv]
   h₂ := by
     have e : g.Γ₁ * S.φ₂ + -(g.Γ₁ * S.φ₂ * f.Γ₁) * D.d₂ +
         (C.d₃ * -(g.Γ₂ * S.φ₃ * f.Γ₂) + S.φ₃ * f.Γ₂) = 0 := by
-      rw [Matrix.neg_mul, Matrix.mul_neg, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-        eq_sub_iff_add_eq'.mpr g.h₂, Matrix.sub_mul, Matrix.one_mul,
-        Matrix.mul_assoc g.Γ₁ C.d₂, eq_neg_of_add_eq_zero_left S.h₂₃,
-        Matrix.mul_neg, Matrix.sub_mul, Matrix.neg_mul,
-        Matrix.mul_assoc (g.Γ₁ * S.φ₂), eq_sub_iff_add_eq.mpr f.h₂,
-        Matrix.mul_sub, Matrix.mul_one]
-      simp only [Matrix.mul_assoc]
+      rw [neg_mul, mul_neg, ← mul_assoc, ← mul_assoc,
+        eq_sub_iff_add_eq'.mpr g.h₂, sub_mul, one_mul,
+        mul_assoc g.Γ₁ C.d₂, eq_neg_of_add_eq_zero_left S.h₂₃,
+        mul_neg, sub_mul, neg_mul,
+        mul_assoc (g.Γ₁ * S.φ₂), eq_sub_iff_add_eq.mpr f.h₂,
+        mul_sub, mul_one]
+      simp only [mul_assoc]
       abel
     unfold BasedSES.total
     simp only [reindex_apply]
     repeat rw [submatrix_mul_equiv, fromBlocks_multiply]
-    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+    simp only [mul_zero, zero_mul, add_zero, zero_add]
     rw [← subadd]
     rw [fromBlocks_add, g.h₂, f.h₂, e, zero_add, fromBlocks_one, submatrix_one_equiv]
   h₃ := by
     unfold BasedSES.total
     simp only [reindex_apply]
     repeat rw [submatrix_mul_equiv, fromBlocks_multiply]
-    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.neg_mul,
-      Matrix.mul_assoc, g.h₃, f.h₃, Matrix.mul_one, add_neg_cancel, fromBlocks_one,
+    simp only [mul_zero, zero_mul, add_zero, zero_add, neg_mul,
+      mul_assoc, g.h₃, f.h₃, mul_one, add_neg_cancel, fromBlocks_one,
       submatrix_one_equiv]
 
 section
@@ -104,7 +104,7 @@ lemma piEq (X : Matrix (Fin a) (Fin b) R) : pr X * inc (R := R) a b = 1 := by
   unfold pr inc
   rw [submatrix_mul_equiv, submatrix_id_id]
   ext i j
-  simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
+  simp [mul_apply, Fintype.sum_sum_type, one_apply]
 
 lemma iEq (A : Matrix (Fin a) (Fin c) R) (B : Matrix (Fin a) (Fin d) R)
     (E : Matrix (Fin b) (Fin d) R) :
@@ -112,8 +112,8 @@ lemma iEq (A : Matrix (Fin a) (Fin c) R) (B : Matrix (Fin a) (Fin d) R)
   unfold inc
   rw [reindex_apply, submatrix_mul_equiv]
   ext i j
-  simp only [submatrix_apply, Matrix.mul_apply, Fintype.sum_sum_type, id_eq]
-  cases finSumFinEquiv.symm i <;> simp [Matrix.one_apply]
+  simp only [submatrix_apply, mul_apply, Fintype.sum_sum_type, id_eq]
+  cases finSumFinEquiv.symm i <;> simp [one_apply]
 
 lemma pEq (A : Matrix (Fin a) (Fin c) R) (B : Matrix (Fin a) (Fin d) R)
     (E : Matrix (Fin b) (Fin d) R) (X : Matrix (Fin a) (Fin b) R)
@@ -122,10 +122,10 @@ lemma pEq (A : Matrix (Fin a) (Fin c) R) (B : Matrix (Fin a) (Fin d) R)
   unfold pr
   rw [reindex_apply, submatrix_mul_equiv]
   ext i j
-  simp only [submatrix_apply, Matrix.mul_apply, Fintype.sum_sum_type, id_eq]
+  simp only [submatrix_apply, mul_apply, Fintype.sum_sum_type, id_eq]
   cases finSumFinEquiv.symm j with
-  | inl k => simp [Matrix.one_apply]
-  | inr k => simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrArg (fun M => M i) h) k
+  | inl k => simp [one_apply]
+  | inr k => simpa [mul_apply, one_apply] using congrFun (congrArg (fun M => M i) h) k
 
 end
 
@@ -147,38 +147,38 @@ def descend (t : ChainContraction S.total) : ChainContraction C := by
   have p₁ : pr X * A₁ = C.d₁ * pr Y := by
     apply pEq
     unfold X Y
-    rw [Matrix.neg_mul, Matrix.mul_neg, ← Matrix.mul_assoc,
-      eq_neg_of_add_eq_zero_left S.h₁₂, Matrix.neg_mul, neg_neg,
-      Matrix.mul_assoc, Matrix.mul_assoc, eq_sub_iff_add_eq'.mpr f.h₁,
-      Matrix.mul_sub, Matrix.mul_one, sub_eq_add_neg]
+    rw [neg_mul, mul_neg, ← mul_assoc,
+      eq_neg_of_add_eq_zero_left S.h₁₂, neg_mul, neg_neg,
+      mul_assoc, mul_assoc, eq_sub_iff_add_eq'.mpr f.h₁,
+      mul_sub, mul_one, sub_eq_add_neg]
   have p₂ : pr Y * A₂ = C.d₂ * pr Z := by
     apply pEq
     unfold Y Z
-    rw [Matrix.neg_mul, Matrix.mul_neg, ← Matrix.mul_assoc,
-      eq_neg_of_add_eq_zero_left S.h₂₃, Matrix.neg_mul, neg_neg,
-      Matrix.mul_assoc, Matrix.mul_assoc, eq_sub_iff_add_eq'.mpr f.h₂,
-      Matrix.mul_sub, Matrix.mul_one, sub_eq_add_neg]
+    rw [neg_mul, mul_neg, ← mul_assoc,
+      eq_neg_of_add_eq_zero_left S.h₂₃, neg_mul, neg_neg,
+      mul_assoc, mul_assoc, eq_sub_iff_add_eq'.mpr f.h₂,
+      mul_sub, mul_one, sub_eq_add_neg]
   have p₃ : pr Z * A₃ = C.d₃ * pr W := by
     apply pEq
     unfold Z W
-    rw [Matrix.neg_mul, Matrix.mul_assoc, f.h₃, Matrix.mul_one, add_neg_cancel, Matrix.mul_zero]
+    rw [neg_mul, mul_assoc, f.h₃, mul_one, add_neg_cancel, mul_zero]
   have i₁ : A₁ * inc C.n₁ D.n₁ = inc C.n₀ D.n₀ * C.d₁ := iEq _ _ _
   have i₂ : A₂ * inc C.n₂ D.n₂ = inc C.n₁ D.n₁ * C.d₂ := iEq _ _ _
   have i₃ : A₃ * inc C.n₃ D.n₃ = inc C.n₂ D.n₂ * C.d₃ := iEq _ _ _
   refine ⟨pr Y * B₀ * inc C.n₀ D.n₀, pr Z * B₁ * inc C.n₁ D.n₁,
     pr W * B₂ * inc C.n₂ D.n₂, ?_, ?_, ?_, ?_⟩
-  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← p₁, Matrix.mul_assoc (pr X),
-      h₀, Matrix.mul_one, piEq]
-  · rw [Matrix.mul_assoc, ← i₁, ← Matrix.mul_assoc, Matrix.mul_assoc (pr Y) B₀,
-      ← Matrix.mul_assoc C.d₂, ← Matrix.mul_assoc C.d₂, ← p₂,
-      Matrix.mul_assoc (pr Y) A₂, ← Matrix.add_mul, ← Matrix.mul_add,
-      h₁, Matrix.mul_one, piEq]
-  · rw [Matrix.mul_assoc, ← i₂, ← Matrix.mul_assoc, Matrix.mul_assoc (pr Z) B₁,
-      ← Matrix.mul_assoc C.d₃, ← Matrix.mul_assoc C.d₃, ← p₃,
-      Matrix.mul_assoc (pr Z) A₃, ← Matrix.add_mul, ← Matrix.mul_add,
-      h₂, Matrix.mul_one, piEq]
-  · rw [Matrix.mul_assoc, ← i₃, ← Matrix.mul_assoc, Matrix.mul_assoc (pr W) B₂,
-      h₃, Matrix.mul_one, piEq]
+  · rw [← mul_assoc, ← mul_assoc, ← p₁, mul_assoc (pr X),
+      h₀, mul_one, piEq]
+  · rw [mul_assoc, ← i₁, ← mul_assoc, mul_assoc (pr Y) B₀,
+      ← mul_assoc C.d₂, ← mul_assoc C.d₂, ← p₂,
+      mul_assoc (pr Y) A₂, ← add_mul, ← mul_add,
+      h₁, mul_one, piEq]
+  · rw [mul_assoc, ← i₂, ← mul_assoc, mul_assoc (pr Z) B₁,
+      ← mul_assoc C.d₃, ← mul_assoc C.d₃, ← p₃,
+      mul_assoc (pr Z) A₃, ← add_mul, ← mul_add,
+      h₂, mul_one, piEq]
+  · rw [mul_assoc, ← i₃, ← mul_assoc, mul_assoc (pr W) B₂,
+      h₃, mul_one, piEq]
 
 def shuffle (a b c d : ℕ) :
     ((Fin a ⊕ Fin b) ⊕ (Fin c ⊕ Fin d)) ≃ (Fin (a+c) ⊕ Fin (b+d)) :=
@@ -232,11 +232,11 @@ lemma product (t : ChainContraction S.total) :
     rcases i with (i|i)|(i|i) <;> rcases j with j|j <;>
       simp only [q, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, B, submatrix_apply,
         fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
-        Matrix.zero_apply, id_eq] <;>
+        zero_apply, id_eq] <;>
       first | cases evenToOddEquiv C j | cases evenToOddEquiv D j
     all_goals
       simp only [shll, shlr, shrl, shrr, reindex_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
-        submatrix_apply, Equiv.symm_apply_apply, Matrix.zero_apply]
+        submatrix_apply, Equiv.symm_apply_apply, zero_apply]
   obtain ⟨ε, a, b⟩ := signDet M e r
   rw [h, det_fromBlocks_zero₂₁, ← mul_assoc] at b
   exact ⟨ε, a, b⟩
@@ -247,26 +247,26 @@ lemma elementary (k : Fin 3) (u : Rˣ) (hu : U.mem u.1) :
     ∃ t : ChainContraction (elemComplex R k u), U.mem (reidemeisterTorsion _ t) := by
   fin_cases k
   · simp only [elemComplex]
-    refine ⟨⟨Matrix.of (fun _ _ => u⁻¹.1), 0, 0, ?_, ?_, ?_, ?_⟩, ?_⟩
+    refine ⟨⟨of (fun _ _ => u⁻¹.1), 0, 0, ?_, ?_, ?_, ?_⟩, ?_⟩
     all_goals first
       | exact Subsingleton.elim _ _
-      | (ext i j; simp [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j])
+      | (ext i j; simp [mul_apply, one_apply, Subsingleton.elim i j])
       | (unfold reidemeisterTorsion
          rw [det_eq_elem_of_card_eq_one (by simp) (Sum.inl 0)]
          exact hu)
   · simp only [elemComplex]
-    refine ⟨⟨0, Matrix.of (fun _ _ => u⁻¹.1), 0, ?_, ?_, ?_, ?_⟩, ?_⟩
+    refine ⟨⟨0, of (fun _ _ => u⁻¹.1), 0, ?_, ?_, ?_, ?_⟩, ?_⟩
     all_goals first
       | exact Subsingleton.elim _ _
-      | (ext i j; simp [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j])
+      | (ext i j; simp [mul_apply, one_apply, Subsingleton.elim i j])
       | (unfold reidemeisterTorsion
          rw [det_eq_elem_of_card_eq_one (by simp) (Sum.inr 0)]
          exact U.inv_mem u hu)
   · simp only [elemComplex]
-    refine ⟨⟨0, 0, Matrix.of (fun _ _ => u⁻¹.1), ?_, ?_, ?_, ?_⟩, ?_⟩
+    refine ⟨⟨0, 0, of (fun _ _ => u⁻¹.1), ?_, ?_, ?_, ?_⟩, ?_⟩
     all_goals first
       | exact Subsingleton.elim _ _
-      | (ext i j; simp [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j])
+      | (ext i j; simp [mul_apply, one_apply, Subsingleton.elim i j])
       | (unfold reidemeisterTorsion
          rw [det_eq_elem_of_card_eq_one (by simp) (Sum.inr 0)]
          exact hu)
@@ -324,17 +324,17 @@ lemma lens (q : ℕ) (x y : ZMod 29)
     ∃ t : ChainContraction (lensComplex q), reidemeisterTorsion _ t = y := by
   have hz : (7 - 1 : ZMod 29) * 5 = 1 := by decide
   unfold lensComplex
-  refine ⟨⟨Matrix.of (fun _ _ => x), 0, Matrix.of (fun _ _ => 5), ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨of (fun _ _ => x), 0, of (fun _ _ => 5), ?_, ?_, ?_, ?_⟩, ?_⟩
   · ext i j
-    simpa [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j] using hx
+    simpa [mul_apply, one_apply, Subsingleton.elim i j] using hx
   · ext i j
-    simpa [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j, mul_comm] using hx
+    simpa [mul_apply, one_apply, Subsingleton.elim i j, mul_comm] using hx
   · ext i j
-    simpa [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j] using hz
+    simpa [mul_apply, one_apply, Subsingleton.elim i j] using hz
   · ext i j
-    simpa [Matrix.mul_apply, Matrix.one_apply, Subsingleton.elim i j, mul_comm] using hz
-  · let A : Matrix (Fin 1) (Fin 1) (ZMod 29) := Matrix.of (fun _ _ => 7 ^ q - 1)
-    let B : Matrix (Fin 1) (Fin 1) (ZMod 29) := Matrix.of (fun _ _ => 7 - 1)
+    simpa [mul_apply, one_apply, Subsingleton.elim i j, mul_comm] using hz
+  · let A : Matrix (Fin 1) (Fin 1) (ZMod 29) := of (fun _ _ => 7 ^ q - 1)
+    let B : Matrix (Fin 1) (Fin 1) (ZMod 29) := of (fun _ _ => 7 - 1)
     have h : evenToOddEquiv (lensComplex q) = Equiv.refl (Fin 1 ⊕ Fin 1) := by
       ext i
       rcases i with i|i <;> fin_cases i <;> rfl
