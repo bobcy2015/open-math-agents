@@ -5,7 +5,7 @@ namespace OMA.S_oeis_a280417.Aux
 
 open Finset Filter Nat Real
 
-lemma block_apply (n s : ℕ) (i : Fin n) : block n s i = decide (Prime (s + 1 + i.val)) := rfl
+lemma block_apply (n s : ℕ) (i : Fin n) : block n s i = decide (Nat.Prime (s + 1 + i.val)) := rfl
 
 lemma complexity_zero : complexity 0 = 1 := by
   unfold complexity
@@ -17,7 +17,7 @@ def words4 : Finset (Fin 4 → Bool) :=
     ![false, true, false, true], ![false, false, false, false], ![true, false, false, false],
     ![false, false, true, false], ![false, true, false, false], ![false, false, false, true]}
 
-lemma even_not_prime (m k : ℕ) (hk : 2 ≤ k) (hm : m = 2 * k) : ¬ Prime m :=
+lemma even_not_prime (m k : ℕ) (hk : 2 ≤ k) (hm : m = 2 * k) : ¬ Nat.Prime m :=
   not_prime_of_dvd_of_lt (m := 2) ⟨k, hm⟩ le_rfl (by omega)
 
 lemma block4_mem (s : ℕ) : block 4 s ∈ words4 := by
@@ -27,10 +27,10 @@ lemma block4_mem (s : ℕ) : block 4 s ∈ words4 := by
       subst hs
       decide
     · have h1 : block 4 s 1 = false := by
-        show decide (Prime (s + 1 + 1)) = false
+        show decide (Nat.Prime (s + 1 + 1)) = false
         simpa using even_not_prime (s + 1 + 1) (k + 1) (by omega) (by omega)
       have h3 : block 4 s 3 = false := by
-        show decide (Prime (s + 1 + 3)) = false
+        show decide (Nat.Prime (s + 1 + 3)) = false
         simpa using even_not_prime (s + 1 + 3) (k + 2) (by omega) (by omega)
       have hw : block 4 s = ![block 4 s 0, false, block 4 s 2, false] := by
         funext i
@@ -42,10 +42,10 @@ lemma block4_mem (s : ℕ) : block 4 s ∈ words4 := by
       subst hs
       decide
     · have h0 : block 4 s 0 = false := by
-        show decide (Prime (s + 1 + 0)) = false
+        show decide (Nat.Prime (s + 1 + 0)) = false
         simpa using even_not_prime (s + 1 + 0) (k + 1) (by omega) (by omega)
       have h2 : block 4 s 2 = false := by
-        show decide (Prime (s + 1 + 2)) = false
+        show decide (Nat.Prime (s + 1 + 2)) = false
         simpa using even_not_prime (s + 1 + 2) (k + 2) (by omega) (by omega)
       have hw : block 4 s = ![false, block 4 s 1, false, block 4 s 3] := by
         funext i
@@ -77,7 +77,7 @@ lemma exists_gap (n : ℕ) (hn : n ≠ 0) :
     have := self_le_factorial n
     nlinarith
   have hqN : q ≤ (n + 1).factorial + 1 := by omega
-  have hP : findGreatest Prime ((n + 1).factorial + 1) ≤ (n + 1).factorial + 1 :=
+  have hP : findGreatest Nat.Prime ((n + 1).factorial + 1) ≤ (n + 1).factorial + 1 :=
     findGreatest_le _
   refine ⟨findGreatest Prime ((n + 1).factorial + 1), findGreatest_spec hqN hq,
     le_trans hnq.le (le_findGreatest hqN hq), ?_⟩
@@ -95,7 +95,7 @@ lemma exists_gap (n : ℕ) (hn : n ≠ 0) :
     exact not_prime_of_dvd_of_lt hdvd (by omega) (by omega) hp
 
 lemma lower (n : ℕ) : n + 1 ≤ complexity n := by
-  rcases eq_zero_or_pos n with rfl | hn
+  rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [complexity_zero]
   obtain ⟨P, hP, hnP, hgap⟩ := exists_gap n hn.ne'
   have hA : ∀ i : ℕ, ∀ hi : i < n, block n (P - 1 - i) ⟨i, hi⟩ = true := by
@@ -163,7 +163,7 @@ lemma upper (M : ℕ) (hM : 0 < M) (n : ℕ) :
       · rw [mem_powerset]
         intro i hi
         simp only [mem_filter, mem_univ, true_and, T] at hi ⊢
-        have hp : Prime (s + 1 + i.val) := by simpa [block_apply] using hi
+        have hp : Nat.Prime (s + 1 + i.val) := by simpa [block_apply] using hi
         have hcop : Coprime M (s + 1 + i.val) :=
           (coprime_of_lt_prime hM.ne' (by omega) hp).symm
         have he : s + 1 + i.val = (s % M + 1 + i.val) + (s / M) * M := by
@@ -195,7 +195,7 @@ lemma upper (M : ℕ) (hM : 0 < M) (n : ℕ) :
           _ ≤ ∑ r ∈ range M, 2 ^ (totient M * (n / M + 1)) := by
             refine sum_le_sum fun r _ => card_image_le.trans ?_
             rw [card_powerset]
-            exact pow_le_pow_right (by norm_num) (hT r)
+            exact Nat.pow_le_pow_right (by norm_num) (hT r)
           _ = M * 2 ^ (totient M * (n / M + 1)) := by
             rw [sum_const, card_range, smul_eq_mul]
 
@@ -261,8 +261,8 @@ lemma entropy :
       div_nonneg (log_nonneg h1) (cast_nonneg n)
     linarith
   · intro b hb
-    have hlog2 : 0 < log 2 := log_pos (by norm_num)
-    have hδ : 0 < b / (2 * log 2) := div_pos hb (by positivity)
+    have hlog2 : 0 < Real.log 2 := log_pos (by norm_num)
+    have hδ : 0 < b / (2 * Real.log 2) := div_pos hb (by positivity)
     obtain ⟨M, hM, hMδ⟩ := exists_totient_lt (b / (2 * log 2)) hδ
     have hMr : (0 : ℝ) < M := by exact_mod_cast hM
     obtain ⟨N, hN⟩ := exists_nat_gt
