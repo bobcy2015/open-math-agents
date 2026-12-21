@@ -269,7 +269,7 @@ theorem halfTransfer (δ g ω : ℝ) (hg : g≠0) :
   let L := rfreq δ g
   have hL : 0<L := Real.sqrt_pos.mpr (by nlinarith [sq_pos_of_ne_zero hg,sq_nonneg δ])
   have hsq : L^2=δ^2+g^2 := sq_sqrt (by positivity)
-  have prob (t : ℝ) : ‖labB δ g ω t‖^2 = (g^2/L^2)*(sin (L*t))^2 := by
+  have prob (t : ℝ) : ‖labB δ g ω t‖^2 = (g^2/L^2)*(Real.sin (L*t))^2 := by
     simp only [labB,secondAmp,norm_mul,carrierNorm,one_mul,norm_neg,norm_I,norm_real, norm_eq_abs,mul_pow,div_pow,sq_abs, L, norm_eq_abs]
   constructor
   · rintro ⟨t,_,ht⟩
@@ -279,8 +279,8 @@ theorem halfTransfer (δ g ω : ℝ) (hg : g≠0) :
     rw [le_div_iff₀ (sq_pos_of_pos hL)] at hc
     nlinarith [sq_abs δ,sq_abs g,abs_nonneg δ,abs_nonneg g]
   · intro h
-    refine ⟨(pi/2)/L,by positivity,?_⟩
-    rw [prob,show L*((pi/2)/L)=pi/2 by field_simp, sin_pi_div_two]
+    refine ⟨(Real.pi/2)/L,by positivity,?_⟩
+    rw [prob,show L*((Real.pi/2)/L)=Real.pi/2 by field_simp, sin_pi_div_two]
     have h2 := sq_le_sq' (by linarith [abs_nonneg δ,abs_nonneg g] : -|g| ≤ |δ|) h
     simp only [one_pow,mul_one,sq_abs] at *
     rw [le_div_iff₀ (sq_pos_of_pos hL)]
@@ -297,7 +297,7 @@ theorem distanceConstant (H : ℝ → Matrix (Fin n) (Fin n) ℂ) (hH : ∀ t, (
 
 theorem growthRate (H : ℝ → Matrix (Fin n) (Fin n) ℂ) (hH : ∀ t, (H t).IsHermitian)
     (u : ℝ → Space n) (hu : ∀ t, HasDerivAt u (field (H t) (u t)) t) (h0 : u 0 ≠ 0) :
-    Tendsto (fun t => log (‖u t‖/‖u 0‖)/t) atTop (𝓝 0) := by
+    Tendsto (fun t => Real.log (‖u t‖/‖u 0‖)/t) atTop (𝓝 0) := by
   simpa [normConstant H hH u hu, norm_ne_zero_iff.mpr h0] using
     (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0:ℝ)) atTop (𝓝 0))
 
