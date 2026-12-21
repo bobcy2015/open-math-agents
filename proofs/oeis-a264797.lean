@@ -3,7 +3,7 @@ import Mathlib
 
 namespace A264797Aux
 
-open OMA.S_oeis_a264797 in
+open OMA.S_oeis_a264797 in Finset PowerSeries
 lemma step_gen (code t : ℕ) (f g : ℤ → ℤ → Bool)
     (hf : ∀ i j, cell code t i j = f i j)
     (h : ∀ (i j : ℤ), g i j = code.testBit ((f i j).toNat + 2 * ((f (i + 1) j).toNat +
@@ -17,18 +17,18 @@ lemma step_gen (code t : ℕ) (f g : ℤ → ℤ → Bool)
   exact (h i j).symm
 
 lemma win (g : ℤ → ℕ) (r : ℕ) (hg : ∀ x : ℤ, (x < -(r : ℤ) ∨ (r : ℤ) < x) → g x = 0) (m : ℕ) :
-    ∑ i ∈ Finset.range (2 * (r + m) + 1), g ((i : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ i ∈ Finset.range (2 * r + 1), g ((i : ℤ) - (r : ℤ)) := by
+    ∑ i ∈ range (2 * (r + m) + 1), g ((i : ℤ) - ((r + m : ℕ) : ℤ)) =
+      ∑ i ∈ range (2 * r + 1), g ((i : ℤ) - (r : ℤ)) := by
   induction m with
   | zero => simp
   | succ k ih =>
-    rw [show 2 * (r + (k + 1)) + 1 = (2 * (r + k) + 1) + 1 + 1 by ring, Finset.sum_range_succ,
-      Finset.sum_range_succ', ← ih]
+    rw [show 2 * (r + (k + 1)) + 1 = (2 * (r + k) + 1) + 1 + 1 by ring, sum_range_succ,
+      sum_range_succ', ← ih]
     have e1 : g (((2 * (r + k) + 1 + 1 : ℕ) : ℤ) - ((r + (k + 1) : ℕ) : ℤ)) = 0 :=
       hg _ (by push_cast; omega)
     have e2 : g (((0 : ℕ) : ℤ) - ((r + (k + 1) : ℕ) : ℤ)) = 0 := hg _ (by push_cast; omega)
     rw [e1, e2, add_zero, add_zero]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
+    refine sum_congr rfl (fun i _ => ?_)
     congr 1
     push_cast
     ring
@@ -36,16 +36,16 @@ lemma win (g : ℤ → ℕ) (r : ℕ) (hg : ∀ x : ℤ, (x < -(r : ℤ) ∨ (r 
 lemma win2 (F : ℤ → ℤ → ℕ) (r : ℕ)
     (hF : ∀ x y : ℤ, (x < -(r : ℤ) ∨ (r : ℤ) < x ∨ y < -(r : ℤ) ∨ (r : ℤ) < y) → F x y = 0)
     (m : ℕ) :
-    ∑ i ∈ Finset.range (2 * (r + m) + 1), ∑ j ∈ Finset.range (2 * (r + m) + 1),
+    ∑ i ∈ range (2 * (r + m) + 1), ∑ j ∈ range (2 * (r + m) + 1),
         F ((i : ℤ) - ((r + m : ℕ) : ℤ)) ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ i ∈ Finset.range (2 * r + 1), ∑ j ∈ Finset.range (2 * r + 1),
+      ∑ i ∈ range (2 * r + 1), ∑ j ∈ range (2 * r + 1),
         F ((i : ℤ) - (r : ℤ)) ((j : ℤ) - (r : ℤ)) := by
-  have h1 : ∀ x : ℤ, ∑ j ∈ Finset.range (2 * (r + m) + 1), F x ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ)) := fun x =>
+  have h1 : ∀ x : ℤ, ∑ j ∈ range (2 * (r + m) + 1), F x ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
+      ∑ j ∈ range (2 * r + 1), F x ((j : ℤ) - (r : ℤ)) := fun x =>
     win (F x) r (fun y hy => hF x y (by omega)) m
   simp only [h1]
-  exact win (fun x => ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ))) r
-    (fun x hx => Finset.sum_eq_zero (fun j _ => hF x _ (by omega))) m
+  exact win (fun x => ∑ j ∈ range (2 * r + 1), F x ((j : ℤ) - (r : ℤ))) r
+    (fun x hx => sum_eq_zero (fun j _ => hF x _ (by omega))) m
 
 
 /-- the value of a cell at distance `d = |i| + |j|` from the origin after `t` steps -/
@@ -151,40 +151,40 @@ lemma cN (t : ℕ) : ∀ i j, cell 342 t i j = q t i j := by
     constructor <;> intro h <;> omega
   | succ k ih => exact step_gen 342 k (q k) (q (k + 1)) ih (tr_q k)
 
-lemma two_pts (a b N : ℕ) : ∑ j ∈ Finset.range N, (if j = a ∨ j = b then 1 else 0) =
+lemma two_pts (a b N : ℕ) : ∑ j ∈ range N, (if j = a ∨ j = b then 1 else 0) =
     (if a < N then 1 else 0) + (if b < N ∧ b ≠ a then 1 else 0) := by
   induction N with
   | zero => simp
   | succ k ih =>
-    rw [Finset.sum_range_succ, ih]
+    rw [sum_range_succ, ih]
     split_ifs <;> omega
 
-lemma ends (c N : ℕ) (hc : 0 < c) : ∑ i ∈ Finset.range N, (if i = 0 ∨ i = c then 1 else 2) +
+lemma ends (c N : ℕ) (hc : 0 < c) : ∑ i ∈ range N, (if i = 0 ∨ i = c then 1 else 2) +
     (if 0 < N then 1 else 0) + (if c < N then 1 else 0) = 2 * N := by
   induction N with
   | zero => simp
   | succ k ih =>
-    rw [Finset.sum_range_succ]
+    rw [sum_range_succ]
     split_ifs at ih ⊢ <;> omega
 
 lemma shell_row (N i : ℕ) (hN : 1 ≤ N) (hi : i ≤ 2 * N) :
-    ∑ j ∈ Finset.range (2 * N + 1),
+    ∑ j ∈ range (2 * N + 1),
       (if ((i : ℤ) - (N : ℤ)).natAbs + ((j : ℤ) - (N : ℤ)).natAbs = N then 1 else 0) =
       (if i = 0 ∨ i = 2 * N then 1 else 2) := by
   have h := two_pts (((i : ℤ) - (N : ℤ)).natAbs) (2 * N - ((i : ℤ) - (N : ℤ)).natAbs) (2 * N + 1)
-  have hc : ∀ j ∈ Finset.range (2 * N + 1),
+  have hc : ∀ j ∈ range (2 * N + 1),
       (if ((i : ℤ) - (N : ℤ)).natAbs + ((j : ℤ) - (N : ℤ)).natAbs = N then 1 else 0) =
       (if j = ((i : ℤ) - (N : ℤ)).natAbs ∨ j = 2 * N - ((i : ℤ) - (N : ℤ)).natAbs then 1 else 0) := by
     intro j hj
     have := Finset.mem_range.mp hj
     split_ifs <;> first | rfl | (exfalso; omega)
-  rw [Finset.sum_congr rfl hc, h]
+  rw [sum_congr rfl hc, h]
   split_ifs <;> omega
 
 lemma shell_total (N : ℕ) (hN : 1 ≤ N) :
-    ∑ i ∈ Finset.range (2 * N + 1), ∑ j ∈ Finset.range (2 * N + 1),
+    ∑ i ∈ range (2 * N + 1), ∑ j ∈ range (2 * N + 1),
       (if ((i : ℤ) - (N : ℤ)).natAbs + ((j : ℤ) - (N : ℤ)).natAbs = N then 1 else 0) = 4 * N := by
-  rw [Finset.sum_congr rfl (fun i hi => shell_row N i hN
+  rw [sum_congr rfl (fun i hi => shell_row N i hN
     (by have := Finset.mem_range.mp hi; omega))]
   have h := ends (2 * N) (2 * N + 1) (by omega)
   rw [if_pos (by omega), if_pos (by omega)] at h
@@ -203,34 +203,34 @@ lemma split_ind (g : ℕ → ℕ) (m d : ℕ) : (if d ≤ m + 1 then g d else 0)
       simp [h1, h2, h3]
 
 lemma radial_count (g : ℕ → ℕ) (n : ℕ) :
-    ∑ i ∈ Finset.range (2 * n + 1), ∑ j ∈ Finset.range (2 * n + 1),
+    ∑ i ∈ range (2 * n + 1), ∑ j ∈ range (2 * n + 1),
       (if ((i : ℤ) - (n : ℤ)).natAbs + ((j : ℤ) - (n : ℤ)).natAbs ≤ n then
         g (((i : ℤ) - (n : ℤ)).natAbs + ((j : ℤ) - (n : ℤ)).natAbs) else 0) =
-      ∑ k ∈ Finset.range (n + 1), (if k = 0 then 1 else 4 * k) * g k := by
+      ∑ k ∈ range (n + 1), (if k = 0 then 1 else 4 * k) * g k := by
   induction n with
   | zero => simp
   | succ m ih =>
     simp only [split_ind]
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+    simp only [sum_add_distrib, ← mul_sum]
     have hw := win2 (fun x y => if x.natAbs + y.natAbs ≤ m then g (x.natAbs + y.natAbs) else 0) m
       (by
         intro x y hxy
         show (if x.natAbs + y.natAbs ≤ m then g (x.natAbs + y.natAbs) else 0) = 0
         rw [if_neg (by omega)]) 1
-    rw [hw, ih, shell_total (m + 1) (by omega), Finset.sum_range_succ (n := m + 1)]
+    rw [hw, ih, shell_total (m + 1) (by omega), sum_range_succ (n := m + 1)]
     simp
     ring
 
 /-- the number of ON cells after `t` steps, summed over the shells `|i| + |j| = k` -/
 def A (t : ℕ) : ℕ :=
-  ∑ k ∈ Finset.range (t + 1), (if k = 0 then 1 else 4 * k) * (if v t k then 1 else 0)
+  ∑ k ∈ range (t + 1), (if k = 0 then 1 else 4 * k) * (if v t k then 1 else 0)
 
 open OMA.S_oeis_a264797 in
 lemma on_eq (t : ℕ) : onCount 342 t = A t := by
   unfold onCount A
   simp only [cN t, q]
   rw [← radial_count (fun k => if v t k then 1 else 0) t]
-  refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
+  refine sum_congr rfl (fun i _ => sum_congr rfl (fun j _ => ?_))
   by_cases h : ((i : ℤ) - (t : ℤ)).natAbs + ((j : ℤ) - (t : ℤ)).natAbs ≤ t
   · rw [if_pos h]
   · rw [if_neg h]
@@ -240,10 +240,10 @@ lemma on_eq (t : ℕ) : onCount 342 t = A t := by
     rw [hv]
     rfl
 
-lemma A_main (t : ℕ) : ∑ k ∈ Finset.range (t + 1),
+lemma A_main (t : ℕ) : ∑ k ∈ range (t + 1),
     (if k = 0 then 1 else 4 * k) * (if v (t + 4) k then 1 else 0) = A t := by
   unfold A
-  refine Finset.sum_congr rfl (fun k hk => ?_)
+  refine sum_congr rfl (fun k hk => ?_)
   have hk' := Finset.mem_range.mp hk
   have hv : v (t + 4) k = v t k := by
     unfold v
@@ -254,8 +254,8 @@ lemma A_main (t : ℕ) : ∑ k ∈ Finset.range (t + 1),
 lemma A_even (t : ℕ) (h : t % 2 = 0) : A (t + 4) = A t + 4 * (t + 4) := by
   have hm := A_main t
   unfold A at hm ⊢
-  rw [show t + 4 + 1 = (t + 1) + 1 + 1 + 1 + 1 by ring, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hm]
+  rw [show t + 4 + 1 = (t + 1) + 1 + 1 + 1 + 1 by ring, sum_range_succ,
+    sum_range_succ, sum_range_succ, sum_range_succ, hm]
   have v1 : v (t + 4) (t + 1) = false := by
     unfold v; rw [decide_eq_false_iff_not]; omega
   have v2 : v (t + 4) (t + 1 + 1) = false := by
@@ -270,8 +270,8 @@ lemma A_even (t : ℕ) (h : t % 2 = 0) : A (t + 4) = A t + 4 * (t + 4) := by
 lemma A_odd (t : ℕ) (h : t % 2 = 1) : A (t + 4) = A t + 12 * t + 36 := by
   have hm := A_main t
   unfold A at hm ⊢
-  rw [show t + 4 + 1 = (t + 1) + 1 + 1 + 1 + 1 by ring, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hm]
+  rw [show t + 4 + 1 = (t + 1) + 1 + 1 + 1 + 1 by ring, sum_range_succ,
+    sum_range_succ, sum_range_succ, sum_range_succ, hm]
   have v1 : v (t + 4) (t + 1) = false := by
     unfold v; rw [decide_eq_false_iff_not]; omega
   have v2 : v (t + 4) (t + 1 + 1) = true := by
@@ -366,14 +366,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a264797.main := by
     simp only [show m + 8 - 2 = m + 6 by omega, show m + 8 - 6 = m + 2 by omega, show m + 8 - 8 = m by omega]
     linarith [recQ m]
   · have hD : ((1 - X) ^ 3 * (1 + X) ^ 3 * (1 + X ^ 2) : PowerSeries ℚ) =
-        PowerSeries.C 1 * PowerSeries.X ^ 0 + PowerSeries.C (-2) * PowerSeries.X ^ 2 + PowerSeries.C 2 * PowerSeries.X ^ 6 + PowerSeries.C (-1) * PowerSeries.X ^ 8 := by
+        C 1 * X ^ 0 + C (-2) * X ^ 2 + C 2 * X ^ 6 + C (-1) * X ^ 8 := by
       simp only [map_one, map_ofNat, map_neg]; ring
     have hN : (1 + 5 * X + 6 * X ^ 2 + 14 * X ^ 3 + X ^ 4 + 5 * X ^ 5 : PowerSeries ℚ) =
-        PowerSeries.C 1 * PowerSeries.X ^ 0 + PowerSeries.C 5 * PowerSeries.X ^ 1 + PowerSeries.C 6 * PowerSeries.X ^ 2 + PowerSeries.C 14 * PowerSeries.X ^ 3 + PowerSeries.C 1 * PowerSeries.X ^ 4 + PowerSeries.C 5 * PowerSeries.X ^ 5 := by
+        C 1 * X ^ 0 + C 5 * X ^ 1 + C 6 * X ^ 2 + C 14 * X ^ 3 + C 1 * X ^ 4 + C 5 * X ^ 5 := by
       simp only [map_one, map_ofNat, map_neg]; ring
     rw [hD, hN]
     ext n
-    simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
+    simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
     rcases n with _ | _ | _ | _ | _ | _ | _ | _ | n
     · norm_num [e0]
     · norm_num [e1]
