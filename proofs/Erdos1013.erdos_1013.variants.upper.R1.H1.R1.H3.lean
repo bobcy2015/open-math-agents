@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos1013_erdos_1013_variants_upper_R1_H1_R1
 
+open Real Nat
 set_option maxHeartbeats 1000000 in
 open Filter in
 theorem OMA.solution : OMA.R_Erdos1013_erdos_1013_variants_upper_R1_H1_R1.H3 := by
@@ -33,79 +34,79 @@ theorem OMA.solution : OMA.R_Erdos1013_erdos_1013_variants_upper_R1_H1_R1.H3 := 
       linarith
     linarith
   intro K
-  have t : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
+  have t : Tendsto (fun n : ℕ => log (n : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have l := t.eventually (Real.isLittleO_log_id_atTop.bound z)
-  filter_upwards [t.eventually_ge_atTop (max 1 (Real.log a / τ)), l,
+  filter_upwards [t.eventually_ge_atTop (max 1 (log a / τ)), l,
     eventually_ge_atTop (⌈(a / τ) ^ 2⌉₊ + (K + 1) ^ 2)] with n h1 h2 h3
-  obtain ⟨L, hL⟩ : ∃ L, L = Real.log (n : ℝ) := ⟨_, rfl⟩
+  obtain ⟨L, hL⟩ : ∃ L, L = log (n : ℝ) := ⟨_, rfl⟩
   rw [← hL] at h1 h2 ⊢
   have i : 1 ≤ L := le_trans (le_max_left _ _) h1
-  have j : Real.log a / τ ≤ L := le_trans (le_max_right _ _) h1
+  have j : log a / τ ≤ L := le_trans (le_max_right _ _) h1
   have o : 0 < L := by linarith
-  have g : Real.log a ≤ τ * L := by
+  have g : log a ≤ τ * L := by
     rw [div_le_iff₀ z] at j
     linarith
-  have h : Real.log L ≤ τ * L := by
+  have h : log L ≤ τ * L := by
     have i := h2
-    simp only [id, Real.norm_eq_abs, abs_of_pos o] at i
+    simp only [id, norm_eq_abs, abs_of_pos o] at i
     exact (le_abs_self _).trans i
   have m : ((⌈(a / τ) ^ 2⌉₊ + (K + 1) ^ 2 : ℕ) : ℝ) ≤ n := by exact_mod_cast h3
   push_cast at m
-  have e1 := Nat.le_ceil ((a / τ) ^ 2)
+  have e1 := le_ceil ((a / τ) ^ 2)
   have e2 : (0 : ℝ) ≤ ((K : ℝ) + 1) ^ 2 := sq_nonneg _
-  have e3 : (0 : ℝ) ≤ (⌈(a / τ) ^ 2⌉₊ : ℝ) := Nat.cast_nonneg _
+  have e3 : (0 : ℝ) ≤ (⌈(a / τ) ^ 2⌉₊ : ℝ) := cast_nonneg _
   have P : (0 : ℝ) < n := by
     have h : (1 : ℝ) ≤ ((K : ℝ) + 1) ^ 2 := by
-      nlinarith [(Nat.cast_nonneg K : (0 : ℝ) ≤ K)]
+      nlinarith [(cast_nonneg K : (0 : ℝ) ≤ K)]
     linarith
   set X := (n : ℝ) * L with hX
   have Q : (n : ℝ) ≤ X := by
     rw [hX]
     nlinarith
   have R : 0 < X := by linarith
-  set s := Real.sqrt X with hs
+  set s := sqrt X with hs
   have S : s ^ 2 = X := by
-    rw [hs, Real.sq_sqrt R.le]
+    rw [hs, sq_sqrt R.le]
   have T : 0 < s := by
     rw [hs]
     exact Real.sqrt_pos.2 R
   have U : (K : ℝ) + 1 ≤ s := by
     rw [hs]
-    apply Real.le_sqrt_of_sq_le
+    apply le_sqrt_of_sq_le
     linarith
   have V : a / τ ≤ s := by
     rw [hs]
-    apply Real.le_sqrt_of_sq_le
+    apply le_sqrt_of_sq_le
     linarith
   have W : a ≤ τ * s := by
     rw [div_le_iff₀ z] at V
     linarith
   have A : 1 ≤ s := by
-    have h : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+    have h : (0 : ℝ) ≤ K := cast_nonneg K
     linarith
   have B : 0 ≤ a * s := by positivity
   refine ⟨⌊a * s⌋₊, ?_, ?_, ?_⟩
   · exact_mod_cast (show (K : ℝ) ≤ (⌊a * s⌋₊ : ℝ) by
-      have h := Nat.sub_one_lt_floor (a * s)
+      have h := sub_one_lt_floor (a * s)
       nlinarith)
   · obtain ⟨k, hk⟩ : ∃ k : ℕ, k = ⌊a * s⌋₊ := ⟨_, rfl⟩
     rw [← hk]
     have C : (k : ℝ) ≤ a * s := by
       rw [hk]
-      exact Nat.floor_le B
+      exact floor_le B
     have E : a * s - 1 < (k : ℝ) := by
       rw [hk]
-      exact Nat.sub_one_lt_floor _
+      exact sub_one_lt_floor _
     have F : (0 : ℝ) < k := by nlinarith
-    have G : Real.log k ≤ Real.log a + (L + Real.log L) / 2 := by
-      have e := Real.log_le_log F C
-      rw [Real.log_mul u.ne' T.ne', hs, Real.log_sqrt R.le, hX,
-        Real.log_mul P.ne' o.ne', ← hL] at e
+    have G : log k ≤ log a + (L + log L) / 2 := by
+      have e := log_le_log F C
+      rw [log_mul u.ne' T.ne', hs, log_sqrt R.le, hX,
+        log_mul P.ne' o.ne', ← hL] at e
       exact e
     have H : 0 ≤ τ * L := by positivity
-    have I : Real.log k ≤ (1 / 2 + 2 * τ) * L := by nlinarith
-    have J : (n : ℝ) * Real.log k ≤ (1 / 2 + 2 * τ) * X := by
+    have I : log k ≤ (1 / 2 + 2 * τ) * L := by nlinarith
+    have J : (n : ℝ) * log k ≤ (1 / 2 + 2 * τ) * X := by
       rw [hX]
       have h := mul_le_mul_of_nonneg_left I P.le
       linarith
@@ -135,17 +136,17 @@ theorem OMA.solution : OMA.R_Erdos1013_erdos_1013_variants_upper_R1_H1_R1.H3 := 
     have h : D * (β * X - 2 * (τ * X)) ≤ D * (k : ℝ) ^ 2 :=
       mul_le_mul_of_nonneg_left (le_trans Y M) d
     linarith
-  · have C : (⌊a * s⌋₊ : ℝ) ≤ a * s := Nat.floor_le B
-    have e : s = Real.sqrt n * Real.sqrt L := by
-      rw [hs, hX, Real.sqrt_mul P.le]
-    have T : 0 < Real.sqrt L := Real.sqrt_pos.2 o
-    have U : 0 ≤ (1 - ε) * Real.sqrt n / Real.sqrt L := by positivity
-    calc (1 - ε) * Real.sqrt n / Real.sqrt L * (⌊a * s⌋₊ : ℝ)
-        ≤ (1 - ε) * Real.sqrt n / Real.sqrt L * (a * s) :=
+  · have C : (⌊a * s⌋₊ : ℝ) ≤ a * s := floor_le B
+    have e : s = sqrt n * sqrt L := by
+      rw [hs, hX, sqrt_mul P.le]
+    have T : 0 < sqrt L := Real.sqrt_pos.2 o
+    have U : 0 ≤ (1 - ε) * sqrt n / sqrt L := by positivity
+    calc (1 - ε) * sqrt n / sqrt L * (⌊a * s⌋₊ : ℝ)
+        ≤ (1 - ε) * sqrt n / sqrt L * (a * s) :=
           mul_le_mul_of_nonneg_left C U
-      _ = ((1 - ε) * a) * (Real.sqrt n * Real.sqrt n) * (Real.sqrt L / Real.sqrt L) := by
+      _ = ((1 - ε) * a) * (sqrt n * sqrt n) * (sqrt L / sqrt L) := by
           rw [e]
           ring
       _ = n := by
-          rw [v, Real.mul_self_sqrt P.le, div_self T.ne']
+          rw [v, mul_self_sqrt P.le, div_self T.ne']
           ring
