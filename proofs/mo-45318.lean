@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA_mo_45318_aux
 
-open Classical
+open Classical Nat Finset Polynomial Subtype
 
 /-! ### Part 1: Sylvester's theorem on the numerical semigroup ⟨p, q⟩ -/
 
@@ -11,23 +11,23 @@ def isRep (p q n : ℕ) : Prop :=
   ∃ a b : ℕ, a * p + b * q = n
 
 noncomputable def gaps (p q : ℕ) : Finset ℕ :=
-  (Finset.range ((p - 1) * (q - 1))).filter (fun n => ¬ isRep p q n)
+  (range ((p - 1) * (q - 1))).filter (fun n => ¬ isRep p q n)
 
 lemma dvd_sub_of_mod_eq {p a b : ℕ} (h : a % p = b % p) (hle : b ≤ a) : p ∣ (a - b) := by
-  have ha := Nat.div_add_mod a p
-  have hb := Nat.div_add_mod b p
+  have ha := div_add_mod a p
+  have hb := div_add_mod b p
   refine ⟨a / p - b / p, ?_⟩
-  have hdiv : b / p ≤ a / p := Nat.div_le_div_right hle
+  have hdiv : b / p ≤ a / p := div_le_div_right hle
   zify [hle, hdiv] at ha hb ⊢
   linarith
 
-lemma exists_mul_mod_eq {p q : ℕ} (hp : 2 ≤ p) (hcop : Nat.Coprime p q) (n : ℕ) :
+lemma exists_mul_mod_eq {p q : ℕ} (hp : 2 ≤ p) (hcop : Coprime p q) (n : ℕ) :
     ∃ b : ℕ, b < p ∧ (b * q) % p = n % p := by
   have : NeZero p := ⟨by omega⟩
   let u : (ZMod p)ˣ := ZMod.unitOfCoprime q hcop.symm
   let k : ℕ := (u⁻¹ : ZMod p).val
   have hk_zmod : ((k * q : ℕ) : ZMod p) = 1 := by
-    simp only [Nat.cast_mul, k, ZMod.natCast_zmod_val]
+    simp only [cast_mul, k, ZMod.natCast_zmod_val]
     have hu : (u : ZMod p) = (q : ZMod p) := ZMod.coe_unitOfCoprime q hcop.symm
     rw [← hu]
     exact Units.inv_mul u
@@ -38,23 +38,23 @@ lemma exists_mul_mod_eq {p q : ℕ} (hp : 2 ≤ p) (hcop : Nat.Coprime p q) (n :
       have : Fact (1 < p) := ⟨by omega⟩
       exact ZMod.val_one p
     rw [h2, h1]
-  refine ⟨(k * n) % p, Nat.mod_lt _ (by omega), ?_⟩
+  refine ⟨(k * n) % p, mod_lt _ (by omega), ?_⟩
   calc ((k * n) % p * q) % p
-      = (k * n * q) % p := by rw [Nat.mod_mul_mod]
+      = (k * n * q) % p := by rw [mod_mul_mod]
     _ = ((k * q) * n) % p := by ring_nf
-    _ = ((k * q) % p * n) % p := by rw [Nat.mod_mul_mod]
+    _ = ((k * q) % p * n) % p := by rw [mod_mul_mod]
     _ = (1 * n) % p := by rw [hk]
     _ = n % p := by rw [one_mul]
 
-lemma rep_of_ge {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat.Coprime p q)
+lemma rep_of_ge {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Coprime p q)
     {n : ℕ} (hn : (p - 1) * (q - 1) ≤ n) : isRep p q n := by
   obtain ⟨b, hb_lt, hb_mod⟩ := exists_mul_mod_eq hp hcop n
   have hle : b * q ≤ n := by
     by_contra hlt
-    have hlt' : n < b * q := Nat.lt_of_not_ge hlt
+    have hlt' : n < b * q := lt_of_not_ge hlt
     have hdvd : p ∣ (b * q - n) := dvd_sub_of_mod_eq hb_mod (le_of_lt hlt')
-    have hge_p : p ≤ b * q - n := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt') hdvd
-    have hbq : b * q ≤ (p - 1) * q := Nat.mul_le_mul_right q (by omega)
+    have hge_p : p ≤ b * q - n := le_of_dvd (sub_pos_of_lt hlt') hdvd
+    have hbq : b * q ≤ (p - 1) * q := mul_le_mul_right q (by omega)
     have h1 : (p - 1) * (q - 1) + p = (p - 1) * q + 1 := by
       zify [show 1 ≤ p by omega, show 1 ≤ q by omega]
       ring
@@ -65,7 +65,7 @@ lemma rep_of_ge {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat.Coprime p 
   rw [mul_comm a p]
   omega
 
-lemma rep_iff_not_rep_symm {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat.Coprime p q)
+lemma rep_iff_not_rep_symm {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Coprime p q)
     {n : ℕ} (hn : n < (p - 1) * (q - 1)) :
     isRep p q n ↔ ¬ isRep p q ((p - 1) * (q - 1) - 1 - n) := by
   have hN : (p - 1) * (q - 1) + p + q = p * q + 1 := by
@@ -80,11 +80,11 @@ lemma rep_iff_not_rep_symm {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat
     have hdvd : p ∣ (b₁ + b₂ + 1) * q := by
       refine ⟨q - (a₁ + a₂ + 1), ?_⟩
       have hle1 : (a₁ + a₂ + 1) * p ≤ q * p := by nlinarith
-      have hle2 : a₁ + a₂ + 1 ≤ q := Nat.le_of_mul_le_mul_right hle1 (by omega)
+      have hle2 : a₁ + a₂ + 1 ≤ q := le_of_mul_le_mul_right hle1 (by omega)
       zify [hle2]
       linarith
     have hdvd' : p ∣ (b₁ + b₂ + 1) := hcop.dvd_of_dvd_mul_right hdvd
-    have hge : p ≤ b₁ + b₂ + 1 := Nat.le_of_dvd (by omega) hdvd'
+    have hge : p ≤ b₁ + b₂ + 1 := le_of_dvd (by omega) hdvd'
     nlinarith
   · intro hnot
     obtain ⟨b, hb_lt, hb_mod⟩ := exists_mul_mod_eq hp hcop n
@@ -96,9 +96,9 @@ lemma rep_iff_not_rep_symm {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat
       omega
     · exfalso
       apply hnot
-      have hlt : n < b * q := Nat.lt_of_not_ge hle
+      have hlt : n < b * q := lt_of_not_ge hle
       have hdvd : p ∣ (b * q - n) := dvd_sub_of_mod_eq hb_mod (le_of_lt hlt)
-      have hge_p : p ≤ b * q - n := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) hdvd
+      have hge_p : p ≤ b * q - n := le_of_dvd (sub_pos_of_lt hlt) hdvd
       rcases hdvd with ⟨k, hk⟩
       have hk_pos : 1 ≤ k := by nlinarith
       refine ⟨k - 1, p - 1 - b, ?_⟩
@@ -107,26 +107,26 @@ lemma rep_iff_not_rep_symm {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat
         le_of_lt hlt] at hk hsub1 hN ⊢
       linarith
 
-lemma two_mul_card_gaps {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat.Coprime p q) :
+lemma two_mul_card_gaps {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Coprime p q) :
     2 * (gaps p q).card = (p - 1) * (q - 1) := by
   set N := (p - 1) * (q - 1)
-  let R := (Finset.range N).filter (fun n => isRep p q n)
+  let R := (range N).filter (fun n => isRep p q n)
   have hsum : R.card + (gaps p q).card = N := by
-    simpa [R, gaps, Finset.card_range] using
-      Finset.card_filter_add_card_filter_not (s := Finset.range N) (p := fun n => isRep p q n)
+    simpa [R, gaps, card_range] using
+      card_filter_add_card_filter_not (s := range N) (p := fun n => isRep p q n)
   have hbij : R.card = (gaps p q).card := by
-    refine Finset.card_bij (fun n _ => N - 1 - n) ?_ ?_ ?_
+    refine card_bij (fun n _ => N - 1 - n) ?_ ?_ ?_
     · intro n hn
-      simp only [R, Finset.mem_filter, Finset.mem_range] at hn
-      simp only [gaps, Finset.mem_filter, Finset.mem_range]
+      simp only [R, mem_filter, mem_range] at hn
+      simp only [gaps, mem_filter, mem_range]
       exact ⟨by omega, (rep_iff_not_rep_symm hp hq hcop hn.1).mp hn.2⟩
     · intro n₁ hn₁ n₂ hn₂ heq
-      simp only [R, Finset.mem_filter, Finset.mem_range] at hn₁ hn₂
+      simp only [R, mem_filter, mem_range] at hn₁ hn₂
       omega
     · intro m hm
-      simp only [gaps, Finset.mem_filter, Finset.mem_range] at hm
+      simp only [gaps, mem_filter, mem_range] at hm
       refine ⟨N - 1 - m, ?_, by omega⟩
-      simp only [R, Finset.mem_filter, Finset.mem_range]
+      simp only [R, mem_filter, mem_range]
       refine ⟨by omega, ?_⟩
       have h1 := rep_iff_not_rep_symm hp hq hcop (n := N - 1 - m) (by omega)
       have h2 : N - 1 - (N - 1 - m) = m := by omega
@@ -183,15 +183,15 @@ lemma finrank_milnor (p q : ℕ) :
   let g : (Fin (p - 1) × Fin (q - 1) → ℂ) →ₗ[ℂ] (MvPolynomial (Fin 2) ℂ ⧸ I) :=
     { toFun := fun c => ∑ x : Fin (p - 1) × Fin (q - 1),
         c x • Submodule.Quotient.mk (MvPolynomial.monomial (Finsupp.single 0 x.1.val + Finsupp.single 1 x.2.val) 1)
-      map_add' := fun c₁ c₂ => by simp [add_smul, Finset.sum_add_distrib]
-      map_smul' := fun a c => by simp [Finset.smul_sum, mul_smul] }
+      map_add' := fun c₁ c₂ => by simp [add_smul, sum_add_distrib]
+      map_smul' := fun a c => by simp [smul_sum, mul_smul] }
   have hfg : ∀ c, f (g c) = c := by
     intro c
     ext ⟨i, j⟩
     change f (∑ x : Fin (p - 1) × Fin (q - 1),
       c x • Submodule.Quotient.mk (MvPolynomial.monomial (Finsupp.single 0 x.1.val + Finsupp.single 1 x.2.val) 1)) (i, j) = c (i, j)
-    rw [map_sum, Finset.sum_apply]
-    rw [Finset.sum_eq_single (i, j)]
+    rw [map_sum, sum_apply]
+    rw [sum_eq_single (i, j)]
     · rw [map_smul, Pi.smul_apply, smul_eq_mul]
       change c (i, j) * MvPolynomial.coeff _ (MvPolynomial.monomial _ 1) = c (i, j)
       simp [MvPolynomial.coeff_monomial]
@@ -206,7 +206,7 @@ lemma finrank_milnor (p q : ℕ) :
         have h1 := congrArg (fun d : Fin 2 →₀ ℕ => d 1) h
         simp at h0 h1
         exact Prod.ext (Fin.ext h0) (Fin.ext h1)
-    · intro h; exact absurd (Finset.mem_univ _) h
+    · intro h; exact absurd (mem_univ _) h
   have hgf : ∀ u, g (f u) = u := by
     intro u
     induction u using Submodule.Quotient.induction_on with
@@ -238,12 +238,12 @@ lemma finrank_milnor (p q : ℕ) :
             change ∑ x : Fin (p - 1) × Fin (q - 1),
               (if x = (⟨d 0, h0⟩, ⟨d 1, h1⟩) then a else 0) •
                 Submodule.Quotient.mk (MvPolynomial.monomial (Finsupp.single 0 x.1.val + Finsupp.single 1 x.2.val) 1) = _
-            rw [Finset.sum_eq_single (⟨d 0, h0⟩, ⟨d 1, h1⟩)]
+            rw [sum_eq_single (⟨d 0, h0⟩, ⟨d 1, h1⟩)]
             · simp only [↓reduceIte, ← Submodule.Quotient.mk_smul, MvPolynomial.smul_monomial,
                 smul_eq_mul, mul_one]
               rw [← hd]
             · intro x _ hx; simp [hx]
-            · intro h; exact absurd (Finset.mem_univ _) h
+            · intro h; exact absurd (mem_univ _) h
           · have hmem : MvPolynomial.monomial d a ∈ I := by
               have hge : q - 1 ≤ d 1 := by omega
               have hfac : MvPolynomial.monomial d a =
@@ -281,27 +281,27 @@ lemma finrank_milnor (p q : ℕ) :
 /-! ### Part 3: δ-invariant = (gaps p q).card -/
 
 lemma coeff_adjoin_eq_zero {p q : ℕ} {P : Polynomial ℂ}
-    (hP : P ∈ Algebra.adjoin ℂ ({Polynomial.X ^ p, Polynomial.X ^ q} : Set (Polynomial ℂ)))
+    (hP : P ∈ Algebra.adjoin ℂ ({X ^ p, X ^ q} : Set (Polynomial ℂ)))
     (n : ℕ) (hn : ¬ isRep p q n) : P.coeff n = 0 := by
   revert n
   refine Algebra.adjoin_induction
     (p := fun P _ => ∀ n, ¬ isRep p q n → P.coeff n = 0) ?_ ?_ ?_ ?_ hP
   · rintro P (rfl | rfl) n hn
-    · rw [Polynomial.coeff_X_pow, if_neg]
+    · rw [coeff_X_pow, if_neg]
       rintro rfl
       exact hn ⟨1, 0, by simp⟩
-    · rw [Polynomial.coeff_X_pow, if_neg]
+    · rw [coeff_X_pow, if_neg]
       rintro rfl
       exact hn ⟨0, 1, by simp⟩
   · intro c n hn
-    rw [Polynomial.algebraMap_eq, Polynomial.coeff_C, if_neg]
+    rw [algebraMap_eq, coeff_C, if_neg]
     rintro rfl
     exact hn ⟨0, 0, by simp⟩
   · intro P₁ P₂ _ _ h₁ h₂ n hn
-    rw [Polynomial.coeff_add, h₁ n hn, h₂ n hn, add_zero]
+    rw [coeff_add, h₁ n hn, h₂ n hn, add_zero]
   · intro P₁ P₂ _ _ h₁ h₂ n hn
-    rw [Polynomial.coeff_mul]
-    refine Finset.sum_eq_zero ?_
+    rw [coeff_mul]
+    refine sum_eq_zero ?_
     rintro ⟨i, j⟩ hij
     simp at hij
     by_cases hi : isRep p q i
@@ -313,13 +313,13 @@ lemma coeff_adjoin_eq_zero {p q : ℕ} {P : Polynomial ℂ}
       · rw [h₂ j hj, mul_zero]
     · rw [h₁ i hi, zero_mul]
 
-lemma finrank_delta {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat.Coprime p q) :
+lemma finrank_delta {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Coprime p q) :
     Module.finrank ℂ (Polynomial ℂ ⧸
       Subalgebra.toSubmodule (Algebra.adjoin ℂ
-        ({Polynomial.X ^ p, Polynomial.X ^ q} : Set (Polynomial ℂ)))) = (gaps p q).card := by
+        ({X ^ p, X ^ q} : Set (Polynomial ℂ)))) = (gaps p q).card := by
   set S : Submodule ℂ (Polynomial ℂ) :=
     Subalgebra.toSubmodule (Algebra.adjoin ℂ
-      ({Polynomial.X ^ p, Polynomial.X ^ q} : Set (Polynomial ℂ)))
+      ({X ^ p, X ^ q} : Set (Polynomial ℂ)))
   let toFun : Polynomial ℂ →ₗ[ℂ] (gaps p q → ℂ) :=
     { toFun := fun P n => P.coeff n.val
       map_add' := fun P Q => by ext n; simp
@@ -328,74 +328,74 @@ lemma finrank_delta {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Nat.Coprim
     intro P hP
     rw [LinearMap.mem_ker]
     ext ⟨n, hn⟩
-    simp only [gaps, Finset.mem_filter, Finset.mem_range] at hn
+    simp only [gaps, mem_filter, mem_range] at hn
     exact coeff_adjoin_eq_zero hP n hn.2
   let f : (Polynomial ℂ ⧸ S) →ₗ[ℂ] (gaps p q → ℂ) := Submodule.liftQ S toFun hker
   let g : (gaps p q → ℂ) →ₗ[ℂ] (Polynomial ℂ ⧸ S) :=
-    { toFun := fun c => ∑ n : gaps p q, c n • Submodule.Quotient.mk (Polynomial.X ^ n.val)
-      map_add' := fun c₁ c₂ => by simp [add_smul, Finset.sum_add_distrib]
-      map_smul' := fun a c => by simp [Finset.smul_sum, mul_smul] }
+    { toFun := fun c => ∑ n : gaps p q, c n • Submodule.Quotient.mk (X ^ n.val)
+      map_add' := fun c₁ c₂ => by simp [add_smul, sum_add_distrib]
+      map_smul' := fun a c => by simp [smul_sum, mul_smul] }
   have hfg : ∀ c, f (g c) = c := by
     intro c
     ext n
-    change f (∑ m : gaps p q, c m • Submodule.Quotient.mk (Polynomial.X ^ m.val)) n = c n
-    rw [map_sum, Finset.sum_apply]
-    rw [Finset.sum_eq_single n]
+    change f (∑ m : gaps p q, c m • Submodule.Quotient.mk (X ^ m.val)) n = c n
+    rw [map_sum, sum_apply]
+    rw [sum_eq_single n]
     · rw [map_smul, Pi.smul_apply, smul_eq_mul]
-      change c n * (Polynomial.X ^ n.val).coeff n.val = c n
-      simp [Polynomial.coeff_X_pow]
+      change c n * (X ^ n.val).coeff n.val = c n
+      simp [coeff_X_pow]
     · intro m _ hne
       rw [map_smul, Pi.smul_apply, smul_eq_mul]
-      change c m * (Polynomial.X ^ m.val).coeff n.val = 0
-      rw [Polynomial.coeff_X_pow, if_neg (fun h => hne (Subtype.ext h.symm)), mul_zero]
-    · intro h; exact absurd (Finset.mem_univ _) h
+      change c m * (X ^ m.val).coeff n.val = 0
+      rw [coeff_X_pow, if_neg (fun h => hne (ext h.symm)), mul_zero]
+    · intro h; exact absurd (mem_univ _) h
   have hgf : ∀ u, g (f u) = u := by
     intro u
     induction u using Submodule.Quotient.induction_on with
     | _ P =>
-      induction P using Polynomial.induction_on' with
+      induction P using induction_on' with
       | add P₁ P₂ ih₁ ih₂ =>
         rw [Submodule.Quotient.mk_add, map_add, map_add, ih₁, ih₂]
       | monomial n a =>
         by_cases hrep : isRep p q n
         · rcases hrep with ⟨k, l, rfl⟩
-          have hmem : Polynomial.monomial (k * p + l * q) a ∈ S := by
-            have hX : Polynomial.monomial (k * p + l * q) a =
-                a • ((Polynomial.X ^ p) ^ k * (Polynomial.X ^ q) ^ l) := by
+          have hmem : monomial (k * p + l * q) a ∈ S := by
+            have hX : monomial (k * p + l * q) a =
+                a • ((X ^ p) ^ k * (X ^ q) ^ l) := by
               rw [← pow_mul, ← pow_mul, mul_comm p k, mul_comm q l, ← pow_add,
-                Polynomial.smul_eq_C_mul, Polynomial.C_mul_X_pow_eq_monomial]
+                smul_eq_C_mul, C_mul_X_pow_eq_monomial]
             rw [hX]
             exact S.smul_mem a (Subalgebra.mul_mem _
               (Subalgebra.pow_mem _ (Algebra.subset_adjoin (by simp)) k)
               (Subalgebra.pow_mem _ (Algebra.subset_adjoin (by simp)) l))
-          have hzero : (Submodule.Quotient.mk (Polynomial.monomial (k * p + l * q) a) :
+          have hzero : (Submodule.Quotient.mk (monomial (k * p + l * q) a) :
               Polynomial ℂ ⧸ S) = 0 :=
             (Submodule.Quotient.mk_eq_zero _).mpr hmem
           rw [hzero, map_zero, map_zero]
         · have hlt : n < (p - 1) * (q - 1) := by
             by_contra hge
-            exact hrep (rep_of_ge hp hq hcop (Nat.le_of_not_lt hge))
+            exact hrep (rep_of_ge hp hq hcop (le_of_not_lt hge))
           have hmem : n ∈ gaps p q := by
-            simp only [gaps, Finset.mem_filter, Finset.mem_range]
+            simp only [gaps, mem_filter, mem_range]
             exact ⟨hlt, hrep⟩
-          have hmk : f (Submodule.Quotient.mk (Polynomial.monomial n a)) =
+          have hmk : f (Submodule.Quotient.mk (monomial n a)) =
               fun m => if m = ⟨n, hmem⟩ then a else 0 := by
             ext m
-            change (Polynomial.monomial n a).coeff m.val = _
-            rw [Polynomial.coeff_monomial]
+            change (monomial n a).coeff m.val = _
+            rw [coeff_monomial]
             split_ifs with h1 h2 h2
             · rfl
-            · exact absurd (Subtype.ext h1.symm) h2
-            · exact absurd (congrArg Subtype.val h2.symm) h1
+            · exact absurd (ext h1.symm) h2
+            · exact absurd (congrArg val h2.symm) h1
             · rfl
           rw [hmk]
           change ∑ m : gaps p q, (if m = (⟨n, hmem⟩ : gaps p q) then a else 0) •
-            Submodule.Quotient.mk (Polynomial.X ^ m.val) = _
-          rw [Finset.sum_eq_single (⟨n, hmem⟩ : gaps p q)]
-          · simp only [↓reduceIte, ← Submodule.Quotient.mk_smul, Polynomial.smul_eq_C_mul,
-              Polynomial.C_mul_X_pow_eq_monomial]
+            Submodule.Quotient.mk (X ^ m.val) = _
+          rw [sum_eq_single (⟨n, hmem⟩ : gaps p q)]
+          · simp only [↓reduceIte, ← Submodule.Quotient.mk_smul, smul_eq_C_mul,
+              C_mul_X_pow_eq_monomial]
           · intro m _ hm; simp [hm]
-          · intro h; exact absurd (Finset.mem_univ _) h
+          · intro h; exact absurd (mem_univ _) h
   let e : (Polynomial ℂ ⧸ S) ≃ₗ[ℂ] (gaps p q → ℂ) :=
     LinearEquiv.ofLinearMap f g (LinearMap.ext hfg) (LinearMap.ext hgf)
   rw [e.finrank_eq, Module.finrank_pi, Fintype.card_coe]
