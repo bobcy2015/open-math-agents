@@ -134,8 +134,8 @@ private lemma exists_subcover (m K : ℕ) (hm : 1 < m) (x : ℕ → UnitAddCircl
     exact (floor_lt (mul_nonneg hu0 hpos.le)).2 (by simpa using mul_lt_mul_of_pos_right hu1 hpos)
   have hex : ∃ k, x ∉ bad m k (pivot B k (idx k)) := ⟨K, hlast (idx K) (hidx_lt K)⟩
   let k := Nat.find hex
-  have hk_good : x ∉ bad m k (pivot B k (idx k)) := find_spec hex
-  have hk_le : k ≤ K := find_min' hex (hlast (idx K) (hidx_lt K))
+  have hk_good : x ∉ bad m k (pivot B k (idx k)) := Nat.find_spec hex
+  have hk_le : k ≤ K := Nat.find_min' hex (hlast (idx K) (hidx_lt K))
   have hk_memC : (k, idx k) ∈ C := by
     cases hk : k with
     | zero =>
@@ -143,7 +143,7 @@ private lemma exists_subcover (m K : ℕ) (hm : 1 < m) (x : ℕ → UnitAddCircl
     | succ q =>
       have hq_bad : idx q ∈ badSet q := Finset.mem_filter.mpr
         ⟨Finset.mem_range.mpr (hidx_lt q), by
-          by_contra hg; exact find_min hex (by omega : q < k) hg⟩
+          by_contra hg; exact Nat.find_min hex (by omega : q < k) hg⟩
       have hchild : idx (q + 1) = 2 * idx q ∨ idx (q + 1) = 2 * idx q + 1 := by
         have hmul : u * (B * 2 ^ (q + 1) : ℕ) = 2 * (u * (B * 2 ^ q : ℕ)) := by
           push_cast; rw [pow_succ]; ring
