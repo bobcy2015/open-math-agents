@@ -66,7 +66,7 @@ private lemma integral_exp_int_Icc (k : ℤ) :
       rw [harg]
       exact exp_int_mul_two_pi_mul_I k
     dsimp [f]
-    rw [mul_zero, exp_zero, hexp, mul_one, sub_self]
+    rw [mul_zero, Complex.exp_zero, hexp, mul_one, sub_self]
 
 private lemma prod_tsum_fin (n : ℕ) : ∀ (f : Fin n → ℕ → ℂ),
     (∀ i, Summable (fun k => ‖f i k‖)) →
@@ -186,7 +186,7 @@ private lemma fourier_repr :
       rw [norm_div, norm_pow, norm_mul, harg, norm_exp_ofReal_mul_I, mul_one,
         Complex.norm_natCast]
     have hpt := (prod_tsum_fin n term hterm_norm).1
-    rw [sub_eq_add_neg, Complex.exp_add, exp_sum]
+    rw [sub_eq_add_neg, Complex.exp_add, Complex.exp_sum]
     have hprod_exp : (∏ i : Fin n,
         exp (a i * exp (I * ∑ j : Fin m, (M j i : ℂ) * θ j))) =
         ∑' x : Fin n → ℕ, ∏ i : Fin n, term i (x i) := by
