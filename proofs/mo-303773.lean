@@ -175,13 +175,13 @@ theorem sum_nat_index {n : ℕ} (k : ℕ) (f : Fin n → ℂ) :
       if h : k < n then f ⟨k, h⟩ else 0 := by
   classical
   split_ifs with h
-  · rw [sum_eq_single (⟨k, h⟩ : Fin n)]
+  · rw [Finset.sum_eq_single (⟨k, h⟩ : Fin n)]
     · simp
     · intro j _ hj
       have hne : j.val ≠ k := by intro he; exact hj (Fin.ext he)
       simp [hne]
     · simp
-  · apply sum_eq_zero
+  · apply Finset.sum_eq_zero
     intro j _
     have hne : j.val ≠ k := by intro he; exact h (he ▸ j.isLt)
     simp [hne]
@@ -198,7 +198,7 @@ theorem trigRow {n : ℕ} (a b c : ℝ) (F : ℕ → ℂ)
     unfold tridiagToeplitz
     split_ifs <;> first | omega | simp only [zero_mul, add_zero, zero_add]
   unfold matMulVec
-  simp_rw [hterm, sum_add_distrib]
+  simp_rw [hterm, Finset.sum_add_distrib]
   rw [sum_nat_index, sum_nat_index]
   simp only [i.isLt, dite_true]
   have hlower : (∑ j : Fin n, if j.val = i.val - 1 ∧ i.val ≠ 0 then (c : ℂ) * F (j.val + 1) else 0) =
@@ -224,7 +224,7 @@ theorem trigBand (n : ℕ) (a b c : ℝ) : IsBandMatrix 1 (tridiagToeplitz n a b
 
 theorem trigEigen (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hc : 0 < c) (m : Fin n) :
     IsEigenvalue (tridiagToeplitz n a b c) (tridiagEigenval n a b c m) := by
-  let q := sqrt (b * c)
+  let q := Real.sqrt (b * c)
   let r := q / b
   let t := ((m.val + 1 : ℝ) * pi) / (n + 1 : ℝ)
   have hq : 0 < q := Real.sqrt_pos.2 (mul_pos hb hc)
@@ -280,8 +280,8 @@ open scoped BigOperators
 
 theorem trigInjective (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hc : 0 < c) :
     Function.Injective (tridiagEigenval n a b c) := by
-  let t (m : Fin n) := ((m.val + 1 : ℝ) * pi) / (n + 1 : ℝ)
-  have ht (m : Fin n) : t m ∈ Icc 0 pi := by
+  let t (m : Fin n) := ((m.val + 1 : ℝ) * Real.pi) / (n + 1 : ℝ)
+  have ht (m : Fin n) : t m ∈ Set.Icc 0 pi := by
     constructor
     · dsimp [t]; positivity
     · dsimp [t]
@@ -427,7 +427,7 @@ theorem shiftZero (n : ℕ) (hn : 0 < n) (lam : ℂ) :
   · rintro ⟨v, ⟨j, hj⟩, hv⟩
     let s := Finset.univ.filter (fun i : Fin n => v i ≠ 0)
     have hj' : j ∈ s := by simp [s, hj]
-    obtain ⟨i, hi, hmax⟩ := exists_max_image s Fin.val ⟨j, hj'⟩
+    obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image s Fin.val ⟨j, hj'⟩
     have hvi : v i ≠ 0 := (Finset.mem_filter.mp hi).2
     have heq := congrFun hv i
     rw [shiftRow hn] at heq
@@ -457,14 +457,14 @@ theorem shiftEigen (n : ℕ) (hn : 0 < n) (r : ℝ) (hr : 0 < r) (m : Fin n) :
     let lam : ℂ := (r : ℂ) * exp (2 * pi * I * (m.val : ℂ) / (n : ℂ))
     IsEigenvalue (perturbedShift n ((r : ℂ) ^ n)) lam ∧ ‖lam‖ = r := by
   dsimp only
-  let t : ℂ := 2 * pi * I * (m.val : ℂ) / (n : ℂ)
+  let t : ℂ := 2 * Real.pi * Complex.I * (m.val : ℂ) / (n : ℂ)
   let lam := (r : ℂ) * exp t
   change IsEigenvalue (perturbedShift n ((r : ℂ) ^ n)) lam ∧ ‖lam‖ = r
   have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
   have hp : lam ^ n = (r : ℂ) ^ n := by
-    have he : (n : ℂ) * t = (m.val : ℂ) * (2 * pi * I) := by dsimp [t]; field_simp
+    have he : (n : ℂ) * t = (m.val : ℂ) * (2 * Real.pi * Complex.I) := by dsimp [t]; field_simp
     dsimp [lam]
-    rw [mul_pow, ← exp_nat_mul, he, exp_nat_mul, exp_two_pi_mul_I, one_pow, mul_one]
+    rw [mul_pow, ← Complex.exp_nat_mul, he, exp_nat_mul, exp_two_pi_mul_I, one_pow, mul_one]
   constructor
   · refine ⟨fun i => lam ^ i.val, ⟨⟨0, hn⟩, by simp⟩, ?_⟩
     funext i
@@ -477,7 +477,7 @@ theorem shiftEigen (n : ℕ) (hn : 0 < n) (r : ℝ) (hr : 0 < r) (m : Fin n) :
       have he : i.val + 1 = n := by omega
       change (r : ℂ) ^ n * lam ^ 0 = lam * lam ^ i.val
       rw [pow_zero, mul_one, ← pow_succ', he, hp]
-  · have he : t = ((2 * pi * (m.val : ℝ) / (n : ℝ) : ℝ) : ℂ) * I := by
+  · have he : t = ((2 * Real.pi * (m.val : ℝ) / (n : ℝ) : ℝ) : ℂ) * Complex.I := by
       dsimp [t]
       push_cast
       ring
