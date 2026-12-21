@@ -395,12 +395,12 @@ private lemma bessel_single_mode {r₁ r₂ : ℝ}
       push_cast [c]
       ring
     rw [this, ofReal_re]
-  have hconst_int : (∫ _θ in (0 : ℝ)..(2 * pi), c ^ 2) = 2 * pi * c ^ 2 := by
+  have hconst_int : (∫ _θ in (0 : ℝ)..(2 * pi), c ^ 2) = 2 * Real.pi * c ^ 2 := by
     simp [mul_comm]
   rw [hlin, hre_int, hconst_int] at hnonneg
   have hsymm :
-      (∫ θ in (0 : ℝ)..(2 * pi), ‖h θ‖ ^ 2) =
-      ∫ θ in (0 : ℝ)..(2 * pi),
+      (∫ θ in (0 : ℝ)..(2 * Real.pi), ‖h θ‖ ^ 2) =
+      ∫ θ in (0 : ℝ)..(2 * Real.pi),
         ‖lacunary ((r₁ : ℂ) * exp (θ * I)) -
           lacunary ((r₂ : ℂ) * exp (θ * I))‖ ^ 2 := by
     refine intervalIntegral.integral_congr fun θ _ => ?_
@@ -429,7 +429,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_409380.main) := by
   obtain ⟨K, hK⟩ := Filter.eventually_atTop.mp hev
   have hr₁_pow : r₁ ^ (2 ^ K) ≤ 1 / 4 := by
     have hle : r₁ ^ (2 ^ K) ≤ r₁ ^ K :=
-      pow_le_pow_of_le_one hr₁0.le hr₁1.le (le_of_lt lt_two_pow_self)
+      pow_le_pow_of_le_one hr₁0.le hr₁1.le (le_of_lt Nat.lt_two_pow_self)
     linarith [hK K le_rfl]
   set ε₂ : ℝ := min (η / 2) (1 / (4 * ((2 ^ K : ℕ) : ℝ))) with hε₂_def
   have h2K_pos : (0 : ℝ) < ((2 ^ K : ℕ) : ℝ) := by positivity
@@ -454,15 +454,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_409380.main) := by
     linarith
   have hc_ge : (1 / 2 : ℝ) ≤ r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) := by linarith
   have hupper :
-      ∫ θ in (0 : ℝ)..(2 * pi),
+      ∫ θ in (0 : ℝ)..(2 * Real.pi),
         ‖OMA.S_mo_409380.radialSlice MO409380Disproof.lacunary ε₁ θ -
           OMA.S_mo_409380.radialSlice MO409380Disproof.lacunary ε₂ θ‖ ^ 2 < 1 :=
     hη_bound ε₁ hε₁_mem ε₂ hε₂_mem
   have hlower := MO409380Disproof.bessel_single_mode hr₁0 hr₁1 hr₂0 hr₂1 K
-  change ∫ θ in (0 : ℝ)..(2 * pi),
+  change ∫ θ in (0 : ℝ)..(2 * Real.pi),
       ‖MO409380Disproof.lacunary ((r₁ : ℂ) * exp (θ * I)) -
         MO409380Disproof.lacunary ((r₂ : ℂ) * exp (θ * I))‖ ^ 2 < 1 at hupper
-  have hpi : (3 : ℝ) < pi := pi_gt_three
+  have hpi : (3 : ℝ) < Real.pi := pi_gt_three
   have hsq : (1 / 4 : ℝ) ≤ (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 := by nlinarith
-  have hpi_lb : (3 / 2 : ℝ) < 2 * pi * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 := by nlinarith
+  have hpi_lb : (3 / 2 : ℝ) < 2 * Real.pi * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 := by nlinarith
   linarith
