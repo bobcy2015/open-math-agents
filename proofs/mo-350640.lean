@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_350640
 import Mathlib
 
-open MeasureTheory ProbabilityTheory Filter Set
+open MeasureTheory ProbabilityTheory Filter Set Function Finset Measure Metric Real ENNReal Subtype Complex
 open scoped RealInnerProductSpace ENNReal
 
 section Helpers
@@ -39,11 +39,11 @@ private lemma integral_sq_of_map_gaussianReal {Ω : Type*} [MeasurableSpace Ω]
 
 private lemma norm_sq_sum_orthonormal {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (ψ : HilbertBasis ℕ ℝ H) (c : ℕ → ℝ) (N : ℕ) :
-    ‖∑ k ∈ Finset.range N, c k • ψ k‖ ^ 2 = ∑ k ∈ Finset.range N, (c k) ^ 2 := by
+    ‖∑ k ∈ range N, c k • ψ k‖ ^ 2 = ∑ k ∈ range N, (c k) ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, sum_inner]
-  refine Finset.sum_congr rfl fun k hk => ?_
+  refine sum_congr rfl fun k hk => ?_
   rw [inner_sum]
-  rw [Finset.sum_eq_single k]
+  rw [sum_eq_single k]
   · rw [inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, ψ.orthonormal.1 k]
     simp [sq]
   · intro j _ hjk
@@ -58,9 +58,9 @@ private lemma expected_norm_sq_partial_sum
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ξ : ℕ → Ω → ℝ) (hmeas : ∀ k, Measurable (ξ k))
     (hlaw : ∀ k, P.map (ξ k) = gaussianReal 0 1) (N : ℕ) :
-    ∫ ω, ‖∑ k ∈ Finset.range N, ξ k ω • ψ k‖ ^ 2 ∂P = (N : ℝ) := by
-  have hpt : ∀ ω, ‖∑ k ∈ Finset.range N, ξ k ω • ψ k‖ ^ 2 =
-      ∑ k ∈ Finset.range N, (ξ k ω) ^ 2 := fun ω => norm_sq_sum_orthonormal ψ (fun k => ξ k ω) N
+    ∫ ω, ‖∑ k ∈ range N, ξ k ω • ψ k‖ ^ 2 ∂P = (N : ℝ) := by
+  have hpt : ∀ ω, ‖∑ k ∈ range N, ξ k ω • ψ k‖ ^ 2 =
+      ∑ k ∈ range N, (ξ k ω) ^ 2 := fun ω => norm_sq_sum_orthonormal ψ (fun k => ξ k ω) N
   simp_rw [hpt]
   rw [integral_finsetSum]
   · simp_rw [fun k => integral_sq_of_map_gaussianReal P (ξ k) (hmeas k) (hlaw k)]
@@ -74,57 +74,57 @@ private lemma ae_diverge_in_H
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ξ : ℕ → Ω → ℝ) (hindep : iIndepFun ξ P) (hmeas : ∀ k, Measurable (ξ k))
     (hlaw : ∀ k, P.map (ξ k) = gaussianReal 0 1) :
-    P {ω | ∃ x : H, Tendsto (fun N => ∑ k ∈ Finset.range N, ξ k ω • ψ k) atTop (nhds x)} = 0 := by
+    P {ω | ∃ x : H, Tendsto (fun N => ∑ k ∈ range N, ξ k ω • ψ k) atTop (nhds x)} = 0 := by
   let E (k : ℕ) : Set Ω := ξ k ⁻¹' Icc (-1 : ℝ) 1
   have hEq (k : ℕ) : P (E k) = gaussianReal 0 1 (Icc (-1 : ℝ) 1) := by
-    rw [← hlaw k, Measure.map_apply (hmeas k) measurableSet_Icc]
+    rw [← hlaw k, map_apply (hmeas k) measurableSet_Icc]
   have hp : gaussianReal 0 1 (Icc (-1 : ℝ) 1) < 1 := by
     have htail : 0 < gaussianReal 0 1 (Ioi (1 : ℝ)) := by
       rw [gaussianReal_apply 0 one_ne_zero, setLIntegral_pos_iff (measurable_gaussianPDF 0 1),
-        Function.support_eq_univ (fun x => (gaussianPDF_pos 0 one_ne_zero x).ne'), univ_inter,
-        Real.volume_Ioi]
-      exact ENNReal.zero_lt_top
+        support_eq_univ (fun x => (gaussianPDF_pos 0 one_ne_zero x).ne'), univ_inter,
+        volume_Ioi]
+      exact zero_lt_top
     have hcompl : 0 < (gaussianReal 0 1) (Icc (-1 : ℝ) 1)ᶜ :=
       htail.trans_le (measure_mono fun x hx hx' => (not_le_of_gt hx) hx'.2)
     rw [prob_compl_eq_one_sub measurableSet_Icc] at hcompl
     simpa [tsub_pos_iff_lt] using hcompl
   have hnull (M : ℕ) : P (⋂ k : ℕ, E (M + k)) = 0 := by
     let p := gaussianReal 0 1 (Icc (-1 : ℝ) 1)
-    have hfin (n : ℕ) : P (⋂ k ∈ Finset.range n, E (M + k)) = p ^ n := by
-      let S : Finset ℕ := (Finset.range n).image (fun k => M + k)
-      have hset : (⋂ k ∈ Finset.range n, E (M + k)) = ⋂ i ∈ S, ξ i ⁻¹' Icc (-1 : ℝ) 1 := by
+    have hfin (n : ℕ) : P (⋂ k ∈ range n, E (M + k)) = p ^ n := by
+      let S : Finset ℕ := (range n).image (fun k => M + k)
+      have hset : (⋂ k ∈ range n, E (M + k)) = ⋂ i ∈ S, ξ i ⁻¹' Icc (-1 : ℝ) 1 := by
         ext ω
         simp [S, E]
       rw [hset, hindep.measure_inter_preimage_eq_mul S (sets := fun _ => Icc (-1 : ℝ) 1)
         (fun _ _ => measurableSet_Icc)]
       have hcard : S.card = n := by
-        rw [Finset.card_image_of_injective _ (add_right_injective M), Finset.card_range]
+        rw [card_image_of_injective _ (add_right_injective M), card_range]
       calc
         ∏ i ∈ S, P (ξ i ⁻¹' Icc (-1 : ℝ) 1) = ∏ _i ∈ S, p :=
-          Finset.prod_congr rfl fun i _ => hEq i
-        _ = p ^ S.card := Finset.prod_const p
+          prod_congr rfl fun i _ => hEq i
+        _ = p ^ S.card := prod_const p
         _ = p ^ n := by rw [hcard]
     have hle (n : ℕ) : P (⋂ k : ℕ, E (M + k)) ≤ p ^ n := by
       rw [← hfin n]
       exact measure_mono (by intro ω hω; simp only [mem_iInter] at hω ⊢; exact fun k _ => hω k)
     have htend : Tendsto (fun n : ℕ => p ^ n) atTop (nhds 0) :=
-      ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hp
+      tendsto_pow_atTop_nhds_zero_of_lt_one hp
     exact le_antisymm (ge_of_tendsto htend (Eventually.of_forall hle)) (bot_le)
-  have hsub : {ω | ∃ x : H, Tendsto (fun N => ∑ k ∈ Finset.range N, ξ k ω • ψ k) atTop (nhds x)} ⊆
+  have hsub : {ω | ∃ x : H, Tendsto (fun N => ∑ k ∈ range N, ξ k ω • ψ k) atTop (nhds x)} ⊆
       ⋃ M : ℕ, ⋂ k : ℕ, E (M + k) := by
     intro ω ⟨x, hx⟩
-    have hx1 : Tendsto (fun N => ∑ k ∈ Finset.range (N + 1), ξ k ω • ψ k) atTop (nhds x) :=
+    have hx1 : Tendsto (fun N => ∑ k ∈ range (N + 1), ξ k ω • ψ k) atTop (nhds x) :=
       hx.comp (tendsto_add_atTop_nat 1)
     have hdiff : Tendsto (fun k => ξ k ω • ψ k) atTop (nhds (0 : H)) := by
       have h := hx1.sub hx
       simp only [sub_self] at h
       refine h.congr fun k => ?_
-      rw [Finset.sum_range_succ, add_sub_cancel_left]
+      rw [sum_range_succ, add_sub_cancel_left]
     have hnorm : Tendsto (fun k => |ξ k ω|) atTop (nhds (0 : ℝ)) := by
       have h := hdiff.norm
       simp only [norm_zero] at h
       refine h.congr fun k => ?_
-      rw [norm_smul, Real.norm_eq_abs, ψ.orthonormal.1 k, mul_one]
+      rw [norm_smul, norm_eq_abs, ψ.orthonormal.1 k, mul_one]
     have hev : ∀ᶠ k in atTop, |ξ k ω| < 1 :=
       hnorm.eventually (Iio_mem_nhds one_pos)
     rw [eventually_atTop] at hev
@@ -135,15 +135,15 @@ private lemma ae_diverge_in_H
   exact measure_mono_null hsub (measure_iUnion_null hnull)
 
 private lemma norm_cexp_I_sub_le (a b : ℝ) :
-    ‖Complex.exp ((a : ℂ) * Complex.I) - Complex.exp ((b : ℂ) * Complex.I)‖ ≤ |a - b| := by
-  have hfac : Complex.exp ((a : ℂ) * Complex.I) - Complex.exp ((b : ℂ) * Complex.I) =
-      Complex.exp ((b : ℂ) * Complex.I) * (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) := by
-    rw [mul_sub, mul_one, ← Complex.exp_add]
+    ‖exp ((a : ℂ) * I) - exp ((b : ℂ) * I)‖ ≤ |a - b| := by
+  have hfac : exp ((a : ℂ) * I) - exp ((b : ℂ) * I) =
+      exp ((b : ℂ) * I) * (exp (I * ((a - b : ℝ) : ℂ)) - 1) := by
+    rw [mul_sub, mul_one, ← exp_add]
     congr 1
     push_cast
     ring
-  rw [hfac, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
-  simpa [Real.norm_eq_abs] using Real.norm_exp_I_mul_ofReal_sub_one_le (x := a - b)
+  rw [hfac, norm_mul, norm_exp_ofReal_mul_I, one_mul]
+  simpa [norm_eq_abs] using norm_exp_I_mul_ofReal_sub_one_le (x := a - b)
 
 private lemma tendsto_charFun_of_tendsto_L2 {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
@@ -152,7 +152,7 @@ private lemma tendsto_charFun_of_tendsto_L2 {Ω : Type*} [MeasurableSpace Ω]
     (hSL2 : ∀ N, MemLp (S N) 2 P) (hYL2 : MemLp Y 2 P)
     (hconv : Tendsto (fun N => ∫ ω, (S N ω - Y ω) ^ 2 ∂P) atTop (nhds 0)) (t : ℝ) :
     Tendsto (fun N => charFun (P.map (S N)) t) atTop (nhds (charFun (P.map Y) t)) := by
-  rw [Metric.tendsto_atTop]
+  rw [tendsto_atTop]
   intro ε hε
   let δ : ℝ := ε / (2 * (|t| + 1))
   have hδ : 0 < δ := by positivity
@@ -160,43 +160,43 @@ private lemma tendsto_charFun_of_tendsto_L2 {Ω : Type*} [MeasurableSpace Ω]
   obtain ⟨N₀, hN₀⟩ := (Metric.tendsto_atTop.mp hconv) (2 * δ * δ) (by positivity)
   refine ⟨N₀, fun N hN => ?_⟩
   rw [dist_eq_norm]
-  have hS_int : Integrable (fun ω => Complex.exp (((t * S N ω : ℝ) : ℂ) * Complex.I)) P := by
+  have hS_int : Integrable (fun ω => exp (((t * S N ω : ℝ) : ℂ) * I)) P := by
     refine Integrable.of_bound ?_ 1 (Eventually.of_forall fun ω => by
-      rw [Complex.norm_exp_ofReal_mul_I])
+      rw [norm_exp_ofReal_mul_I])
     exact (Complex.continuous_exp.comp
       ((Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)).mul
         continuous_const)).comp_aestronglyMeasurable (hSm N).aestronglyMeasurable
-  have hY_int : Integrable (fun ω => Complex.exp (((t * Y ω : ℝ) : ℂ) * Complex.I)) P := by
+  have hY_int : Integrable (fun ω => exp (((t * Y ω : ℝ) : ℂ) * I)) P := by
     refine Integrable.of_bound ?_ 1 (Eventually.of_forall fun ω => by
-      rw [Complex.norm_exp_ofReal_mul_I])
+      rw [norm_exp_ofReal_mul_I])
     exact (Complex.continuous_exp.comp
       ((Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)).mul
         continuous_const)).comp_aestronglyMeasurable hYm
   have hcfS : charFun (P.map (S N)) t =
-      ∫ ω, Complex.exp (((t * S N ω : ℝ) : ℂ) * Complex.I) ∂P := by
+      ∫ ω, exp (((t * S N ω : ℝ) : ℂ) * I) ∂P := by
     rw [charFun_apply_real, integral_map (hSm N).aemeasurable]
-    · simp [Complex.ofReal_mul]
+    · simp [ofReal_mul]
     · exact (Complex.continuous_exp.comp
-        ((continuous_const.mul Complex.continuous_ofReal).mul continuous_const)).aestronglyMeasurable
+        ((continuous_const.mul continuous_ofReal).mul continuous_const)).aestronglyMeasurable
   have hcfY : charFun (P.map Y) t =
-      ∫ ω, Complex.exp (((t * Y ω : ℝ) : ℂ) * Complex.I) ∂P := by
+      ∫ ω, exp (((t * Y ω : ℝ) : ℂ) * I) ∂P := by
     rw [charFun_apply_real, integral_map hYm.aemeasurable]
-    · simp [Complex.ofReal_mul]
+    · simp [ofReal_mul]
     · exact (Complex.continuous_exp.comp
-        ((continuous_const.mul Complex.continuous_ofReal).mul continuous_const)).aestronglyMeasurable
+        ((continuous_const.mul continuous_ofReal).mul continuous_const)).aestronglyMeasurable
   rw [hcfS, hcfY, ← integral_sub hS_int hY_int]
   have hdiff_L2 : Integrable (fun ω => (S N ω - Y ω) ^ 2) P :=
     ((hSL2 N).sub hYL2).integrable_sq
   have hdiff_abs : Integrable (fun ω => |t| * |S N ω - Y ω|) P :=
     (((hSL2 N).sub hYL2).integrable one_le_two).norm.const_mul |t|
-  have hbound : ‖∫ ω, (Complex.exp (((t * S N ω : ℝ) : ℂ) * Complex.I) -
-      Complex.exp (((t * Y ω : ℝ) : ℂ) * Complex.I)) ∂P‖ ≤
+  have hbound : ‖∫ ω, (exp (((t * S N ω : ℝ) : ℂ) * I) -
+      exp (((t * Y ω : ℝ) : ℂ) * I)) ∂P‖ ≤
       ∫ ω, |t| * (δ / 2 + (S N ω - Y ω) ^ 2 / (2 * δ)) ∂P := by
     calc
-      ‖∫ ω, (Complex.exp (((t * S N ω : ℝ) : ℂ) * Complex.I) -
-          Complex.exp (((t * Y ω : ℝ) : ℂ) * Complex.I)) ∂P‖
-        ≤ ∫ ω, ‖Complex.exp (((t * S N ω : ℝ) : ℂ) * Complex.I) -
-            Complex.exp (((t * Y ω : ℝ) : ℂ) * Complex.I)‖ ∂P :=
+      ‖∫ ω, (exp (((t * S N ω : ℝ) : ℂ) * I) -
+          exp (((t * Y ω : ℝ) : ℂ) * I)) ∂P‖
+        ≤ ∫ ω, ‖exp (((t * S N ω : ℝ) : ℂ) * I) -
+            exp (((t * Y ω : ℝ) : ℂ) * I)‖ ∂P :=
           norm_integral_le_integral_norm _
       _ ≤ ∫ ω, |t| * |S N ω - Y ω| ∂P := by
           refine integral_mono (hS_int.sub hY_int).norm hdiff_abs fun ω => ?_
@@ -224,7 +224,7 @@ private lemma tendsto_charFun_of_tendsto_L2 {Ω : Type*} [MeasurableSpace Ω]
       integral_const, probReal_univ, one_smul, integral_div]
   have hsmall : ∫ ω, (S N ω - Y ω) ^ 2 ∂P < 2 * δ * δ := by
     have := hN₀ N hN
-    rw [Real.dist_eq, sub_zero] at this
+    rw [dist_eq, sub_zero] at this
     exact (abs_lt.mp this).2
   have hstep : |t| * (δ / 2 + (∫ ω, (S N ω - Y ω) ^ 2 ∂P) / (2 * δ)) < ε := by
     have hdiv : (∫ ω, (S N ω - Y ω) ^ 2 ∂P) / (2 * δ) < δ := by
@@ -275,40 +275,40 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
     refine h.congr_fun fun k => ?_
     simp [ψ.repr_apply_apply]
   have hW_L2 (f : H) : Tendsto
-      (fun N => ∫ ω, (∑ k ∈ Finset.range N, ⟪ψ k, f⟫ * ξ k ω - W f ω) ^ 2 ∂P)
+      (fun N => ∫ ω, (∑ k ∈ range N, ⟪ψ k, f⟫ * ξ k ω - W f ω) ^ 2 ∂P)
       atTop (nhds 0) := by
-    have htend : Tendsto (fun N => ∑ k ∈ Finset.range N, ⟪ψ k, f⟫ • e k) atTop (nhds (W f)) :=
+    have htend : Tendsto (fun N => ∑ k ∈ range N, ⟪ψ k, f⟫ • e k) atTop (nhds (W f)) :=
       (hW_hasSum f).tendsto_sum_nat
     have hnorm : Tendsto
-        (fun N => ‖(∑ k ∈ Finset.range N, ⟪ψ k, f⟫ • e k) - W f‖ ^ 2) atTop (nhds 0) := by
+        (fun N => ‖(∑ k ∈ range N, ⟪ψ k, f⟫ • e k) - W f‖ ^ 2) atTop (nhds 0) := by
       have hsub := (htend.sub (tendsto_const_nhds (x := W f))).norm.pow 2
       simpa using hsub
     refine hnorm.congr fun N => ?_
     rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-    have hsum_ae : (⇑(∑ k ∈ Finset.range N, ⟪ψ k, f⟫ • e k) : Ω → ℝ) =ᵐ[P]
-        fun ω => ∑ k ∈ Finset.range N, ⟪ψ k, f⟫ * ξ k ω := by
-      have h1 := Lp.coeFn_finsetSum (Finset.range N) (fun k => ⟪ψ k, f⟫ • e k)
-      have h2 : ∀ k ∈ Finset.range N,
+    have hsum_ae : (⇑(∑ k ∈ range N, ⟪ψ k, f⟫ • e k) : Ω → ℝ) =ᵐ[P]
+        fun ω => ∑ k ∈ range N, ⟪ψ k, f⟫ * ξ k ω := by
+      have h1 := Lp.coeFn_finsetSum (range N) (fun k => ⟪ψ k, f⟫ • e k)
+      have h2 : ∀ k ∈ range N,
           (⇑(⟪ψ k, f⟫ • e k) : Ω → ℝ) =ᵐ[P] fun ω => ⟪ψ k, f⟫ * ξ k ω := by
         intro k _
         filter_upwards [Lp.coeFn_smul ⟪ψ k, f⟫ (e k), (hL2 k).coeFn_toLp] with ω hsmul hcoe
         simp [e, hsmul, hcoe]
-      filter_upwards [h1, (Finset.eventually_all (Finset.range N)).mpr h2] with ω hω1 hω2
-      rw [hω1, Finset.sum_apply]
-      exact Finset.sum_congr rfl fun k hk => hω2 k hk
-    have hae : (fun ω => ⟪((∑ k ∈ Finset.range N, ⟪ψ k, f⟫ • e k) - W f) ω,
-        ((∑ k ∈ Finset.range N, ⟪ψ k, f⟫ • e k) - W f) ω⟫) =ᵐ[P]
-        fun ω => (∑ k ∈ Finset.range N, ⟪ψ k, f⟫ * ξ k ω - W f ω) ^ 2 := by
-      filter_upwards [Lp.coeFn_sub (∑ k ∈ Finset.range N, ⟪ψ k, f⟫ • e k) (W f), hsum_ae]
+      filter_upwards [h1, (eventually_all (range N)).mpr h2] with ω hω1 hω2
+      rw [hω1, sum_apply]
+      exact sum_congr rfl fun k hk => hω2 k hk
+    have hae : (fun ω => ⟪((∑ k ∈ range N, ⟪ψ k, f⟫ • e k) - W f) ω,
+        ((∑ k ∈ range N, ⟪ψ k, f⟫ • e k) - W f) ω⟫) =ᵐ[P]
+        fun ω => (∑ k ∈ range N, ⟪ψ k, f⟫ * ξ k ω - W f ω) ^ 2 := by
+      filter_upwards [Lp.coeFn_sub (∑ k ∈ range N, ⟪ψ k, f⟫ • e k) (W f), hsum_ae]
         with ω hsub hsum
       rw [hsub, Pi.sub_apply, hsum, RCLike.inner_apply, conj_trivial, sq]
     exact integral_congr_ae hae
   have hW_law (f : H) : P.map (W f) = gaussianReal 0 ⟨‖f‖ ^ 2, sq_nonneg _⟩ := by
     let v : NNReal := ⟨‖f‖ ^ 2, sq_nonneg _⟩
     change P.map (W f) = gaussianReal 0 v
-    let S (N : ℕ) (ω : Ω) : ℝ := ∑ k ∈ Finset.range N, ⟪ψ k, f⟫ * ξ k ω
+    let S (N : ℕ) (ω : Ω) : ℝ := ∑ k ∈ range N, ⟪ψ k, f⟫ * ξ k ω
     have hSm (N : ℕ) : Measurable (S N) :=
-      Finset.measurable_sum _ fun k _ => measurable_const.mul (hmeas k)
+      measurable_sum _ fun k _ => measurable_const.mul (hmeas k)
     have hSL2 (N : ℕ) : MemLp (S N) 2 P :=
       memLp_finsetSum _ fun k _ => (hL2 k).const_mul ⟪ψ k, f⟫
     have hcf_eq (t : ℝ) : charFun (P.map (W f)) t = charFun (gaussianReal 0 v) t := by
@@ -319,28 +319,28 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
       have h2 : Tendsto (fun N => charFun (P.map (S N)) t) atTop
           (nhds (charFun (gaussianReal 0 v) t)) := by
         have hS_cf (N : ℕ) : charFun (P.map (S N)) t =
-            Complex.exp (-(((∑ k ∈ Finset.range N, ⟪ψ k, f⟫ ^ 2) : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
-          have hind_s : iIndepFun ((Finset.range N).restrict (fun k ω => ⟪ψ k, f⟫ * ξ k ω)) P := by
+            exp (-(((∑ k ∈ range N, ⟪ψ k, f⟫ ^ 2) : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
+          have hind_s : iIndepFun ((range N).restrict (fun k ω => ⟪ψ k, f⟫ * ξ k ω)) P := by
             have hc : iIndepFun (fun k ω => ⟪ψ k, f⟫ * ξ k ω) P :=
               hindep.comp (fun k x => ⟪ψ k, f⟫ * x) (fun k => measurable_const.mul measurable_id)
-            exact hc.precomp (g := (Subtype.val : (Finset.range N) → ℕ)) Subtype.val_injective
-          have hprod := hind_s.charFun_map_fun_finsetSum_eq_prod (s := Finset.range N)
+            exact hc.precomp (g := (val : (range N) → ℕ)) val_injective
+          have hprod := hind_s.charFun_map_fun_finsetSum_eq_prod (s := range N)
             (X := fun k ω => ⟪ψ k, f⟫ * ξ k ω)
             (fun k _ => (measurable_const.mul (hmeas k)).aemeasurable)
           have hpt := congrFun hprod t
-          simp only [Finset.prod_apply] at hpt
-          rw [show S N = fun ω => ∑ k ∈ Finset.range N, ⟪ψ k, f⟫ * ξ k ω from rfl, hpt]
+          simp only [prod_apply] at hpt
+          rw [show S N = fun ω => ∑ k ∈ range N, ⟪ψ k, f⟫ * ξ k ω from rfl, hpt]
           have hterm (k : ℕ) : charFun (P.map (fun ω => ⟪ψ k, f⟫ * ξ k ω)) t =
-              Complex.exp (-((⟪ψ k, f⟫ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
+              exp (-((⟪ψ k, f⟫ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
             rw [charFun_map_mul_comp (hmeas k).aemeasurable, hlaw k, charFun_gaussianReal]
             simp only [NNReal.coe_one]
             congr 1
             push_cast
             ring
           simp_rw [hterm]
-          rw [← Complex.exp_sum]
+          rw [← exp_sum]
           congr 1
-          rw [← Finset.sum_div, ← Finset.sum_mul, Finset.sum_neg_distrib]
+          rw [← sum_div, ← sum_mul, sum_neg_distrib]
           congr 2
           push_cast
           rfl
@@ -348,31 +348,31 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
         rw [charFun_gaussianReal]
         have hv : (v : ℝ) = ‖f‖ ^ 2 := rfl
         rw [hv]
-        have hparseval : Tendsto (fun N => ∑ k ∈ Finset.range N, ⟪ψ k, f⟫ ^ 2) atTop
+        have hparseval : Tendsto (fun N => ∑ k ∈ range N, ⟪ψ k, f⟫ ^ 2) atTop
             (nhds (‖f‖ ^ 2)) := by
           have hs := ψ.hasSum_inner_mul_inner f f
           rw [real_inner_self_eq_norm_sq] at hs
-          refine hs.tendsto_sum_nat.congr fun N => Finset.sum_congr rfl fun k _ => ?_
+          refine hs.tendsto_sum_nat.congr fun N => sum_congr rfl fun k _ => ?_
           rw [real_inner_comm f (ψ k), sq]
         have hcont : Continuous (fun r : ℝ =>
-            Complex.exp (-((r : ℂ) * (t : ℂ) ^ 2 / 2))) :=
+            exp (-((r : ℂ) * (t : ℂ) ^ 2 / 2))) :=
           Complex.continuous_exp.comp
             (((Complex.continuous_ofReal.mul continuous_const).div_const 2).neg)
         have hlim := (hcont.tendsto (‖f‖ ^ 2)).comp hparseval
-        have hgoal : Complex.exp ((t : ℂ) * ((0 : ℝ) : ℂ) * Complex.I - ((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) =
-            Complex.exp (-(((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)) := by
+        have hgoal : exp ((t : ℂ) * ((0 : ℝ) : ℂ) * I - ((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) =
+            exp (-(((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)) := by
           congr 1
           push_cast
           ring
         rw [hgoal]
         refine hlim.congr' (Eventually.of_forall fun N => ?_)
-        dsimp [Function.comp]
+        dsimp [comp]
         congr 1
         ring
       exact tendsto_nhds_unique h1 h2
     have : IsProbabilityMeasure (P.map (W f)) :=
-      Measure.isProbabilityMeasure_map (Lp.aestronglyMeasurable (W f)).aemeasurable
-    exact Measure.ext_of_charFun (funext hcf_eq)
+      isProbabilityMeasure_map (Lp.aestronglyMeasurable (W f)).aemeasurable
+    exact ext_of_charFun (funext hcf_eq)
   have hW_mean (f : H) : ∫ ω, W f ω ∂P = 0 := by
     have h : ∫ y, y ∂(P.map (W f)) = ∫ ω, W f ω ∂P :=
       integral_map (Lp.aestronglyMeasurable (W f)).aemeasurable (f := id)
