@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a396456_R1_H1_R1
-import Mathlib
 
 -- Step oeis-a396456.R1.H1.R1.H2 (proverK1q).
 -- The namespace ChebyshevThirty below is copied verbatim from the merged proof
@@ -23,7 +22,7 @@ private theorem floor_bound (n : ℕ) :
 private theorem div_scale (k d c : ℕ) (hc : 0<c) : ((c*k)/d)/c = k/d := by
   calc
     _ = ((c*k)/c)/d := by simp only [Nat.div_div_eq_div_mul,Nat.mul_comm d c]
-    _ = _ := by rw [mul_div_cancel_left _ hc]
+    _ = _ := by rw [Nat.mul_div_cancel_left _ hc]
 
 private theorem layer (k d : ℕ) :
     30*k/d + k/d ≤ 15*k/d + 10*k/d + 6*k/d + 1 := by
@@ -103,7 +102,7 @@ private theorem error_bound {x : ℝ} (hx : 2^40 ≤ x) :
     exact hx
   have htlog : log x ≤ 4*t := by
     rw [←ht4,log_pow]
-    norm_num only [cast_ofNat]
+    norm_num only [Nat.cast_ofNat]
     linarith [log_le_sub_one_of_pos (show 0<t by linarith)]
   have he := mul_le_mul_of_nonneg_left htlog (show 0 ≤ 2*√x by positivity)
   have hh := mul_le_mul_of_nonneg_right ht (show 0 ≤ t^3 by positivity)
@@ -120,10 +119,10 @@ theorem primorial_lower (k : ℕ) (hk : 2^40 ≤ 30*k) :
   have hpsi : (32*k : ℕ)*log 2 ≤ Chebyshev.psi (m : ℝ) := by
     rw [Chebyshev.psi_eq_log_lcmUpto]
     have h := log_le_log (by positivity : 0 < (2:ℝ)^(32*k))
-      (show (2:ℝ)^(32*k) ≤ (lcmUpto m : ℝ) by exact_mod_cast lcm_lower k)
+      (show (2:ℝ)^(32*k) ≤ (Nat.lcmUpto m : ℝ) by exact_mod_cast lcm_lower k)
     simpa only [log_pow] using h
   have ht := Chebyshev.psi_sub_theta_le (x := (m : ℝ)) (by linarith)
-  rw [Chebyshev.theta_eq_log_primorial,floor_natCast] at ht
+  rw [Chebyshev.theta_eq_log_primorial,Nat.floor_natCast] at ht
   have hlog : log ((2:ℝ)^(m+1)) < log (primorial m) := by
     rw [log_pow]
     dsimp [m] at *
@@ -145,4 +144,4 @@ theorem OMA.solution : OMA.R_oeis_a396456_R1_H1_R1.H2 := by
   intro m hm hmul
   obtain ⟨k, rfl⟩ := dvd_trans (by decide +kernel : 30 ∣ primorial 127) hmul
   exact ChebyshevThirty.primorial_lower k
-    ((show 2^40 ≤ primorial 127 by decide +kernel).trans (le_of_dvd hm hmul))
+    ((show 2^40 ≤ primorial 127 by decide +kernel).trans (Nat.le_of_dvd hm hmul))
