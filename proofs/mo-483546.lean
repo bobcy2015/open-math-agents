@@ -479,7 +479,7 @@ theorem factorization {n : Type*} [Fintype n] [DecidableEq n]
       M = B * delay P := hsplit.2.symm
       _ = constMatrix (evalMatrix 1 M) * ((factors++[P]).map delay).prod := by
         rw [eq, normalized, map_append, prod_append, List.map_singleton,
-          prod_cons, prod_nil, mul_one, mul_assoc]
+          List.prod_cons, prod_nil, mul_one, mul_assoc]
 
 
 end
