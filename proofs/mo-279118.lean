@@ -210,7 +210,7 @@ lemma coordsBound (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] [IsZLattice �
     have hEq (x : Fin r → ℝ) : A *ᵥ x = F (v.equivFun.symm x) := by
       rw [Basis.equivFun_symm_apply, map_sum]
       ext i
-      simp only [mulVec, dotProduct, hc, map_smul, sum_apply, Pi.smul_apply, smul_eq_mul]
+      simp only [mulVec, dotProduct, hc, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
       apply sum_congr rfl
       intro j _
       change l i (v j : E) * x j = x j * l i (v j : E)
@@ -347,7 +347,7 @@ lemma tupleSum (q : ENNReal) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => ℕ)).tsum_eq,
-      tsum_prod']
+      ENNReal.tsum_prod']
     simp only [Fin.prod_univ_succ, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
     simp_rw [tsum_mul_left, ih]
     rw [tsum_mul_right, pow_succ']
@@ -461,10 +461,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_279118.main := by
       apply intCode_inj
       have hh := congrFun hij (e (a, b))
       simpa only [g, Equiv.symm_apply_apply] using hh
-    apply ext
+    apply Subtype.ext
     apply Submodule.map_injective_of_injective z.injective
     rw [← hw₁ i, ← hw₁ j, he]
-  change HasExponentialDecay (fun τ => ∑' i : I, ofReal (exp (-τ * pi * d i ^ 2)))
+  change HasExponentialDecay (fun τ => ∑' i : I, ENNReal.ofReal (exp (-τ * pi * d i ^ 2)))
   apply fromCode d g hg hC (H := 2 * (r + 1 : ℝ) * K) (by positivity) (fun i => i.property.2.2.le)
   intro i j
   change (intCode (w i (e.symm j).1 (e.symm j).2) : ℝ) ≤ _
