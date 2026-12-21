@@ -451,7 +451,7 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
     rw [Fin.prod_univ_succ]
     simp only [hTdef, Fin.val_zero, if_true, Fin.val_succ, succ_ne_zero, if_false,
       prod_const, card_univ, Fintype.card_fin]
-    rw [mul_assoc, ← pow_succ']
+    rw [← pow_succ']
     have : τ ^ (k' + 1) = |x| := by
       rw [hτ, one_div]
       exact rpow_inv_natCast_pow (abs_nonneg x) (by omega)
