@@ -24,7 +24,7 @@ private lemma isCompact_Q (d : ℕ) : IsCompact (Q d) := by
   have hP : IsCompact (P d) := isCompact_univ_pi fun _ => isCompact_Icc
   have hpre : Q d = (PiLp.homeomorph 2 fun _ : Fin d => ℝ) ⁻¹' P d := by
     ext x
-    simp only [Q, P, mem_ofPred_eq, mem_preimage, mem_univ_pi]
+    simp only [Q, P, mem_ofPred_eq, Set.mem_preimage, mem_univ_pi]
     rfl
   rw [hpre]
   exact (PiLp.homeomorph 2 fun _ : Fin d => ℝ).isCompact_preimage.mpr hP
@@ -37,7 +37,7 @@ private lemma isCompact_K (d : ℕ) (R : ℝ) : IsCompact (K d R) :=
 
 private lemma convex_Q (d : ℕ) : Convex ℝ (Q d) := by
   intro x hx y hy a b ha hb hab i
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, mem_Icc]
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Set.mem_Icc]
   have hxi := hx i
   have hyi := hy i
   constructor <;> nlinarith [hxi.1, hxi.2, hyi.1, hyi.2]
@@ -50,7 +50,7 @@ private lemma volume_Q (d : ℕ) : volume (Q d) = 1 := by
   rw [← (PiLp.volume_preserving_toLp (Fin d)).measure_preimage hmeas.nullMeasurableSet]
   have hpre : (@WithLp.toLp 2 (Fin d → ℝ)) ⁻¹' Q d = P d := by
     ext x
-    simp only [Q, P, mem_preimage, mem_ofPred_eq, mem_univ_pi]
+    simp only [Q, P, Set.mem_preimage, mem_ofPred_eq, mem_univ_pi]
   rw [hpre, P, volume_pi_pi]
   simp [volume_Icc]
 
@@ -355,7 +355,7 @@ private lemma exists_even_dim_small (A k : ℕ) (δ : ℝ) (hδ : 0 < δ) :
   obtain ⟨m, hm_lt, hm1⟩ := hev.exists
   refine ⟨m, hm1, ?_⟩
   have hpow : exp (-(b * (m : ℝ))) = (3 / 4 : ℝ) ^ m := by
-    rw [exp_neg, exp_mul, exp_log (by norm_num), rpow_natCast,
+    rw [exp_neg, exp_mul, Real.exp_log (by norm_num), rpow_natCast,
       ← inv_pow, inv_div]
   have hpoly : ((A * (2 * m) ^ k + A : ℕ) : ℝ) ≤ M * (m : ℝ) ^ k := by
     have hm1R : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
@@ -426,11 +426,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_429558.main) := by
   have hR_nn : 0 ≤ R := hR_mem.1
   have hR_sq : R ^ 2 ≤ ((d : ℕ) : ℝ) / 6 := by
     have h1 := pow_le_pow_left₀ hR_nn hR_mem.2 2
-    rwa [sq_sqrt (by positivity)] at h1
+    rwa [Real.sq_sqrt (by positivity)] at h1
   obtain ⟨S, hS_card, hS_front, hS_vol⟩ :=
     H d (OMA.MO429558.K d R) (OMA.MO429558.isCompact_K d R) (OMA.MO429558.convex_K d R)
-      inter_subset_left hKR
-  have hS_ball : ∀ p ∈ S, p ∈ closedBall (OMA.MO429558.cVec d) R := by
+      Set.inter_subset_left hKR
+  have hS_ball : ∀ p ∈ S, p ∈ Metric.closedBall (OMA.MO429558.cVec d) R := by
     intro p hp
     have hpK : p ∈ OMA.MO429558.K d R := by
       have hpf : p ∈ closure (OMA.MO429558.K d R) := frontier_subset_closure (hS_front hp)
