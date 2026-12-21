@@ -320,7 +320,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_371964.main) := by
        (exp (t * v x) + exp (-(t * v x)) - 2) -
        (exp (t * w x) + exp (-(t * w x)) - 2)) / t ^ 2
   let LHS (t : ℝ) : ℝ :=
-    2 * pi * (((1 + t) ^ 3)⁻¹ + ((1 - t) ^ 3)⁻¹ - 2 -
+    2 * Real.pi * (((1 + t) ^ 3)⁻¹ + ((1 - t) ^ 3)⁻¹ - 2 -
       4 * (((1 - t ^ 2) * √(1 - t ^ 2))⁻¹ - 1)) / t ^ 2
   have h_eq_on : ∀ t : ℝ, t ∈ Ioc (0 : ℝ) (1 / 4) →
       ∫ x, H t x ∂volume = LHS t := by
@@ -385,7 +385,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_371964.main) := by
     · exact i0.1.const_mul 2
   have h_nhds : Ioc (0 : ℝ) (1 / 4) ∈ 𝓝[>] (0 : ℝ) :=
     Ioc_mem_nhdsGT (by norm_num)
-  have hLHS_lim : Tendsto LHS (𝓝[>] 0) (𝓝 (12 * pi)) := by
+  have hLHS_lim : Tendsto LHS (𝓝[>] 0) (𝓝 (12 * Real.pi)) := by
     let g1 (t : ℝ) : ℝ := (12 - 6 * t ^ 2 + 2 * t ^ 4) / ((1 + t) ^ 3 * (1 - t) ^ 3)
     let g2 (t : ℝ) : ℝ :=
       4 * ((1 + √(1 - t ^ 2) + (√(1 - t ^ 2)) ^ 2) /
@@ -400,9 +400,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_371964.main) := by
         ContinuousAt.mul continuousAt_const (ContinuousAt.div (by fun_prop) (by fun_prop) hden)
       convert hc.tendsto.mono_left nhdsWithin_le_nhds using 1
       norm_num [g2]
-    have hRHS_lim : Tendsto (fun t : ℝ => 2 * pi * (g1 t - g2 t)) (𝓝[>] 0)
-        (𝓝 (12 * pi)) := by
-      have := (tendsto_const_nhds (x := 2 * pi)).mul (hg1.sub hg2)
+    have hRHS_lim : Tendsto (fun t : ℝ => 2 * Real.pi * (g1 t - g2 t)) (𝓝[>] 0)
+        (𝓝 (12 * Real.pi)) := by
+      have := (tendsto_const_nhds (x := 2 * Real.pi)).mul (hg1.sub hg2)
       convert this using 2; ring
     refine hRHS_lim.congr' ?_
     filter_upwards [h_nhds] with t ⟨ht0, ht4⟩
@@ -427,10 +427,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_371964.main) := by
       field_simp [h1ms, h1ps, hs_pos.ne']
       ring
     simp only [LHS]
-    calc 2 * pi * (g1 t - g2 t)
-        = 2 * pi * ((((1 + t) ^ 3)⁻¹ + ((1 - t) ^ 3)⁻¹ - 2) / t ^ 2 -
+    calc 2 * Real.pi * (g1 t - g2 t)
+        = 2 * Real.pi * ((((1 + t) ^ 3)⁻¹ + ((1 - t) ^ 3)⁻¹ - 2) / t ^ 2 -
             4 * (((1 - t ^ 2) * s)⁻¹ - 1) / t ^ 2) := by rw [ha, hb]
-      _ = 2 * pi * (((1 + t) ^ 3)⁻¹ + ((1 - t) ^ 3)⁻¹ - 2 -
+      _ = 2 * Real.pi * (((1 + t) ^ 3)⁻¹ + ((1 - t) ^ 3)⁻¹ - 2 -
             4 * (((1 - t ^ 2) * s)⁻¹ - 1)) / t ^ 2 := by ring
   have hDCT : Tendsto (fun t => ∫ x, H t x ∂volume) (𝓝[>] 0) (𝓝 0) := by
     suffices h : Tendsto (fun t => ∫ x, H t x ∂volume) (𝓝[>] 0)
@@ -516,5 +516,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_371964.main) := by
       ring
   have hLHS_zero : Tendsto LHS (𝓝[>] 0) (𝓝 0) :=
     hDCT.congr' (by filter_upwards [h_nhds] with t ht; exact h_eq_on t ht)
-  have hcontra : (12 * pi : ℝ) = 0 := tendsto_nhds_unique hLHS_lim hLHS_zero
+  have hcontra : (12 * Real.pi : ℝ) = 0 := tendsto_nhds_unique hLHS_lim hLHS_zero
   linarith [pi_pos]
