@@ -53,7 +53,7 @@ theorem residualBound (H : ℝ → Matrix (Fin n) (Fin n) ℂ) (hH : ∀ t, (H t
     have gpos (s : ℝ) : 0 < g s := Real.sqrt_pos.mpr (pos s)
     have gle (s : ℝ) : ‖e s‖ ≤ g s := by
       have hh := sq_sqrt (pos s).le
-      change ‖e s‖ ≤ sqrt _
+      change ‖e s‖ ≤ Real.sqrt _
       nlinarith [sq_nonneg δ,sqrt_nonneg (‖e s‖^2+δ^2),norm_nonneg (e s)]
     have gzero : g 0 ≤ ‖e 0‖+δ := by
       have hh := sq_sqrt (pos 0).le
@@ -115,7 +115,7 @@ theorem determinantLaw (U A : ℝ → Matrix (Fin n) (Fin n) ℂ) (t : ℝ)
   intro i _
   have row : (A t * U t) i = ∑ j, A t i j • U t j := by
     ext k
-    simp [mul_apply,sum_apply]
+    simp [mul_apply,Finset.sum_apply]
   rw [row, det_updateRow_sum]
   rfl
 
@@ -140,7 +140,7 @@ theorem determinantPhase (H U : ℝ → Matrix (Fin n) (Fin n) ℂ)
   have realTrace (s : ℝ) : (h s : ℂ) = (H s).trace := by
     have hs := trace_conjTranspose (H s)
     rw [(hH s).eq] at hs
-    apply ext
+    apply Complex.ext
     · rfl
     · have hIm := congrArg im hs
       simp only [ofReal_im,star_def,conj_im] at *
@@ -156,7 +156,7 @@ theorem determinantPhase (H U : ℝ → Matrix (Fin n) (Fin n) ℂ)
   have same := is_const_of_deriv_eq_zero (fun s => (df s).differentiableAt) (fun s => (df s).deriv) t 0
   have heq : (U t).det * exp (-(I * (p t : ℂ))) = 1 := by
     simpa [f,p,angle, h0] using same
-  rw [exp_neg] at heq
+  rw [Complex.exp_neg] at heq
   exact eq_of_div_eq_one (by simpa [div_eq_mul_inv] using heq)
 
 theorem trigPrimitive {k : ℕ} (a : ℝ) (b w φ : Fin k → ℝ) (hw : ∀ j, w j ≠ 0) (t : ℝ) :
@@ -182,8 +182,8 @@ theorem trigError {k : ℕ} (a : ℝ) (b w φ : Fin k → ℝ) (hw : ∀ j, w j 
     |angle (trigTrace a b w φ) t / t + a| ≤ (2*∑ j, |b j/w j|)/t := by
   rw [trigPrimitive _ _ _ _ hw]
   unfold primitive
-  rw [show -(a*t+∑ j, b j/w j*(sin (w j*t+φ j)-sin (φ j)))/t+a =
-    -(∑ j, b j/w j*(sin (w j*t+φ j)-sin (φ j)))/t by field_simp; ring,
+  rw [show -(a*t+∑ j, b j/w j*(Real.sin (w j*t+φ j)-Real.sin (φ j)))/t+a =
+    -(∑ j, b j/w j*(Real.sin (w j*t+φ j)-Real.sin (φ j)))/t by field_simp; ring,
     abs_div, abs_neg, abs_of_pos ht]
   apply div_le_div_of_nonneg_right _ ht.le
   rw [mul_sum]
@@ -204,10 +204,10 @@ theorem carrierNorm (w t : ℝ) : ‖carrier w t‖=1 := by
   simp [mul_re]
 
 theorem shiftCarrier (u v t : ℝ) : carrier u t*carrier v t = carrier (u+v) t := by
-  rw [carrier,carrier,← exp_add,carrier]; push_cast; ring_nf
+  rw [carrier,carrier,← Complex.exp_add,carrier]; push_cast; ring_nf
 
-private lemma cosDerivC (a t : ℝ) : HasDerivAt (fun s => (cos (a*s):ℂ)) ((-sin (a*t)*a:ℝ):ℂ) t := by
-  have hc : HasDerivAt (fun s : ℝ => cos (a*s)) (-Real.sin (a*t)*a) t := by
+private lemma cosDerivC (a t : ℝ) : HasDerivAt (fun s => (Real.cos (a*s):ℂ)) ((-Real.sin (a*t)*a:ℝ):ℂ) t := by
+  have hc : HasDerivAt (fun s : ℝ => Real.cos (a*s)) (-Real.sin (a*t)*a) t := by
     simpa using ((hasDerivAt_id t).const_mul a).cos
   exact Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t hc
 
@@ -235,8 +235,8 @@ private theorem rotatingEvolution (δ g t : ℝ) (hg : g ≠ 0) :
     ring
   · refine ((sinDerivC L t).const_mul (-I*(g/L:ℝ))).congr_deriv ?_
     unfold firstAmp secondAmp
-    change _ = -I*((g:ℂ)*((cos (L*t):ℂ)-I*(δ/L:ℝ)*(sin (L*t):ℂ))-
-      δ*(-I*(g/L:ℝ)*(sin (L*t):ℂ)))
+    change _ = -I*((g:ℂ)*((Real.cos (L*t):ℂ)-I*(δ/L:ℝ)*(Real.sin (L*t):ℂ))-
+      δ*(-I*(g/L:ℝ)*(Real.sin (L*t):ℂ)))
     push_cast
     field_simp [hL']
     ring
