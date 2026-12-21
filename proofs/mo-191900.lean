@@ -522,23 +522,23 @@ private lemma not_convex_log_reflected :
   let A : ℝ → ℝ := fun θ => ‖reflected (arc θ) 1 pi‖
   have hπ := pi_pos
   have hArc : Continuous arc := by unfold arc; fun_prop
-  have hpos {θ : ℝ} (hθ : θ ∈ Ioo (-pi/2) (pi/2)) : 0 < A θ :=
+  have hpos {θ : ℝ} (hθ : θ ∈ Ioo (-Real.pi/2) (Real.pi/2)) : 0 < A θ :=
     norm_pos_iff.mpr (reflected_ne_zero (arc_re θ ▸ cos_pos_of_mem_Ioo (by simpa only [neg_div] using hθ)))
   have hpos₀ : 0 < A 0 := hpos ⟨by linarith, by linarith⟩
-  have h₁ : A (pi/2) = 0 := by
+  have h₁ : A (Real.pi/2) = 0 := by
     simp [A, arc_boundary, reflected_boundary _ (Or.inl rfl)]
-  have h₂ : A (-(pi/2)) = 0 := by
+  have h₂ : A (-(Real.pi/2)) = 0 := by
     simp [A, arc_neg_boundary, reflected_boundary _ (Or.inr rfl)]
-  have hc₁ : ContinuousAt A (pi/2) :=
+  have hc₁ : ContinuousAt A (Real.pi/2) :=
     ((reflected_continuous_boundary _ (Or.inl arc_boundary)).comp hArc.continuousAt).norm
-  have hc₂ : ContinuousAt A (-(pi/2)) :=
+  have hc₂ : ContinuousAt A (-(Real.pi/2)) :=
     ((reflected_continuous_boundary _ (Or.inr arc_neg_boundary)).comp hArc.continuousAt).norm
-  have hp : ∀ᶠ θ in 𝓝 (pi/2), A θ < A 0 :=
+  have hp : ∀ᶠ θ in 𝓝 (Real.pi/2), A θ < A 0 :=
     hc₁.eventually_lt continuousAt_const (h₁ ▸ hpos₀)
-  have hm : ∀ᶠ θ in 𝓝 (pi/2), A (-θ) < A 0 :=
+  have hm : ∀ᶠ θ in 𝓝 (Real.pi/2), A (-θ) < A 0 :=
     (hc₂.comp continuousAt_neg).eventually_lt continuousAt_const (h₂ ▸ hpos₀)
-  have hnear : ∀ᶠ θ in 𝓝 (pi/2), 0 < θ := Ioi_mem_nhds (by positivity)
-  have he : ∀ᶠ θ in 𝓝[<] (pi/2), 0 < θ ∧ A θ < A 0 ∧ A (-θ) < A 0 :=
+  have hnear : ∀ᶠ θ in 𝓝 (Real.pi/2), 0 < θ := Ioi_mem_nhds (by positivity)
+  have he : ∀ᶠ θ in 𝓝[<] (Real.Real.pi/2), 0 < θ ∧ A θ < A 0 ∧ A (-θ) < A 0 :=
     nhdsWithin_le_nhds (hnear.and (hp.and hm))
   have hbelow : ∀ᶠ θ in 𝓝[<] (pi/2), θ < pi/2 := self_mem_nhdsWithin
   obtain ⟨θ, hlo, hθ, hplus, hminus⟩ := (hbelow.and he).exists
