@@ -46,7 +46,7 @@ private lemma bad_bound (m : ℕ) (hm : 2 ≤ m) (k : ℕ) (y : UnitAddCircle) :
   have hblock (M : ℕ) (hM : 2 ≤ M) :
       (∏ j ∈ Ico M (2 * M), volume (misses y j)) ≤ ofReal decay := by
     let c := exp (-(3 / (4 * (M : ℝ))))
-    have hmem (j : ℕ) (hj : j ∈ Ico M (2 * M)) : volume (misses y j) ≤ ofReal c := by
+    have hmem (j : ℕ) (hj : j ∈ Finset.Ico M (2 * M)) : volume (misses y j) ≤ ofReal c := by
       obtain ⟨lo, hi⟩ := Finset.mem_Ico.mp hj
       have hj2 : (2 : ℝ) ≤ j := by exact_mod_cast hM.trans lo
       have hs : 2 * (3 / (4 * (j : ℝ))) ≤ 1 := by
@@ -75,7 +75,7 @@ private lemma bad_bound (m : ℕ) (hm : 2 ≤ m) (k : ℕ) (y : UnitAddCircle) :
   | zero => simpa [mul_comm] using hblock m hm
   | succ k ih =>
     let M := m * 2 ^ (k + 1)
-    have hmM : m ≤ M := le_mul_of_pos_right m (by positivity)
+    have hmM : m ≤ M := Nat.le_mul_of_pos_right m (by positivity)
     rw [show m * 2 ^ (k + 1 + 1) = 2 * M by dsimp [M]; ring,
       ← prod_Ico_consecutive _ hmM (by omega)]
     calc (∏ i ∈ Ico m M, volume (misses y i)) * ∏ i ∈ Ico M (2 * M), volume (misses y i)
@@ -113,11 +113,11 @@ private lemma exists_subcover (m K : ℕ) (hm : 1 < m) (x : ℕ → UnitAddCircl
       calc ∑ i ∈ badSet k, ({(k + 1, 2 * i), (k + 1, 2 * i + 1)} : Finset (ℕ × ℕ)).card
           ≤ ∑ _i ∈ badSet k, 2 := sum_le_sum fun i _ => card_le_two
         _ = 2 * (badSet k).card := by rw [sum_const, smul_eq_mul, mul_comm]
-    exact (card_union_le _ _).trans (add_le_add h1 h2)
+    exact (card_union_le _ _).trans (Nat.add_le_add h1 h2)
   have hgood : ∀ p ∈ G, ∃ j : ℕ, m ≤ j ∧ j < m * 2 ^ (p.1 + 1) ∧
       dist (x j) (pivot B p.1 p.2) ≤ 3 / (4 * (j : ℝ)) := fun p hp => by
     have hn : x ∉ bad m p.1 (pivot B p.1 p.2) := (Finset.mem_filter.mp hp).2
-    simpa [bad, mem_pi, misses, mem_closedBall, not_forall] using hn
+    simpa [bad, Set.mem_pi, misses, mem_closedBall, not_forall] using hn
   choose! pick hpick_ge hpick_lt hpick_dist using hgood
   refine ⟨G.image pick,
     Finset.card_image_le.trans ((card_filter_le _ _).trans hC_card),
@@ -133,7 +133,7 @@ private lemma exists_subcover (m K : ℕ) (hm : 1 < m) (x : ℕ → UnitAddCircl
     have hpos : (0 : ℝ) < (B * 2 ^ k : ℕ) := by dsimp [B]; positivity
     exact (floor_lt (mul_nonneg hu0 hpos.le)).2 (by simpa using mul_lt_mul_of_pos_right hu1 hpos)
   have hex : ∃ k, x ∉ bad m k (pivot B k (idx k)) := ⟨K, hlast (idx K) (hidx_lt K)⟩
-  let k := find hex
+  let k := Nat.find hex
   have hk_good : x ∉ bad m k (pivot B k (idx k)) := find_spec hex
   have hk_le : k ≤ K := find_min' hex (hlast (idx K) (hidx_lt K))
   have hk_memC : (k, idx k) ∈ C := by
@@ -201,21 +201,21 @@ private lemma main_proof : type_of% @OMA.S_mo_485791.main := by
   let B := 16 * m
   let E (k i : ℕ) := bad m k (pivot B k i)
   have hEm (k i : ℕ) : MeasurableSet (E k i) :=
-    MeasurableSet.pi (Ico m (m * 2 ^ (k + 1))).countable_toSet
+    MeasurableSet.pi (Finset.Ico m (m * 2 ^ (k + 1))).countable_toSet
       fun _ _ => measurableSet_closedBall.compl
   let val (k : ℕ) (x : ℕ → UnitAddCircle) : ℝ≥0∞ :=
     ∑ i ∈ range (B * 2 ^ k), (E k i).indicator (1 : (ℕ → UnitAddCircle) → ℝ≥0∞) x
   have hvm (k : ℕ) : Measurable (val k) :=
     measurable_fun_sum _ fun i _ => measurable_const.indicator (hEm k i)
-  have hval_int (k : ℕ) : ∫⁻ x, val k x ∂seqLaw ≤ ofReal ((B * decay) * (2 * decay) ^ k) := by
+  have hval_int (k : ℕ) : ∫⁻ x, val k x ∂seqLaw ≤ ENNReal.ofReal ((B * decay) * (2 * decay) ^ k) := by
     change (∫⁻ x, ∑ i ∈ range (B * 2 ^ k), (E k i).indicator 1 x ∂seqLaw) ≤ _
     rw [lintegral_finsetSum (f := fun i => (E k i).indicator (1 : (ℕ → UnitAddCircle) → ℝ≥0∞)) _
       fun i _ => measurable_const.indicator (hEm k i)]
     calc ∑ i ∈ range (B * 2 ^ k), ∫⁻ x, (E k i).indicator 1 x ∂seqLaw
-        ≤ ∑ _i ∈ range (B * 2 ^ k), ofReal (decay ^ (k + 1)) :=
+        ≤ ∑ _i ∈ range (B * 2 ^ k), ENNReal.ofReal (decay ^ (k + 1)) :=
           sum_le_sum fun i _ =>
             (lintegral_indicator_one_le (E k i)).trans (bad_bound m hm k _)
-      _ = ofReal ((B * decay) * (2 * decay) ^ k) := by
+      _ = ENNReal.ofReal ((B * decay) * (2 * decay) ^ k) := by
           rw [sum_const, card_range, nsmul_eq_mul,
             show ((B : ℝ) * decay) * (2 * decay) ^ k = (B * 2 ^ k : ℕ) * decay ^ (k + 1) by
               push_cast; rw [mul_pow, pow_succ]; ring,
@@ -225,10 +225,10 @@ private lemma main_proof : type_of% @OMA.S_mo_485791.main := by
   have htm : Measurable total := Measurable.tsum hvm
   have htot_lt : ∫⁻ x, total x ∂seqLaw < ⊤ := by
     have hq_nn : 0 ≤ decay := decay_nonneg
-    have hle : ∫⁻ x, total x ∂seqLaw ≤ ofReal ((B * decay) / (1 - 2 * decay)) := by
+    have hle : ∫⁻ x, total x ∂seqLaw ≤ ENNReal.ofReal ((B * decay) / (1 - 2 * decay)) := by
       change (∫⁻ x, ∑' k, val k x ∂seqLaw) ≤ _
       rw [lintegral_tsum fun k => (hvm k).aemeasurable]
-      refine (tsum_le_tsum hval_int).trans_eq ?_
+      refine (ENNReal.tsum_le_tsum hval_int).trans_eq ?_
       rw [← ofReal_tsum_of_nonneg (fun k => by positivity)
           ((summable_geometric_of_lt_one (by positivity) decay_small).mul_left _),
         tsum_mul_left, tsum_geometric_of_lt_one (by positivity) decay_small, div_eq_mul_inv]
@@ -248,7 +248,7 @@ private lemma main_proof : type_of% @OMA.S_mo_485791.main := by
         rw [hval_eq]
         exact_mod_cast Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hi, hxi⟩⟩
       exact hx.not_ge ((tsum_const_eq_top_of_ne_zero one_ne_zero).symm.trans_le
-        (tsum_le_tsum h1))
+        (ENNReal.tsum_le_tsum h1))
     obtain ⟨K, hK⟩ := hex_zero
     obtain ⟨s, hcard, hs, hcov⟩ := exists_subcover m K hm x hK
     apply le_trans (b := (s.card : ℝ≥0∞))
@@ -258,7 +258,7 @@ private lemma main_proof : type_of% @OMA.S_mo_485791.main := by
       exact_mod_cast hcard
     refine hle_cast.trans ?_
     gcongr
-    exact sum_le_tsum _
+    exact ENNReal.sum_le_tsum _
   refine (lintegral_mono_ae hmajor).trans_lt ?_
   rw [lintegral_add_left measurable_const, lintegral_const_mul _ htm, lintegral_const, measure_univ,
     mul_one]
