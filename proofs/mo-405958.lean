@@ -190,7 +190,7 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
       (mul_nonneg (hWr_pos r).le (hWr_pos s).le)
   have hsum_ge : 0 ≤ ∑ r : Fin (k + 1), (E - singleEnergy (x ∘ r.succAbove) β) :=
     nonneg_of_mul_nonneg_right hsum_nonneg (by positivity)
-  rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum_ge
+  rw [sum_sub_distrib, sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum_ge
   linarith
 
 private lemma singleEnergy_continuous {k : ℕ} (hk : 0 < k) (β : ℝ) :
@@ -318,7 +318,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_405958.main := by
   intro n k _ hk β hβ
   have hk1 : 1 ≤ k := by omega
   have hk0 : 0 < k := by omega
-  have hk1_pos : 0 < k + 1 := succ_pos k
+  have hk1_pos : 0 < k + 1 := Nat.succ_pos k
   rw [OMAProof_mo_405958.expectedEnergy_eq_mul_single hk0 β,
       OMAProof_mo_405958.expectedEnergy_eq_mul_single hk1_pos β]
-  exact mul_le_mul_of_nonneg_left (OMAProof_mo_405958.single_integral_mono hk1 β hβ) (cast_nonneg n)
+  exact mul_le_mul_of_nonneg_left (OMAProof_mo_405958.single_integral_mono hk1 β hβ) (Nat.cast_nonneg n)
