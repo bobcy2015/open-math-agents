@@ -35,7 +35,7 @@ theorem pf_jensen (p : ℝ) (hp : 1 < p) (F w : ℝ → ENNReal) (hF : AEMeasura
       (∫⁻ y, F y ^ p * w y) ^ (1 / p) * (∫⁻ y, w y) ^ (1 - 1 / p) := by
     simpa only [Pi.mul_apply, heq] using h
   have hpow := rpow_le_rpow hbound hp0.le
-  rw [mul_rpow_of_nonneg _ _ hp0.le, ← rpow_mul,
+  rw [mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul,
     ← rpow_mul, hmul', hexp, rpow_one] at hpow
   simpa only [mul_comm] using hpow
 
@@ -259,7 +259,7 @@ theorem pf_final (p : ℝ) (hp : 1 < p) (S I K : ENNReal) (hK : K < ⊤) (k : �
     have : (0:ℝ) < p := by linarith
     positivity
   have h2pos : (0:ℝ) < (2:ℝ) ^ k := zpow_pos (by norm_num) k
-  refine (rpow_le_rpow hS hp0).trans ?_
+  refine (ENNReal.rpow_le_rpow hS hp0).trans ?_
   rw [mul_rpow_of_nonneg _ _ hp0, mul_rpow_of_nonneg _ _ hp0,
     ofReal_mul (rpow_nonneg (by positivity) _)]
   gcongr
