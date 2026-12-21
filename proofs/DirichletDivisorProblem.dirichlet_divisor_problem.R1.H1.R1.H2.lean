@@ -33,7 +33,7 @@ The proof proceeds in four steps:
 
 namespace DirichletDivisorH2
 
-open Complex Filter Topology Set MeasureTheory intervalIntegral LSeries
+open Complex Filter Topology Set MeasureTheory intervalIntegral LSeries Real
 open scoped Real Nat
 
 noncomputable section
@@ -108,7 +108,7 @@ lemma hasDerivAt_phi {v : ℝ} (hv : v ≠ 0) (s : ℝ) :
   have hs : HasDerivAt (fun s : ℝ => s ^ 2 + v ^ 2) (2 * s) s := by
     simpa using (hasDerivAt_pow 2 s).add_const (v ^ 2)
   have H := (hasDerivAt_id s).div ((hs.sqrt hq.ne').const_mul (v ^ 2)) (by positivity)
-  have hsq := Real.sq_sqrt hq.le
+  have hsq := sq_sqrt hq.le
   refine (H.congr_deriv ?_).congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => ?_)
   · symm
     simp only [id]
@@ -122,7 +122,7 @@ lemma abs_phi_le {v : ℝ} (hv : v ≠ 0) (s : ℝ) : |phi v s| ≤ 1 / v ^ 2 :=
   have hr : 0 < √(s ^ 2 + v ^ 2) := Real.sqrt_pos.2 hq
   have hv2 : 0 < v ^ 2 := by positivity
   have habs : |s| ≤ √(s ^ 2 + v ^ 2) := by
-    rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (by nlinarith)
+    rw [← sqrt_sq_eq_abs]; exact sqrt_le_sqrt (by nlinarith)
   rw [phi, abs_div, abs_of_pos (by positivity : 0 < v ^ 2 * √(s ^ 2 + v ^ 2)), div_le_div_iff₀
     (by positivity) hv2]
   nlinarith
@@ -132,10 +132,10 @@ lemma norm_integrand_le {w : ℂ} (hw : w.im ≠ 0) {u : ℝ} (hu : u ∈ Icc (0
       * √((w.re + u) ^ 2 + w.im ^ 2))) := by
   have hq : 0 < (w.re + u) ^ 2 + w.im ^ 2 := by positivity
   have hn : ‖w + (u : ℂ)‖ = √((w.re + u) ^ 2 + w.im ^ 2) := by
-    rw [Complex.norm_eq_sqrt_sq_add_sq]; simp
+    rw [norm_eq_sqrt_sq_add_sq]; simp
   have hcube : ‖w + (u : ℂ)‖ ^ 3 = ((w.re + u) ^ 2 + w.im ^ 2) * √((w.re + u) ^ 2 + w.im ^ 2) := by
-    rw [hn, pow_succ, Real.sq_sqrt hq.le]
-  rw [norm_div, norm_pow, hcube, Complex.norm_real, Real.norm_eq_abs, div_eq_mul_one_div (|B3 u|)]
+    rw [hn, pow_succ, sq_sqrt hq.le]
+  rw [norm_div, norm_pow, hcube, norm_real, norm_eq_abs, div_eq_mul_one_div (|B3 u|)]
   gcongr
   exact abs_B3_le hu.1 hu.2
 
@@ -196,7 +196,7 @@ lemma summable_hT {z : ℂ} (hz : z.im ≠ 0) : Summable fun k : ℕ => hT (z + 
 
 lemma norm_tsum_hT_le {z : ℂ} (hz : z.im ≠ 0) : ‖∑' k : ℕ, hT (z + k)‖ ≤ 1 / (24 * z.im ^ 2) :=
   (norm_tsum_le_tsum_norm (summable_of_sum_range_le (fun _ => norm_nonneg _) (sum_norm_hT_le hz))).trans
-    (Real.tsum_le_of_sum_range_le (fun _ => norm_nonneg _) (sum_norm_hT_le hz))
+    (tsum_le_of_sum_range_le (fun _ => norm_nonneg _) (sum_norm_hT_le hz))
 
 /-- The Stirling remainder `theta(z) = 1/(12z) + ∑_{k ≥ 0} hT(z + k)`. -/
 def theta (z : ℂ) : ℂ := 1 / (12 * z) + ∑' k : ℕ, hT (z + k)
@@ -205,9 +205,9 @@ def theta (z : ℂ) : ℂ := 1 / (12 * z) + ∑' k : ℕ, hT (z + k)
 theorem norm_theta_le {z : ℂ} (hz : z.im ≠ 0) :
     ‖theta z‖ ≤ 1 / (12 * |z.im|) + 1 / (24 * z.im ^ 2) := by
   refine (norm_add_le _ _).trans (add_le_add ?_ (norm_tsum_hT_le hz))
-  rw [norm_div, norm_one, norm_mul, Complex.norm_ofNat]
+  rw [norm_div, norm_one, norm_mul, norm_ofNat]
   gcongr
-  exact Complex.abs_im_le_norm z
+  exact abs_im_le_norm z
 
 lemma sum_log_eq (z : ℂ) (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1), log (z + j) =
@@ -221,7 +221,7 @@ lemma sum_log_eq (z : ℂ) (n : ℕ) :
     ring
 
 lemma GammaSeq_eq_exp {z : ℂ} (hz : z.im ≠ 0) {n : ℕ} (hn : n ≠ 0) :
-    GammaSeq z n = cexp (z * (Real.log n : ℂ) + (Real.log (n ! : ℕ) : ℂ)
+    GammaSeq z n = cexp (z * (log n : ℂ) + (log (n ! : ℕ) : ℂ)
       - ∑ j ∈ Finset.range (n + 1), log (z + j)) := by
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hn
   have hj : ∀ j : ℕ, z + j ≠ 0 := fun j => by simpa using ne0 hz j
@@ -232,22 +232,22 @@ lemma GammaSeq_eq_exp {z : ℂ} (hz : z.im ≠ 0) {n : ℕ} (hn : n ≠ 0) :
   · exact Finset.prod_congr rfl fun j _ => (exp_log (hj j)).symm
 
 lemma tendsto_log_factorial :
-    Tendsto (fun n : ℕ => Real.log (n ! : ℕ) - (n + 1 / 2) * Real.log n + n) atTop
-      (𝓝 (Real.log (2 * π) / 2)) := by
-  have h := ((Real.continuousAt_log (by positivity : √π ≠ 0)).tendsto.comp
-    Stirling.tendsto_stirlingSeq_sqrt_pi).add_const (1 / 2 * Real.log 2)
-  have hlim : Real.log √π + 1 / 2 * Real.log 2 = Real.log (2 * π) / 2 := by
-    rw [Real.log_sqrt (by positivity), Real.log_mul (by norm_num) (by positivity)]; ring
+    Tendsto (fun n : ℕ => log (n ! : ℕ) - (n + 1 / 2) * log n + n) atTop
+      (𝓝 (log (2 * π) / 2)) := by
+  have h := ((continuousAt_log (by positivity : √π ≠ 0)).tendsto.comp
+    Stirling.tendsto_stirlingSeq_sqrt_pi).add_const (1 / 2 * log 2)
+  have hlim : log √π + 1 / 2 * log 2 = log (2 * π) / 2 := by
+    rw [log_sqrt (by positivity), log_mul (by norm_num) (by positivity)]; ring
   rw [hlim] at h
   refine h.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   simp only [Function.comp, Stirling.log_stirlingSeq_formula]
-  rw [Real.log_mul (by norm_num) hn0.ne', Real.log_div hn0.ne' (Real.exp_pos 1).ne', Real.log_exp]
+  rw [log_mul (by norm_num) hn0.ne', log_div hn0.ne' (exp_pos 1).ne', log_exp]
   ring
 
 lemma tendsto_log_shift {z : ℂ} (hz : z.im ≠ 0) :
-    Tendsto (fun n : ℕ => (z + n + 1 / 2) * (log (z + n) - (Real.log n : ℂ))) atTop (𝓝 z) := by
+    Tendsto (fun n : ℕ => (z + n + 1 / 2) * (log (z + n) - (log n : ℂ))) atTop (𝓝 z) := by
   have hz0 : z ≠ 0 := by simpa using ne0 hz 0
   have hu : Tendsto (fun n : ℕ => z / n) atTop (𝓝[≠] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨tendsto_const_div_atTop_nhds_zero_nat z, ?_⟩
@@ -270,7 +270,7 @@ lemma tendsto_log_shift {z : ℂ} (hz : z.im ≠ 0) :
     contrapose! this
     have : z + n = n * (1 + z / n) := by field_simp; ring
     simp_all
-  have hsplit : log (z + n) = (Real.log n : ℂ) + log (1 + z / n) := by
+  have hsplit : log (z + n) = (log n : ℂ) + log (1 + z / n) := by
     rw [← log_ofReal_mul hn0 h1]; congr 1; push_cast; field_simp; ring
   simp only [Function.comp, log_one, sub_zero, smul_eq_mul, hsplit, add_sub_cancel_left]
   field_simp
@@ -307,15 +307,15 @@ lemma tendsto_sum_gT {z : ℂ} (hz : z.im ≠ 0) :
 
 /-- Stirling's formula with Gudermann remainder, valid for every `z` off the real axis. -/
 theorem Gamma_eq_exp {z : ℂ} (hz : z.im ≠ 0) :
-    Gamma z = cexp ((z - 1 / 2) * log z - z + (Real.log (2 * π) / 2 : ℝ) + theta z) := by
+    Gamma z = cexp ((z - 1 / 2) * log z - z + (log (2 * π) / 2 : ℝ) + theta z) := by
   have hE : Tendsto (fun n : ℕ => (z - 1 / 2) * log z + ∑ k ∈ Finset.range n, gT (z + k)
-      + ((Real.log (n ! : ℕ) - (n + 1 / 2) * Real.log n + n : ℝ) : ℂ)
-      - (z + n + 1 / 2) * (log (z + n) - (Real.log n : ℂ))) atTop
-      (𝓝 ((z - 1 / 2) * log z + theta z + ((Real.log (2 * π) / 2 : ℝ) : ℂ) - z)) :=
+      + ((log (n ! : ℕ) - (n + 1 / 2) * log n + n : ℝ) : ℂ)
+      - (z + n + 1 / 2) * (log (z + n) - (log n : ℂ))) atTop
+      (𝓝 ((z - 1 / 2) * log z + theta z + ((log (2 * π) / 2 : ℝ) : ℂ) - z)) :=
     ((((tendsto_sum_gT hz).const_add _).add
       ((continuous_ofReal.tendsto _).comp tendsto_log_factorial)).sub (tendsto_log_shift hz))
   have hG : Tendsto (GammaSeq z) atTop
-      (𝓝 (cexp ((z - 1 / 2) * log z + theta z + ((Real.log (2 * π) / 2 : ℝ) : ℂ) - z))) := by
+      (𝓝 (cexp ((z - 1 / 2) * log z + theta z + ((log (2 * π) / 2 : ℝ) : ℂ) - z))) := by
     refine ((continuous_exp.tendsto _).comp hE).congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     rw [GammaSeq_eq_exp hz (by omega), Function.comp, sum_log_eq]
@@ -339,7 +339,7 @@ theorem zeta_eq_chi_mul {s : ℂ} (hs : s.im ≠ 0) : riemannZeta s = chi s * ri
   have h1 : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
     intro n h
     apply hs
-    have := congrArg Complex.im h
+    have := congrArg im h
     simpa using this
   have h2 : (1 - s) ≠ 1 := by
     intro h
@@ -385,7 +385,7 @@ lemma norm_divisor_term_eq (n : ℕ) {s : ℂ} :
   | zero => simp
   | succ k =>
     have hk : 0 < k + 1 := Nat.succ_pos k
-    rw [norm_div, Complex.norm_natCast, Complex.norm_natCast_cpow_of_pos hk]
+    rw [norm_div, norm_natCast, norm_natCast_cpow_of_pos hk]
 
 lemma summable_divisor_real {σ : ℝ} (hσ : 1 < σ) :
     Summable (fun n : ℕ => (n.divisors.card : ℝ) / (n : ℝ) ^ σ) := by
@@ -412,42 +412,42 @@ lemma norm_zeta_sq_le {σ t : ℝ} (hσ : 1 < σ) :
 /-- Leading asymptotic kernel `M(ε, t) = (1 / (2*π)) * (t / (2*π))^(2*ε) * exp(i * t * log(4*π^2*e^2 / t^2))`. -/
 def mainKernel (ε t : ℝ) : ℂ :=
   (1 / (2 * π : ℂ)) * (((t / (2 * π)) ^ (2 * ε) : ℝ) : ℂ) *
-    cexp (I * ((t * Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) : ℝ) : ℂ))
+    cexp (I * ((t * log (4 * π ^ 2 * exp 2 / t ^ 2) : ℝ) : ℂ))
 
-lemma abs_log_one_add_le {u : ℝ} (hu : 0 ≤ u) : |Real.log (1 + u)| ≤ u := by
-  rw [abs_of_nonneg (Real.log_nonneg (by linarith))]
-  have h := Real.log_le_sub_one_of_pos (show 0 < 1 + u by linarith)
+lemma abs_log_one_add_le {u : ℝ} (hu : 0 ≤ u) : |log (1 + u)| ≤ u := by
+  rw [abs_of_nonneg (log_nonneg (by linarith))]
+  have h := log_le_sub_one_of_pos (show 0 < 1 + u by linarith)
   linarith
 
-lemma abs_arctan_sub_self_le {u : ℝ} (hu : 0 ≤ u) : |Real.arctan u - u| ≤ u ^ 3 / 3 := by
-  have hf_mono : MonotoneOn (fun y : ℝ => y - Real.arctan y) (Ici 0) := by
+lemma abs_arctan_sub_self_le {u : ℝ} (hu : 0 ≤ u) : |arctan u - u| ≤ u ^ 3 / 3 := by
+  have hf_mono : MonotoneOn (fun y : ℝ => y - arctan y) (Ici 0) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-    · exact (continuous_id.sub Real.continuous_arctan).continuousOn
+    · exact (continuous_id.sub continuous_arctan).continuousOn
     · exact fun y _ =>
-        ((hasDerivAt_id y).sub (Real.hasDerivAt_arctan y)).differentiableAt.differentiableWithinAt
+        ((hasDerivAt_id y).sub (hasDerivAt_arctan y)).differentiableAt.differentiableWithinAt
     · intro y _
-      have hd : HasDerivAt (fun y : ℝ => y - Real.arctan y) (1 - 1 / (1 + y ^ 2)) y :=
-        (hasDerivAt_id y).sub (Real.hasDerivAt_arctan y)
+      have hd : HasDerivAt (fun y : ℝ => y - arctan y) (1 - 1 / (1 + y ^ 2)) y :=
+        (hasDerivAt_id y).sub (hasDerivAt_arctan y)
       rw [hd.deriv]
       have h1 : 1 / (1 + y ^ 2) ≤ 1 := by
         rw [one_div]; exact inv_le_one_of_one_le₀ (by nlinarith)
       linarith
-  have hg_mono : MonotoneOn (fun y : ℝ => y ^ 3 / 3 - (y - Real.arctan y)) (Ici 0) := by
+  have hg_mono : MonotoneOn (fun y : ℝ => y ^ 3 / 3 - (y - arctan y)) (Ici 0) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
     · exact (((continuous_pow 3).div_const 3).sub
-        (continuous_id.sub Real.continuous_arctan)).continuousOn
+        (continuous_id.sub continuous_arctan)).continuousOn
     · intro y _
       have hd1 : HasDerivAt (fun y : ℝ => y ^ 3 / 3) (y ^ 2) y := by
         simpa using (hasDerivAt_pow 3 y).div_const 3
-      have hd2 : HasDerivAt (fun y : ℝ => y - Real.arctan y) (1 - 1 / (1 + y ^ 2)) y :=
-        (hasDerivAt_id y).sub (Real.hasDerivAt_arctan y)
+      have hd2 : HasDerivAt (fun y : ℝ => y - arctan y) (1 - 1 / (1 + y ^ 2)) y :=
+        (hasDerivAt_id y).sub (hasDerivAt_arctan y)
       exact (hd1.sub hd2).differentiableAt.differentiableWithinAt
     · intro y _
       have hd1 : HasDerivAt (fun y : ℝ => y ^ 3 / 3) (y ^ 2) y := by
         simpa using (hasDerivAt_pow 3 y).div_const 3
-      have hd2 : HasDerivAt (fun y : ℝ => y - Real.arctan y) (1 - 1 / (1 + y ^ 2)) y :=
-        (hasDerivAt_id y).sub (Real.hasDerivAt_arctan y)
-      have hd : HasDerivAt (fun y : ℝ => y ^ 3 / 3 - (y - Real.arctan y))
+      have hd2 : HasDerivAt (fun y : ℝ => y - arctan y) (1 - 1 / (1 + y ^ 2)) y :=
+        (hasDerivAt_id y).sub (hasDerivAt_arctan y)
+      have hd : HasDerivAt (fun y : ℝ => y ^ 3 / 3 - (y - arctan y))
           (y ^ 2 - (1 - 1 / (1 + y ^ 2))) y := hd1.sub hd2
       rw [hd.deriv]
       have hpos : (0 : ℝ) < 1 + y ^ 2 := by positivity
@@ -455,62 +455,62 @@ lemma abs_arctan_sub_self_le {u : ℝ} (hu : 0 ≤ u) : |Real.arctan u - u| ≤ 
         field_simp; ring
       rw [heq]
       positivity
-  have h01 : 0 ≤ u - Real.arctan u := by
+  have h01 : 0 ≤ u - arctan u := by
     have := hf_mono Set.self_mem_Ici hu hu
     simpa using this
-  have h02 : u - Real.arctan u ≤ u ^ 3 / 3 := by
+  have h02 : u - arctan u ≤ u ^ 3 / 3 := by
     have := hg_mono Set.self_mem_Ici hu hu
-    simp only [zero_pow (by norm_num : 3 ≠ 0), zero_div, Real.arctan_zero, sub_zero] at this
+    simp only [zero_pow (by norm_num : 3 ≠ 0), zero_div, arctan_zero, sub_zero] at this
     linarith
   rw [abs_sub_comm, abs_of_nonneg h01]
   exact h02
 
 lemma arg_sub_mul_I {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
-    arg ((a : ℂ) - (t : ℂ) * I) = -(π / 2) + Real.arctan (a / t) := by
+    arg ((a : ℂ) - (t : ℂ) * I) = -(π / 2) + arctan (a / t) := by
   set r : ℝ := √(a ^ 2 + t ^ 2)
-  set θ : ℝ := -(π / 2) + Real.arctan (a / t)
+  set θ : ℝ := -(π / 2) + arctan (a / t)
   have hr : 0 < r := Real.sqrt_pos.2 (by positivity)
-  have hat_pos : 0 < Real.arctan (a / t) := Real.arctan_pos.2 (div_pos ha ht)
-  have hat_lt : Real.arctan (a / t) < π / 2 := Real.arctan_lt_pi_div_two (a / t)
+  have hat_pos : 0 < arctan (a / t) := Real.arctan_pos.2 (div_pos ha ht)
+  have hat_lt : arctan (a / t) < π / 2 := arctan_lt_pi_div_two (a / t)
   have hθ : θ ∈ Ioc (-π) π := by
     dsimp only [θ]
-    constructor <;> linarith [Real.pi_pos]
+    constructor <;> linarith [pi_pos]
   have hsq : √(1 + (a / t) ^ 2) = r / t := by
     have h1 : 1 + (a / t) ^ 2 = (a ^ 2 + t ^ 2) / t ^ 2 := by field_simp; ring
-    rw [h1, Real.sqrt_div (by positivity), Real.sqrt_sq ht.le]
-  have hcos : Real.cos θ = a / r := by
-    have hθ' : θ = Real.arctan (a / t) - π / 2 := by ring
-    rw [hθ', Real.cos_sub_pi_div_two, Real.sin_arctan, hsq]
+    rw [h1, sqrt_div (by positivity), sqrt_sq ht.le]
+  have hcos : cos θ = a / r := by
+    have hθ' : θ = arctan (a / t) - π / 2 := by ring
+    rw [hθ', cos_sub_pi_div_two, sin_arctan, hsq]
     field_simp
-  have hsin : Real.sin θ = -(t / r) := by
-    have hθ' : θ = Real.arctan (a / t) - π / 2 := by ring
-    rw [hθ', Real.sin_sub_pi_div_two, Real.cos_arctan, hsq]
+  have hsin : sin θ = -(t / r) := by
+    have hθ' : θ = arctan (a / t) - π / 2 := by ring
+    rw [hθ', sin_sub_pi_div_two, cos_arctan, hsq]
     field_simp
   have hrepr : (a : ℂ) - (t : ℂ) * I = (r : ℂ) * (cos (θ : ℂ) + sin (θ : ℂ) * I) := by
     rw [← ofReal_cos, ← ofReal_sin, hcos, hsin]
-    apply Complex.ext <;> simp <;> field_simp
+    apply ext <;> simp <;> field_simp
   rw [hrepr]
-  exact Complex.arg_mul_cos_add_sin_mul_I hr hθ
+  exact arg_mul_cos_add_sin_mul_I hr hθ
 
 lemma log_sub_mul_I {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     log ((a : ℂ) - (t : ℂ) * I) =
-      ((Real.log t : ℂ) - ((π / 2 : ℝ) : ℂ) * I + ((a / t : ℝ) : ℂ) * I) +
-        (((Real.log (1 + a ^ 2 / t ^ 2) / 2 : ℝ) : ℂ) +
-          (((Real.arctan (a / t) - a / t : ℝ) : ℂ) * I)) := by
+      ((log t : ℂ) - ((π / 2 : ℝ) : ℂ) * I + ((a / t : ℝ) : ℂ) * I) +
+        (((log (1 + a ^ 2 / t ^ 2) / 2 : ℝ) : ℂ) +
+          (((arctan (a / t) - a / t : ℝ) : ℂ) * I)) := by
   have hnorm : ‖(a : ℂ) - (t : ℂ) * I‖ = t * √(1 + a ^ 2 / t ^ 2) := by
-    rw [Complex.norm_eq_sqrt_sq_add_sq]
+    rw [norm_eq_sqrt_sq_add_sq]
     have h1 : ((a : ℂ) - (t : ℂ) * I).re ^ 2 + ((a : ℂ) - (t : ℂ) * I).im ^ 2 =
         t ^ 2 * (1 + a ^ 2 / t ^ 2) := by
       simp; field_simp; ring
-    rw [h1, Real.sqrt_mul (by positivity), Real.sqrt_sq ht.le]
-  have hre : Real.log ‖(a : ℂ) - (t : ℂ) * I‖ = Real.log t + Real.log (1 + a ^ 2 / t ^ 2) / 2 := by
-    rw [hnorm, Real.log_mul ht.ne' (Real.sqrt_pos.2 (by positivity)).ne',
-      Real.log_sqrt (by positivity)]
-  rw [Complex.log, hre, arg_sub_mul_I ha ht]
+    rw [h1, sqrt_mul (by positivity), sqrt_sq ht.le]
+  have hre : log ‖(a : ℂ) - (t : ℂ) * I‖ = log t + log (1 + a ^ 2 / t ^ 2) / 2 := by
+    rw [hnorm, log_mul ht.ne' (Real.sqrt_pos.2 (by positivity)).ne',
+      log_sqrt (by positivity)]
+  rw [log, hre, arg_sub_mul_I ha ht]
   push_cast
   ring
 
-lemma norm_cexp_sub_one_le (z : ℂ) : ‖cexp z - 1‖ ≤ Real.exp ‖z‖ * ‖z‖ := by
+lemma norm_cexp_sub_one_le (z : ℂ) : ‖cexp z - 1‖ ≤ exp ‖z‖ * ‖z‖ := by
   have hderiv : ∀ u : ℝ, HasDerivAt (fun u : ℝ => cexp ((u : ℂ) * z)) (z * cexp ((u : ℂ) * z)) u := by
     intro u
     have h1 : HasDerivAt (fun w : ℂ => cexp (w * z)) (cexp ((u : ℂ) * z) * z) (u : ℂ) := by
@@ -523,14 +523,14 @@ lemma norm_cexp_sub_one_le (z : ℂ) : ‖cexp z - 1‖ ≤ Real.exp ‖z‖ * �
     rw [integral_eq_sub_of_hasDerivAt (fun u _ => hderiv u) (hcont.intervalIntegrable _ _)]
     simp
   rw [← hftc]
-  have hbound : ∀ u ∈ uIoc (0 : ℝ) 1, ‖z * cexp ((u : ℂ) * z)‖ ≤ Real.exp ‖z‖ * ‖z‖ := by
+  have hbound : ∀ u ∈ uIoc (0 : ℝ) 1, ‖z * cexp ((u : ℂ) * z)‖ ≤ exp ‖z‖ * ‖z‖ := by
     intro u hu
     rw [Set.uIoc_of_le zero_le_one] at hu
-    rw [norm_mul, Complex.norm_exp, mul_comm ‖z‖]
+    rw [norm_mul, norm_exp, mul_comm ‖z‖]
     have hre : ((u : ℂ) * z).re = u * z.re := by simp
     rw [hre]
     gcongr
-    have hzre : z.re ≤ ‖z‖ := le_trans (le_abs_self _) (Complex.abs_re_le_norm z)
+    have hzre : z.re ≤ ‖z‖ := le_trans (le_abs_self _) (abs_re_le_norm z)
     have h1 : u * z.re ≤ u * ‖z‖ := mul_le_mul_of_nonneg_left hzre hu.1.le
     have h2 : u * ‖z‖ ≤ 1 * ‖z‖ := mul_le_mul_of_nonneg_right hu.2 (norm_nonneg z)
     linarith
@@ -540,7 +540,7 @@ lemma norm_cexp_sub_one_le (z : ℂ) : ‖cexp z - 1‖ ≤ Real.exp ‖z‖ * �
 /-- Uniform complex Stirling asymptotic for `χ(-ε + i*t)^2 / (-ε + i*t)` on `t ≥ 1`, `0 < ε ≤ 1/8`. -/
 theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : ε ≤ 1 / 8) (ht : 1 ≤ t) :
     ‖chi (-(ε : ℂ) + (t : ℂ) * I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * I) - mainKernel ε t‖ ≤
-      (96 * Real.exp 12 + 7) * t ^ (2 * ε - 1) := by
+      (96 * exp 12 + 7) * t ^ (2 * ε - 1) := by
   have ht0 : 0 < t := by linarith
   have h2π : (0 : ℝ) < 2 * π := by positivity
   set a : ℝ := 1 + ε
@@ -551,20 +551,20 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
   have hw_eq : 1 - s = w := by simp only [s, w, a]; push_cast; ring
   have hs_ne : s ≠ 0 := by
     intro h
-    have := congrArg Complex.im h
+    have := congrArg im h
     simp [s] at this
     linarith
   have hw_im : w.im ≠ 0 := by simp [w]; linarith
   -- Gamma Stirling remainder
-  set δ1 : ℝ := Real.log (1 + a ^ 2 / t ^ 2) / 2
-  set δ2 : ℝ := Real.arctan (a / t) - a / t
+  set δ1 : ℝ := log (1 + a ^ 2 / t ^ 2) / 2
+  set δ2 : ℝ := arctan (a / t) - a / t
   set RΓ : ℂ := I * (((a * (a - 1 / 2) / t : ℝ) : ℂ)) +
     (w - 1 / 2) * ((δ1 : ℂ) + (δ2 : ℂ) * I) + theta w
-  set L0 : ℂ := ((a - 1 / 2 : ℝ) : ℂ) * (Real.log t : ℂ) - ((π * t / 2 : ℝ) : ℂ) +
-    ((Real.log (2 * π) / 2 : ℝ) : ℂ) +
-    I * (((-t * Real.log t + t - π / 2 * (a - 1 / 2) : ℝ) : ℂ))
+  set L0 : ℂ := ((a - 1 / 2 : ℝ) : ℂ) * (log t : ℂ) - ((π * t / 2 : ℝ) : ℂ) +
+    ((log (2 * π) / 2 : ℝ) : ℂ) +
+    I * (((-t * log t + t - π / 2 * (a - 1 / 2) : ℝ) : ℂ))
   have hΓ_exp : Gamma w = cexp L0 * cexp RΓ := by
-    rw [Gamma_eq_exp hw_im, ← Complex.exp_add]
+    rw [Gamma_eq_exp hw_im, ← exp_add]
     congr 1
     rw [log_sub_mul_I ha0 ht0]
     simp only [L0, RΓ, w, δ1, δ2]
@@ -577,10 +577,10 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
   have hδ1 : |δ1| ≤ 1 / t ^ 2 := by
     have h1 := abs_log_one_add_le (show 0 ≤ a ^ 2 / t ^ 2 by positivity)
     have h2 : a ^ 2 / 2 ≤ 1 := by nlinarith
-    have h3 : |δ1| = |Real.log (1 + a ^ 2 / t ^ 2)| / 2 := by
+    have h3 : |δ1| = |log (1 + a ^ 2 / t ^ 2)| / 2 := by
       simp [δ1, abs_div]
     rw [h3]
-    calc |Real.log (1 + a ^ 2 / t ^ 2)| / 2
+    calc |log (1 + a ^ 2 / t ^ 2)| / 2
         ≤ (a ^ 2 / t ^ 2) / 2 := by linarith
       _ = (a ^ 2 / 2) / t ^ 2 := by ring
       _ ≤ 1 / t ^ 2 := by gcongr
@@ -599,8 +599,8 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
     calc ‖((a - 1 / 2 : ℝ) : ℂ) + ((-(t : ℝ) : ℝ) : ℂ) * I‖
         ≤ ‖((a - 1 / 2 : ℝ) : ℂ)‖ + ‖((-(t : ℝ) : ℝ) : ℂ) * I‖ := norm_add_le _ _
       _ = |a - 1 / 2| + |t| := by
-          rw [Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-            Real.norm_eq_abs, Real.norm_eq_abs, abs_neg]
+          rw [norm_real, norm_mul, norm_real, norm_I, mul_one,
+            norm_eq_abs, norm_eq_abs, abs_neg]
       _ ≤ 1 + t := by
           rw [abs_of_nonneg (by linarith), abs_of_pos ht0]
           linarith
@@ -609,8 +609,8 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
     calc ‖(δ1 : ℂ) + (δ2 : ℂ) * I‖
         ≤ ‖(δ1 : ℂ)‖ + ‖(δ2 : ℂ) * I‖ := norm_add_le _ _
       _ = |δ1| + |δ2| := by
-          rw [Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-            Real.norm_eq_abs, Real.norm_eq_abs]
+          rw [norm_real, norm_mul, norm_real, norm_I, mul_one,
+            norm_eq_abs, norm_eq_abs]
       _ ≤ 1 / t ^ 2 + 1 / t ^ 2 := add_le_add hδ1 hδ2
       _ = 2 / t ^ 2 := by ring
   have hnorm_θ : ‖theta w‖ ≤ 1 / t := by
@@ -626,7 +626,7 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
     linarith
   have hnorm_term1 : ‖I * (((a * (a - 1 / 2) / t : ℝ) : ℂ))‖ ≤ 1 / t := by
     have ha_half : 0 < a - 1 / 2 := by linarith
-    rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+    rw [norm_mul, norm_I, one_mul, norm_real, norm_eq_abs,
       abs_of_pos (by positivity)]
     have h1 : a * (a - 1 / 2) ≤ 1 := by nlinarith
     exact div_le_div_of_nonneg_right h1 ht0.le
@@ -658,25 +658,25 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
       simp only [w]; push_cast; ring_nf; simp [I_sq]; ring
     have hexp2 : cexp (-(π * w / 2) * I) =
         cexp (((π * t / 2 : ℝ) : ℂ) + I * ((π * a / 2 : ℝ) : ℂ)) * η2 := by
-      rw [he2, Complex.exp_add]
+      rw [he2, exp_add]
     rw [he1, hexp2]
     ring
   have hnorm_η2 : ‖η2‖ ≤ 1 / t := by
-    rw [Complex.norm_exp]
+    rw [norm_exp]
     have hre : (-((π * t : ℝ) : ℂ) - I * ((π * a : ℝ) : ℂ)).re = -(π * t) := by simp
-    rw [hre, Real.exp_neg]
-    have hexp : t ≤ Real.exp (π * t) := by
-      have h1 := Real.add_one_le_exp (π * t)
-      nlinarith [Real.pi_gt_three]
+    rw [hre, exp_neg]
+    have hexp : t ≤ exp (π * t) := by
+      have h1 := add_one_le_exp (π * t)
+      nlinarith [pi_gt_three]
     rw [one_div]
     exact inv_anti₀ ht0 hexp
   -- Power factor (2 * π) ^ (s - 1)
   have hpow_eq : ((2 * π : ℂ)) ^ (s - 1) =
-      cexp (((-a : ℝ) : ℂ) * (Real.log (2 * π) : ℂ) +
-        I * ((t * Real.log (2 * π) : ℝ) : ℂ)) := by
+      cexp (((-a : ℝ) : ℂ) * (log (2 * π) : ℂ) +
+        I * ((t * log (2 * π) : ℝ) : ℂ)) := by
     have h2π_ne : ((2 * π : ℝ) : ℂ) ≠ 0 := by exact_mod_cast h2π.ne'
     have hcast : (2 * π : ℂ) = ((2 * π : ℝ) : ℂ) := by push_cast; rfl
-    rw [hcast, cpow_def_of_ne_zero h2π_ne, ← Complex.ofReal_log h2π.le]
+    rw [hcast, cpow_def_of_ne_zero h2π_ne, ← ofReal_log h2π.le]
     congr 1
     simp only [s, a]
     push_cast
@@ -688,51 +688,51 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
   have hchi_sq_div :
       chi s ^ 2 / s = mainKernel ε t * (E1 ^ 2 * E2 ^ 2 * E3) := by
     have hchi_eq : chi s =
-        cexp (((1 / 2 + ε : ℝ) : ℂ) * ((Real.log (t / (2 * π)) : ℝ) : ℂ) +
-          I * (((t * (Real.log (2 * π) - Real.log t + 1) + π / 4 : ℝ) : ℂ))) * (E1 * E2) := by
+        cexp (((1 / 2 + ε : ℝ) : ℂ) * ((log (t / (2 * π)) : ℝ) : ℂ) +
+          I * (((t * (log (2 * π) - log t + 1) + π / 4 : ℝ) : ℂ))) * (E1 * E2) := by
       rw [chi, hw_eq, hpow_eq, hΓ_exp, hcos_eq]
       have hmul :
-          2 * cexp (((-a : ℝ) : ℂ) * (Real.log (2 * π) : ℂ) +
-            I * ((t * Real.log (2 * π) : ℝ) : ℂ)) * (cexp L0 * E1) *
+          2 * cexp (((-a : ℝ) : ℂ) * (log (2 * π) : ℂ) +
+            I * ((t * log (2 * π) : ℝ) : ℂ)) * (cexp L0 * E1) *
             ((1 / 2 : ℂ) * cexp (((π * t / 2 : ℝ) : ℂ) + I * ((π * a / 2 : ℝ) : ℂ)) * E2) =
-          (cexp (((-a : ℝ) : ℂ) * (Real.log (2 * π) : ℂ) +
-            I * ((t * Real.log (2 * π) : ℝ) : ℂ)) * cexp L0 *
+          (cexp (((-a : ℝ) : ℂ) * (log (2 * π) : ℂ) +
+            I * ((t * log (2 * π) : ℝ) : ℂ)) * cexp L0 *
             cexp (((π * t / 2 : ℝ) : ℂ) + I * ((π * a / 2 : ℝ) : ℂ))) * (E1 * E2) := by ring
-      rw [hmul, ← Complex.exp_add, ← Complex.exp_add]
+      rw [hmul, ← exp_add, ← exp_add]
       congr 2
-      rw [Real.log_div ht0.ne' h2π.ne']
+      rw [log_div ht0.ne' h2π.ne']
       simp only [L0, a]
       push_cast
       ring
     have hmain_exp :
-        cexp (((1 / 2 + ε : ℝ) : ℂ) * ((Real.log (t / (2 * π)) : ℝ) : ℂ) +
-          I * (((t * (Real.log (2 * π) - Real.log t + 1) + π / 4 : ℝ) : ℂ))) ^ 2 =
+        cexp (((1 / 2 + ε : ℝ) : ℂ) * ((log (t / (2 * π)) : ℝ) : ℂ) +
+          I * (((t * (log (2 * π) - log t + 1) + π / 4 : ℝ) : ℂ))) ^ 2 =
         (I * (t : ℂ)) * mainKernel ε t := by
-      rw [sq, ← Complex.exp_add]
+      rw [sq, ← exp_add]
       have hlog_eq :
-          2 * (Real.log (2 * π) - Real.log t + 1) =
-            Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) := by
-        have h4 : 4 * π ^ 2 * Real.exp 2 = (2 * π) ^ 2 * Real.exp 2 := by ring
-        rw [h4, Real.log_div (by positivity) (by positivity),
-          Real.log_mul (by positivity) (Real.exp_pos 2).ne',
-          Real.log_pow, Real.log_pow, Real.log_exp]
+          2 * (log (2 * π) - log t + 1) =
+            log (4 * π ^ 2 * exp 2 / t ^ 2) := by
+        have h4 : 4 * π ^ 2 * exp 2 = (2 * π) ^ 2 * exp 2 := by ring
+        rw [h4, log_div (by positivity) (by positivity),
+          log_mul (by positivity) (exp_pos 2).ne',
+          log_pow, log_pow, log_exp]
         ring
       have hexp_split :
-          (((1 / 2 + ε : ℝ) : ℂ) * ((Real.log (t / (2 * π)) : ℝ) : ℂ) +
-            I * (((t * (Real.log (2 * π) - Real.log t + 1) + π / 4 : ℝ) : ℂ))) +
-          (((1 / 2 + ε : ℝ) : ℂ) * ((Real.log (t / (2 * π)) : ℝ) : ℂ) +
-            I * (((t * (Real.log (2 * π) - Real.log t + 1) + π / 4 : ℝ) : ℂ))) =
-          (((Real.log (t / (2 * π)) : ℝ) : ℂ) +
-            (((2 * ε) * Real.log (t / (2 * π)) : ℝ) : ℂ)) +
+          (((1 / 2 + ε : ℝ) : ℂ) * ((log (t / (2 * π)) : ℝ) : ℂ) +
+            I * (((t * (log (2 * π) - log t + 1) + π / 4 : ℝ) : ℂ))) +
+          (((1 / 2 + ε : ℝ) : ℂ) * ((log (t / (2 * π)) : ℝ) : ℂ) +
+            I * (((t * (log (2 * π) - log t + 1) + π / 4 : ℝ) : ℂ))) =
+          (((log (t / (2 * π)) : ℝ) : ℂ) +
+            (((2 * ε) * log (t / (2 * π)) : ℝ) : ℂ)) +
           (((π : ℂ) / 2) * I +
-            I * ((t * Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) : ℝ) : ℂ)) := by
+            I * ((t * log (4 * π ^ 2 * exp 2 / t ^ 2) : ℝ) : ℂ)) := by
         rw [← hlog_eq]
         push_cast
         ring
-      rw [hexp_split, Complex.exp_add, Complex.exp_add, Complex.exp_add,
-        ← Complex.ofReal_exp, Real.exp_log (div_pos ht0 h2π),
-        ← Complex.ofReal_exp, mul_comm (2 * ε), ← Real.rpow_def_of_pos (div_pos ht0 h2π),
-        Complex.exp_pi_div_two_mul_I]
+      rw [hexp_split, exp_add, exp_add, exp_add,
+        ← ofReal_exp, exp_log (div_pos ht0 h2π),
+        ← ofReal_exp, mul_comm (2 * ε), ← rpow_def_of_pos (div_pos ht0 h2π),
+        exp_pi_div_two_mul_I]
       simp only [mainKernel]
       push_cast
       ring
@@ -740,27 +740,27 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
     simp only [E3]
     field_simp [hs_ne]
   -- Bound ‖E1^2 * E2^2 * E3 - 1‖
-  have hE1_sub : ‖E1 ^ 2 - 1‖ ≤ 12 * Real.exp 12 / t := by
+  have hE1_sub : ‖E1 ^ 2 - 1‖ ≤ 12 * exp 12 / t := by
     have hE1_sq : E1 ^ 2 = cexp (2 * RΓ) := by
-      simp only [E1, sq, ← Complex.exp_add]; congr 1; ring
+      simp only [E1, sq, ← exp_add]; congr 1; ring
     rw [hE1_sq]
     have h2R : ‖2 * RΓ‖ ≤ 12 / t := by
-      rw [norm_mul, Complex.norm_ofNat]
+      rw [norm_mul, norm_ofNat]
       calc (2 : ℝ) * ‖RΓ‖ ≤ 2 * (6 / t) := by linarith
         _ = 12 / t := by ring
     have h2R12 : ‖2 * RΓ‖ ≤ 12 := h2R.trans (div_le_self (by norm_num) ht)
     calc ‖cexp (2 * RΓ) - 1‖
-        ≤ Real.exp ‖2 * RΓ‖ * ‖2 * RΓ‖ := norm_cexp_sub_one_le (2 * RΓ)
-      _ ≤ Real.exp 12 * (12 / t) :=
-          mul_le_mul (Real.exp_le_exp.2 h2R12) h2R (norm_nonneg _) (Real.exp_pos 12).le
-      _ = 12 * Real.exp 12 / t := by ring
+        ≤ exp ‖2 * RΓ‖ * ‖2 * RΓ‖ := norm_cexp_sub_one_le (2 * RΓ)
+      _ ≤ exp 12 * (12 / t) :=
+          mul_le_mul (Real.exp_le_exp.2 h2R12) h2R (norm_nonneg _) (exp_pos 12).le
+      _ = 12 * exp 12 / t := by ring
   have hE2_sub : ‖E2 ^ 2 - 1‖ ≤ 3 / t := by
     have h1 : E2 ^ 2 - 1 = 2 * η2 + η2 ^ 2 := by simp only [E2]; ring
     have hη1 : ‖η2‖ ≤ 1 := hnorm_η2.trans (div_le_self (by norm_num) ht)
     rw [h1]
     calc ‖2 * η2 + η2 ^ 2‖
         ≤ ‖2 * η2‖ + ‖η2 ^ 2‖ := norm_add_le _ _
-      _ = 2 * ‖η2‖ + ‖η2‖ * ‖η2‖ := by rw [norm_mul, Complex.norm_ofNat, norm_pow, sq]
+      _ = 2 * ‖η2‖ + ‖η2‖ * ‖η2‖ := by rw [norm_mul, norm_ofNat, norm_pow, sq]
       _ ≤ 2 * (1 / t) + 1 * (1 / t) :=
           add_le_add (by linarith) (mul_le_mul hη1 hnorm_η2 (norm_nonneg _) zero_le_one)
       _ = 3 / t := by ring
@@ -778,9 +778,9 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
       field_simp [hs_ne]
       simp only [s]
       ring
-    rw [h1, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε0]
+    rw [h1, norm_div, norm_real, norm_eq_abs, abs_of_pos hε0]
     have hst : t ≤ ‖s‖ := by
-      have := Complex.abs_im_le_norm s
+      have := abs_im_le_norm s
       simpa [s, abs_of_pos ht0] using this
     calc ε / ‖s‖ ≤ ε / t := div_le_div_of_nonneg_left hε0.le ht0 hst
       _ ≤ 1 / t := div_le_div_of_nonneg_right (by linarith) ht0.le
@@ -791,7 +791,7 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
     calc ‖(E3 - 1) + 1‖ ≤ ‖E3 - 1‖ + ‖(1 : ℂ)‖ := norm_add_le _ _
       _ ≤ 1 + 1 := by simp [h1]
       _ = 2 := by norm_num
-  have hprod_sub : ‖E1 ^ 2 * E2 ^ 2 * E3 - 1‖ ≤ (96 * Real.exp 12 + 7) / t := by
+  have hprod_sub : ‖E1 ^ 2 * E2 ^ 2 * E3 - 1‖ ≤ (96 * exp 12 + 7) / t := by
     have hsplit : E1 ^ 2 * E2 ^ 2 * E3 - 1 =
         (E1 ^ 2 - 1) * E2 ^ 2 * E3 + (E2 ^ 2 - 1) * E3 + (E3 - 1) := by ring
     rw [hsplit]
@@ -801,22 +801,22 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
           add_le_add (norm_add_le _ _) le_rfl
       _ = ‖E1 ^ 2 - 1‖ * ‖E2 ^ 2‖ * ‖E3‖ + ‖E2 ^ 2 - 1‖ * ‖E3‖ + ‖E3 - 1‖ := by
           simp only [norm_mul]
-      _ ≤ (12 * Real.exp 12 / t) * 4 * 2 + (3 / t) * 2 + 1 / t := by
+      _ ≤ (12 * exp 12 / t) * 4 * 2 + (3 / t) * 2 + 1 / t := by
           gcongr
-      _ = (96 * Real.exp 12 + 7) / t := by ring
+      _ = (96 * exp 12 + 7) / t := by ring
   -- Norm of mainKernel ε t
   have hmain_norm : ‖mainKernel ε t‖ ≤ t ^ (2 * ε) := by
     simp only [mainKernel, norm_mul, norm_div, norm_one]
-    have hexp1 : ‖cexp (I * ((t * Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) : ℝ) : ℂ))‖ = 1 := by
-      rw [Complex.norm_exp]; simp
-    have h2π1 : (1 : ℝ) ≤ 2 * π := by nlinarith [Real.pi_gt_three]
-    rw [hexp1, mul_one, Complex.norm_ofNat, Complex.norm_real, Complex.norm_real,
-      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
-      abs_of_nonneg (Real.rpow_nonneg (div_nonneg ht0.le h2π.le) _),
-      Real.div_rpow ht0.le h2π.le, one_div]
-    have hpow_ge : 1 ≤ (2 * π) ^ (2 * ε) := Real.one_le_rpow h2π1 (by linarith)
+    have hexp1 : ‖cexp (I * ((t * log (4 * π ^ 2 * exp 2 / t ^ 2) : ℝ) : ℂ))‖ = 1 := by
+      rw [norm_exp]; simp
+    have h2π1 : (1 : ℝ) ≤ 2 * π := by nlinarith [pi_gt_three]
+    rw [hexp1, mul_one, norm_ofNat, norm_real, norm_real,
+      norm_eq_abs, norm_eq_abs, abs_of_pos pi_pos,
+      abs_of_nonneg (rpow_nonneg (div_nonneg ht0.le h2π.le) _),
+      div_rpow ht0.le h2π.le, one_div]
+    have hpow_ge : 1 ≤ (2 * π) ^ (2 * ε) := one_le_rpow h2π1 (by linarith)
     have hdiv_le : t ^ (2 * ε) / (2 * π) ^ (2 * ε) ≤ t ^ (2 * ε) :=
-      div_le_self (Real.rpow_nonneg ht0.le _) hpow_ge
+      div_le_self (rpow_nonneg ht0.le _) hpow_ge
     calc (2 * π)⁻¹ * (t ^ (2 * ε) / (2 * π) ^ (2 * ε))
         ≤ 1 * t ^ (2 * ε) :=
           mul_le_mul (inv_le_one_of_one_le₀ h2π1) hdiv_le (by positivity) zero_le_one
@@ -827,11 +827,11 @@ theorem norm_chi_sq_div_sub_mainKernel_le {ε t : ℝ} (hε0 : 0 < ε) (hε8 : �
       mainKernel ε t * (E1 ^ 2 * E2 ^ 2 * E3 - 1) := by ring
   rw [hfac, norm_mul]
   calc ‖mainKernel ε t‖ * ‖E1 ^ 2 * E2 ^ 2 * E3 - 1‖
-      ≤ t ^ (2 * ε) * ((96 * Real.exp 12 + 7) / t) :=
-        mul_le_mul hmain_norm hprod_sub (norm_nonneg _) (Real.rpow_nonneg ht0.le _)
-    _ = (96 * Real.exp 12 + 7) * (t ^ (2 * ε) / t) := by ring
-    _ = (96 * Real.exp 12 + 7) * t ^ (2 * ε - 1) := by
-        rw [Real.rpow_sub ht0, Real.rpow_one]
+      ≤ t ^ (2 * ε) * ((96 * exp 12 + 7) / t) :=
+        mul_le_mul hmain_norm hprod_sub (norm_nonneg _) (rpow_nonneg ht0.le _)
+    _ = (96 * exp 12 + 7) * (t ^ (2 * ε) / t) := by ring
+    _ = (96 * exp 12 + 7) * t ^ (2 * ε - 1) := by
+        rw [rpow_sub ht0, rpow_one]
 
 -- ============================================================================
 -- Section 4: Term-by-term integration and main asymptotic bound
@@ -842,7 +842,7 @@ lemma main_series_pointwise {ε x t : ℝ} (hε0 : 0 < ε) (hx : 0 < x) (ht : 0 
     (1 / (2 * π * x ^ ε)) *
       (∑' n : ℕ, ((n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)) *
         ((t / (2 * π)) ^ (2 * ε) *
-          Real.cos (t * Real.log (4 * π ^ 2 * Real.exp 2 * (n : ℝ) * x / t ^ 2)))) =
+          cos (t * log (4 * π ^ 2 * exp 2 * (n : ℝ) * x / t ^ 2)))) =
     (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
       (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re := by
   set w : ℂ := ((1 + ε : ℝ) : ℂ) - (t : ℂ) * I
@@ -855,7 +855,7 @@ lemma main_series_pointwise {ε x t : ℝ} (hε0 : 0 < ε) (hx : 0 < x) (ht : 0 
   have hrhs : mainKernel ε t * riemannZeta w ^ 2 * (x : ℂ) ^ s =
       ∑' n : ℕ, mainKernel ε t * ((n.divisors.card : ℂ) / (n : ℂ) ^ w) * (x : ℂ) ^ s := by
     rw [← hzeta, ← tsum_mul_left, ← tsum_mul_right]
-  rw [hrhs, Complex.re_tsum hsum_all, ← tsum_mul_left]
+  rw [hrhs, re_tsum hsum_all, ← tsum_mul_left]
   congr 1
   funext n
   cases n with
@@ -866,71 +866,71 @@ lemma main_series_pointwise {ε x t : ℝ} (hε0 : 0 < ε) (hx : 0 < x) (ht : 0 
     have hmc : (m : ℂ) ≠ 0 := by exact_mod_cast hm0.ne'
     have hxc : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
     have hmw : ((m : ℂ) ^ w)⁻¹ =
-        ((((m : ℝ) ^ (1 + ε))⁻¹ : ℝ) : ℂ) * cexp (I * ((t * Real.log (m : ℝ) : ℝ) : ℂ)) := by
-      have hlogm : Complex.log (m : ℂ) = (Real.log (m : ℝ) : ℂ) := by
-        rw [← Complex.ofReal_natCast, Complex.ofReal_log hm0.le]
-      rw [cpow_def_of_ne_zero hmc, ← Complex.exp_neg, hlogm]
-      have hexp : -((Real.log (m : ℝ) : ℂ) * w) =
-          (((-(1 + ε) * Real.log (m : ℝ) : ℝ) : ℂ)) +
-            I * ((t * Real.log (m : ℝ) : ℝ) : ℂ) := by
+        ((((m : ℝ) ^ (1 + ε))⁻¹ : ℝ) : ℂ) * cexp (I * ((t * log (m : ℝ) : ℝ) : ℂ)) := by
+      have hlogm : log (m : ℂ) = (log (m : ℝ) : ℂ) := by
+        rw [← ofReal_natCast, ofReal_log hm0.le]
+      rw [cpow_def_of_ne_zero hmc, ← exp_neg, hlogm]
+      have hexp : -((log (m : ℝ) : ℂ) * w) =
+          (((-(1 + ε) * log (m : ℝ) : ℝ) : ℂ)) +
+            I * ((t * log (m : ℝ) : ℝ) : ℂ) := by
         simp only [w]
         push_cast
         ring
-      rw [hexp, Complex.exp_add, ← Complex.ofReal_exp]
+      rw [hexp, exp_add, ← ofReal_exp]
       congr 2
-      rw [mul_comm (-(1 + ε)), ← Real.rpow_def_of_pos hm0, Real.rpow_neg hm0.le]
+      rw [mul_comm (-(1 + ε)), ← rpow_def_of_pos hm0, rpow_neg hm0.le]
     have hxs : (x : ℂ) ^ s =
-        (((x ^ ε)⁻¹ : ℝ) : ℂ) * cexp (I * ((t * Real.log x : ℝ) : ℂ)) := by
+        (((x ^ ε)⁻¹ : ℝ) : ℂ) * cexp (I * ((t * log x : ℝ) : ℂ)) := by
       rw [cpow_def_of_ne_zero hxc]
-      have hexp : Complex.log (x : ℂ) * s =
-          (((-ε * Real.log x : ℝ) : ℂ)) + I * ((t * Real.log x : ℝ) : ℂ) := by
-        rw [← Complex.ofReal_log hx.le]
+      have hexp : log (x : ℂ) * s =
+          (((-ε * log x : ℝ) : ℂ)) + I * ((t * log x : ℝ) : ℂ) := by
+        rw [← ofReal_log hx.le]
         simp only [s]
         push_cast
         ring
-      rw [hexp, Complex.exp_add, ← Complex.ofReal_exp]
+      rw [hexp, exp_add, ← ofReal_exp]
       congr 2
-      rw [mul_comm (-ε), ← Real.rpow_def_of_pos hx, Real.rpow_neg hx.le]
+      rw [mul_comm (-ε), ← rpow_def_of_pos hx, rpow_neg hx.le]
     have hlog_sum :
-        Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) + Real.log (m : ℝ) + Real.log x =
-          Real.log (4 * π ^ 2 * Real.exp 2 * (m : ℝ) * x / t ^ 2) := by
-      rw [← Real.log_mul (by positivity) hm0.ne', ← Real.log_mul (by positivity) hx.ne']
+        log (4 * π ^ 2 * exp 2 / t ^ 2) + log (m : ℝ) + log x =
+          log (4 * π ^ 2 * exp 2 * (m : ℝ) * x / t ^ 2) := by
+      rw [← log_mul (by positivity) hm0.ne', ← log_mul (by positivity) hx.ne']
       congr 1
       ring
     have hprod :
         mainKernel ε t * ((m.divisors.card : ℂ) / (m : ℂ) ^ w) * (x : ℂ) ^ s =
         (((1 / (2 * π * x ^ ε)) * (((m.divisors.card : ℝ) / (m : ℝ) ^ (1 + ε)) *
           (t / (2 * π)) ^ (2 * ε)) : ℝ) : ℂ) *
-        cexp (((t * Real.log (4 * π ^ 2 * Real.exp 2 * (m : ℝ) * x / t ^ 2) : ℝ) : ℂ) * I) := by
+        cexp (((t * log (4 * π ^ 2 * exp 2 * (m : ℝ) * x / t ^ 2) : ℝ) : ℂ) * I) := by
       rw [div_eq_mul_inv, hmw, hxs]
       simp only [mainKernel]
       have hexp_mul :
-          cexp (I * ((t * Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) : ℝ) : ℂ)) *
-            cexp (I * ((t * Real.log (m : ℝ) : ℝ) : ℂ)) *
-            cexp (I * ((t * Real.log x : ℝ) : ℂ)) =
-          cexp (((t * Real.log (4 * π ^ 2 * Real.exp 2 * (m : ℝ) * x / t ^ 2) : ℝ) : ℂ) * I) := by
-        rw [← Complex.exp_add, ← Complex.exp_add]
+          cexp (I * ((t * log (4 * π ^ 2 * exp 2 / t ^ 2) : ℝ) : ℂ)) *
+            cexp (I * ((t * log (m : ℝ) : ℝ) : ℂ)) *
+            cexp (I * ((t * log x : ℝ) : ℂ)) =
+          cexp (((t * log (4 * π ^ 2 * exp 2 * (m : ℝ) * x / t ^ 2) : ℝ) : ℂ) * I) := by
+        rw [← exp_add, ← exp_add]
         congr 1
         rw [← hlog_sum]
         push_cast
         ring
       calc (1 / (2 * π : ℂ)) * (((t / (2 * π)) ^ (2 * ε) : ℝ) : ℂ) *
-            cexp (I * ((t * Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) : ℝ) : ℂ)) *
+            cexp (I * ((t * log (4 * π ^ 2 * exp 2 / t ^ 2) : ℝ) : ℂ)) *
             ((m.divisors.card : ℂ) * (((((m : ℝ) ^ (1 + ε))⁻¹ : ℝ) : ℂ) *
-              cexp (I * ((t * Real.log (m : ℝ) : ℝ) : ℂ)))) *
-            ((((x ^ ε)⁻¹ : ℝ) : ℂ) * cexp (I * ((t * Real.log x : ℝ) : ℂ)))
+              cexp (I * ((t * log (m : ℝ) : ℝ) : ℂ)))) *
+            ((((x ^ ε)⁻¹ : ℝ) : ℂ) * cexp (I * ((t * log x : ℝ) : ℂ)))
           = ((1 / (2 * π : ℂ)) * (((t / (2 * π)) ^ (2 * ε) : ℝ) : ℂ) * (m.divisors.card : ℂ) *
               ((((m : ℝ) ^ (1 + ε))⁻¹ : ℝ) : ℂ) * (((x ^ ε)⁻¹ : ℝ) : ℂ)) *
-            (cexp (I * ((t * Real.log (4 * π ^ 2 * Real.exp 2 / t ^ 2) : ℝ) : ℂ)) *
-              cexp (I * ((t * Real.log (m : ℝ) : ℝ) : ℂ)) *
-              cexp (I * ((t * Real.log x : ℝ) : ℂ))) := by ring
+            (cexp (I * ((t * log (4 * π ^ 2 * exp 2 / t ^ 2) : ℝ) : ℂ)) *
+              cexp (I * ((t * log (m : ℝ) : ℝ) : ℂ)) *
+              cexp (I * ((t * log x : ℝ) : ℂ))) := by ring
         _ = _ := by
             rw [hexp_mul]
             congr 1
             push_cast
             ring
-    rw [hprod, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
-      Complex.exp_ofReal_mul_I_re]
+    rw [hprod, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero,
+      exp_ofReal_mul_I_re]
     ring
 
 /-- Interchange of `∑'` and `∫` in the oscillatory series term of `H2`. -/
@@ -938,40 +938,40 @@ lemma tsum_integral_eq_integral_mainKernel {ε x T : ℝ} (hε0 : 0 < ε) (hx : 
     (1 / (2 * π ^ 2 * x ^ ε)) *
       (∑' n : ℕ, ((n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)) *
         (∫ t in (1 : ℝ)..T, (t / (2 * π)) ^ (2 * ε) *
-          Real.cos (t * Real.log (4 * π ^ 2 * Real.exp 2 * (n : ℝ) * x / t ^ 2)))) =
+          cos (t * log (4 * π ^ 2 * exp 2 * (n : ℝ) * x / t ^ 2)))) =
     (1 / π) * ∫ t in (1 : ℝ)..T,
       (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
         (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re := by
   let F : ℕ → ℝ → ℝ := fun n t =>
     ((n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)) *
       ((t / (2 * π)) ^ (2 * ε) *
-        Real.cos (t * Real.log (4 * π ^ 2 * Real.exp 2 * (n : ℝ) * x / t ^ 2)))
+        cos (t * log (4 * π ^ 2 * exp 2 * (n : ℝ) * x / t ^ 2)))
   have h2π : (0 : ℝ) < 2 * π := by positivity
   have hF_bound : ∀ (n : ℕ) {t : ℝ}, t ∈ Ioc (1 : ℝ) T →
       ‖F n t‖ ≤ ((n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)) * (T / (2 * π)) ^ (2 * ε) := by
     intro n t ht
     have ht0 : 0 < t := by linarith [ht.1]
-    simp only [F, Real.norm_eq_abs, abs_mul]
+    simp only [F, norm_eq_abs, abs_mul]
     have h1 : |(n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)| =
         (n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε) :=
-      abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) (rpow_nonneg (Nat.cast_nonneg _) _))
     have h2 : |(t / (2 * π)) ^ (2 * ε)| = (t / (2 * π)) ^ (2 * ε) :=
-      abs_of_nonneg (Real.rpow_nonneg (div_nonneg ht0.le h2π.le) _)
+      abs_of_nonneg (rpow_nonneg (div_nonneg ht0.le h2π.le) _)
     rw [h1, h2]
     have h3 : (t / (2 * π)) ^ (2 * ε) *
-        |Real.cos (t * Real.log (4 * π ^ 2 * Real.exp 2 * (n : ℝ) * x / t ^ 2))| ≤
+        |cos (t * log (4 * π ^ 2 * exp 2 * (n : ℝ) * x / t ^ 2))| ≤
         (T / (2 * π)) ^ (2 * ε) := by
       calc (t / (2 * π)) ^ (2 * ε) *
-            |Real.cos (t * Real.log (4 * π ^ 2 * Real.exp 2 * (n : ℝ) * x / t ^ 2))|
+            |cos (t * log (4 * π ^ 2 * exp 2 * (n : ℝ) * x / t ^ 2))|
           ≤ (t / (2 * π)) ^ (2 * ε) * 1 :=
-            mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _)
-              (Real.rpow_nonneg (div_nonneg ht0.le h2π.le) _)
+            mul_le_mul_of_nonneg_left (abs_cos_le_one _)
+              (rpow_nonneg (div_nonneg ht0.le h2π.le) _)
         _ = (t / (2 * π)) ^ (2 * ε) := mul_one _
         _ ≤ (T / (2 * π)) ^ (2 * ε) :=
-            Real.rpow_le_rpow (div_nonneg ht0.le h2π.le)
+            rpow_le_rpow (div_nonneg ht0.le h2π.le)
               (div_le_div_of_nonneg_right ht.2 h2π.le) (by linarith)
     exact mul_le_mul_of_nonneg_left h3
-      (div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      (div_nonneg (Nat.cast_nonneg _) (rpow_nonneg (Nat.cast_nonneg _) _))
   have hF_cont : ∀ n : ℕ, ContinuousOn (F n) (Icc 1 T) := by
     intro n
     cases n with
@@ -1005,14 +1005,14 @@ lemma tsum_integral_eq_integral_mainKernel {ε x T : ℝ} (hε0 : 0 < ε) (hx : 
       refine setIntegral_mono_on (hF_int n).norm (integrableOn_const (by simp))
         measurableSet_Ioc (fun t ht => hF_bound n ht)
     refine hle.trans (le_of_eq ?_)
-    rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hT, mul_comm]
+    rw [setIntegral_const, smul_eq_mul, volume_real_Ioc_of_le hT, mul_comm]
   have hswap :
       (∑' n : ℕ, ∫ t in Ioc (1 : ℝ) T, F n t) = ∫ t in Ioc (1 : ℝ) T, ∑' n : ℕ, F n t :=
     (MeasureTheory.hasSum_integral_of_summable_integral_norm hF_int hnorm_sum).tsum_eq
   have hpull :
       (∑' n : ℕ, ((n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)) *
         (∫ t in (1 : ℝ)..T, (t / (2 * π)) ^ (2 * ε) *
-          Real.cos (t * Real.log (4 * π ^ 2 * Real.exp 2 * (n : ℝ) * x / t ^ 2)))) =
+          cos (t * log (4 * π ^ 2 * exp 2 * (n : ℝ) * x / t ^ 2)))) =
       ∫ t in Ioc (1 : ℝ) T, ∑' n : ℕ, F n t := by
     rw [← hswap]
     congr 1
@@ -1039,14 +1039,14 @@ lemma continuousOn_zeta_integrand {ε x T : ℝ} (hx : 0 < x) :
     · refine ContinuousOn.pow (fun t ht => ?_) 2
       have hs1 : -(ε : ℂ) + (t : ℂ) * I ≠ 1 := by
         intro h
-        have := congrArg Complex.im h
+        have := congrArg im h
         simp at this
         linarith [ht.1]
       exact (ContinuousAt.comp (g := riemannZeta) (f := fun u : ℝ => -(ε : ℂ) + (u : ℂ) * I)
         (differentiableAt_riemannZeta hs1).continuousAt hs_cont.continuousAt).continuousWithinAt
     · exact (continuous_const.cpow hs_cont (fun _ => Or.inl (by simpa using hx))).continuousOn
   · intro h
-    have := congrArg Complex.im h
+    have := congrArg im h
     simp at this
     linarith [ht.1]
 
@@ -1078,7 +1078,7 @@ lemma continuousOn_mainKernel_integrand {ε x T : ℝ} (hε0 : 0 < ε) (hx : 0 <
   · refine ContinuousOn.pow (fun t ht => ?_) 2
     have hw1 : ((1 + ε : ℝ) : ℂ) - (t : ℂ) * I ≠ 1 := by
       intro h
-      have := congrArg Complex.re h
+      have := congrArg re h
       simp at this
       linarith
     exact (ContinuousAt.comp (g := riemannZeta) (f := fun u : ℝ => ((1 + ε : ℝ) : ℂ) - (u : ℂ) * I)
@@ -1092,34 +1092,34 @@ lemma T_ge_one {x : ℝ} (hx : 1 ≤ x) :
     nlinarith
   have hsq : 1 / 2 ≤ √(((⌊√x⌋₊ : ℝ) + 1 / 2) * x) := by
     calc (1 / 2 : ℝ) = √(1 / 4) := by
-          rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      _ ≤ √(((⌊√x⌋₊ : ℝ) + 1 / 2) * x) := Real.sqrt_le_sqrt (by linarith)
-  nlinarith [Real.pi_gt_three]
+          rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, sqrt_sq (by norm_num)]
+      _ ≤ √(((⌊√x⌋₊ : ℝ) + 1 / 2) * x) := sqrt_le_sqrt (by linarith)
+  nlinarith [pi_gt_three]
 
 lemma T_le_ten_rpow {x : ℝ} (hx : 1 ≤ x) :
     2 * π * √(((⌊√x⌋₊ : ℝ) + 1 / 2) * x) ≤ 10 * x ^ ((3 : ℝ) / 4) := by
   have hx0 : 0 < x := by linarith
   have hsq1 : 1 ≤ √x := by
-    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hx
-  have hfl : (⌊√x⌋₊ : ℝ) ≤ √x := Nat.floor_le (Real.sqrt_nonneg x)
+    rw [← sqrt_one]; exact sqrt_le_sqrt hx
+  have hfl : (⌊√x⌋₊ : ℝ) ≤ √x := Nat.floor_le (sqrt_nonneg x)
   have hinner : ((⌊√x⌋₊ : ℝ) + 1 / 2) * x ≤ 2 * (√x * x) := by nlinarith
   have hprod : √x * x = x ^ ((3 : ℝ) / 2) := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_add_one hx0.ne']
+    rw [sqrt_eq_rpow, ← rpow_add_one hx0.ne']
     norm_num
   have hsqrt_prod : √(2 * (√x * x)) = √2 * x ^ ((3 : ℝ) / 4) := by
-    rw [hprod, Real.sqrt_mul (by norm_num), Real.sqrt_eq_rpow (x ^ ((3 : ℝ) / 2)),
-      ← Real.rpow_mul hx0.le]
+    rw [hprod, sqrt_mul (by norm_num), sqrt_eq_rpow (x ^ ((3 : ℝ) / 2)),
+      ← rpow_mul hx0.le]
     norm_num
   have hsqrt2 : √2 ≤ 3 / 2 := by
-    rw [Real.sqrt_le_left (by norm_num)]; norm_num
+    rw [sqrt_le_left (by norm_num)]; norm_num
   have h2π : 2 * π * √2 ≤ 10 := by
-    nlinarith [Real.pi_lt_d2, Real.sqrt_nonneg 2]
+    nlinarith [pi_lt_d2, sqrt_nonneg 2]
   calc 2 * π * √(((⌊√x⌋₊ : ℝ) + 1 / 2) * x)
       ≤ 2 * π * √(2 * (√x * x)) :=
-        mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hinner) (by positivity)
+        mul_le_mul_of_nonneg_left (sqrt_le_sqrt hinner) (by positivity)
     _ = (2 * π * √2) * x ^ ((3 : ℝ) / 4) := by rw [hsqrt_prod]; ring
     _ ≤ 10 * x ^ ((3 : ℝ) / 4) :=
-        mul_le_mul_of_nonneg_right h2π (Real.rpow_nonneg hx0.le _)
+        mul_le_mul_of_nonneg_right h2π (rpow_nonneg hx0.le _)
 
 end
 
@@ -1130,176 +1130,176 @@ theorem OMA.solution : OMA.R_DirichletDivisorProblem_dirichlet_divisor_problem_R
   open DirichletDivisorH2 in
   let S : ℝ := ∑' n : ℕ, (n.divisors.card : ℝ) / (n : ℝ) ^ (1 + ε)
   have hS0 : 0 ≤ S := tsum_nonneg fun n =>
-    div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  let C : ℝ := (1 / Real.pi) * (96 * Real.exp 12 + 7) * S * (10 / (2 * ε))
+    div_nonneg (Nat.cast_nonneg _) (rpow_nonneg (Nat.cast_nonneg _) _)
+  let C : ℝ := (1 / pi) * (96 * exp 12 + 7) * S * (10 / (2 * ε))
   rw [Asymptotics.isBigO_iff]
   refine ⟨C, Filter.eventually_atTop.mpr ⟨1, fun x hx => ?_⟩⟩
   have hx0 : 0 < x := by linarith
-  set T : ℝ := 2 * Real.pi * Real.sqrt (((⌊Real.sqrt x⌋₊ : ℝ) + 1 / 2) * x)
+  set T : ℝ := 2 * pi * sqrt (((⌊sqrt x⌋₊ : ℝ) + 1 / 2) * x)
   have hT1 : 1 ≤ T := T_ge_one hx
   have hT10 : T ≤ 10 * x ^ ((3 : ℝ) / 4) := T_le_ten_rpow hx
   rw [tsum_integral_eq_integral_mainKernel hε0 hx0 hT1]
   have hsub_int :
-      (1 / Real.pi) *
+      (1 / pi) *
         (∫ t in (1 : ℝ)..T,
-          (riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-            (-(ε : ℂ) + (t : ℂ) * Complex.I)).re) -
-      (1 / Real.pi) *
+          (riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+            (-(ε : ℂ) + (t : ℂ) * I)).re) -
+      (1 / pi) *
         (∫ t in (1 : ℝ)..T,
-          (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re) =
-      (1 / Real.pi) *
+          (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re) =
+      (1 / pi) *
         ∫ t in (1 : ℝ)..T,
-          ((riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-            (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-          (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re) := by
+          ((riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+            (-(ε : ℂ) + (t : ℂ) * I)).re -
+          (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re) := by
     rw [← mul_sub, ← intervalIntegral.integral_sub
       ((continuousOn_zeta_integrand hx0).intervalIntegrable_of_Icc hT1)
       ((continuousOn_mainKernel_integrand hε0 hx0).intervalIntegrable_of_Icc hT1)]
-  rw [hsub_int, Real.norm_eq_abs, Real.norm_eq_abs,
-    abs_of_nonneg (Real.rpow_nonneg hx0.le _), abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / Real.pi)]
+  rw [hsub_int, norm_eq_abs, norm_eq_abs,
+    abs_of_nonneg (rpow_nonneg hx0.le _), abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / pi)]
   have hdiff_cont : ContinuousOn
       (fun t : ℝ =>
-        (riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-          (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re)
+        (riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+          (-(ε : ℂ) + (t : ℂ) * I)).re -
+        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re)
       (Set.Icc 1 T) :=
     (continuousOn_zeta_integrand hx0).sub (continuousOn_mainKernel_integrand hε0 hx0)
   have hpt : ∀ t ∈ Set.Icc (1 : ℝ) T,
-      |(riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-        (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-        (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-      (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-        (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re| ≤
-      ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * t ^ (2 * ε - 1) := by
+      |(riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+        (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+        (-(ε : ℂ) + (t : ℂ) * I)).re -
+      (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+        (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re| ≤
+      ((96 * exp 12 + 7) * S * x ^ (-ε)) * t ^ (2 * ε - 1) := by
     intro t ht
-    have hs_im : (-(ε : ℂ) + (t : ℂ) * Complex.I).im ≠ 0 := by simp; linarith [ht.1]
-    have h1s : 1 - (-(ε : ℂ) + (t : ℂ) * Complex.I) = ((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I := by
+    have hs_im : (-(ε : ℂ) + (t : ℂ) * I).im ≠ 0 := by simp; linarith [ht.1]
+    have h1s : 1 - (-(ε : ℂ) + (t : ℂ) * I) = ((1 + ε : ℝ) : ℂ) - (t : ℂ) * I := by
       push_cast; ring
-    have hfe : riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) =
-        chi (-(ε : ℂ) + (t : ℂ) * Complex.I) *
-          riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) := by
+    have hfe : riemannZeta (-(ε : ℂ) + (t : ℂ) * I) =
+        chi (-(ε : ℂ) + (t : ℂ) * I) *
+          riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) := by
       rw [zeta_eq_chi_mul hs_im, h1s]
     have halg :
-        (riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-          (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re =
-        ((chi (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * Complex.I) -
+        (riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+          (-(ε : ℂ) + (t : ℂ) * I)).re -
+        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re =
+        ((chi (-(ε : ℂ) + (t : ℂ) * I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * I) -
           mainKernel ε t) *
-          riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re := by
-      rw [← Complex.sub_re, hfe, mul_pow]
+          riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re := by
+      rw [← sub_re, hfe, mul_pow]
       congr 1
       ring
     rw [halg]
-    have hre_le := Complex.abs_re_le_norm
-      ((chi (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * Complex.I) -
+    have hre_le := abs_re_le_norm
+      ((chi (-(ε : ℂ) + (t : ℂ) * I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * I) -
         mainKernel ε t) *
-        riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-        (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I))
-    have hxn : ‖(x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)‖ = x ^ (-ε) := by
-      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+        riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+        (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I))
+    have hxn : ‖(x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)‖ = x ^ (-ε) := by
+      rw [norm_cpow_eq_rpow_re_of_pos hx0]
       simp
     refine hre_le.trans ?_
     rw [norm_mul, norm_mul, hxn]
     have hst := norm_chi_sq_div_sub_mainKernel_le hε0 hε8 ht.1
-    have hzt : ‖riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2‖ ≤ S :=
+    have hzt : ‖riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2‖ ≤ S :=
       norm_zeta_sq_le (by linarith)
     have ht0 : 0 < t := by linarith [ht.1]
-    calc ‖chi (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * Complex.I) -
+    calc ‖chi (-(ε : ℂ) + (t : ℂ) * I) ^ 2 / (-(ε : ℂ) + (t : ℂ) * I) -
             mainKernel ε t‖ *
-          ‖riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2‖ * x ^ (-ε)
-        ≤ ((96 * Real.exp 12 + 7) * t ^ (2 * ε - 1)) * S * x ^ (-ε) := by
+          ‖riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2‖ * x ^ (-ε)
+        ≤ ((96 * exp 12 + 7) * t ^ (2 * ε - 1)) * S * x ^ (-ε) := by
           gcongr
-      _ = ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * t ^ (2 * ε - 1) := by ring
+      _ = ((96 * exp 12 + 7) * S * x ^ (-ε)) * t ^ (2 * ε - 1) := by ring
   have hrpow_cont : ContinuousOn (fun t : ℝ => t ^ (2 * ε - 1)) (Set.Icc 1 T) :=
     ContinuousOn.rpow_const continuousOn_id (fun t ht => Or.inl (by linarith [ht.1]))
   have hint_bound :
       |∫ t in (1 : ℝ)..T,
-        ((riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-          (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re)| ≤
-      ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * (T ^ (2 * ε) / (2 * ε)) := by
+        ((riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+          (-(ε : ℂ) + (t : ℂ) * I)).re -
+        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re)| ≤
+      ((96 * exp 12 + 7) * S * x ^ (-ε)) * (T ^ (2 * ε) / (2 * ε)) := by
     have hni := intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume)
       (f := fun t : ℝ =>
-        (riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-          (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re) hT1
+        (riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+          (-(ε : ℂ) + (t : ℂ) * I)).re -
+        (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+          (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re) hT1
     calc |∫ t in (1 : ℝ)..T,
-            ((riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-              (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-            (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re)|
+            ((riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+              (-(ε : ℂ) + (t : ℂ) * I)).re -
+            (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re)|
         ≤ ∫ t in (1 : ℝ)..T,
-            |(riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-              (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-            (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re| := by
-          simpa only [Real.norm_eq_abs] using hni
-      _ ≤ ∫ t in (1 : ℝ)..T, ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * t ^ (2 * ε - 1) := by
+            |(riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+              (-(ε : ℂ) + (t : ℂ) * I)).re -
+            (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+              (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re| := by
+          simpa only [norm_eq_abs] using hni
+      _ ≤ ∫ t in (1 : ℝ)..T, ((96 * exp 12 + 7) * S * x ^ (-ε)) * t ^ (2 * ε - 1) := by
           refine intervalIntegral.integral_mono_on hT1
             (hdiff_cont.abs.intervalIntegrable_of_Icc hT1)
             ((hrpow_cont.const_mul _).intervalIntegrable_of_Icc hT1) hpt
-      _ = ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * ∫ t in (1 : ℝ)..T, t ^ (2 * ε - 1) :=
+      _ = ((96 * exp 12 + 7) * S * x ^ (-ε)) * ∫ t in (1 : ℝ)..T, t ^ (2 * ε - 1) :=
           intervalIntegral.integral_const_mul _ _
-      _ = ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) *
+      _ = ((96 * exp 12 + 7) * S * x ^ (-ε)) *
             ((T ^ (2 * ε - 1 + 1) - (1 : ℝ) ^ (2 * ε - 1 + 1)) / (2 * ε - 1 + 1)) := by
           rw [integral_rpow (Or.inl (by linarith))]
-      _ ≤ ((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * (T ^ (2 * ε) / (2 * ε)) := by
+      _ ≤ ((96 * exp 12 + 7) * S * x ^ (-ε)) * (T ^ (2 * ε) / (2 * ε)) := by
           have hsub1 : (T ^ (2 * ε - 1 + 1) - (1 : ℝ) ^ (2 * ε - 1 + 1)) / (2 * ε - 1 + 1) ≤
               T ^ (2 * ε) / (2 * ε) := by
             have he : 2 * ε - 1 + 1 = 2 * ε := by ring
-            rw [he, Real.one_rpow]
+            rw [he, one_rpow]
             exact div_le_div_of_nonneg_right (by linarith) (by linarith)
           exact mul_le_mul_of_nonneg_left hsub1 (by positivity)
   have hT_pow : x ^ (-ε) * T ^ (2 * ε) ≤ 10 * x ^ ((1 : ℝ) / 4 + ε) := by
     have h1 : T ^ (2 * ε) ≤ (10 * x ^ ((3 : ℝ) / 4)) ^ (2 * ε) :=
-      Real.rpow_le_rpow (by linarith) hT10 (by linarith)
+      rpow_le_rpow (by linarith) hT10 (by linarith)
     have h2 : (10 * x ^ ((3 : ℝ) / 4)) ^ (2 * ε) = 10 ^ (2 * ε) * x ^ ((3 : ℝ) / 2 * ε) := by
-      rw [Real.mul_rpow (by norm_num) (Real.rpow_nonneg hx0.le _),
-        ← Real.rpow_mul hx0.le]
+      rw [mul_rpow (by norm_num) (rpow_nonneg hx0.le _),
+        ← rpow_mul hx0.le]
       congr 2; ring
     have h10 : (10 : ℝ) ^ (2 * ε) ≤ 10 := by
       calc (10 : ℝ) ^ (2 * ε) ≤ (10 : ℝ) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-        _ = 10 := Real.rpow_one 10
+            rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+        _ = 10 := rpow_one 10
     have h3 : x ^ (-ε) * x ^ ((3 : ℝ) / 2 * ε) = x ^ (ε / 2) := by
-      rw [← Real.rpow_add hx0]
+      rw [← rpow_add hx0]
       congr 1; ring
     have h4 : x ^ (ε / 2) ≤ x ^ ((1 : ℝ) / 4 + ε) :=
-      Real.rpow_le_rpow_of_exponent_le hx (by linarith)
+      rpow_le_rpow_of_exponent_le hx (by linarith)
     calc x ^ (-ε) * T ^ (2 * ε)
         ≤ x ^ (-ε) * (10 ^ (2 * ε) * x ^ ((3 : ℝ) / 2 * ε)) :=
-          mul_le_mul_of_nonneg_left (h1.trans_eq h2) (Real.rpow_nonneg hx0.le _)
+          mul_le_mul_of_nonneg_left (h1.trans_eq h2) (rpow_nonneg hx0.le _)
       _ = 10 ^ (2 * ε) * (x ^ (-ε) * x ^ ((3 : ℝ) / 2 * ε)) := by ring
       _ = 10 ^ (2 * ε) * x ^ (ε / 2) := by rw [h3]
       _ ≤ 10 * x ^ ((1 : ℝ) / 4 + ε) :=
-          mul_le_mul h10 h4 (Real.rpow_nonneg hx0.le _) (by norm_num)
-  calc (1 / Real.pi) *
+          mul_le_mul h10 h4 (rpow_nonneg hx0.le _) (by norm_num)
+  calc (1 / pi) *
         |∫ t in (1 : ℝ)..T,
-          ((riemannZeta (-(ε : ℂ) + (t : ℂ) * Complex.I) ^ 2 *
-            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I) /
-            (-(ε : ℂ) + (t : ℂ) * Complex.I)).re -
-          (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * Complex.I) ^ 2 *
-            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * Complex.I)).re)|
-      ≤ (1 / Real.pi) * (((96 * Real.exp 12 + 7) * S * x ^ (-ε)) * (T ^ (2 * ε) / (2 * ε))) :=
+          ((riemannZeta (-(ε : ℂ) + (t : ℂ) * I) ^ 2 *
+            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I) /
+            (-(ε : ℂ) + (t : ℂ) * I)).re -
+          (mainKernel ε t * riemannZeta (((1 + ε : ℝ) : ℂ) - (t : ℂ) * I) ^ 2 *
+            (x : ℂ) ^ (-(ε : ℂ) + (t : ℂ) * I)).re)|
+      ≤ (1 / pi) * (((96 * exp 12 + 7) * S * x ^ (-ε)) * (T ^ (2 * ε) / (2 * ε))) :=
         mul_le_mul_of_nonneg_left hint_bound (by positivity)
-    _ = ((1 / Real.pi) * (96 * Real.exp 12 + 7) * S * (1 / (2 * ε))) * (x ^ (-ε) * T ^ (2 * ε)) := by
+    _ = ((1 / pi) * (96 * exp 12 + 7) * S * (1 / (2 * ε))) * (x ^ (-ε) * T ^ (2 * ε)) := by
         ring
-    _ ≤ ((1 / Real.pi) * (96 * Real.exp 12 + 7) * S * (1 / (2 * ε))) *
+    _ ≤ ((1 / pi) * (96 * exp 12 + 7) * S * (1 / (2 * ε))) *
           (10 * x ^ ((1 : ℝ) / 4 + ε)) :=
         mul_le_mul_of_nonneg_left hT_pow (by positivity)
     _ = C * x ^ ((1 : ℝ) / 4 + ε) := by
