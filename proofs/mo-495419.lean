@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_495419
 
-open MeasureTheory ProbabilityTheory Matrix Polynomial OMA.S_mo_495419
+open MeasureTheory ProbabilityTheory Matrix Polynomial OMA.S_mo_495419 Nat Finset Real ENNReal
 namespace HarmonicGaussianSpectra
 
 private theorem q0 {n m:ℕ} (r:Sample n m) : (leftGram r).IsHermitian := by
@@ -8,12 +8,12 @@ private theorem q0 {n m:ℕ} (r:Sample n m) : (leftGram r).IsHermitian := by
 
 private theorem q1 {n:ℕ} (i:Fin n) : 0 < weight i := by unfold weight; positivity
 private theorem q2 {n:ℕ} (hn : 0 < n) : 0 < harm n :=
-  Finset.sum_pos' (fun i _ => (q1 i).le) ⟨⟨0,hn⟩,Finset.mem_univ _,q1 _⟩
+  sum_pos' (fun i _ => (q1 i).le) ⟨⟨0,hn⟩,mem_univ _,q1 _⟩
 private theorem q3 (n:ℕ) : Antitone (@weight n) := by
   intro i j h
   apply inv_anti₀ (by positivity)
   have he : i.val ≤ j.val := h
-  exact_mod_cast Nat.add_le_add_right he 1
+  exact_mod_cast add_le_add_right he 1
 
 private noncomputable def q4 (n:ℕ) : Fin n ≃ Fin n :=
   (finCongr (Fintype.card_fin n).symm).trans (Fintype.equivOfCardEq (Fintype.card_fin _))
@@ -23,7 +23,7 @@ private theorem q5 {n m:ℕ} (r:Sample n m) (i:Fin n) :
 
 private theorem q6 {n m:ℕ} (r:Sample n m) (i:Fin n) : 0 ≤ eig r i := by
   rw [← q5]
-  have H : (leftGram r).PosSemidef := by simpa [leftGram] using Matrix.posSemidef_self_mul_conjTranspose (dataMat r)
+  have H : (leftGram r).PosSemidef := by simpa [leftGram] using posSemidef_self_mul_conjTranspose (dataMat r)
   exact H.eigenvalues_nonneg _
 
 private theorem q7 {n m:ℕ} (r:Sample n m) : Antitone (eig r) := fun _ _ h =>
@@ -31,20 +31,20 @@ private theorem q7 {n m:ℕ} (r:Sample n m) : Antitone (eig r) := fun _ _ h =>
 
 private theorem q8 {n m:ℕ} (r:Sample n m) :
     X^n * ((dataMat r)ᵀ * dataMat r).charpoly =
-        X^m * ∏ i : Fin n, (X - Polynomial.C (eig r i)) := by
-  have E := Matrix.charpoly_mul_comm' (dataMat r)ᵀ (dataMat r)
+        X^m * ∏ i : Fin n, (X - C (eig r i)) := by
+  have E := charpoly_mul_comm' (dataMat r)ᵀ (dataMat r)
   rw [Fintype.card_fin,Fintype.card_fin] at E
   rw [E]
   congr 1
   change (leftGram r).charpoly=_
   rw [(q0 r).charpoly_eq]
-  simpa only [q5,RCLike.ofReal_real_eq_id,id_eq] using ((q4 n).prod_comp (fun j => X - Polynomial.C ((q0 r).eigenvalues j))).symm
+  simpa only [q5,RCLike.ofReal_real_eq_id,id_eq] using ((q4 n).prod_comp (fun j => X - C ((q0 r).eigenvalues j))).symm
 
 private theorem q9 {n m:ℕ} (r:Sample n m) : ∃ U : Matrix (Fin n) (Fin n) ℝ,
     U*Uᵀ=1 ∧ Uᵀ*U=1 ∧ leftGram r * U=U * diagonal (eig r) := by
   let V : Matrix (Fin n) (Fin n) ℝ := (q0 r).eigenvectorUnitary
   let U : Matrix (Fin n) (Fin n) ℝ := fun i j => V i (q4 n j)
-  have H : V*Vᵀ=1 := by simpa only [V,Unitary.coe_star,Matrix.star_eq_conjTranspose,Matrix.conjTranspose_eq_transpose_of_trivial] using Unitary.coe_mul_star_self (q0 r).eigenvectorUnitary
+  have H : V*Vᵀ=1 := by simpa only [V,Unitary.coe_star,star_eq_conjTranspose,conjTranspose_eq_transpose_of_trivial] using Unitary.coe_mul_star_self (q0 r).eigenvectorUnitary
   have E : U*Uᵀ=1 := by
     ext i j
     calc
@@ -53,25 +53,25 @@ private theorem q9 {n m:ℕ} (r:Sample n m) : ∃ U : Matrix (Fin n) (Fin n) ℝ
   refine ⟨U,E,mul_eq_one_comm.mp E,?_⟩
   ext i j
   have HH := congrFun ((q0 r).mulVec_eigenvectorBasis (q4 n j)) i
-  rw [Matrix.mul_diagonal,Matrix.mul_apply]
-  simpa only [Matrix.mulVec,dotProduct,U,V,
+  rw [mul_diagonal,mul_apply]
+  simpa only [mulVec,dotProduct,U,V,
     Matrix.IsHermitian.eigenvectorUnitary_apply,Pi.smul_apply,smul_eq_mul,q5,mul_comm] using HH
 
 private def q10 {n:ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ := ∑ i,∑ j,(A i j)^2
 
 private theorem q11 {n:ℕ} (A:Matrix (Fin n) (Fin n) ℝ) : q10 A=(A*Aᵀ).trace := by
-  simp [q10,Matrix.trace,Matrix.mul_apply,pow_two]
+  simp [q10,trace,mul_apply,pow_two]
 
 private theorem q12 {n:ℕ} (A U:Matrix (Fin n) (Fin n) ℝ) (hu:U*Uᵀ=1) :
     q10 (A*U)=q10 A := by
-  rw [q11,q11,Matrix.transpose_mul,Matrix.mul_assoc,← Matrix.mul_assoc U,hu,Matrix.one_mul]
+  rw [q11,q11,transpose_mul,mul_assoc,← mul_assoc U,hu,one_mul]
 
 private theorem q13 {n:ℕ} {a d:Fin n→ℝ} (ha : Antitone a) (hd : Antitone d)
     (s : Equiv.Perm (Fin n)) :
     ∑ i,(a i-d i)^2 ≤ ∑ i,(a (s i)-d i)^2 := by
   have h := (hd.monovary ha).sum_mul_comp_perm_le_sum_mul (σ:=s)
   have ex (p q:ℝ) : (p-q)^2=p^2+q^2-2*(q*p) := by ring
-  simp only [ex,Finset.sum_sub_distrib,Finset.sum_add_distrib,← Finset.mul_sum]
+  simp only [ex,sum_sub_distrib,sum_add_distrib,← mul_sum]
   have same := Equiv.sum_comp s (fun i => (a i)^2)
   linarith
 
@@ -84,24 +84,24 @@ private theorem q14 {n:ℕ} {a d:Fin n→ℝ} (ha : Antitone a) (hd : Antitone d
   have perm (s:Equiv.Perm (Fin n)) (i:Fin n) :
       ∑ j,s.permMatrix ℝ i j * f i j = f i (s i) := by simp [Equiv.toPEquiv_apply]
   calc
-    _ = ∑ s,w s*(∑ i,f i i) := by rw [← Finset.sum_mul,tot,one_mul]
-    _ ≤ ∑ s,w s*(∑ i,f i (s i)) := Finset.sum_le_sum (fun s _ => mul_le_mul_of_nonneg_left (q13 ha hd s) (hw s))
+    _ = ∑ s,w s*(∑ i,f i i) := by rw [← sum_mul,tot,one_mul]
+    _ ≤ ∑ s,w s*(∑ i,f i (s i)) := sum_le_sum (fun s _ => mul_le_mul_of_nonneg_left (q13 ha hd s) (hw s))
     _ = _ := by
       have q29 (i j:Fin n) : P i j=∑ s,w s*s.permMatrix ℝ i j := by
-        rw [← repr,Matrix.sum_apply]; rfl
+        rw [← repr,sum_apply]; rfl
       change (∑ s,w s*∑ i,f i (s i)) = ∑ i,∑ j,P i j*f i j
-      simp_rw [q29,Finset.sum_mul,mul_assoc]
-      simp_rw [Finset.mul_sum]
-      rw [Finset.sum_comm (f:=fun s i => w s * f i (s i))]
-      apply Finset.sum_congr rfl
+      simp_rw [q29,sum_mul,mul_assoc]
+      simp_rw [mul_sum]
+      rw [sum_comm (f:=fun s i => w s * f i (s i))]
+      apply sum_congr rfl
       intro i _
-      rw [Finset.sum_comm]
-      simp_rw [← Finset.mul_sum,perm]
+      rw [sum_comm]
+      simp_rw [← mul_sum,perm]
 
 
 private theorem q15 {n m:ℕ} (r:Sample n m) :
     (∑ i,(eig r i-weight i)^2) ≤ q10 (leftGram r - diagonal weight) ∧
-    (∑ i,Real.sqrt (eig r i)) ≤ ∑ i,Real.sqrt (leftGram r i i) := by
+    (∑ i,sqrt (eig r i)) ≤ ∑ i,sqrt (leftGram r i i) := by
   classical
   obtain ⟨U,hu,hv,he⟩ := q9 r
   let P : Matrix (Fin n) (Fin n) ℝ := fun i j => (U i j)^2
@@ -112,29 +112,29 @@ private theorem q15 {n m:ℕ} (r:Sample n m) :
   constructor
   · apply (q14 (q7 r) (q3 n) sto).trans_eq
     rw [← q12 _ U hu]
-    simp only [q10,Matrix.sub_mul,he,Matrix.sub_apply,Matrix.mul_diagonal,Matrix.diagonal_mul,P]
-    apply Finset.sum_congr rfl
+    simp only [q10,sub_mul,he,sub_apply,mul_diagonal,diagonal_mul,P]
+    apply sum_congr rfl
     intro i _
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro j _
     ring
-  · have de : leftGram r=(U*diagonal (eig r))*Uᵀ := by rw [← he,Matrix.mul_assoc,hu,Matrix.mul_one]
+  · have de : leftGram r=(U*diagonal (eig r))*Uᵀ := by rw [← he,mul_assoc,hu,mul_one]
     have diag (i:Fin n) : leftGram r i i=∑ j,P i j*eig r j := by
       conv_lhs => rw [de]
-      rw [Matrix.mul_apply]
-      simp only [Matrix.mul_diagonal,Matrix.transpose_apply,P]
-      apply Finset.sum_congr rfl
+      rw [mul_apply]
+      simp only [mul_diagonal,transpose_apply,P]
+      apply sum_congr rfl
       intro j _
       ring
     calc
-      _ = ∑ j,∑ i,P i j*Real.sqrt (eig r j) := by simp_rw [← Finset.sum_mul,col,one_mul]
-      _ = ∑ i,∑ j,P i j*Real.sqrt (eig r j) := Finset.sum_comm
-      _ ≤ _ := Finset.sum_le_sum (fun i _ => by
+      _ = ∑ j,∑ i,P i j*sqrt (eig r j) := by simp_rw [← sum_mul,col,one_mul]
+      _ = ∑ i,∑ j,P i j*sqrt (eig r j) := sum_comm
+      _ ≤ _ := sum_le_sum (fun i _ => by
         rw [diag]
-        apply Real.le_sqrt_of_sq_le
-        have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => U i j) (fun j => U i j*Real.sqrt (eig r j))
-        have z (j:Fin n) : U i j*(U i j*Real.sqrt (eig r j))=P i j*Real.sqrt (eig r j) := by dsimp [P]; ring
-        simp_rw [z, mul_pow,Real.sq_sqrt (q6 r _)] at h
+        apply le_sqrt_of_sq_le
+        have h := sum_mul_sq_le_sq_mul_sq univ (fun j => U i j) (fun j => U i j*sqrt (eig r j))
+        have z (j:Fin n) : U i j*(U i j*sqrt (eig r j))=P i j*sqrt (eig r j) := by dsimp [P]; ring
+        simp_rw [z, mul_pow,sq_sqrt (q6 r _)] at h
         rwa [show ∑ j,(U i j)^2=1 from row i,one_mul] at h)
 
 private noncomputable abbrev γ : Measure ℝ := gaussianReal 0 1
@@ -148,7 +148,7 @@ private theorem q20 {n:ℕ} (i:Fin n) : MemLp (fun x:Fin n→ℝ => x i) 4 (q16 
   (memLp_id_gaussianReal' 4 (by norm_num)).comp_measurePreserving (measurePreserving_eval _ i)
 
 private theorem q21 {n:ℕ} (i j:Fin n) : MemLp (q17 i j) 2 (q16 n) := by
-  haveI : ENNReal.HolderTriple 4 4 2 := ⟨by apply (ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness)).mp; norm_num [ENNReal.toReal_add]⟩
+  haveI : HolderTriple 4 4 2 := ⟨by apply (toReal_eq_toReal_iff' (by finiteness) (by finiteness)).mp; norm_num [toReal_add]⟩
   exact (q20 j).mul' (q20 i)
 
 private theorem q22 {n:ℕ} (i j:Fin n) : ∫ x,q17 i j x ∂q16 n=if i=j then 1 else 0 := by
@@ -201,32 +201,32 @@ private theorem q28 {n m:ℕ} (i j:Fin n) :
     ∫ r:Sample n m,(q18 i j r-(m:ℝ)*(if i=j then 1 else 0))^2 ∂law n m ≤ (m:ℝ)*q19 := by
   rw [← q27,← variance_eq_integral (q26 i j).aemeasurable]
   have v := variance_sum_pi (μ:=fun _ : Fin m => q16 n) (X:=fun _ => q17 i j) (fun _ => q21 i j)
-  have eq : (∑ s:Fin m, fun r:Sample n m => q17 i j (r s)) = q18 i j := by funext r; simp [q18,Finset.sum_apply]
+  have eq : (∑ s:Fin m, fun r:Sample n m => q17 i j (r s)) = q18 i j := by funext r; simp [q18,sum_apply]
   rw [eq] at v
   change variance (@q18 n m i j) (law n m) = _ at v
   rw [v]
-  simpa using mul_le_mul_of_nonneg_left (q25 i j) (Nat.cast_nonneg m:0≤(m:ℝ))
+  simpa using mul_le_mul_of_nonneg_left (q25 i j) (cast_nonneg m:0≤(m:ℝ))
 
 private theorem q29 {n m:ℕ} (hm : 0 < m) (r:Sample n m) (i j:Fin n) :
-    leftGram r i j=(Real.sqrt (weight i)*Real.sqrt (weight j)/(m:ℝ))*q18 i j r := by
-  have sm : Real.sqrt (m:ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by exact_mod_cast hm)).ne'
-  simp only [leftGram,Matrix.mul_apply,Matrix.transpose_apply,dataMat,Real.sqrt_div (q1 _).le,q18,q17,Finset.mul_sum]
-  apply Finset.sum_congr rfl
+    leftGram r i j=(sqrt (weight i)*sqrt (weight j)/(m:ℝ))*q18 i j r := by
+  have sm : sqrt (m:ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by exact_mod_cast hm)).ne'
+  simp only [leftGram,mul_apply,transpose_apply,dataMat,sqrt_div (q1 _).le,q18,q17,mul_sum]
+  apply sum_congr rfl
   intro s _
   field_simp
-  rw [Real.sq_sqrt (Nat.cast_nonneg m)]
+  rw [sq_sqrt (cast_nonneg m)]
   ring
 
 private theorem q30 {n m:ℕ} (hm : 0 < m) (r:Sample n m) (i j:Fin n) :
     ((leftGram r-diagonal weight : Matrix (Fin n) (Fin n) ℝ) i j)^2 =
       (weight i*weight j/(m:ℝ)^2)*(q18 i j r-(m:ℝ)*(if i=j then 1 else 0))^2 := by
   have mm : (m:ℝ)≠0 := by exact_mod_cast hm.ne'
-  rw [Matrix.sub_apply,q29 hm]
+  rw [sub_apply,q29 hm]
   by_cases h : i=j
   · subst j
-    simp only [Matrix.diagonal_apply_eq,if_true,mul_one,← pow_two,Real.sq_sqrt (q1 i).le]
+    simp only [diagonal_apply_eq,if_true,mul_one,← pow_two,sq_sqrt (q1 i).le]
     field_simp
-  · simp only [Matrix.diagonal_apply_ne _ h,if_neg h,mul_zero,sub_zero,mul_pow,div_pow,Real.sq_sqrt (q1 _).le]
+  · simp only [diagonal_apply_ne _ h,if_neg h,mul_zero,sub_zero,mul_pow,div_pow,sq_sqrt (q1 _).le]
 
 private theorem q31 {n m:ℕ} (i j:Fin n) :
     Integrable (fun r:Sample n m => (q18 i j r-(m:ℝ)*(if i=j then 1 else 0))^2) (law n m) :=
@@ -253,61 +253,61 @@ private theorem q33 {n m:ℕ} (hm : 0 < m) :
   simp_rw [integral_finsetSum _ (fun j _ => ig _ j),integral_const_mul]
   calc
     _ ≤ ∑ i:Fin n,∑ j:Fin n,c i j*((m:ℝ)*q19) :=
-      Finset.sum_le_sum (fun i _ => Finset.sum_le_sum (fun j _ =>
+      sum_le_sum (fun i _ => sum_le_sum (fun j _ =>
         mul_le_mul_of_nonneg_left (q28 i j) (by dsimp [c]; positivity [q1 i,q1 j])))
     _ = _ := by
       have e (i j:Fin n) : c i j*((m:ℝ)*q19) = weight i*weight j*(q19/m) := by
         dsimp [c]; field_simp
-      simp only [e,← Finset.sum_mul,← Finset.mul_sum,harm]
+      simp only [e,← sum_mul,← mul_sum,harm]
       ring
 
-private theorem q34 (n:ℕ) : ∑ i:Fin n,Real.sqrt (weight i) ≤ 2*Real.sqrt (n:ℝ) := by
+private theorem q34 (n:ℕ) : ∑ i:Fin n,sqrt (weight i) ≤ 2*sqrt (n:ℝ) := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Fin.sum_univ_castSucc, Nat.cast_succ]
-    change (∑ i:Fin n,Real.sqrt (weight i)) + Real.sqrt (((n:ℝ)+1)⁻¹) ≤ _
-    rw [Real.sqrt_inv]
-    have h : 0 < Real.sqrt ((n:ℝ)+1) := Real.sqrt_pos.mpr (by positivity)
-    have h' : Real.sqrt (n:ℝ) ≤ Real.sqrt ((n:ℝ)+1) := Real.sqrt_le_sqrt (by linarith)
-    have aux : (Real.sqrt ((n:ℝ)+1))⁻¹ ≤ 2*(Real.sqrt ((n:ℝ)+1)-Real.sqrt n) := by
+    rw [Fin.sum_univ_castSucc, cast_succ]
+    change (∑ i:Fin n,sqrt (weight i)) + sqrt (((n:ℝ)+1)⁻¹) ≤ _
+    rw [sqrt_inv]
+    have h : 0 < sqrt ((n:ℝ)+1) := Real.sqrt_pos.mpr (by positivity)
+    have h' : sqrt (n:ℝ) ≤ sqrt ((n:ℝ)+1) := sqrt_le_sqrt (by linarith)
+    have aux : (sqrt ((n:ℝ)+1))⁻¹ ≤ 2*(sqrt ((n:ℝ)+1)-sqrt n) := by
       rw [inv_le_iff_one_le_mul₀ h]
-      nlinarith [Real.sq_sqrt (Nat.cast_nonneg n), Real.sq_sqrt (show 0≤(n:ℝ)+1 by positivity),
-        sq_nonneg (Real.sqrt ((n:ℝ)+1)-Real.sqrt n)]
+      nlinarith [sq_sqrt (cast_nonneg n), sq_sqrt (show 0≤(n:ℝ)+1 by positivity),
+        sq_nonneg (sqrt ((n:ℝ)+1)-sqrt n)]
     linarith
 
 private noncomputable def q35 {n m:ℕ} (r:Sample n m) : ℝ :=
-  ∑ i:Fin n,(Real.sqrt (weight i)/2)*(1+q18 i i r/m)
+  ∑ i:Fin n,(sqrt (weight i)/2)*(1+q18 i i r/m)
 
 private theorem q36 {n m:ℕ} (r:Sample n m) (i:Fin n) : 0≤q18 i i r := by
   unfold q18
-  exact Finset.sum_nonneg (fun _ _ => mul_self_nonneg _)
+  exact sum_nonneg (fun _ _ => mul_self_nonneg _)
 
 private theorem q37 {n m:ℕ} (r:Sample n m) : 0≤q35 r := by
   unfold q35
-  apply Finset.sum_nonneg
+  apply sum_nonneg
   intro i _
   positivity [q36 r i]
 
 private theorem q38 {n m:ℕ} (hm : 0 < m) (r:Sample n m) :
-    (∑ i,Real.sqrt (eig r i)) ≤ q35 r := by
+    (∑ i,sqrt (eig r i)) ≤ q35 r := by
   apply (q15 r).2.trans
-  apply Finset.sum_le_sum
+  apply sum_le_sum
   intro i _
-  have g : 0≤q18 i i r/(m:ℝ) := div_nonneg (q36 r i) (Nat.cast_nonneg m)
+  have g : 0≤q18 i i r/(m:ℝ) := div_nonneg (q36 r i) (cast_nonneg m)
   have he : leftGram r i i=weight i*(q18 i i r/m) := by
-    rw [q29 hm,← pow_two,Real.sq_sqrt (q1 _).le]; ring
-  rw [he,Real.sqrt_mul (q1 i).le]
-  have z : Real.sqrt (q18 i i r/m) ≤ (1+q18 i i r/m)/2 := by
-    nlinarith [sq_nonneg (Real.sqrt (q18 i i r/m)-1),Real.sq_sqrt g]
-  nlinarith [mul_le_mul_of_nonneg_left z (Real.sqrt_nonneg (weight i))]
+    rw [q29 hm,← pow_two,sq_sqrt (q1 _).le]; ring
+  rw [he,sqrt_mul (q1 i).le]
+  have z : sqrt (q18 i i r/m) ≤ (1+q18 i i r/m)/2 := by
+    nlinarith [sq_nonneg (sqrt (q18 i i r/m)-1),sq_sqrt g]
+  nlinarith [mul_le_mul_of_nonneg_left z (sqrt_nonneg (weight i))]
 
 private theorem q39 {n m:ℕ} : Integrable (@q35 n m) (law n m) := by
   apply integrable_finsetSum
   intro i _
   exact (integrable_const (1:ℝ) |>.add (((q26 i i).integrable (by norm_num)).div_const _)).const_mul _
 
-private theorem q40 {n m:ℕ} (hm : 0 < m) : ∫ r:Sample n m,q35 r ∂law n m ≤ 2*Real.sqrt n := by
+private theorem q40 {n m:ℕ} (hm : 0 < m) : ∫ r:Sample n m,q35 r ∂law n m ≤ 2*sqrt n := by
   have mm : (m:ℝ)≠0 := by exact_mod_cast hm.ne'
   unfold q35
   rw [integral_finsetSum]
@@ -320,10 +320,10 @@ private theorem q40 {n m:ℕ} (hm : 0 < m) : ∫ r:Sample n m,q35 r ∂law n m �
 private theorem q41 {Ω:Type*} [MeasurableSpace Ω] {μ:Measure Ω} [IsProbabilityMeasure μ]
     {f g : Ω → ℝ} (le : ∀ x,f x≤g x) (pos: ∀ x,0≤g x)
     (ig:Integrable g μ) {B:ℝ} (I:(∫ x,g x ∂μ)≤B) {t:ℝ} (ht : 0 < t) :
-    μ {x | t≤f x} ≤ ENNReal.ofReal (B/t) := by
+    μ {x | t≤f x} ≤ ofReal (B/t) := by
   apply (measure_mono (t:={x | t≤g x}) (fun x hx => hx.trans (le x))).trans
   rw [← ofReal_measureReal]
-  apply ENNReal.ofReal_le_ofReal
+  apply ofReal_le_ofReal
   apply (le_div_iff₀ ht).mpr
   simpa only [mul_comm] using (mul_meas_ge_le_integral_of_nonneg (ae_of_all _ pos) ig t).trans I
 
@@ -340,23 +340,23 @@ theorem OMA.solution : type_of% @OMA.S_mo_495419.main := by
   have nn : (0:ℝ) < n := by exact_mod_cast hn
   have hH := q2 hn
   constructor
-  · apply (q41 (fun r => (q15 r).1) (fun r => Finset.sum_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => sq_nonneg _)))
+  · apply (q41 (fun r => (q15 r).1) (fun r => sum_nonneg (fun i _ => sum_nonneg (fun j _ => sq_nonneg _)))
       (q32 hm) (q33 hm) ht).trans
-    apply ENNReal.ofReal_le_ofReal
+    apply ofReal_le_ofReal
     rw [div_div]
     exact div_le_div_of_nonneg_right (by nlinarith [sq_nonneg (harm n)]) (by positivity)
-  · let scale := Real.sqrt ((n:ℝ)/harm n)/(m:ℝ)
+  · let scale := sqrt ((n:ℝ)/harm n)/(m:ℝ)
     have sc : 0 ≤ scale := by dsimp [scale]; positivity
-    have le (r:Sample n m) : (∑ i,Real.sqrt (((n:ℝ)/harm n)*eig r i))/m ≤ scale*q35 r := by
-      simp_rw [Real.sqrt_mul (div_nonneg nn.le hH.le)]
-      rw [← Finset.mul_sum]
+    have le (r:Sample n m) : (∑ i,sqrt (((n:ℝ)/harm n)*eig r i))/m ≤ scale*q35 r := by
+      simp_rw [sqrt_mul (div_nonneg nn.le hH.le)]
+      rw [← mul_sum]
       calc
-        _ = scale*(∑ i,Real.sqrt (eig r i)) := by dsimp [scale]; ring
+        _ = scale*(∑ i,sqrt (eig r i)) := by dsimp [scale]; ring
         _ ≤ _ := mul_le_mul_of_nonneg_left (q38 hm r) sc
-    apply (q41 (B:=scale*(2*Real.sqrt (n:ℝ))) le (fun r => mul_nonneg sc (q37 r)) (q39.const_mul scale)
+    apply (q41 (B:=scale*(2*sqrt (n:ℝ))) le (fun r => mul_nonneg sc (q37 r)) (q39.const_mul scale)
       (by rw [integral_const_mul]; exact mul_le_mul_of_nonneg_left (q40 hm) sc) ht).trans_eq
     congr 1
     dsimp [scale]
-    rw [Real.sqrt_div nn.le]
+    rw [sqrt_div nn.le]
     field_simp
-    nlinarith [Real.sq_sqrt nn.le]
+    nlinarith [sq_sqrt nn.le]
