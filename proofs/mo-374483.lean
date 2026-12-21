@@ -290,7 +290,7 @@ private theorem stages_derivative (n : ℕ) {w : ℂ} (hw : w ∈ disk) :
 
 private def circleExp (z : ℂ) : ℂ := exp (I * z)
 
-private theorem circleExp_norm (z : ℂ) : ‖circleExp z‖ = exp (-z.im) := by
+private theorem circleExp_norm (z : ℂ) : ‖circleExp z‖ = Real.exp (-z.im) := by
   rw [circleExp, norm_exp, mul_re]
   simp
 
@@ -298,9 +298,9 @@ private theorem circleExp_derivative (z : ℂ) : HasDerivAt circleExp (circleExp
   (hasDerivAt_exp (I * z)).comp z ((hasDerivAt_id z).const_mul I) |>.congr_deriv (by simp [circleExp])
 
 private theorem circleExp_periodic :
-    Periodic circleExp ((2 * pi : ℝ) : ℂ) := by
+    Periodic circleExp ((2 * Real.pi : ℝ) : ℂ) := by
   intro z
-  rw [circleExp, mul_add, exp_add]
+  rw [circleExp, mul_add, Complex.exp_add]
   have he : exp (I * ((2 * pi : ℝ) : ℂ)) = 1 := by
     rw [mul_comm, exp_mul_I]
     simp [ofReal_cos, ofReal_sin]
