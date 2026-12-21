@@ -365,7 +365,7 @@ theorem mix_one : mix 1=P+Q := by
   have hh : (2*1:ℕ)=2 := rfl
   rw [mix,hh]
   have he : row 1 (X^2) = 1+X^2 := by
-    simp [row,sum_range_succ]
+    simp [row,Finset.sum_range_succ]
   rw [he,trace_eq]
   unfold P Q
   ring
@@ -448,7 +448,7 @@ theorem ehr_eval (n x : ℕ) (hx : n ≤ x) :
 
 theorem polynomial_unique {P Q : Poly} (n : ℕ)
     (h : ∀ x : ℕ, n ≤ x → P.eval (x:ℚ) = Q.eval (x:ℚ)) : P=Q := by
-  apply eq_of_infinite_eval_eq
+  apply Polynomial.eq_of_infinite_eval_eq
   let f (x:ℕ) : ℚ := (x+n : ℕ)
   have hf : Function.Injective f := by intro a b he; dsimp [f] at he; exact_mod_cast add_right_cancel (by exact_mod_cast he : a+n=b+n)
   apply (Set.infinite_range_of_injective hf).mono
