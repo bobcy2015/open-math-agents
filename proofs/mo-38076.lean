@@ -83,10 +83,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     rw [IsScalarTower.algebraMap_eq K[X] (RatFunc K) L]
     exact (algebraMap (RatFunc K) L).injective.comp hinjAF
   have hinjAB : Function.Injective (algebraMap K[X] B) := fun x y h =>
-    hinjAL (by simpa [← IsScalarTower.algebraMap_apply K[X] B L] using congrArg val h)
+    hinjAL (by simpa [← IsScalarTower.algebraMap_apply K[X] B L] using congrArg Subtype.val h)
   have : FaithfulSMul K[X] B := (faithfulSMul_iff_algebraMap_injective K[X] B).mpr hinjAB
   -- Maximal ideal p = ker(ev) of K[X] and a maximal ideal P of B lying over p
-  have hev_surj : Surjective ev := fun k => ⟨C k, eval_C⟩
+  have hev_surj : Function.Surjective ev := fun k => ⟨C k, eval_C⟩
   let p : Ideal K[X] := RingHom.ker ev
   have : p.IsMaximal := RingHom.ker_isMaximal_of_surjective ev hev_surj
   obtain ⟨P, hP_max, hP_over⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := B) p
