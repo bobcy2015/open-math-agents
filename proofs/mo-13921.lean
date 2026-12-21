@@ -257,15 +257,15 @@ theorem norm_kernelSum_le {n:ℕ} (c:Fin n→ℂ) (M:Fin n→Fin n→ℂ) (B:ℝ
     _ ≤ ∑ i, ∑ j, ‖(c i*conj (c j))*M i j‖ := (norm_sum_le _ _).trans (Finset.sum_le_sum (fun i _ => norm_sum_le _ _))
     _ ≤ ∑ i, ∑ j, (‖c i‖*‖c j‖)*B := by
       apply Finset.sum_le_sum;intro i _
-      apply sum_le_sum;intro j _
+      apply Finset.Finset.sum_le_sum;intro j _
       simp only [norm_mul,norm_conj]
       exact mul_le_mul_of_nonneg_left (h i j) (by positivity)
-    _ = _ := by simp only [pow_two,Finset.sum_mul,Finset.mul_sum];apply Finset.sum_congr rfl;intro i _;apply sum_congr rfl;intro j _;ring
+    _ = _ := by simp only [pow_two,Finset.sum_mul,Finset.mul_sum];apply Finset.sum_congr rfl;intro i _;apply Finset.Finset.sum_congr rfl;intro j _;ring
 
 theorem kernel_atoms {n m:ℕ} (s:ℝ) (c:Fin n→ℂ) (a x:Fin m→ℝ) :
     kernelSum c (fun i j => ∑ k, (a k:ℂ)*phase (freq s i j) (x k))=∑ k,(a k:ℂ)* ↑(power s c (x k)) := by
   simp_rw [expand_power,kernelSum,Finset.mul_sum]
-  conv_lhs => enter [2,i]; rw [sum_comm]
+  conv_lhs => enter [2,i]; rw [Finset.Finset.sum_comm]
   rw [sum_comm]
   apply sum_congr rfl
   intro i _
@@ -315,7 +315,7 @@ theorem signed_window_bound {m:ℕ} (a x:Fin m→ℝ) {T:ℝ} (hT:0<T) :
   obtain ⟨c,hc,hz⟩ := exists_annihilating s x
   have hsum : 0<∑ i,‖c i‖^2 := by
     obtain ⟨i,hi⟩ : ∃ i,c i≠0 := by simpa [funext_iff] using hc
-    exact Finset.sum_pos' (fun i _ => sq_nonneg _) ⟨i,mem_univ _,sq_pos_of_pos (norm_pos_iff.mpr hi)⟩
+    exact Finset.sum_pos' (fun i _ => sq_nonneg _) ⟨i,Finset.Finset.mem_univ _,sq_pos_of_pos (norm_pos_iff.mpr hi)⟩
   let B := exp (((m:ℝ)*s)^2/2)*errorL1 a x
   have hB : 0≤B := mul_nonneg (Real.exp_pos _).le (integral_nonneg (fun _ => abs_nonneg _))
   have he := (gaussian_window hT c).trans <| (power_gaussian_upper (div_pos Real.pi_pos hT).le c a x hz).trans
