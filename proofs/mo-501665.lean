@@ -10,8 +10,8 @@ product of the two individual indices includes two.
 
 namespace OMA.MO501665
 
-open Finset
-open Finset.HasAntidiagonal (mem_antidiagonal)
+open Finset Function Nat Polynomial PowerSeries Subtype Int
+open HasAntidiagonal (mem_antidiagonal)
 
 private abbrev Lattice (n : ℕ) := Fin n → ℤ
 
@@ -19,7 +19,7 @@ private abbrev Grade {A : Type*} (p : ℕ) (f : A → ℕ) (k : ℕ) :=
   {a : A // f a = p ^ k}
 
 private noncomputable def series {A : Type*} (p : ℕ) (f : A → ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun k => (Nat.card (Grade p f k) : ℚ)
+  mk fun k => (card (Grade p f k) : ℚ)
 
 private abbrev antidiag (k : ℕ) := ↥(Finset.HasAntidiagonal.antidiagonal k)
 
@@ -27,11 +27,11 @@ private lemma pow_mul_iff {p a b k : ℕ} (hp : p.Prime) :
     a * b = p ^ k ↔ ∃ i j : ℕ, i + j = k ∧ a = p ^ i ∧ b = p ^ j := by
   constructor
   · intro h
-    obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow hp).mp (show a ∣ p ^ k from ⟨b, h.symm⟩)
+    obtain ⟨i, hi, rfl⟩ := (dvd_prime_pow hp).mp (show a ∣ p ^ k from ⟨b, h.symm⟩)
     have h' : p ^ i * b = p ^ i * p ^ (k - i) := by
-      rw [h, ← pow_add, Nat.add_sub_of_le hi]
-    exact ⟨i, k - i, Nat.add_sub_of_le hi,
-      rfl, Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos _) h'⟩
+      rw [h, ← pow_add, add_sub_of_le hi]
+    exact ⟨i, k - i, add_sub_of_le hi,
+      rfl, eq_of_mul_eq_mul_left (pow_pos hp.pos _) h'⟩
   · rintro ⟨i, j, rfl, rfl, rfl⟩
     exact (pow_add p i j).symm
 
@@ -47,7 +47,7 @@ private noncomputable def sigmaGrade {B : Type*} {C : B → Type*} {p : ℕ} (hp
         Grade p (fun y : Σ b, C b => f y.1 * g y.1 y.2) k)) ⟨?_, ?_⟩).symm
   · rintro ⟨⟨⟨i, j⟩, hij⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩
       ⟨⟨⟨i', j'⟩, hij'⟩, ⟨b', hb'⟩, ⟨c', hc'⟩⟩ h
-    have hh : (⟨b, c⟩ : Σ b, C b) = ⟨b', c'⟩ := congrArg Subtype.val h
+    have hh : (⟨b, c⟩ : Σ b, C b) = ⟨b', c'⟩ := congrArg val h
     have hbb : b = b' := congrArg Sigma.fst hh
     subst b'
     have hcc : c = c' := eq_of_heq (Sigma.mk.inj_iff.mp hh).2
@@ -71,14 +71,14 @@ private noncomputable def gradeMul {A B : Type*} {p : ℕ} (hp : p.Prime)
 
 private lemma coeff_mul_card {A B : ℕ → Type*} [∀ i, Finite (A i)] [∀ i, Finite (B i)]
     (k : ℕ) :
-    PowerSeries.coeff k
-      ((PowerSeries.mk fun i => (Nat.card (A i) : ℚ)) *
-        (PowerSeries.mk fun i => (Nat.card (B i) : ℚ))) =
-      (Nat.card (Σ d : antidiag k, A d.1.1 × B d.1.2) : ℚ) := by
+    coeff k
+      ((mk fun i => (card (A i) : ℚ)) *
+        (mk fun i => (card (B i) : ℚ))) =
+      (card (Σ d : antidiag k, A d.1.1 × B d.1.2) : ℚ) := by
   classical
-  rw [PowerSeries.coeff_mul, Nat.card_sigma, Nat.cast_sum]
-  simp only [PowerSeries.coeff_mk, Nat.card_prod, Nat.cast_mul]
-  exact (Finset.sum_coe_sort _ _).symm
+  rw [coeff_mul, card_sigma, cast_sum]
+  simp only [coeff_mk, card_prod, cast_mul]
+  exact (sum_coe_sort _ _).symm
 
 private noncomputable def indexEquiv {M N : Type*} [AddGroup M] [AddGroup N]
     (e : M ≃+ N) (p k : ℕ) :
@@ -110,7 +110,7 @@ private lemma finiteIndexGrade {M : Type*} [AddCommGroup M] [Module.Free ℤ M]
     (fun H : Grade p (AddSubgroup.index (G := M)) k => (H.1.map f : Set (M ⧸ R))) ?_
   intro H J h
   have hm : H.1.map f = J.1.map f := SetLike.coe_injective h
-  apply Subtype.ext
+  apply ext
   have hh (S : Grade p (AddSubgroup.index (G := M)) k) : (S.1.map f).comap f = S.1 := by
     rw [AddSubgroup.comap_map_eq, show f.ker = R from QuotientAddGroup.ker_mk' R,
       sup_eq_left.mpr (hle S)]
@@ -125,13 +125,13 @@ private lemma intSubgroup (S : AddSubgroup ℤ) :
     · intro hx
       have h : (⟨x, hx⟩ : S) ∈ AddSubgroup.zmultiples a := by rw [ha]; trivial
       obtain ⟨z, hz⟩ := AddSubgroup.mem_zmultiples_iff.mp h
-      exact AddSubgroup.mem_zmultiples_iff.mpr ⟨z, congrArg Subtype.val hz⟩
+      exact AddSubgroup.mem_zmultiples_iff.mpr ⟨z, congrArg val hz⟩
     · intro hx
       obtain ⟨z, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
       exact S.zsmul_mem a.2 z
   have hindex : S.index = (a : ℤ).natAbs :=
-    (congrArg AddSubgroup.index he).trans (Int.index_zmultiples _)
-  rw [hindex, Int.zmultiples_natAbs]
+    (congrArg AddSubgroup.index he).trans (index_zmultiples _)
+  rw [hindex, zmultiples_natAbs]
   exact he
 
 section Projection
@@ -145,7 +145,7 @@ private lemma index_prod_split (H : AddSubgroup (ℤ × M)) :
     H.index = (tail H).index * (head H).index := by
   let f := AddMonoidHom.fst ℤ M
   let g := AddMonoidHom.inr ℤ M
-  have hf : Function.Surjective f := fun z => ⟨(z, 0), rfl⟩
+  have hf : Surjective f := fun z => ⟨(z, 0), rfl⟩
   have hg : (⊤ : AddSubgroup M).map g = f.ker := by
     ext ⟨z, x⟩
     change (∃ y, y ∈ (⊤ : AddSubgroup M) ∧ (0, y) = (z, x)) ↔ z = 0
@@ -205,8 +205,8 @@ private lemma head_triangular (b : ℕ) (S : AddSubgroup M) (q : M ⧸ S) :
 
 private lemma triangular_index (b : ℕ) (hb : b ≠ 0) (S : AddSubgroup M) (q : M ⧸ S) :
     (triangular b S q).index = S.index * b := by
-  rw [index_prod_split, tail_triangular b hb, head_triangular, Int.index_zmultiples,
-    Int.natAbs_natCast]
+  rw [index_prod_split, tail_triangular b hb, head_triangular, index_zmultiples,
+    natAbs_natCast]
 
 private lemma exists_triangular (H : AddSubgroup (ℤ × M)) :
     ∃ q : M ⧸ tail H, triangular (head H).index (tail H) q = H := by
@@ -242,7 +242,7 @@ private lemma exists_triangular (H : AddSubgroup (ℤ × M)) :
     exact ⟨t, ht', (hq t).mpr (by simpa [Prod.sub_def, ht'] using H.sub_mem hy (hmul t))⟩
 
 private lemma triangular_injective (b : ℕ) (hb : b ≠ 0) (S : AddSubgroup M) :
-    Function.Injective (triangular b S) := by
+    Injective (triangular b S) := by
   intro q r h
   obtain ⟨x, hx⟩ := QuotientAddGroup.mk'_surjective S q
   have hmem : ((b : ℤ), x) ∈ triangular b S q := ⟨1, by simp, by simpa using hx⟩
@@ -274,9 +274,9 @@ private noncomputable def splitGrade {M : Type*} [AddCommGroup M] {p : ℕ}
     ⟨?_, ?_⟩).symm
   · rintro ⟨⟨⟨i, j⟩, hij⟩, ⟨S, hS⟩, q⟩ ⟨⟨⟨i', j'⟩, hij'⟩, ⟨S', hS'⟩, q'⟩ h
     have hH : triangular (p ^ j) S q = triangular (p ^ j') S' q' :=
-      congrArg Subtype.val h
+      congrArg val h
     have hj : p ^ j = p ^ j' := by
-      simpa only [head_triangular, Int.index_zmultiples, Int.natAbs_natCast] using
+      simpa only [head_triangular, index_zmultiples, natAbs_natCast] using
         congrArg (fun H => (head H).index) hH
     have hs : S = S' := by
       simpa only [tail_triangular _ (pow_ne_zero _ hp.ne_zero)] using congrArg tail hH
@@ -294,7 +294,7 @@ private noncomputable def splitGrade {M : Type*} [AddCommGroup M] {p : ℕ}
     obtain ⟨i, j, hij, hi, hj⟩ := (pow_mul_iff hp).mp hH
     obtain ⟨q, hq⟩ := exists_triangular H
     refine ⟨⟨⟨(i, j), mem_antidiagonal.mpr hij⟩, ⟨tail H, hi⟩, q⟩,
-      Subtype.ext ?_⟩
+      ext ?_⟩
     change triangular (p ^ j) (tail H) q = H
     rwa [← hj]
 
@@ -304,27 +304,27 @@ private noncomputable def subgroupSeries (p n : ℕ) : PowerSeries ℚ :=
 /-- If the subgroup over zero has index `p ^ i`, there are `p ^ i` choices
 of the second coordinate of a lift of the positive generator of the projection. -/
 private lemma coeff_subgroupSeries_succ {p : ℕ} (hp : p.Prime) (n k : ℕ) :
-    PowerSeries.coeff k (subgroupSeries p (n + 1)) =
-      PowerSeries.coeff k
-        (PowerSeries.rescale (p : ℚ) (subgroupSeries p n) * PowerSeries.mk 1) := by
+    coeff k (subgroupSeries p (n + 1)) =
+      coeff k
+        (rescale (p : ℚ) (subgroupSeries p n) * mk 1) := by
   classical
   let (i : ℕ) : Fintype (IndexType (Lattice n) p i) := @Fintype.ofFinite _ (finiteIndexGrade hp i)
   have {i : ℕ} (S : IndexType (Lattice n) p i) : Finite (Lattice n ⧸ S.1) :=
     AddSubgroup.index_ne_zero_iff_finite.mp (S.2.trans_ne (pow_ne_zero _ hp.ne_zero))
-  rw [subgroupSeries, series, PowerSeries.coeff_mk,
-    Nat.card_congr ((indexEquiv (splitLattice n) p k).trans (splitGrade hp k)),
-    Nat.card_sigma, Nat.cast_sum]
-  conv_rhs => rw [PowerSeries.coeff_mul, ← Finset.sum_coe_sort]
-  apply Finset.sum_congr rfl
+  rw [subgroupSeries, series, coeff_mk,
+    card_congr ((indexEquiv (splitLattice n) p k).trans (splitGrade hp k)),
+    card_sigma, cast_sum]
+  conv_rhs => rw [coeff_mul, ← sum_coe_sort]
+  apply sum_congr rfl
   intro d _
-  rw [Nat.card_sigma, Nat.cast_sum, PowerSeries.coeff_rescale, PowerSeries.coeff_mk]
+  rw [card_sigma, cast_sum, coeff_rescale, coeff_mk]
   have h (S : IndexType (Lattice n) p d.1.1) :
-      Nat.card (Lattice n ⧸ S.1) = p ^ d.1.1 := S.2
+      card (Lattice n ⧸ S.1) = p ^ d.1.1 := S.2
   simp [h, subgroupSeries, series, mul_comm]
 
 private lemma subgroupSeries_zero {p : ℕ} (hp : p.Prime) : subgroupSeries p 0 = 1 := by
   ext k
-  rw [subgroupSeries, series, PowerSeries.coeff_mk, PowerSeries.coeff_one]
+  rw [subgroupSeries, series, coeff_mk, coeff_one]
   have htop (H : AddSubgroup (Lattice 0)) : H = ⊤ := by
     ext x
     have : x = 0 := Subsingleton.elim _ _
@@ -334,8 +334,8 @@ private lemma subgroupSeries_zero {p : ℕ} (hp : p.Prime) : subgroupSeries p 0 
   · subst k
     have : Nonempty (IndexType (Lattice 0) p 0) := ⟨⟨⊤, by simp⟩⟩
     have : Subsingleton (IndexType (Lattice 0) p 0) :=
-      ⟨fun H J => Subtype.ext ((htop H.1).trans (htop J.1).symm)⟩
-    rw [Nat.card_unique, Nat.cast_one, if_pos rfl]
+      ⟨fun H J => ext ((htop H.1).trans (htop J.1).symm)⟩
+    rw [card_unique, cast_one, if_pos rfl]
   · let _ : IsEmpty (IndexType (Lattice 0) p k) := ⟨fun H => by
       have hh := H.2
       change H.1.index = p ^ k at hh
@@ -347,29 +347,29 @@ private noncomputable abbrev poly (p n : ℕ) : PowerSeries ℚ :=
   (OMA.S_mo_501665.F p n : PowerSeries ℚ)
 
 private lemma poly_prod (p n : ℕ) : poly p n =
-    ∏ i ∈ Finset.range n, (1 - PowerSeries.C ((p ^ i : ℕ) : ℚ) * PowerSeries.X) := by
+    ∏ i ∈ range n, (1 - C ((p ^ i : ℕ) : ℚ) * X) := by
   change Polynomial.coeToPowerSeries.ringHom
-    (∏ i ∈ Finset.range n, (1 - Polynomial.C ((p ^ i : ℕ) : ℚ) * Polynomial.X)) = _
+    (∏ i ∈ range n, (1 - C ((p ^ i : ℕ) : ℚ) * X)) = _
   rw [map_prod]
-  simp only [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_sub,
-    Polynomial.coe_one, Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_X]
+  simp only [Polynomial.coeToPowerSeries.ringHom_apply, coe_sub,
+    coe_one, coe_mul, coe_C, coe_X]
 
 private lemma rescale_const (r a : ℚ) :
-    PowerSeries.rescale r (PowerSeries.C a) = PowerSeries.C a := by
+    rescale r (C a) = C a := by
   ext k
-  rw [PowerSeries.coeff_rescale, PowerSeries.coeff_C]
+  rw [coeff_rescale, coeff_C]
   split <;> simp_all
 
 private lemma poly_succ (p n : ℕ) :
     poly p (n + 1) =
-      PowerSeries.rescale (p : ℚ) (poly p n) * (1 - PowerSeries.X) := by
-  rw [poly_prod, poly_prod, Finset.prod_range_succ', map_prod]
-  simp only [map_sub, map_one, map_mul, rescale_const, PowerSeries.rescale_X, pow_zero,
-    Nat.cast_one, map_one, one_mul]
+      rescale (p : ℚ) (poly p n) * (1 - X) := by
+  rw [poly_prod, poly_prod, prod_range_succ', map_prod]
+  simp only [map_sub, map_one, map_mul, rescale_const, rescale_X, pow_zero,
+    cast_one, map_one, one_mul]
   congr 1
-  apply Finset.prod_congr rfl
+  apply prod_congr rfl
   intro i _
-  rw [pow_succ, Nat.cast_mul, map_mul, mul_assoc]
+  rw [pow_succ, cast_mul, map_mul, mul_assoc]
 
 private lemma subgroupSeries_mul_poly {p : ℕ} (hp : p.Prime) (n : ℕ) :
     subgroupSeries p n * poly p n = 1 := by
@@ -377,10 +377,10 @@ private lemma subgroupSeries_mul_poly {p : ℕ} (hp : p.Prime) (n : ℕ) :
   | zero => simp [subgroupSeries_zero hp, poly_prod]
   | succ n ih =>
     have hA : subgroupSeries p (n + 1) =
-        PowerSeries.rescale (p : ℚ) (subgroupSeries p n) * PowerSeries.mk 1 :=
-      PowerSeries.ext (coeff_subgroupSeries_succ hp n)
+        rescale (p : ℚ) (subgroupSeries p n) * mk 1 :=
+      ext (coeff_subgroupSeries_succ hp n)
     rw [hA, poly_succ, mul_mul_mul_comm, ← map_mul, ih, map_one,
-      PowerSeries.mk_one_mul_one_sub_eq_one, one_mul]
+      mk_one_mul_one_sub_eq_one, one_mul]
 
 private abbrev SubgroupPair (M : Type*) [AddGroup M] := AddSubgroup M × AddSubgroup M
 
@@ -418,12 +418,12 @@ private noncomputable def joinEquiv : (Σ K : AddSubgroup M, Spanning K) ≃ Sub
           congrArg (fun x : SubgroupPair M => x.1 ⊔ x.2) h
       subst K'
       apply congrArg (Sigma.mk K)
-      apply Subtype.ext
+      apply ext
       apply Prod.ext
       · exact (AddSubgroup.MapSubtype.orderIso K).injective
-          (Subtype.ext (congrArg Prod.fst h))
+          (ext (congrArg Prod.fst h))
       · exact (AddSubgroup.MapSubtype.orderIso K).injective
-          (Subtype.ext (congrArg Prod.snd h))
+          (ext (congrArg Prod.snd h))
     · rintro ⟨G, H⟩
       refine ⟨⟨G ⊔ H, ⟨(G.addSubgroupOf (G ⊔ H), H.addSubgroupOf (G ⊔ H)),
         codisjoint_iff.mp (AddSubgroup.codisjoint_addSubgroupOf_sup G H)⟩⟩, ?_⟩
@@ -477,7 +477,7 @@ private lemma finiteSpanning {p n : ℕ} (hp : p.Prime) (k : ℕ) :
   intro x y h
   have hxy : x.1.1 = y.1.1 := congrArg
     (fun z : Grade p (indexProduct (M := Lattice n)) k => z.1) h
-  exact Subtype.ext (Subtype.ext hxy)
+  exact ext (ext hxy)
 
 private lemma pairSeriesFactor {p n : ℕ} (hp : p.Prime)
     (f : SubgroupPair (Lattice n) → ℕ) (g : AddSubgroup (Lattice n) → ℕ)
@@ -500,9 +500,9 @@ private lemma pairSeriesFactor {p n : ℕ} (hp : p.Prime)
       (Equiv.sigmaCongrRight fun K : Grade p g d.1.1 =>
         spanningEquiv (Int.addSubgroup_index_ne_zero_iff.mp (hg K.1 d.1.1 K.2)).some p d.1.2).trans
           (Equiv.sigmaEquivProd _ _)
-  change PowerSeries.coeff k (series p f) =
-    PowerSeries.coeff k (series p g * series p (spanningIndex (M := Lattice n)))
-  rw [series, PowerSeries.coeff_mk, Nat.card_congr (e₁.trans (e₂.trans e₃))]
+  change coeff k (series p f) =
+    coeff k (series p g * series p (spanningIndex (M := Lattice n)))
+  rw [series, coeff_mk, card_congr (e₁.trans (e₂.trans e₃))]
   exact (coeff_mul_card k).symm
 
 private lemma square_iff {p a k : ℕ} (hp : p.Prime) :
@@ -516,7 +516,7 @@ private lemma square_iff {p a k : ℕ} (hp : p.Prime) :
   · rintro ⟨j, rfl, rfl⟩
     rw [← pow_add, two_mul]
 
-private noncomputable abbrev doubleX := PowerSeries.expand (R := ℚ) 2 (by decide)
+private noncomputable abbrev doubleX := expand (R := ℚ) 2 (by decide)
 
 private noncomputable abbrev indexSquare {M : Type*} [AddGroup M] (K : AddSubgroup M) :=
   K.index ^ 2
@@ -547,21 +547,21 @@ private lemma finiteSquareGrade {p n : ℕ} (hp : p.Prime) (k : ℕ) :
 private lemma squareSeries_eq {p : ℕ} (hp : p.Prime) (n : ℕ) :
     series p (indexSquare (M := Lattice n)) = doubleX (subgroupSeries p n) := by
   ext k
-  rw [series, PowerSeries.coeff_mk]
+  rw [series, coeff_mk]
   by_cases hk : 2 ∣ k
   · obtain ⟨j, rfl⟩ := hk
-    rw [Nat.card_congr (squareGradeEquiv hp j), PowerSeries.coeff_expand_mul,
-      subgroupSeries, series, PowerSeries.coeff_mk]
+    rw [card_congr (squareGradeEquiv hp j), coeff_expand_mul,
+      subgroupSeries, series, coeff_mk]
   · have := isEmpty_squareGrade (M := Lattice n) hp hk
-    rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ hk]
+    rw [coeff_expand_of_not_dvd _ _ _ hk]
     simp
 
 private lemma productSeries_eq {p : ℕ} (hp : p.Prime) (n : ℕ) :
     series p (indexProduct (M := Lattice n)) = subgroupSeries p n * subgroupSeries p n := by
   have (i : ℕ) : Finite (IndexType (Lattice n) p i) := finiteIndexGrade hp i
   ext k
-  rw [series, PowerSeries.coeff_mk,
-    Nat.card_congr (gradeMul hp (AddSubgroup.index (G := Lattice n))
+  rw [series, coeff_mk,
+    card_congr (gradeMul hp (AddSubgroup.index (G := Lattice n))
       (AddSubgroup.index (G := Lattice n)) k)]
   exact (coeff_mul_card k).symm
 
@@ -589,24 +589,24 @@ private lemma intersectionSeries_eq {p : ℕ} (hp : p.Prime) (n : ℕ) :
     _ = _ := by rw [← hprod, productSeries_eq hp]; ring
 
 private lemma subgroupSeries_eq_inv {p : ℕ} (hp : p.Prime) (n : ℕ) :
-    subgroupSeries p n = PowerSeries.invOfUnit (poly p n) (Units.mk0 1 one_ne_zero) := by
+    subgroupSeries p n = invOfUnit (poly p n) (Units.mk0 1 one_ne_zero) := by
   let u : ℚˣ := Units.mk0 1 one_ne_zero
-  have hc : PowerSeries.constantCoeff (poly p n) = u := by
+  have hc : constantCoeff (poly p n) = u := by
     rw [poly_prod, map_prod]
     simp [u]
-  have hi := PowerSeries.mul_invOfUnit (poly p n) u hc
-  change subgroupSeries p n = PowerSeries.invOfUnit (poly p n) u
+  have hi := mul_invOfUnit (poly p n) u hc
+  change subgroupSeries p n = invOfUnit (poly p n) u
   calc
-    _ = subgroupSeries p n * (poly p n * PowerSeries.invOfUnit (poly p n) u) := by rw [hi, mul_one]
+    _ = subgroupSeries p n * (poly p n * invOfUnit (poly p n) u) := by rw [hi, mul_one]
     _ = _ := by rw [← mul_assoc, subgroupSeries_mul_poly hp, one_mul]
 
 private lemma expand_poly (p n : ℕ) :
     doubleX (poly p n) =
-      (↑((OMA.S_mo_501665.F p n).comp (Polynomial.X ^ 2)) : PowerSeries ℚ) := by
+      (↑((OMA.S_mo_501665.F p n).comp (X ^ 2)) : PowerSeries ℚ) := by
   ext k
-  rw [← Polynomial.expand_eq_comp_X_pow, Polynomial.coeff_coe,
-    Polynomial.coeff_expand (by decide : 0 < 2), PowerSeries.coeff_expand]
-  simp only [poly, Polynomial.coeff_coe]
+  rw [← expand_eq_comp_X_pow, coeff_coe,
+    coeff_expand (by decide : 0 < 2), coeff_expand]
+  simp only [poly, coeff_coe]
 
 end OMA.MO501665
 
@@ -614,5 +614,5 @@ open OMA.MO501665 in
 theorem OMA.solution : type_of% @OMA.S_mo_501665.main := by
   intro p hp n k _ _
   rw [← expand_poly, ← subgroupSeries_eq_inv hp, ← intersectionSeries_eq hp]
-  simp only [series, PowerSeries.coeff_mk, AddSubgroup.relIndex_top_right]
+  simp only [series, coeff_mk, AddSubgroup.relIndex_top_right]
 
