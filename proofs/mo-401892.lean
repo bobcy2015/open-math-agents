@@ -452,7 +452,7 @@ lemma lr_le (k : ℕ) {r : ℝ} (hr : 1 ≤ r) :
     linarith
   refine ⟨rpow_nonneg hnn _, ?_⟩
   unfold lrCircle
-  calc (∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r) ^ (1 / r)
+  calc (∫ θ in Icc 0 (2 * Real.pi), |Real.cos (k * θ)| ^ r) ^ (1 / r)
       ≤ (2 * Real.pi) ^ (1 / r) := rpow_le_rpow hnn hle (by positivity)
     _ ≤ (2 * Real.pi) ^ (1 : ℝ) :=
         rpow_le_rpow_of_exponent_le (by linarith [pi_gt_three])
