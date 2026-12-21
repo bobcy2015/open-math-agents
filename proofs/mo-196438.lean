@@ -513,7 +513,7 @@ theorem q40 {n : ℕ} (hn : 0 < n) :
   rw [cdf_eq_real, measureReal_def, measureReal_def]
   congr 1
   unfold compoundPoisson
-  rw [sum_apply _ measurableSet_Iic]
+  rw [Measure.sum_apply _ measurableSet_Iic]
   conv_rhs => rw [← tsum_indicator_apply_singleton _ _ (MeasurableSet.of_discrete)]
   refine tsum_congr fun k => ?_
   rw [Measure.smul_apply, q39, dirac_apply' _ measurableSet_Iic,
