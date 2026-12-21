@@ -15,7 +15,7 @@ import OMAStatements.S_oeis_a355870
 --    q-binomial theorem (`qbinom`, Cauchy/Gauss) by differentiating at a root (`deriv_id`, `star`).
 
 namespace OMA.P355870
-open PowerSeries
+open PowerSeries Finset Polynomial
 
 section qbinom
 variable {K : Type*} [CommRing K]
@@ -52,7 +52,7 @@ lemma tri_two (j : ℕ) : 2 * (j * (j + 1) / 2) = j * (j + 1) :=
 
 /-- The q-binomial theorem. -/
 lemma qbinom (q : K) : ∀ (N : ℕ) (a t : K),
-    ∏ k ∈ Finset.range N, (a - t * q ^ (k + 1)) =
+    ∏ k ∈ range N, (a - t * q ^ (k + 1)) =
       ∑ p ∈ Finset.HasAntidiagonal.antidiagonal N,
         (-1) ^ p.2 * q ^ (p.2 * (p.2 + 1) / 2) * gb q N p.2 * a ^ p.1 * t ^ p.2 := by
   intro N
@@ -68,8 +68,8 @@ lemma qbinom (q : K) : ∀ (N : ℕ) (a t : K),
     simp only [gb_eq_zero q N (N + 1) (Nat.lt_succ_self N), gb_zero, mul_zero, zero_mul,
       zero_add] at h2
     have hk : ∀ k : ℕ, a - t * q ^ (k + 1 + 1) = a - (t * q) * q ^ (k + 1) := fun k => by ring
-    rw [Finset.prod_range_succ', Finset.Nat.sum_antidiagonal_succ']
-    simp only [hk, ih a (t * q), Finset.sum_mul, gb_zero]
+    rw [prod_range_succ', Finset.Nat.sum_antidiagonal_succ']
+    simp only [hk, ih a (t * q), sum_mul, gb_zero]
     have key : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal N,
         (-1 : K) ^ p.2 * q ^ (p.2 * (p.2 + 1) / 2) * gb q N p.2 * a ^ p.1 * (t * q) ^ p.2 *
             (a - t * q ^ (0 + 1)) -
@@ -81,16 +81,16 @@ lemma qbinom (q : K) : ∀ (N : ℕ) (a t : K),
       intro p _
       rw [gb_succ, tri_succ]
       ring
-    have key2 := Finset.sum_congr rfl key
-    rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib] at key2
+    have key2 := sum_congr rfl key
+    rw [sum_sub_distrib, sum_sub_distrib] at key2
     simp only [pow_zero, mul_one, one_mul, Nat.zero_mul, Nat.zero_div] at h2 key2 ⊢
     linear_combination key2 + h2
 
 /-- The finite product `(q;q)_k`. -/
-def P (q : K) (k : ℕ) : K := ∏ j ∈ Finset.range k, (1 - q ^ (j + 1))
+def P (q : K) (k : ℕ) : K := ∏ j ∈ range k, (1 - q ^ (j + 1))
 
 lemma P_succ (q : K) (k : ℕ) : P q (k + 1) = P q k * (1 - q ^ (k + 1)) :=
-  Finset.prod_range_succ _ _
+  prod_range_succ _ _
 
 lemma gb_prod (q : K) : ∀ N j r : ℕ, j + r = N → gb q N j * P q j * P q r = P q N
   | 0, j, r, h => by
@@ -114,17 +114,17 @@ lemma gb_prod (q : K) : ∀ N j r : ℕ, j + r = N → gb q N j * P q j * P q r 
     linear_combination (1 - q ^ (j + 1)) * h1 + q ^ (j + 1) * (1 - q ^ (r + 1)) * h2
 
 lemma prod_neg_pow (q : K) (m : ℕ) :
-    ∏ k ∈ Finset.range m, (-q ^ (k + 1)) = (-1) ^ m * q ^ (m * (m + 1) / 2) := by
+    ∏ k ∈ range m, (-q ^ (k + 1)) = (-1) ^ m * q ^ (m * (m + 1) / 2) := by
   induction m with
   | zero => simp
-  | succ m ih => rw [Finset.prod_range_succ, ih, tri_succ]; ring
+  | succ m ih => rw [prod_range_succ, ih, tri_succ]; ring
 
 lemma prodU (q : K) (m : ℕ) :
-    ∏ k ∈ Finset.range m, (q ^ (m + 1) - q ^ (k + 1)) =
+    ∏ k ∈ range m, (q ^ (m + 1) - q ^ (k + 1)) =
       (-1) ^ m * q ^ (m * (m + 1) / 2) * P q m := by
-  have hr := Finset.prod_range_reflect (fun j => 1 - q ^ (j + 1)) m
-  rw [← prod_neg_pow, P, ← hr, ← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
+  have hr := prod_range_reflect (fun j => 1 - q ^ (j + 1)) m
+  rw [← prod_neg_pow, P, ← hr, ← prod_mul_distrib]
+  apply prod_congr rfl
   intro k hk
   have hk' := Finset.mem_range.mp hk
   have : q ^ (m + 1) = q ^ (k + 1) * q ^ (m - 1 - k + 1) := by
@@ -132,57 +132,57 @@ lemma prodU (q : K) (m : ℕ) :
   rw [this]; ring
 
 lemma prodV (q : K) (m : ℕ) :
-    ∏ k ∈ Finset.Ico (m + 1) (2 * m + 1), (q ^ (m + 1) - q ^ (k + 1)) =
+    ∏ k ∈ Ico (m + 1) (2 * m + 1), (q ^ (m + 1) - q ^ (k + 1)) =
       (q ^ (m + 1)) ^ m * P q m := by
-  rw [Finset.prod_Ico_eq_prod_range, show 2 * m + 1 - (m + 1) = m by omega, P,
-    show (q ^ (m + 1)) ^ m = ∏ _k ∈ Finset.range m, q ^ (m + 1) by simp,
-    ← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
+  rw [prod_Ico_eq_prod_range, show 2 * m + 1 - (m + 1) = m by omega, P,
+    show (q ^ (m + 1)) ^ m = ∏ _k ∈ range m, q ^ (m + 1) by simp,
+    ← prod_mul_distrib]
+  apply prod_congr rfl
   intro k _
   rw [show m + 1 + k + 1 = (m + 1) + (k + 1) by ring, pow_add]; ring
 
 lemma deriv_id (q : K) (m : ℕ) :
-    (∏ k ∈ Finset.range m, (q ^ (m + 1) - q ^ (k + 1))) * (-q ^ (m + 1) *
-        ∏ k ∈ Finset.Ico (m + 1) (2 * m + 1), (q ^ (m + 1) - q ^ (k + 1))) =
+    (∏ k ∈ range m, (q ^ (m + 1) - q ^ (k + 1))) * (-q ^ (m + 1) *
+        ∏ k ∈ Ico (m + 1) (2 * m + 1), (q ^ (m + 1) - q ^ (k + 1))) =
       ∑ p ∈ Finset.HasAntidiagonal.antidiagonal (2 * m + 1),
         (-1) ^ p.2 * q ^ (p.2 * (p.2 + 1) / 2) * gb q (2 * m + 1) p.2 * (q ^ (m + 1)) ^ p.1 *
           (p.2 : K) := by
-  have h := qbinom (Polynomial.C q) (2 * m + 1) (Polynomial.C (q ^ (m + 1))) Polynomial.X
-  rw [← Finset.prod_range_mul_prod_Ico _ (by omega : m ≤ 2 * m + 1),
-    Finset.prod_eq_prod_Ico_succ_bot (by omega : m < 2 * m + 1)] at h
+  have h := qbinom (C q) (2 * m + 1) (C (q ^ (m + 1))) X
+  rw [← prod_range_mul_prod_Ico _ (by omega : m ≤ 2 * m + 1),
+    prod_eq_prod_Ico_succ_bot (by omega : m < 2 * m + 1)] at h
   have hterm : ∀ p : ℕ × ℕ,
-      (-1 : Polynomial K) ^ p.2 * Polynomial.C q ^ (p.2 * (p.2 + 1) / 2) *
-          gb (Polynomial.C q) (2 * m + 1) p.2 * Polynomial.C (q ^ (m + 1)) ^ p.1 *
-          Polynomial.X ^ p.2 =
-        Polynomial.C ((-1) ^ p.2 * q ^ (p.2 * (p.2 + 1) / 2) * gb q (2 * m + 1) p.2 *
-          (q ^ (m + 1)) ^ p.1) * Polynomial.X ^ p.2 := by
+      (-1 : Polynomial K) ^ p.2 * C q ^ (p.2 * (p.2 + 1) / 2) *
+          gb (C q) (2 * m + 1) p.2 * C (q ^ (m + 1)) ^ p.1 *
+          X ^ p.2 =
+        C ((-1) ^ p.2 * q ^ (p.2 * (p.2 + 1) / 2) * gb q (2 * m + 1) p.2 *
+          (q ^ (m + 1)) ^ p.1) * X ^ p.2 := by
     intro p
-    rw [gb_map Polynomial.C]; simp
+    rw [gb_map C]; simp
   simp only [hterm] at h
-  have h' := congrArg (fun F => Polynomial.eval 1 (Polynomial.derivative F)) h
-  simp only [Polynomial.derivative_mul, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.derivative_sum, Polynomial.eval_finsetSum,
-    Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, one_pow, mul_one,
-    Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.derivative_sub,
-    Polynomial.derivative_C, Polynomial.derivative_X, Polynomial.derivative_pow,
+  have h' := congrArg (fun F => eval 1 (derivative F)) h
+  simp only [derivative_mul, eval_add, eval_mul,
+    derivative_sum, eval_finsetSum,
+    eval_C, eval_pow, eval_X, one_pow, mul_one,
+    eval_prod, eval_sub, derivative_sub,
+    derivative_C, derivative_X, derivative_pow,
     zero_sub, one_mul, mul_zero, zero_mul,
-    sub_self, add_zero, zero_add, Polynomial.eval_neg] at h'
+    sub_self, add_zero, zero_add, eval_neg] at h'
   rw [← h']
 
 lemma anti_fold {α : Type*} [AddCommMonoid α] (F : ℕ × ℕ → α) (m : ℕ) :
     ∑ p ∈ Finset.HasAntidiagonal.antidiagonal (2 * m + 1), F p =
-      ∑ i ∈ Finset.range (m + 1), (F (m - i, m + 1 + i) + F (m + 1 + i, m - i)) := by
+      ∑ i ∈ range (m + 1), (F (m - i, m + 1 + i) + F (m + 1 + i, m - i)) := by
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    ← Finset.sum_range_add_sum_Ico (fun k => F (k, 2 * m + 1 - k))
-      (show m + 1 ≤ (2 * m + 1).succ by omega), Finset.sum_add_distrib]
+    ← sum_range_add_sum_Ico (fun k => F (k, 2 * m + 1 - k))
+      (show m + 1 ≤ (2 * m + 1).succ by omega), sum_add_distrib]
   congr 1
-  · rw [← Finset.sum_range_reflect]
-    apply Finset.sum_congr rfl
+  · rw [← sum_range_reflect]
+    apply sum_congr rfl
     intro i hi
     have := Finset.mem_range.mp hi
     rw [show m + 1 - 1 - i = m - i by omega, show 2 * m + 1 - (m - i) = m + 1 + i by omega]
-  · rw [Finset.sum_Ico_eq_sum_range, show (2 * m + 1).succ - (m + 1) = m + 1 by omega]
-    apply Finset.sum_congr rfl
+  · rw [sum_Ico_eq_sum_range, show (2 * m + 1).succ - (m + 1) = m + 1 by omega]
+    apply sum_congr rfl
     intro i hi
     have := Finset.mem_range.mp hi
     rw [show 2 * m + 1 - (m + 1 + i) = m - i by omega]
@@ -203,13 +203,13 @@ lemma ex2 (i d : ℕ) : d * (d + 1) / 2 + (i + d + 1) * (i + d + 1 + i) =
 
 /-- Finite form of Jacobi's identity for `(q;q)^3`. -/
 lemma star [IsDomain K] (q : K) (hq : q ≠ 0) (m : ℕ) :
-    P q m ^ 2 = ∑ i ∈ Finset.range (m + 1), (-1) ^ i * q ^ (i * (i + 1) / 2) *
+    P q m ^ 2 = ∑ i ∈ range (m + 1), (-1) ^ i * q ^ (i * (i + 1) / 2) *
       (((m + 1 + i : ℕ) : K) * gb q (2 * m + 1) (m + 1 + i) -
         ((m - i : ℕ) : K) * gb q (2 * m + 1) (m - i)) := by
   have h := deriv_id q m
   rw [prodU, prodV, anti_fold] at h
   dsimp only at h
-  have hs : ∀ i ∈ Finset.range (m + 1),
+  have hs : ∀ i ∈ range (m + 1),
       ((-1) ^ (m + 1 + i) * q ^ ((m + 1 + i) * (m + 1 + i + 1) / 2) *
           gb q (2 * m + 1) (m + 1 + i) * (q ^ (m + 1)) ^ (m - i) * ((m + 1 + i : ℕ) : K) +
         (-1) ^ (m - i) * q ^ ((m - i) * (m - i + 1) / 2) * gb q (2 * m + 1) (m - i) *
@@ -239,7 +239,7 @@ lemma star [IsDomain K] (q : K) (hq : q ≠ 0) (m : ℕ) :
       ((-1) ^ d * q ^ ((i + d) * (i + d + 1) / 2 + (i + d + 1) * (i + d + 1)) *
         q ^ (i * (i + 1) / 2) * (((i + d + 1 + i : ℕ) : K) * gb q (2 * (i + d) + 1) (i + d + 1 + i)
           - ((d : ℕ) : K) * gb q (2 * (i + d) + 1) d)) * hsq
-  rw [Finset.sum_congr rfl hs, ← Finset.mul_sum] at h
+  rw [sum_congr rfl hs, ← mul_sum] at h
   refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero (m + 1) (neg_ne_zero.mpr one_ne_zero))
     (pow_ne_zero (m * (m + 1) / 2 + (m + 1) * (m + 1)) hq)) ?_
   rw [← h]; ring
@@ -286,7 +286,7 @@ lemma pr_gb (n j r : ℕ) (hj : n ≤ j) (hr : n ≤ r) :
 
 /-- Partial sums of Jacobi's series `∑ (-1)^i (2i+1) x^(i(i+1)/2)`. -/
 noncomputable def J (M : ℕ) : PowerSeries ℤ :=
-  ∑ i ∈ Finset.range M, (-1) ^ i * ((2 * i + 1 : ℕ) : PowerSeries ℤ) * X ^ (i * (i + 1) / 2)
+  ∑ i ∈ range M, (-1) ^ i * ((2 * i + 1 : ℕ) : PowerSeries ℤ) * X ^ (i * (i + 1) / 2)
 
 lemma le_tri (i : ℕ) : i ≤ i * (i + 1) / 2 := by
   rw [Nat.le_div_iff_mul_le (by norm_num)]
@@ -300,7 +300,7 @@ lemma pr_J (n : ℕ) : ∀ M : ℕ, n + 1 ≤ M → pr n (J M) = pr n (J (n + 1)
   | base => rfl
   | succ M hM ih =>
     have := le_tri M
-    rw [J, Finset.sum_range_succ, map_add, map_mul, pr_X_pow n _ (by omega), mul_zero, add_zero]
+    rw [J, sum_range_succ, map_add, map_mul, pr_X_pow n _ (by omega), mul_zero, add_zero]
     exact ih
 
 /-- Jacobi's identity `(x;x)^3 = ∑ (-1)^i (2i+1) x^(i(i+1)/2)`, modulo `x^(n+1)`. -/
@@ -309,8 +309,8 @@ lemma jac (n : ℕ) : pr n (P X n) ^ 3 = pr n (J (n + 1)) := by
   have h := congrArg (pr n) (star (X : PowerSeries ℤ) X_ne_zero (2 * n))
   rw [map_pow, pr_P n (2 * n) (by omega), map_sum] at h
   rw [show pr n (P X n) ^ 3 = pr n (P X n) ^ 2 * pr n (P X n) from pow_succ _ 2, h,
-    Finset.sum_mul, J, map_sum]
-  apply Finset.sum_congr rfl
+    sum_mul, J, map_sum]
+  apply sum_congr rfl
   intro i hi
   have hi' := Finset.mem_range.mp hi
   by_cases hin : i ≤ n
@@ -333,18 +333,18 @@ end jacobi
 section main
 
 lemma sum_Ico_fold {α : Type*} [AddCommMonoid α] (f : ℤ → α) (M : ℕ) :
-    ∑ n ∈ Finset.Ico (-(M : ℤ)) (M : ℤ), f n = ∑ i ∈ Finset.range M, (f i + f (-1 - i)) := by
+    ∑ n ∈ Ico (-(M : ℤ)) (M : ℤ), f n = ∑ i ∈ range M, (f i + f (-1 - i)) := by
   induction M with
   | zero => simp
   | succ M ih =>
-    have hset : Finset.Ico (-((M + 1 : ℕ) : ℤ)) ((M + 1 : ℕ) : ℤ) =
-        insert (-1 - (M : ℤ)) (insert (M : ℤ) (Finset.Ico (-(M : ℤ)) (M : ℤ))) := by
+    have hset : Ico (-((M + 1 : ℕ) : ℤ)) ((M + 1 : ℕ) : ℤ) =
+        insert (-1 - (M : ℤ)) (insert (M : ℤ) (Ico (-(M : ℤ)) (M : ℤ))) := by
       ext x
-      simp only [Finset.mem_Ico, Finset.mem_insert]
+      simp only [mem_Ico, mem_insert]
       push_cast
       omega
-    rw [hset, Finset.sum_insert (by simp only [Finset.mem_Ico, Finset.mem_insert]; omega),
-      Finset.sum_insert (by simp), ih, Finset.sum_range_succ]
+    rw [hset, sum_insert (by simp only [mem_Ico, mem_insert]; omega),
+      sum_insert (by simp), ih, sum_range_succ]
     abel
 
 variable {R : Type*} [CommRing R]
@@ -372,30 +372,30 @@ lemma term_pair (A : (PowerSeries R)ˣ) (i : ℕ) :
 
 /-- The cofactor of `a - 1` in the truncated theta sum. -/
 noncomputable def Q (a b : PowerSeries R) (M : ℕ) : PowerSeries R :=
-  ∑ i ∈ Finset.range M, (-1) ^ i * X ^ (i * (i + 1) / 2) *
-    (∑ j ∈ Finset.range i, a ^ j + b * ∑ j ∈ Finset.range (i + 1), b ^ j)
+  ∑ i ∈ range M, (-1) ^ i * X ^ (i * (i + 1) / 2) *
+    (∑ j ∈ range i, a ^ j + b * ∑ j ∈ range (i + 1), b ^ j)
 
 lemma factor (a b : PowerSeries R) (hab : a * b = 1) (i : ℕ) :
     a ^ i - b ^ (i + 1) =
-      (a - 1) * (∑ j ∈ Finset.range i, a ^ j + b * ∑ j ∈ Finset.range (i + 1), b ^ j) := by
+      (a - 1) * (∑ j ∈ range i, a ^ j + b * ∑ j ∈ range (i + 1), b ^ j) := by
   have h1 := mul_geom_sum a i
   have h2 := mul_neg_geom_sum b (i + 1)
-  linear_combination (-1 : PowerSeries R) * h1 - h2 - (∑ j ∈ Finset.range (i + 1), b ^ j) * hab
+  linear_combination (-1 : PowerSeries R) * h1 - h2 - (∑ j ∈ range (i + 1), b ^ j) * hab
 
 lemma G_eq (A : (PowerSeries R)ˣ) (M : ℕ) :
-    ∑ n ∈ Finset.Ico (-(M : ℤ)) (M : ℤ),
+    ∑ n ∈ Ico (-(M : ℤ)) (M : ℤ),
       (((n.negOnePow : ℤˣ) : ℤ) : PowerSeries R) * X ^ (n * (n + 1) / 2).toNat *
         ((A ^ n : (PowerSeries R)ˣ) : PowerSeries R) =
     ((A : PowerSeries R) - 1) * Q (A : PowerSeries R) ((A⁻¹ : (PowerSeries R)ˣ) : PowerSeries R) M := by
-  rw [sum_Ico_fold, Q, Finset.mul_sum]
-  apply Finset.sum_congr rfl
+  rw [sum_Ico_fold, Q, mul_sum]
+  apply sum_congr rfl
   intro i _
   rw [term_pair, factor _ _ (Units.mul_inv A) i]
   ring
 
 lemma constQ (a b : PowerSeries R) (M : ℕ) :
     constantCoeff (Q a b (M + 1)) = constantCoeff b := by
-  rw [Q, Finset.sum_range_succ', map_add, map_sum, Finset.sum_eq_zero]
+  rw [Q, sum_range_succ', map_add, map_sum, sum_eq_zero]
   · simp
   · intro i _
     have : (i + 1) * (i + 1 + 1) / 2 ≠ 0 := by rw [tri_succ]; omega
@@ -406,8 +406,8 @@ lemma Q_map {R' : Type*} [CommRing R'] (f : R →+* R') (a b : PowerSeries R) (M
   simp [Q, map_sum]
 
 lemma Q_one (M : ℕ) : Q (1 : PowerSeries ℤ) 1 M = J M := by
-  simp only [Q, J, one_pow, one_mul, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-  apply Finset.sum_congr rfl
+  simp only [Q, J, one_pow, one_mul, sum_const, card_range, nsmul_eq_mul, mul_one]
+  apply sum_congr rfl
   intro i _
   push_cast
   ring
@@ -427,7 +427,7 @@ lemma eq_one_of (a b : PowerSeries ℤ) (hab : a * b = 1)
   induction N using Nat.strong_induction_on with
   | _ N ih =>
     have hN := h N
-    rw [coeff_mul, Finset.sum_eq_single (N, 0)] at hN
+    rw [coeff_mul, sum_eq_single (N, 0)] at hN
     · rw [coeff_zero_eq_constantCoeff_apply, constQ] at hN
       exact (mul_eq_zero.mp hN).resolve_right hb
     · rintro ⟨x, y⟩ hp hne
@@ -441,10 +441,10 @@ lemma eq_one_of (a b : PowerSeries ℤ) (hab : a * b = 1)
       exact absurd (Finset.HasAntidiagonal.mem_antidiagonal.mpr (add_zero N)) hnot
 
 lemma prod_Icc_range (f : ℕ → PowerSeries ℤ) (n : ℕ) :
-    ∏ k ∈ Finset.Icc 1 n, f k = ∏ k ∈ Finset.range n, f (k + 1) := by
+    ∏ k ∈ Icc 1 n, f k = ∏ k ∈ range n, f (k + 1) := by
   induction n with
   | zero => simp
-  | succ n ih => rw [Finset.prod_Icc_succ_top (by omega), ih, Finset.prod_range_succ]
+  | succ n ih => rw [prod_Icc_succ_top (by omega), ih, prod_range_succ]
 
 end main
 
@@ -527,10 +527,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a355870.main := by
     intro N hN
     rw [map_sub, key N (n + 1) hN, coeff_one, sub_self]
   have hW : OMA.P355870.P (X : PowerSeries ℤ) n ^ 3 *
-      invOfUnit (∏ k ∈ Finset.Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3) 1 = 1 := by
-    have hprod : ∏ k ∈ Finset.Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3 =
+      invOfUnit (∏ k ∈ Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3) 1 = 1 := by
+    have hprod : ∏ k ∈ Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3 =
         OMA.P355870.P (X : PowerSeries ℤ) n ^ 3 := by
-      rw [Finset.prod_pow, OMA.P355870.prod_Icc_range, OMA.P355870.P]
+      rw [prod_pow, OMA.P355870.prod_Icc_range, OMA.P355870.P]
     rw [hprod]
     exact mul_invOfUnit _ 1 (by rw [map_pow, OMA.P355870.constantCoeff_P]; simp)
   rw [hT, OMA.S_oeis_a355870.a000716]
@@ -538,10 +538,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a355870.main := by
   calc OMA.P355870.pr n (PowerSeries.map (constantCoeff (R := ℤ)) D)
       = OMA.P355870.pr n (PowerSeries.map (constantCoeff (R := ℤ)) D) *
           (OMA.P355870.pr n (OMA.P355870.P X n) ^ 3 * OMA.P355870.pr n
-            (invOfUnit (∏ k ∈ Finset.Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3) 1)) := by
+            (invOfUnit (∏ k ∈ Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3) 1)) := by
         rw [← map_pow, ← map_mul, hW, map_one, mul_one]
     _ = (OMA.P355870.pr n (PowerSeries.map (constantCoeff (R := ℤ)) D) *
           OMA.P355870.pr n (OMA.P355870.J (n + 1))) * OMA.P355870.pr n
-            (invOfUnit (∏ k ∈ Finset.Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3) 1) := by
+            (invOfUnit (∏ k ∈ Icc 1 n, (1 - (X : PowerSeries ℤ) ^ k) ^ 3) 1) := by
         rw [OMA.P355870.jac]; ring
     _ = _ := by rw [hdiv, one_mul]
