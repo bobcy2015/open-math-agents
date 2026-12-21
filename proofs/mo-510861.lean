@@ -2,7 +2,7 @@ import OMAStatements.S_mo_510861
 import Mathlib
 
 namespace OMA.P_mo_510861
-open OMA.S_mo_510861 Finset
+open OMA.S_mo_510861 Finset Function Nat List Polynomial
 
 def BB : ℕ := 2 ^ 80
 
@@ -16,18 +16,18 @@ theorem words_len : ∀ m, ∀ l ∈ words m, l.length = m := by
   | zero => intro l hl; simp [words] at hl; simp [hl]
   | succ m ih =>
     intro l hl
-    simp only [words, List.mem_append, List.mem_map] at hl
+    simp only [words, mem_append, mem_map] at hl
     rcases hl with ⟨l', hl', rfl⟩ | ⟨l', hl', rfl⟩ <;> simp [ih l' hl']
 
 theorem sum_fun (m : ℕ) (G : List Bool → ℕ) :
-    ∑ v : Fin m → Bool, G (List.ofFn v) = ((words m).map G).sum := by
+    ∑ v : Fin m → Bool, G (ofFn v) = ((words m).map G).sum := by
   induction m generalizing G with
   | zero => simp [words]
   | succ m ih =>
     rw [← (Fin.consEquiv (fun _ => Bool)).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool]
-    simp only [Fin.consEquiv, Equiv.coe_fn_mk, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ]
+    simp only [Fin.consEquiv, Equiv.coe_fn_mk, ofFn_succ, Fin.cons_zero, Fin.cons_succ]
     rw [ih (fun l => G (true :: l)), ih (fun l => G (false :: l))]
-    simp only [words, List.map_append, List.map_map, List.sum_append, Function.comp_def]
+    simp only [words, map_append, map_map, sum_append, comp_def]
     ring
 
 theorem words_add (a b : ℕ) (G : List Bool → ℕ) :
@@ -36,9 +36,9 @@ theorem words_add (a b : ℕ) (G : List Bool → ℕ) :
   | zero => simp [words]
   | succ a ih =>
     rw [show a + 1 + b = (a + b) + 1 by omega]
-    simp only [words, List.map_append, List.map_map, List.sum_append, Function.comp_def]
+    simp only [words, map_append, map_map, sum_append, comp_def]
     rw [ih (fun l => G (false :: l)), ih (fun l => G (true :: l))]
-    simp [List.cons_append]
+    simp [cons_append]
 
 def cnt1 : List Bool → ℕ
   | [] => 0
@@ -60,14 +60,14 @@ def runB : List Bool → ℕ → ℕ × ℕ
 theorem cnt1_append (x y : List Bool) : cnt1 (x ++ y) = cnt1 x + cnt1 y := by
   induction x with
   | nil => simp [cnt1]
-  | cons c x ih => simp only [List.cons_append, cnt1, ih]; ring
+  | cons c x ih => simp only [cons_append, cnt1, ih]; ring
 
 theorem run_append (x y : List Bool) :
     lead6 (x ++ y) = (runB x (lead6 y)).1 ∧ fw (x ++ y) = fw y + (runB x (lead6 y)).2 := by
   induction x with
   | nil => simp [runB]
   | cons c x ih =>
-    simp only [List.cons_append, lead6, fw, runB, ih.1, ih.2]
+    simp only [cons_append, lead6, fw, runB, ih.1, ih.2]
     exact ⟨trivial, by ring⟩
 
 theorem lead6_le (l : List Bool) : lead6 l ≤ 6 := by
@@ -81,15 +81,15 @@ theorem lead6_spec : ∀ (l : List Bool) (m : ℕ), m ≤ 6 →
   induction l with
   | nil =>
     intro m hm
-    rcases Nat.eq_zero_or_pos m with rfl | h
+    rcases eq_zero_or_pos m with rfl | h
     · simp
-    · simp only [lead6, List.getD_nil]
+    · simp only [lead6, getD_nil]
       constructor
       · intro h'; omega
       · intro h'; exact absurd (h' 0 h) (by simp)
   | cons c l ih =>
     intro m hm
-    rcases Nat.eq_zero_or_pos m with rfl | h
+    rcases eq_zero_or_pos m with rfl | h
     · simp
     · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
       have ih' := ih m' (by omega)
@@ -101,7 +101,7 @@ theorem lead6_spec : ∀ (l : List Bool) (m : ℕ), m ≤ 6 →
         · simp only [lead6, if_true] at h1
           rcases j with _ | j
           · simp
-          · simp only [List.getD_cons_succ]
+          · simp only [getD_cons_succ]
             exact ih'.mp (by omega) j (by omega)
       · intro h1
         have hc : c = true := by simpa using h1 0 (by omega)
@@ -110,26 +110,26 @@ theorem lead6_spec : ∀ (l : List Bool) (m : ℕ), m ≤ 6 →
         simp only [lead6, if_true]
         omega
 
-def win (l : List Bool) (i : ℕ) : Bool := (List.range 7).all (fun j => l.getD (i + j) false)
+def win (l : List Bool) (i : ℕ) : Bool := (range 7).all (fun j => l.getD (i + j) false)
 
 theorem win_iff (l : List Bool) (i : ℕ) : win l i = true ↔ ∀ j < 7, l.getD (i + j) false = true := by
-  simp [win, List.all_eq_true]
+  simp [win, all_eq_true]
 
 theorem fw_spec : ∀ l : List Bool, fw l = ∑ i ∈ range l.length, if win l i then 1 else 0 := by
   intro l
   induction l with
   | nil => simp [fw]
   | cons c l ih =>
-    rw [List.length_cons, Finset.sum_range_succ', fw, ih]
+    rw [length_cons, sum_range_succ', fw, ih]
     have hs : ∑ i ∈ range l.length, (if win (c :: l) (i + 1) = true then 1 else 0) =
         ∑ i ∈ range l.length, (if win l i = true then 1 else 0) := by
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro i _
       have : win (c :: l) (i + 1) = win l i := by
         unfold win
         congr 1
         funext j
-        rw [show i + 1 + j = (i + j) + 1 by omega, List.getD_cons_succ]
+        rw [show i + 1 + j = (i + j) + 1 by omega, getD_cons_succ]
       rw [this]
     have key : win (c :: l) 0 = true ↔ (c = true ∧ lead6 l = 6) := by
       rw [win_iff, show lead6 l = 6 ↔ 6 ≤ lead6 l by have := lead6_le l; omega,
@@ -142,7 +142,7 @@ theorem fw_spec : ∀ l : List Bool, fw l = ∑ i ∈ range l.length, if win l i
       · rintro ⟨h1, h2⟩ j hj
         rcases j with _ | j
         · simpa using h1
-        · simp only [zero_add, List.getD_cons_succ]; exact h2 j (by omega)
+        · simp only [zero_add, getD_cons_succ]; exact h2 j (by omega)
     have h0 : (if win (c :: l) 0 = true then 1 else 0) = if c = true ∧ lead6 l = 6 then 1 else 0 := by
       by_cases hk : c = true ∧ lead6 l = 6
       · rw [if_pos hk, if_pos (key.mpr hk)]
@@ -156,10 +156,10 @@ def Tf (Φ : ℕ → ℕ) (s : ℕ) : ℕ := Φ 0 + BB * (if s = 6 then 1 + BB e
 
 theorem val_succ (m r : ℕ) (Φ : ℕ → ℕ) : Val (m + 1) r Φ = Val m r (Tf Φ) := by
   unfold Val
-  simp only [words, List.map_append, List.map_map, List.sum_append, Function.comp_def]
-  rw [← List.sum_map_add]
+  simp only [words, map_append, map_map, sum_append, comp_def]
+  rw [← sum_map_add]
   congr 1
-  apply List.map_congr_left
+  apply map_congr_left
   intro g _
   simp only [cnt1, runB, Tf]
   split_ifs <;> simp_all <;> ring
@@ -167,39 +167,39 @@ theorem val_succ (m r : ℕ) (Φ : ℕ → ℕ) : Val (m + 1) r Φ = Val m r (Tf
 theorem val_iter (m r : ℕ) (Φ : ℕ → ℕ) : Val m r Φ = (Tf^[m] Φ) r := by
   induction m generalizing Φ with
   | zero => simp [Val, words, runB, cnt1]
-  | succ m ih => rw [val_succ, ih, Function.iterate_succ_apply]
+  | succ m ih => rw [val_succ, ih, iterate_succ_apply]
 
 def stepL (l : List ℕ) : List ℕ :=
-  (List.range 7).map (fun s => l.getD 0 0 + BB * (if s = 6 then 1 + BB else 1) * l.getD (min (s + 1) 6) 0)
+  (range 7).map (fun s => l.getD 0 0 + BB * (if s = 6 then 1 + BB else 1) * l.getD (min (s + 1) 6) 0)
 
 theorem stepL_iter (m : ℕ) (Φ : ℕ → ℕ) : ∀ s ≤ 6,
-    (Tf^[m] Φ) s = ((stepL^[m] ((List.range 7).map Φ)).getD s 0) := by
+    (Tf^[m] Φ) s = ((stepL^[m] ((range 7).map Φ)).getD s 0) := by
   induction m with
   | zero =>
     intro s hs
-    simp [List.getD_eq_getElem?_getD, List.getElem?_range (show s < 7 by omega)]
+    simp [getD_eq_getElem?_getD, getElem?_range (show s < 7 by omega)]
   | succ m ih =>
     intro s hs
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    rw [iterate_succ_apply', iterate_succ_apply']
     have e : ∀ l : List ℕ, (stepL l).getD s 0 =
         l.getD 0 0 + BB * (if s = 6 then 1 + BB else 1) * l.getD (min (s + 1) 6) 0 := by
       intro l
-      simp [stepL, List.getD_eq_getElem?_getD, List.getElem?_range (show s < 7 by omega)]
+      simp [stepL, getD_eq_getElem?_getD, getElem?_range (show s < 7 by omega)]
     rw [e, Tf, ih 0 (by omega), ih (min (s + 1) 6) (by omega)]
 
 /-- the computable total -/
 def totC : ℕ :=
   ((words 6).map (fun p => BB ^ cnt1 p * (1 + BB) ^ fw p *
-    (stepL^[31] ((List.range 7).map (fun s => (1 + BB) ^ (runB p s).2))).getD (lead6 p) 0)).sum
+    (stepL^[31] ((range 7).map (fun s => (1 + BB) ^ (runB p s).2))).getD (lead6 p) 0)).sum
 
 def G (l : List Bool) : ℕ := BB ^ cnt1 l * (1 + BB) ^ fw (l ++ l.take 6)
 
 theorem tot_eq_gen (b : ℕ) : ((words (6 + b)).map G).sum =
     ((words 6).map (fun p => BB ^ cnt1 p * (1 + BB) ^ fw p *
-      (stepL^[b] ((List.range 7).map (fun s => (1 + BB) ^ (runB p s).2))).getD (lead6 p) 0)).sum := by
+      (stepL^[b] ((range 7).map (fun s => (1 + BB) ^ (runB p s).2))).getD (lead6 p) 0)).sum := by
   rw [words_add]
-  apply congrArg List.sum
-  apply List.map_congr_left
+  apply congrArg sum
+  apply map_congr_left
   intro p hp
   have hlen := words_len 6 p hp
   have hsplit : ∀ g ∈ words b, G (p ++ g) =
@@ -208,13 +208,13 @@ theorem tot_eq_gen (b : ℕ) : ((words (6 + b)).map G).sum =
     intro g _
     unfold G
     have ht : (p ++ g).take 6 = p := by
-      exact List.take_left' hlen
-    rw [ht, List.append_assoc, cnt1_append]
+      exact take_left' hlen
+    rw [ht, append_assoc, cnt1_append]
     have h1 := run_append p (g ++ p)
     have h2 := run_append g p
     rw [h1.2, h2.2, h2.1]
     ring
-  rw [List.map_congr_left hsplit, List.sum_map_mul_left]
+  rw [map_congr_left hsplit, sum_map_mul_left]
   have hv := val_iter b (lead6 p) (fun s => (1 + BB) ^ (runB p s).2)
   rw [stepL_iter b _ _ (lead6_le p)] at hv
   unfold Val at hv
@@ -234,7 +234,7 @@ open OMA.S_mo_510861 Finset
 /-- the vertex set W(A): indices i whose whole window lies in A -/
 noncomputable def W (A : Finset (Fin 37)) : Finset (Fin 37) := by
   classical
-  exact univ.filter (fun i : Fin 37 => ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, Nat.mod_lt _ h⟩ : Fin 37) ∈ A)
+  exact univ.filter (fun i : Fin 37 => ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, mod_lt _ h⟩ : Fin 37) ∈ A)
 
 theorem finset_bridge (n : ℕ) (F : Finset (Fin n) → ℕ) :
     ∑ A, F A = ∑ v : Fin n → Bool, F (univ.filter (fun i => v i = true)) := by
@@ -246,43 +246,43 @@ theorem finset_bridge (n : ℕ) (F : Finset (Fin n) → ℕ) :
   exact (e.sum_comp F).symm
 
 theorem cnt1_ofFn : ∀ (m : ℕ) (v : Fin m → Bool),
-    cnt1 (List.ofFn v) = ∑ i, if v i = true then 1 else 0 := by
+    cnt1 (ofFn v) = ∑ i, if v i = true then 1 else 0 := by
   intro m
   induction m with
   | zero => intro v; simp [cnt1]
   | succ m ih =>
     intro v
-    rw [List.ofFn_succ, cnt1, ih, Fin.sum_univ_succ]
+    rw [ofFn_succ, cnt1, ih, Fin.sum_univ_succ]
     ring
 
 theorem getU (v : Fin 37 → Bool) (i j : ℕ) (hi : i < 37) (hj : j < 7) :
-    (List.ofFn v ++ (List.ofFn v).take 6).getD (i + j) false =
-      v ⟨(i + j) % 37, Nat.mod_lt _ (by norm_num)⟩ := by
+    (ofFn v ++ (ofFn v).take 6).getD (i + j) false =
+      v ⟨(i + j) % 37, mod_lt _ (by norm_num)⟩ := by
   by_cases h : i + j < 37
-  · rw [List.getD_append _ _ _ _ (by simp; omega)]
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_ofFn]
-    congr 1; ext; simp [Nat.mod_eq_of_lt h]
-  · rw [List.getD_append_right _ _ _ _ (by simp; omega)]
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_take, List.getElem_ofFn]
+  · rw [getD_append _ _ _ _ (by simp; omega)]
+    rw [getD_eq_getElem _ _ (by simp; omega), getElem_ofFn]
+    congr 1; ext; simp [mod_eq_of_lt h]
+  · rw [getD_append_right _ _ _ _ (by simp; omega)]
+    rw [getD_eq_getElem _ _ (by simp; omega), getElem_take, getElem_ofFn]
     congr 1; ext; simp; omega
 
 theorem W_card (v : Fin 37 → Bool) :
-    #(W (univ.filter (fun i => v i = true))) = fw (List.ofFn v ++ (List.ofFn v).take 6) := by
+    #(W (univ.filter (fun i => v i = true))) = fw (ofFn v ++ (ofFn v).take 6) := by
   rw [fw_spec]
-  have hl : (List.ofFn v ++ (List.ofFn v).take 6).length = 37 + 6 := by simp
-  rw [hl, Finset.sum_range_add]
-  have hz : ∑ x ∈ range 6, (if win (List.ofFn v ++ (List.ofFn v).take 6) (37 + x) = true then 1 else 0) = 0 := by
-    apply Finset.sum_eq_zero
+  have hl : (ofFn v ++ (ofFn v).take 6).length = 37 + 6 := by simp
+  rw [hl, sum_range_add]
+  have hz : ∑ x ∈ range 6, (if win (ofFn v ++ (ofFn v).take 6) (37 + x) = true then 1 else 0) = 0 := by
+    apply sum_eq_zero
     intro x hx
     rw [if_neg]
     rw [win_iff]
     intro h
     have := h 6 (by omega)
-    rw [List.getD_eq_default _ _ (by simp at hx ⊢)] at this
+    rw [getD_eq_default _ _ (by simp at hx ⊢)] at this
     exact absurd this (by simp)
-  rw [hz, add_zero, W, Finset.card_filter]
-  rw [← Fin.sum_univ_eq_sum_range (fun i => if win (List.ofFn v ++ (List.ofFn v).take 6) i = true then 1 else 0) 37]
-  apply Finset.sum_congr rfl
+  rw [hz, add_zero, W, card_filter]
+  rw [← Fin.sum_univ_eq_sum_range (fun i => if win (ofFn v ++ (ofFn v).take 6) i = true then 1 else 0) 37]
+  apply sum_congr rfl
   intro i _
   congr 1
   apply propext
@@ -300,25 +300,25 @@ theorem W_card (v : Fin 37 → Bool) :
 theorem sumA_eq : ∑ A : Finset (Fin 37), BB ^ #A * (1 + BB) ^ #(W A) = totC := by
   rw [finset_bridge 37 (fun A => BB ^ #A * (1 + BB) ^ #(W A))]
   rw [← tot_eq, ← sum_fun 37 G]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro v _
   unfold G
-  rw [W_card, cnt1_ofFn, Finset.card_filter]
+  rw [W_card, cnt1_ofFn, card_filter]
 
 theorem rank_eq (r : ℕ) : rankCount 37 6 r =
     ∑ A : Finset (Fin 37), if #A ≤ r then (#(W A)).choose (r - #A) else 0 := by
   classical
   unfold rankCount
-  rw [Finset.card_filter, Fintype.sum_prod_type]
-  apply Finset.sum_congr rfl
+  rw [card_filter, Fintype.sum_prod_type]
+  apply sum_congr rfl
   intro A _
-  rw [← Finset.card_filter]
+  rw [← card_filter]
   split_ifs with hA
-  · rw [← Finset.card_powersetCard]
+  · rw [← card_powersetCard]
     congr 1
     ext B
     rw [mem_filter, mem_powersetCard]
-    have hw : ∀ i, i ∈ W A ↔ ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, Nat.mod_lt _ h⟩ : Fin 37) ∈ A := by
+    have hw : ∀ i, i ∈ W A ↔ ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, mod_lt _ h⟩ : Fin 37) ∈ A := by
       intro i; unfold W; simp
     constructor
     · rintro ⟨-, h1, h2⟩
@@ -328,7 +328,7 @@ theorem rank_eq (r : ℕ) : rankCount 37 6 r =
       refine ⟨mem_univ _, fun i hi => (hw i).mp (h1 hi), ?_⟩
       show #A + #B = r
       omega
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [card_eq_zero, filter_eq_empty_iff]
     intro B _ h
     obtain ⟨-, h⟩ := h
     dsimp only at h
@@ -339,24 +339,24 @@ noncomputable def P : ℕ[X] := ∑ A : Finset (Fin 37), X ^ #A * (1 + X) ^ #(W 
 
 open Polynomial in
 theorem P_coeff (r : ℕ) : P.coeff r = rankCount 37 6 r := by
-  rw [rank_eq, P, Polynomial.finsetSum_coeff]
-  apply Finset.sum_congr rfl
+  rw [rank_eq, P, finsetSum_coeff]
+  apply sum_congr rfl
   intro A _
-  rw [Polynomial.coeff_X_pow_mul', Polynomial.coeff_one_add_X_pow, Nat.cast_id]
+  rw [coeff_X_pow_mul', coeff_one_add_X_pow, cast_id]
 
 theorem rank_le (r : ℕ) : rankCount 37 6 r ≤ 2 ^ 74 := by
   classical
   unfold rankCount
-  calc _ ≤ #(univ : Finset (Finset (Fin 37) × Finset (Fin 37))) := Finset.card_filter_le _ _
-    _ = 2 ^ 74 := by simp [Finset.card_univ, Fintype.card_prod, Fintype.card_finset]
+  calc _ ≤ #(univ : Finset (Finset (Fin 37) × Finset (Fin 37))) := card_filter_le _ _
+    _ = 2 ^ 74 := by simp [card_univ, Fintype.card_prod, Fintype.card_finset]
 
 theorem rank_zero (r : ℕ) (hr : 74 < r) : rankCount 37 6 r = 0 := by
   classical
   unfold rankCount
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  rw [card_eq_zero, filter_eq_empty_iff]
   intro p _ h
-  have h1 : #p.1 ≤ 37 := by simpa using Finset.card_le_univ p.1
-  have h2 : #p.2 ≤ 37 := by simpa using Finset.card_le_univ p.2
+  have h1 : #p.1 ≤ 37 := by simpa using card_le_univ p.1
+  have h2 : #p.2 ≤ 37 := by simpa using card_le_univ p.2
   omega
 
 theorem low_lt (c : ℕ → ℕ) (B : ℕ) (hc : ∀ i, c i < B) :
@@ -366,9 +366,9 @@ theorem low_lt (c : ℕ → ℕ) (B : ℕ) (hc : ∀ i, c i < B) :
   | zero => right; rfl
   | succ r ih =>
     left
-    rw [Finset.sum_range_succ, pow_succ]
+    rw [sum_range_succ, pow_succ]
     rcases ih with ih | ih
-    · have h1 : (c r + 1) * B ^ r ≤ B * B ^ r := Nat.mul_le_mul_right _ (hc r)
+    · have h1 : (c r + 1) * B ^ r ≤ B * B ^ r := mul_le_mul_right _ (hc r)
       nlinarith
     · subst ih; simpa using hc 0
 
@@ -381,29 +381,29 @@ theorem low_le (c : ℕ → ℕ) (B : ℕ) (hc : ∀ i, c i < B) (r : ℕ) :
 theorem digit (c : ℕ → ℕ) (B : ℕ) (hc : ∀ i, c i < B) (r N : ℕ) (hr : r < N) :
     (∑ i ∈ range N, c i * B ^ i) / B ^ r % B = c r := by
   obtain ⟨M, rfl⟩ : ∃ M, N = r + 1 + M := ⟨N - r - 1, by omega⟩
-  rw [Finset.sum_range_add, Finset.sum_range_succ]
-  have hB : 0 < B := lt_of_le_of_lt (Nat.zero_le _) (hc 0)
+  rw [sum_range_add, sum_range_succ]
+  have hB : 0 < B := lt_of_le_of_lt (zero_le _) (hc 0)
   have e : ∑ x ∈ range M, c (r + 1 + x) * B ^ (r + 1 + x) =
       B ^ r * (B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x) := by
-    rw [Finset.mul_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
+    rw [mul_sum, mul_sum]
+    apply sum_congr rfl
     intro x _
     ring
   rw [e, show ∑ i ∈ range r, c i * B ^ i + c r * B ^ r + B ^ r * (B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x)
       = ∑ i ∈ range r, c i * B ^ i + B ^ r * (c r + B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x) by ring]
-  rw [Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt (low_le c B hc r), zero_add,
-    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hc r)]
+  rw [add_mul_div_left _ _ (by positivity), div_eq_of_lt (low_le c B hc r), zero_add,
+    add_mul_mod_self_left, mod_eq_of_lt (hc r)]
 
 theorem rank_digit (r : ℕ) (hr : r < 75) : rankCount 37 6 r = totC / BB ^ r % BB := by
   have hdeg : P.natDegree < 75 := by
     have : P.natDegree ≤ 74 := by
-      rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
+      rw [natDegree_le_iff_coeff_eq_zero]
       intro N hN
       rw [P_coeff, rank_zero N hN]
     omega
-  have hev := Polynomial.eval_eq_sum_range' hdeg BB
+  have hev := eval_eq_sum_range' hdeg BB
   have hev2 : P.eval BB = totC := by
-    rw [← sumA_eq, P, Polynomial.eval_finsetSum]
+    rw [← sumA_eq, P, eval_finsetSum]
     simp
   have hc : ∀ i, P.coeff i < BB := by
     intro i
