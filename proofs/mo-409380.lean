@@ -342,20 +342,20 @@ private lemma bessel_single_mode {r₁ r₂ : ℝ}
   set c : ℝ := r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)
   have hh_cont : Continuous h :=
     (continuous_lacunary_slice hr₂0 hr₂1).sub (continuous_lacunary_slice hr₁0 hr₁1)
-  have h1_int : IntervalIntegrable (fun θ => ‖h θ‖ ^ 2) volume 0 (2 * pi) :=
+  have h1_int : IntervalIntegrable (fun θ => ‖h θ‖ ^ 2) volume 0 (2 * Real.pi) :=
     ((hh_cont.norm).pow 2).intervalIntegrable _ _
   have h2_cont : Continuous (fun θ : ℝ => h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)) :=
     hh_cont.mul (Complex.continuous_exp.comp (continuous_const.mul continuous_ofReal))
   have h2_int : IntervalIntegrable
       (fun θ : ℝ => h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ))
-      volume 0 (2 * pi) :=
+      volume 0 (2 * Real.pi) :=
     h2_cont.intervalIntegrable _ _
   have h2re_int : IntervalIntegrable
       (fun θ : ℝ => 2 * c * (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re)
-      volume 0 (2 * pi) :=
+      volume 0 (2 * Real.pi) :=
     (continuous_const.mul (Complex.continuous_re.comp h2_cont)).intervalIntegrable _ _
   have hnonneg :
-      0 ≤ ∫ θ in (0 : ℝ)..(2 * pi),
+      0 ≤ ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (‖h θ‖ ^ 2 - 2 * c * (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re +
           c ^ 2) := by
     refine intervalIntegral.integral_nonneg (by positivity) fun θ _ => ?_
@@ -368,22 +368,22 @@ private lemma bessel_single_mode {r₁ r₂ : ℝ}
     rw [← heq]
     exact sq_nonneg _
   have hlin :
-      (∫ θ in (0 : ℝ)..(2 * pi),
+      (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (‖h θ‖ ^ 2 - 2 * c * (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re +
           c ^ 2)) =
-      (∫ θ in (0 : ℝ)..(2 * pi), ‖h θ‖ ^ 2) -
-        2 * c * (∫ θ in (0 : ℝ)..(2 * pi),
+      (∫ θ in (0 : ℝ)..(2 * Real.pi), ‖h θ‖ ^ 2) -
+        2 * c * (∫ θ in (0 : ℝ)..(2 * Real.pi),
           (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) +
-        (∫ _θ in (0 : ℝ)..(2 * pi), c ^ 2) := by
+        (∫ _θ in (0 : ℝ)..(2 * Real.pi), c ^ 2) := by
     rw [intervalIntegral.integral_add (h1_int.sub h2re_int) intervalIntegrable_const,
       intervalIntegral.integral_sub h1_int h2re_int,
       intervalIntegral.integral_const_mul]
   have hre_int :
-      (∫ θ in (0 : ℝ)..(2 * pi),
+      (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) =
-      c * (2 * pi) := by
+      c * (2 * Real.pi) := by
     have hcomm := Complex.reCLM.intervalIntegral_comp_comm h2_int
-    change (∫ θ in (0 : ℝ)..(2 * pi),
+    change (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) = _
     rw [show (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) =
