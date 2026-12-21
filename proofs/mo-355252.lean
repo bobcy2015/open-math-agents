@@ -2,6 +2,7 @@ import OMAStatements.S_mo_355252
 import Mathlib
 
 open MeasureTheory
+open ENNReal
 open scoped ENNReal
 
 namespace OMA.P_mo_355252
