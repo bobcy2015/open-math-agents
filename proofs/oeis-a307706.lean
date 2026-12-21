@@ -4,7 +4,7 @@ namespace OMA.P_oeis_a307706
 
 -- This shorter proof preserves @xor2k's disproof from PR #74549.
 
-open OMA.S_oeis_a307706
+open OMA.S_oeis_a307706 Finset Nat
 open scoped Classical
 
 /-!
@@ -51,8 +51,8 @@ private lemma lt_sqrt_iff_mul_sq_lt (n d : ℕ) (hn : 1 ≤ n) :
       (Real.sqrt 2 + 1) * (d : ℝ) ^ 2 < (n : ℝ) := by
   have hpos1 : (0 : ℝ) < Real.sqrt 2 - 1 := by linarith [sqrt2_gt_one]
   have hpos2 : (0 : ℝ) < Real.sqrt 2 + 1 := by linarith [sqrt2_gt_one]
-  have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-  have hd0 : (0 : ℝ) ≤ (d : ℝ) := Nat.cast_nonneg d
+  have hn0 : (0 : ℝ) ≤ (n : ℝ) := cast_nonneg n
+  have hd0 : (0 : ℝ) ≤ (d : ℝ) := cast_nonneg d
   have hmul : (0 : ℝ) ≤ (Real.sqrt 2 - 1) * (n : ℝ) := mul_nonneg hpos1.le hn0
   rw [Real.lt_sqrt hd0]
   constructor
@@ -75,83 +75,83 @@ private def unitDiv (n : ℕ) (T : Finset ℕ) : ℕ :=
 private lemma unitDiv_primeFactors (n : ℕ) (hn : n ≠ 0) :
     unitDiv n n.primeFactors = n := by
   unfold unitDiv
-  rw [← Nat.support_factorization n]
-  exact Nat.factorization_prod_pow_eq_self hn
+  rw [← support_factorization n]
+  exact factorization_prod_pow_eq_self hn
 
 private lemma unitDiv_mul_compl (n : ℕ) (hn : n ≠ 0) {T : Finset ℕ} (hT : T ⊆ n.primeFactors) :
     unitDiv n T * unitDiv n (n.primeFactors \ T) = n := by
   unfold unitDiv
-  rw [mul_comm, Finset.prod_sdiff hT]
+  rw [mul_comm, prod_sdiff hT]
   exact unitDiv_primeFactors n hn
 
 private lemma unitDiv_pos (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     0 < unitDiv n T := by
   unfold unitDiv
-  refine Finset.prod_pos fun p hp => pow_pos ?_ _
-  exact (Nat.prime_of_mem_primeFactors (hT hp)).pos
+  refine prod_pos fun p hp => pow_pos ?_ _
+  exact (prime_of_mem_primeFactors (hT hp)).pos
 
 private lemma unitDiv_coprime_compl (n : ℕ) {T : Finset ℕ} (hT : T ⊆ n.primeFactors) :
-    Nat.Coprime (unitDiv n T) (unitDiv n (n.primeFactors \ T)) := by
+    Coprime (unitDiv n T) (unitDiv n (n.primeFactors \ T)) := by
   unfold unitDiv
   refine Nat.coprime_prod_left_iff.mpr fun p hp => Nat.coprime_prod_right_iff.mpr fun r hr => ?_
-  have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors (hT hp)
+  have hp_prime : Prime p := prime_of_mem_primeFactors (hT hp)
   have hr_mem := Finset.mem_sdiff.mp hr
-  have hr_prime : Nat.Prime r := Nat.prime_of_mem_primeFactors hr_mem.1
+  have hr_prime : Prime r := prime_of_mem_primeFactors hr_mem.1
   have hne : p ≠ r := fun h => hr_mem.2 (h ▸ hp)
-  exact ((Nat.coprime_primes hp_prime hr_prime).mpr hne).pow _ _
+  exact ((coprime_primes hp_prime hr_prime).mpr hne).pow _ _
 
 private lemma unitDiv_injOn (n : ℕ) :
     Set.InjOn (unitDiv n) (n.primeFactors.powerset : Set (Finset ℕ)) := by
   intro T1 hT1 T2 hT2 hEq
-  simp only [Finset.mem_coe, Finset.mem_powerset] at hT1 hT2
+  simp only [mem_coe, mem_powerset] at hT1 hT2
   ext p
   constructor
   · intro hp
-    have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors (hT1 hp)
+    have hp_prime : Prime p := prime_of_mem_primeFactors (hT1 hp)
     have hp_pos : 0 < n.factorization p := Nat.Prime.factorization_pos_of_dvd hp_prime
       (by intro hn0; subst hn0; simp at hT1; subst hT1; simp at hp)
-      (Nat.dvd_of_mem_primeFactors (hT1 hp))
+      (dvd_of_mem_primeFactors (hT1 hp))
     have hdvd1 : p ∣ unitDiv n T1 :=
-      dvd_trans (dvd_pow_self p (by omega)) (Finset.dvd_prod_of_mem _ hp)
+      dvd_trans (dvd_pow_self p (by omega)) (dvd_prod_of_mem _ hp)
     rw [hEq] at hdvd1
     obtain ⟨r, hr, hpr⟩ := hp_prime.prime.dvd_finsetProd_iff _ |>.mp hdvd1
-    have hr_prime : Nat.Prime r := Nat.prime_of_mem_primeFactors (hT2 hr)
+    have hr_prime : Prime r := prime_of_mem_primeFactors (hT2 hr)
     have hpr' : p ∣ r := hp_prime.dvd_of_dvd_pow hpr
     have hpeq : p = r := (hr_prime.eq_one_or_self_of_dvd p hpr').resolve_left hp_prime.ne_one
     exact hpeq ▸ hr
   · intro hp
-    have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors (hT2 hp)
+    have hp_prime : Prime p := prime_of_mem_primeFactors (hT2 hp)
     have hp_pos : 0 < n.factorization p := Nat.Prime.factorization_pos_of_dvd hp_prime
       (by intro hn0; subst hn0; simp at hT2; subst hT2; simp at hp)
-      (Nat.dvd_of_mem_primeFactors (hT2 hp))
+      (dvd_of_mem_primeFactors (hT2 hp))
     have hdvd2 : p ∣ unitDiv n T2 :=
-      dvd_trans (dvd_pow_self p (by omega)) (Finset.dvd_prod_of_mem _ hp)
+      dvd_trans (dvd_pow_self p (by omega)) (dvd_prod_of_mem _ hp)
     rw [← hEq] at hdvd2
     obtain ⟨r, hr, hpr⟩ := hp_prime.prime.dvd_finsetProd_iff _ |>.mp hdvd2
-    have hr_prime : Nat.Prime r := Nat.prime_of_mem_primeFactors (hT1 hr)
+    have hr_prime : Prime r := prime_of_mem_primeFactors (hT1 hr)
     have hpr' : p ∣ r := hp_prime.dvd_of_dvd_pow hpr
     have hpeq : p = r := (hr_prime.eq_one_or_self_of_dvd p hpr').resolve_left hp_prime.ne_one
     exact hpeq ▸ hr
 
 private lemma unitDiv_surj (n d : ℕ) (hn : n ≠ 0) (hd1 : 1 ≤ d)
-    (hdvd : d ∣ n) (hcop : Nat.Coprime d (n / d)) :
+    (hdvd : d ∣ n) (hcop : Coprime d (n / d)) :
     d.primeFactors ⊆ n.primeFactors ∧ unitDiv n d.primeFactors = d := by
-  have hsub : d.primeFactors ⊆ n.primeFactors := Nat.primeFactors_mono hdvd hn
+  have hsub : d.primeFactors ⊆ n.primeFactors := primeFactors_mono hdvd hn
   refine ⟨hsub, ?_⟩
   have hfac_eq : ∀ p ∈ d.primeFactors, n.factorization p = d.factorization p := by
     intro p hp
-    have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors hp
-    have hpd : p ∣ d := Nat.dvd_of_mem_primeFactors hp
+    have hp_prime : Prime p := prime_of_mem_primeFactors hp
+    have hpd : p ∣ d := dvd_of_mem_primeFactors hp
     have hpnd : ¬ (p ∣ n / d) := fun h =>
-      hp_prime.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hpd h)
-    have hnd0 : n / d ≠ 0 := Nat.div_ne_zero_iff.mpr ⟨by omega, Nat.le_of_dvd (by omega) hdvd⟩
-    have hmul : d * (n / d) = n := Nat.mul_div_cancel' hdvd
-    rw [← hmul, Nat.factorization_mul (by omega) hnd0, Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd hpnd, add_zero]
+      hp_prime.not_dvd_one (hcop.gcd_eq_one ▸ dvd_gcd hpd h)
+    have hnd0 : n / d ≠ 0 := Nat.div_ne_zero_iff.mpr ⟨by omega, le_of_dvd (by omega) hdvd⟩
+    have hmul : d * (n / d) = n := mul_div_cancel' hdvd
+    rw [← hmul, factorization_mul (by omega) hnd0, Finsupp.add_apply,
+      factorization_eq_zero_of_not_dvd hpnd, add_zero]
   unfold unitDiv
-  rw [Finset.prod_congr rfl fun p hp => by rw [hfac_eq p hp]]
-  rw [← Nat.support_factorization d]
-  exact Nat.factorization_prod_pow_eq_self (by omega)
+  rw [prod_congr rfl fun p hp => by rw [hfac_eq p hp]]
+  rw [← support_factorization d]
+  exact factorization_prod_pow_eq_self (by omega)
 
 private lemma a307706_eq_powerset_card (n : ℕ) (hn : 1 ≤ n) :
     a307706 n =
@@ -159,27 +159,27 @@ private lemma a307706_eq_powerset_card (n : ℕ) (hn : 1 ≤ n) :
         (Real.sqrt 2 + 1) * (unitDiv n T : ℝ) ^ 2 < (n : ℝ)).card := by
   unfold a307706
   symm
-  refine Finset.card_bij (fun T _ => unitDiv n T) ?_ ?_ ?_
+  refine card_bij (fun T _ => unitDiv n T) ?_ ?_ ?_
   · intro T hT
-    simp only [Finset.mem_filter, Finset.mem_powerset] at hT
+    simp only [mem_filter, mem_powerset] at hT
     have hmul := unitDiv_mul_compl n (by omega) hT.1
     have hpos := unitDiv_pos n T hT.1
     have hle : unitDiv n T ≤ n := by
-      have hpos2 := unitDiv_pos n (n.primeFactors \ T) Finset.sdiff_subset
+      have hpos2 := unitDiv_pos n (n.primeFactors \ T) sdiff_subset
       nlinarith
     have hdiv : n / unitDiv n T = unitDiv n (n.primeFactors \ T) :=
-      Nat.div_eq_of_eq_mul_right hpos hmul.symm
-    simp only [Finset.mem_filter, Finset.mem_Icc]
+      div_eq_of_eq_mul_right hpos hmul.symm
+    simp only [mem_filter, mem_Icc]
     refine ⟨⟨by omega, hle⟩, ⟨unitDiv n (n.primeFactors \ T), hmul.symm⟩,
       hdiv ▸ unitDiv_coprime_compl n hT.1, (lt_sqrt_iff_mul_sq_lt n _ hn).mpr hT.2⟩
   · intro T1 hT1 T2 hT2 hEq
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hT1 hT2
+    simp only [mem_coe, mem_filter, mem_powerset] at hT1 hT2
     exact unitDiv_injOn n (Finset.mem_powerset.mpr hT1.1) (Finset.mem_powerset.mpr hT2.1) hEq
   · intro d hd
-    simp only [Finset.mem_filter, Finset.mem_Icc] at hd
+    simp only [mem_filter, mem_Icc] at hd
     obtain ⟨hsub, heq⟩ := unitDiv_surj n d (by omega) hd.1.1 hd.2.1 hd.2.2.1
     refine ⟨d.primeFactors, ?_, heq⟩
-    simp only [Finset.mem_filter, Finset.mem_powerset]
+    simp only [mem_filter, mem_powerset]
     refine ⟨hsub, ?_⟩
     rw [heq]
     exact (lt_sqrt_iff_mul_sq_lt n d hn).mp hd.2.2.2
@@ -197,13 +197,13 @@ private lemma two_pow_sub_choose_ge_ten :
       have hle : (k + 1).choose ((k + 1) / 2) ≤ 2 * k.choose (k / 2) := by
         cases hq : (k + 1) / 2 with
         | zero =>
-          simp only [Nat.choose_zero_right]
-          have hpos : 1 ≤ k.choose (k / 2) := Nat.choose_pos (Nat.div_le_self k 2)
+          simp only [choose_zero_right]
+          have hpos : 1 ≤ k.choose (k / 2) := choose_pos (div_le_self k 2)
           omega
         | succ r =>
-          rw [Nat.choose_succ_succ]
-          have h1 := Nat.choose_le_middle r k
-          have h2 := Nat.choose_le_middle r.succ k
+          rw [choose_succ_succ]
+          have h1 := choose_le_middle r k
+          have h2 := choose_le_middle r.succ k
           omega
       have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
       omega
@@ -214,22 +214,22 @@ private lemma a307706_ne_nine (n : ℕ) (hn : 1 ≤ n) : a307706 n ≠ 9 := by
   by_cases hSempty : S = ∅
   · have hn1 : n = 1 := by
       have h := unitDiv_primeFactors n (by omega)
-      rw [← hS_def, hSempty, unitDiv, Finset.prod_empty] at h
+      rw [← hS_def, hSempty, unitDiv, prod_empty] at h
       exact h.symm
     subst hn1
-    simp only [Nat.cast_one]
+    simp only [cast_one]
     have hcard : (S.powerset.filter fun T =>
         (Real.sqrt 2 + 1) * (unitDiv 1 T : ℝ) ^ 2 < (1 : ℝ)).card ≤ 1 := by
-      calc _ ≤ S.powerset.card := Finset.card_filter_le _ _
+      calc _ ≤ S.powerset.card := card_filter_le _ _
         _ = 1 := by rw [hSempty]; decide
     omega
   · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hSempty
     let p₀ := S.min' hSne
-    have hp₀_mem : p₀ ∈ S := Finset.min'_mem S hSne
-    have hp₀_ge2 : 2 ≤ p₀ := (Nat.prime_of_mem_primeFactors hp₀_mem).two_le
+    have hp₀_mem : p₀ ∈ S := min'_mem S hSne
+    have hp₀_ge2 : 2 ≤ p₀ := (prime_of_mem_primeFactors hp₀_mem).two_le
     let S' := S.erase p₀
-    have hS'_sub : S' ⊆ S := Finset.erase_subset p₀ S
-    have hp₀_not : p₀ ∉ S' := Finset.notMem_erase p₀ S
+    have hS'_sub : S' ⊆ S := erase_subset p₀ S
+    have hp₀_not : p₀ ∉ S' := notMem_erase p₀ S
     -- Good condition for a subset `T ⊆ S`
     let good : Finset ℕ → Prop := fun T => (Real.sqrt 2 + 1) * (unitDiv n T : ℝ) ^ 2 < (n : ℝ)
     -- At most one of `U` and `S \ U` is good
@@ -251,35 +251,35 @@ private lemma a307706_ne_nine (n : ℕ) (hn : 1 ≤ n) : a307706 n ≠ 9 := by
     have hpart_card : (S.powerset.filter good).card = G0.card + G1.card := by
       have hA : (S.powerset.filter good).filter (fun T => p₀ ∉ T) = G0 := by
         ext T
-        simp only [G0, S', Finset.mem_filter, Finset.mem_powerset]
+        simp only [G0, S', mem_filter, mem_powerset]
         constructor
         · rintro ⟨⟨hsub, hgd⟩, hnot⟩
           exact ⟨Finset.subset_erase.mpr ⟨hsub, hnot⟩, hgd⟩
         · rintro ⟨hsub, hgd⟩
           exact ⟨⟨hsub.trans hS'_sub, hgd⟩, fun h => hp₀_not (hsub h)⟩
       have hB : ((S.powerset.filter good).filter (fun T => p₀ ∈ T)).card = G1.card := by
-        refine Finset.card_bij (fun T _ => S \ T) ?_ ?_ ?_
+        refine card_bij (fun T _ => S \ T) ?_ ?_ ?_
         · intro T hT
-          simp only [G1, S', Finset.mem_filter, Finset.mem_powerset] at hT ⊢
+          simp only [G1, S', mem_filter, mem_powerset] at hT ⊢
           have hsub : S \ T ⊆ S.erase p₀ := by
-            refine Finset.subset_erase.mpr ⟨Finset.sdiff_subset, ?_⟩
+            refine Finset.subset_erase.mpr ⟨sdiff_subset, ?_⟩
             simp [hT.2]
-          have hss : S \ (S \ T) = T := Finset.sdiff_sdiff_eq_self hT.1.1
+          have hss : S \ (S \ T) = T := sdiff_sdiff_eq_self hT.1.1
           exact ⟨hsub, hss.symm ▸ hT.1.2⟩
         · intro T1 hT1 T2 hT2 hEq
-          simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hT1 hT2
-          rw [← Finset.sdiff_sdiff_eq_self hT1.1.1, ← Finset.sdiff_sdiff_eq_self hT2.1.1, hEq]
+          simp only [mem_coe, mem_filter, mem_powerset] at hT1 hT2
+          rw [← sdiff_sdiff_eq_self hT1.1.1, ← sdiff_sdiff_eq_self hT2.1.1, hEq]
         · intro U hU
-          simp only [G1, S', Finset.mem_filter, Finset.mem_powerset] at hU
+          simp only [G1, S', mem_filter, mem_powerset] at hU
           have hU_sub : U ⊆ S := hU.1.trans hS'_sub
-          refine ⟨S \ U, ?_, Finset.sdiff_sdiff_eq_self hU_sub⟩
-          simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_sdiff]
-          exact ⟨⟨Finset.sdiff_subset, hU.2⟩, hp₀_mem, fun h => hp₀_not (hU.1 h)⟩
+          refine ⟨S \ U, ?_, sdiff_sdiff_eq_self hU_sub⟩
+          simp only [mem_filter, mem_powerset, mem_sdiff]
+          exact ⟨⟨sdiff_subset, hU.2⟩, hp₀_mem, fun h => hp₀_not (hU.1 h)⟩
       have hsplit : ((S.powerset.filter good).filter (fun T => p₀ ∈ T)).card +
           ((S.powerset.filter good).filter (fun T => p₀ ∉ T)).card =
           (S.powerset.filter good).card := by
-        rw [← Finset.card_union_of_disjoint]
-        · congr 1; ext T; simp only [Finset.mem_union, Finset.mem_filter]; tauto
+        rw [← card_union_of_disjoint]
+        · congr 1; ext T; simp only [mem_union, mem_filter]; tauto
         · exact Finset.disjoint_left.mpr fun T h1 h2 =>
             (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2
       rw [hA, hB] at hsplit
@@ -287,60 +287,60 @@ private lemma a307706_ne_nine (n : ℕ) (hn : 1 ≤ n) : a307706 n ≠ 9 := by
     -- Disjoint union `G0 ∪ G1 ⊆ S'.powerset`, complement is `F`
     let F := S'.powerset.filter (fun U => ¬good U ∧ ¬good (S \ U))
     have hdisj : Disjoint G0 G1 := Finset.disjoint_left.mpr fun U h0 h1 => by
-      simp only [G0, G1, Finset.mem_filter] at h0 h1
+      simp only [G0, G1, mem_filter] at h0 h1
       exact hnot_both U h0.1 ⟨h0.2, h1.2⟩
     have hsum_pow : G0.card + G1.card + F.card = 2 ^ S'.card := by
       have hunion : (G0 ∪ G1) ∪ F = S'.powerset := by
         ext U
-        simp only [G0, G1, F, Finset.mem_union, Finset.mem_filter]
+        simp only [G0, G1, F, mem_union, mem_filter]
         tauto
       have hdisjF : Disjoint (G0 ∪ G1) F := Finset.disjoint_left.mpr fun U h01 hF => by
-        simp only [G0, G1, F, Finset.mem_union, Finset.mem_filter] at h01 hF
+        simp only [G0, G1, F, mem_union, mem_filter] at h01 hF
         rcases h01 with h0 | h1
         · exact hF.2.1 h0.2
         · exact hF.2.2 h1.2
-      rw [← Finset.card_union_of_disjoint hdisj, ← Finset.card_union_of_disjoint hdisjF,
-        hunion, Finset.card_powerset]
+      rw [← card_union_of_disjoint hdisj, ← card_union_of_disjoint hdisjF,
+        hunion, card_powerset]
     rw [hpart_card]
     by_cases hsmall : S'.card ≤ 3
     · have hpow : 2 ^ S'.card ≤ 8 := by
-        calc 2 ^ S'.card ≤ 2 ^ 3 := Nat.pow_le_pow_right (by omega) hsmall
+        calc 2 ^ S'.card ≤ 2 ^ 3 := pow_le_pow_right (by omega) hsmall
           _ = 8 := by norm_num
       omega
     · -- `S'.card ≥ 4`: show `F` is an antichain and apply Sperner's theorem!
       have hanti : IsAntichain (· ⊆ ·) (F : Set (Finset ℕ)) := by
         intro U1 hU1 U2 hU2 hne hsub
-        simp only [F, Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hU1 hU2
+        simp only [F, mem_coe, mem_filter, mem_powerset] at hU1 hU2
         have hssub : U1 ⊂ U2 := Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩
-        obtain ⟨p, hp2, hp1⟩ := Finset.exists_of_ssubset hssub
+        obtain ⟨p, hp2, hp1⟩ := exists_of_ssubset hssub
         have hpS' : p ∈ S' := hU2.1 hp2
         have hpS : p ∈ S := hS'_sub hpS'
         have hp_ne : p ≠ p₀ := (Finset.mem_erase.mp hpS').1
-        have hp_ge : p₀ ≤ p := Finset.min'_le S p hpS
+        have hp_ge : p₀ ≤ p := min'_le S p hpS
         have hp_ge3 : 3 ≤ p := by omega
         have hp_fac_pos : 1 ≤ n.factorization p := by
-          have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors hpS
+          have hp_prime : Prime p := prime_of_mem_primeFactors hpS
           have hpos := Nat.Prime.factorization_pos_of_dvd hp_prime (by omega)
-            (Nat.dvd_of_mem_primeFactors hpS)
+            (dvd_of_mem_primeFactors hpS)
           omega
         have hqp_ge3 : 3 ≤ p ^ (n.factorization p) := by
           calc 3 ≤ p := hp_ge3
             _ = p ^ 1 := (pow_one p).symm
-            _ ≤ p ^ (n.factorization p) := Nat.pow_le_pow_right (by omega) hp_fac_pos
+            _ ≤ p ^ (n.factorization p) := pow_le_pow_right (by omega) hp_fac_pos
         have hU2_ge : 3 * unitDiv n U1 ≤ unitDiv n U2 := by
           have hprod : unitDiv n U2 = unitDiv n (U2 \ U1) * unitDiv n U1 := by
-            unfold unitDiv; exact (Finset.prod_sdiff hsub).symm
+            unfold unitDiv; exact (prod_sdiff hsub).symm
           have hdiff_ge3 : 3 ≤ unitDiv n (U2 \ U1) := by
             have hp_diff : p ∈ U2 \ U1 := Finset.mem_sdiff.mpr ⟨hp2, hp1⟩
-            have hfac_eq := Finset.mul_prod_erase (U2 \ U1) (fun r => r ^ n.factorization r) hp_diff
+            have hfac_eq := mul_prod_erase (U2 \ U1) (fun r => r ^ n.factorization r) hp_diff
             have hrest_pos : 1 ≤ ∏ r ∈ (U2 \ U1).erase p, r ^ n.factorization r :=
-              Finset.prod_pos fun r hr => pow_pos
-                (Nat.prime_of_mem_primeFactors (hS'_sub (hU2.1 (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase hr)).1))).pos _
+              prod_pos fun r hr => pow_pos
+                (prime_of_mem_primeFactors (hS'_sub (hU2.1 (Finset.mem_sdiff.mp (mem_of_mem_erase hr)).1))).pos _
             unfold unitDiv
             rw [← hfac_eq]
             nlinarith
           rw [hprod]
-          exact Nat.mul_le_mul_right _ hdiff_ge3
+          exact mul_le_mul_right _ hdiff_ge3
         have h1 : (n : ℝ) ≤ (Real.sqrt 2 + 1) * (unitDiv n U1 : ℝ) ^ 2 :=
           le_of_not_gt hU1.2.1
         have h2 : (n : ℝ) ≤ (Real.sqrt 2 + 1) * (unitDiv n (S \ U2) : ℝ) ^ 2 :=
@@ -351,7 +351,7 @@ private lemma a307706_ne_nine (n : ℕ) (hn : 1 ≤ n) : a307706 n ≠ 9 := by
         -- Multiplying the two failure bounds forces n² ≤ c² (u w)².
         -- The growth v ≥ 3u and the complementary identity v w = n give 9 (u w)² ≤ n².
         have hw : (0 : ℝ) < (unitDiv n (S \ U2) : ℝ) :=
-          Nat.cast_pos.mpr (unitDiv_pos n _ Finset.sdiff_subset)
+          Nat.cast_pos.mpr (unitDiv_pos n _ sdiff_subset)
         have hu : (0 : ℝ) < (unitDiv n U1 : ℝ) :=
           Nat.cast_pos.mpr (unitDiv_pos n U1 (hU1.1.trans hS'_sub))
         have hv : 3 * (unitDiv n U1 : ℝ) ≤ (unitDiv n U2 : ℝ) := by
@@ -369,16 +369,16 @@ private lemma a307706_ne_nine (n : ℕ) (hn : 1 ≤ n) : a307706 n ≠ 9 := by
       let 𝒜 : Finset (Finset ↥S') := F.image lift
       have hlift_inj : Set.InjOn lift (F : Set (Finset ℕ)) := by
         intro U1 hU1 U2 hU2 hEq
-        simp only [F, Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hU1 hU2
+        simp only [F, mem_coe, mem_filter, mem_powerset] at hU1 hU2
         ext a
         by_cases ha : a ∈ S'
         · have h := Finset.ext_iff.mp hEq ⟨a, ha⟩
           simpa [lift] using h
         · exact iff_of_false (fun h => ha (hU1.1 h)) (fun h => ha (hU2.1 h))
-      have hcardF : F.card = 𝒜.card := (Finset.card_image_of_injOn hlift_inj).symm
+      have hcardF : F.card = 𝒜.card := (card_image_of_injOn hlift_inj).symm
       have hanti_A : IsAntichain (· ⊆ ·) (𝒜 : Set (Finset ↥S')) := by
         intro A1 hA1 A2 hA2 hne hsub
-        simp only [𝒜, Finset.coe_image, Set.mem_image, Finset.mem_coe] at hA1 hA2
+        simp only [𝒜, coe_image, Set.mem_image, mem_coe] at hA1 hA2
         obtain ⟨U1, hU1, rfl⟩ := hA1
         obtain ⟨U2, hU2, rfl⟩ := hA2
         have hU_sub : U1 ⊆ U2 := by
