@@ -302,7 +302,7 @@ private theorem atomic_convolution {u : ℝ → ℝ} (hu : Measurable u)
     have hm (n : ℕ) : Measurable (fun y => ‖c n * (a n).f y‖ₑ) :=
       (measurable_const.mul (a n).measurable).enorm
     rw [lintegral_tsum (fun n => (hm n).aemeasurable)]
-    refine lt_of_le_of_lt (tsum_le_tsum fun n => ?_) hc'
+    refine lt_of_le_of_lt (ENNReal.tsum_le_tsum fun n => ?_) hc'
     simp_rw [enorm_mul]
     rw [lintegral_const_mul _ (a n).measurable.enorm]
     exact (mul_le_mul_right (atom_lintegral (a n)) _).trans_eq (mul_one _)
@@ -312,7 +312,7 @@ private theorem atomic_convolution {u : ℝ → ℝ} (hu : Measurable u)
       (hA.comp measurable_snd)
   have hNi : (∫⁻ x, ∫⁻ y, N x y) < ∞ := by
     rw [lintegral_lintegral_swap hN.aemeasurable]
-    have hinner (y : ℝ) : (∫⁻ x, N x y) = ofReal 4 * A y := by
+    have hinner (y : ℝ) : (∫⁻ x, N x y) = ENNReal.ofReal 4 * A y := by
       change (∫⁻ x, near 1 (x - y) * A y) = _
       rw [lintegral_mul_const _ (show Measurable (fun x => near 1 (x - y)) from
         (near_measurable 1).comp (measurable_id.sub_const y)),
@@ -331,7 +331,7 @@ private theorem atomic_convolution {u : ℝ → ℝ} (hu : Measurable u)
   have hpoint (y : ℝ) : (∑' n, ‖F n y‖ₑ) ≤ N x y + A y := by
     simp only [F, enorm_mul (kernel (x - y)), tsum_mul_left,
       enorm_of_nonneg (kernel_nonneg _)]
-    change ofReal (kernel (x - y)) * A y ≤ N x y + A y
+    change ENNReal.ofReal (kernel (x - y)) * A y ≤ N x y + A y
     by_cases hy : |x - y| ≤ 1
     · exact le_add_right (show ofReal (kernel (x - y)) * A y ≤ N x y by
         simp [N, near, hy])
@@ -360,7 +360,7 @@ private theorem atomic_convolution {u : ℝ → ℝ} (hu : Measurable u)
       rw [riesz, integral_congr_ae husum, integral_tsum (fun n => (hF n).aestronglyMeasurable)]
       · congr 1
         funext n
-        simp only [F, mul_left_comm (kernel (x - _)) (c n), integral_const_mul, riesz]
+        simp only [F, mul_left_comm (kernel (x - _)) (c n), MeasureTheory.integral_const_mul, riesz]
       · rw [← lintegral_tsum (fun n => (hF n).enorm.aemeasurable)]
         exact hsum.ne
     rw [hswap]
@@ -369,8 +369,8 @@ private theorem atomic_convolution {u : ℝ → ℝ} (hu : Measurable u)
         ∑' n, ‖c n * riesz (a n).f x‖ₑ)
 
 private noncomputable def cap (r t : ℝ) : ℝ≥0∞ :=
-  if t ≤ r then ofReal (3 / sqrt r) * ofReal t
-  else ofReal (20 * sqrt r)
+  if t ≤ r then ENNReal.ofReal (3 / sqrt r) * ENNReal.ofReal t
+  else ENNReal.ofReal (20 * sqrt r)
 
 private theorem cap_measurable (r : ℝ) : Measurable (cap r) :=
   Measurable.ite (measurableSet_le measurable_id measurable_const)
@@ -385,7 +385,7 @@ private theorem atom_cap (a : Atom) (t : ℝ) (E : Set ℝ) (hE : volume E ≤ o
     exact mul_le_mul_right hE _
   · exact (setLIntegral_le_lintegral _ _).trans (atom_ri_lintegral a)
 
-private noncomputable def weight (t : ℝ) : ℝ≥0∞ := ofReal (t ^ (-(3 / 2) : ℝ))
+private noncomputable def weight (t : ℝ) : ℝ≥0∞ := ENNReal.ofReal (t ^ (-(3 / 2) : ℝ))
 
 private theorem weight_measurable : Measurable weight := (measurable_id.pow_const _).ennreal_ofReal
 
@@ -398,9 +398,9 @@ private theorem cap_integral {r : ℝ} (hr : 0 < r) :
       change (0 < t ∧ ¬ t ≤ r) ↔ r < t
       exact ⟨fun h => lt_of_not_ge h.2, fun h => ⟨hr.trans h, h.not_ge⟩⟩]
   have h₁ : (∫⁻ t in Ioc 0 r, weight t * cap r t) =
-      ofReal (3 / sqrt r) * ofReal (2 * sqrt r) := by
+      ENNReal.ofReal (3 / sqrt r) * ENNReal.ofReal (2 * sqrt r) := by
     rw [← nearPower hr, ← lintegral_const_mul _
-      (show Measurable (fun t : ℝ => ofReal (t ^ (-(1 / 2) : ℝ))) from
+      (show Measurable (fun t : ℝ => ENNReal.ofReal (t ^ (-(1 / 2) : ℝ))) from
         (measurable_id.pow_const _).ennreal_ofReal)]
     apply lintegral_congr_ae
     filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioc : MeasurableSet (Ioc 0 r))]
@@ -411,9 +411,9 @@ private theorem cap_integral {r : ℝ} (hr : 0 < r) :
         _ = _ := by rw [← rpow_add ht.1, show (-(3 / 2) : ℝ) + 1 = -(1 / 2) by norm_num]
     rw [cap, if_pos ht.2, mul_left_comm, weight, ← ofReal_mul (rpow_nonneg ht.1.le _), hpow]
   have h₂ : (∫⁻ t in Ioi r, weight t * cap r t) =
-      ofReal (2 / sqrt r) * ofReal (20 * sqrt r) := by
+      ENNReal.ofReal (2 / sqrt r) * ENNReal.ofReal (20 * sqrt r) := by
     rw [← farPower hr]
-    change _ = (∫⁻ t in Ioi r, weight t) * ofReal (20 * sqrt r)
+    change _ = (∫⁻ t in Ioi r, weight t) * ENNReal.ofReal (20 * sqrt r)
     rw [← lintegral_mul_const _ weight_measurable]
     apply lintegral_congr_ae
     filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioi : MeasurableSet (Ioi r))]
@@ -442,7 +442,7 @@ theorem solve : ∀ u : ℝ → ℝ, HardyOne u →
       measurable_const.mul (riesz_measurable (a n).measurable).enorm
     refine (lintegral_mono_ae hAE).trans ?_
     rw [lintegral_tsum (fun n => (hm n).aemeasurable)]
-    refine tsum_le_tsum fun n => ?_
+    refine ENNReal.tsum_le_tsum fun n => ?_
     rw [lintegral_const_mul _ (riesz_measurable (a n).measurable).enorm]
     exact mul_le_mul_right (atom_cap (a n) t E hE) _
   change (∫⁻ t in Ioi (0 : ℝ), weight t * profile (riesz u) t) < ∞
