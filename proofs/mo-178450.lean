@@ -155,18 +155,18 @@ private lemma kolmogorov_maximal
   have h_cover : {ω | ∃ k ≤ N, t ≤ |S k ω|} ⊆ ⋃ k ∈ range (N + 1), B k := by
     intro ω hω
     change ∃ k ≤ N, t ≤ |S k ω| at hω
-    let k₀ : ℕ := find hω
-    have hk₀_spec : k₀ ≤ N ∧ t ≤ |S k₀ ω| := find_spec hω
+    let k₀ : ℕ := Nat.find hω
+    have hk₀_spec : k₀ ≤ N ∧ t ≤ |S k₀ ω| := Nat.find_spec hω
     have hk₀_min : ∀ r < k₀, |S r ω| < t := by
       intro r hr
       by_contra hnot
-      exact find_min hω hr ⟨hr.le.trans hk₀_spec.1, not_lt.mp hnot⟩
+      exact Nat.find_min hω hr ⟨hr.le.trans hk₀_spec.1, not_lt.mp hnot⟩
     simp only [mem_iUnion, exists_prop]
     exact ⟨k₀, Finset.mem_range.mpr (lt_succ_of_le hk₀_spec.1), hk₀_min, hk₀_spec.2⟩
   have h_step : ∀ k ≤ N, t ^ 2 * P.real (B k) ≤ ∫ ω in B k, (S N ω) ^ 2 ∂P := by
     intro k hk
     let π₁ : Ω → (range k → ℝ) := fun ω i => Y i ω
-    let π₂ : Ω → (Ico k N → ℝ) := fun ω i => Y i ω
+    let π₂ : Ω → (Finset.Ico k N → ℝ) := fun ω i => Y i ω
     have h_disj : Disjoint (range k) (Ico k N) := by
       rw [range_eq_Ico]
       exact Ico_disjoint_Ico_consecutive 0 k N
@@ -187,7 +187,7 @@ private lemma kolmogorov_maximal
       simp only [sum_const_zero, add_zero]
       have h_filt : (range k).filter (fun i => i < r) = range r := by
         ext i
-        simp only [mem_filter, mem_range]
+        simp only [mem_filter, Finset.mem_range]
         omega
       rw [h_filt]
     let C : Set (range k → ℝ) :=
@@ -197,7 +197,7 @@ private lemma kolmogorov_maximal
       exact measurableSet_biInter _ fun r _ => measurableSet_lt (hs_sub_meas r).norm measurable_const
     have hC_pre : π₁ ⁻¹' C = B k := by
       ext ω
-      simp only [mem_preimage, mem_inter_iff, mem_iInter, mem_ofPred_eq, C, B]
+      simp only [Set.mem_preimage, mem_inter_iff, mem_iInter, mem_ofPred_eq, C, B]
       constructor
       · rintro ⟨h1, h2⟩
         refine ⟨fun r hr => ?_, ?_⟩
@@ -205,7 +205,7 @@ private lemma kolmogorov_maximal
         · simpa [hs_sub_eq k le_rfl ω] using h2
       · rintro ⟨h1, h2⟩
         refine ⟨fun r hr => ?_, ?_⟩
-        · rw [mem_range] at hr
+        · rw [Finset.mem_range] at hr
           simpa [hs_sub_eq r hr.le ω] using h1 r hr
         · simpa [hs_sub_eq k le_rfl ω] using h2
     let φ : (range k → ℝ) → ℝ := C.indicator (s_sub k)
@@ -440,20 +440,20 @@ private lemma l2_lln_tail
     ring
   have h_meas_le : P (⋃ (k : ℕ) (_ : j ≤ k),
       {ω | c < |(∑ i ∈ range k, X' i ω) / (k : ℝ) - μ|}) ≤
-      ofReal (4 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) := by
+      ENNReal.ofReal (4 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) := by
     calc P (⋃ (k : ℕ) (_ : j ≤ k),
           {ω | c < |(∑ i ∈ range k, X' i ω) / (k : ℝ) - μ|})
         ≤ P (⋃ n : ℕ, {ω | ∃ k ≤ 2 ^ (m₀ + n + 1), ((2 ^ (m₀ + n) : ℕ) : ℝ) * c ≤ |S k ω|}) :=
             measure_mono h_dyadic_cover
       _ ≤ ∑' n : ℕ, P {ω | ∃ k ≤ 2 ^ (m₀ + n + 1), ((2 ^ (m₀ + n) : ℕ) : ℝ) * c ≤ |S k ω|} :=
             measure_iUnion_le _
-      _ ≤ ∑' n : ℕ, ofReal ((2 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) * (1 / 2 : ℝ) ^ n) := by
-            refine tsum_le_tsum fun n => ?_
+      _ ≤ ∑' n : ℕ, ENNReal.ofReal ((2 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) * (1 / 2 : ℝ) ^ n) := by
+            refine ENNReal.tsum_le_tsum fun n => ?_
             rw [← ofReal_measureReal]
             exact ofReal_le_ofReal (h_block n)
-      _ = ofReal (∑' n : ℕ, (2 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) * (1 / 2 : ℝ) ^ n) :=
+      _ = ENNReal.ofReal (∑' n : ℕ, (2 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) * (1 / 2 : ℝ) ^ n) :=
             (ofReal_tsum_of_nonneg (fun n => by positivity) h_summable).symm
-      _ = ofReal (4 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) := by rw [h_tsum_eq]
+      _ = ENNReal.ofReal (4 * v / (c ^ 2 * (2 ^ m₀ : ℝ))) := by rw [h_tsum_eq]
   have h_real_le : P.real (⋃ (k : ℕ) (_ : j ≤ k),
       {ω | c < |(∑ i ∈ range k, X' i ω) / (k : ℝ) - μ|}) ≤
       4 * v / (c ^ 2 * (2 ^ m₀ : ℝ)) :=
