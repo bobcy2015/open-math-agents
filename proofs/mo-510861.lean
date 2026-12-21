@@ -234,7 +234,7 @@ open OMA.S_mo_510861 Finset
 /-- the vertex set W(A): indices i whose whole window lies in A -/
 noncomputable def W (A : Finset (Fin 37)) : Finset (Fin 37) := by
   classical
-  exact univ.filter (fun i : Fin 37 => ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, mod_lt _ h⟩ : Fin 37) ∈ A)
+  exact univ.filter (fun i : Fin 37 => ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, Nat.mod_lt _ h⟩ : Fin 37) ∈ A)
 
 theorem finset_bridge (n : ℕ) (F : Finset (Fin n) → ℕ) :
     ∑ A, F A = ∑ v : Fin n → Bool, F (univ.filter (fun i => v i = true)) := by
@@ -252,17 +252,17 @@ theorem cnt1_ofFn : ∀ (m : ℕ) (v : Fin m → Bool),
   | zero => intro v; simp [cnt1]
   | succ m ih =>
     intro v
-    rw [ofFn_succ, cnt1, ih, Fin.sum_univ_succ]
+    rw [List.ofFn_succ, cnt1, ih, Fin.sum_univ_succ]
     ring
 
 theorem getU (v : Fin 37 → Bool) (i j : ℕ) (hi : i < 37) (hj : j < 7) :
     (ofFn v ++ (ofFn v).take 6).getD (i + j) false =
       v ⟨(i + j) % 37, mod_lt _ (by norm_num)⟩ := by
   by_cases h : i + j < 37
-  · rw [getD_append _ _ _ _ (by simp; omega)]
+  · rw [List.getD_append _ _ _ _ (by simp; omega)]
     rw [getD_eq_getElem _ _ (by simp; omega), getElem_ofFn]
     congr 1; ext; simp [mod_eq_of_lt h]
-  · rw [getD_append_right _ _ _ _ (by simp; omega)]
+  · rw [List.getD_append_right _ _ _ _ (by simp; omega)]
     rw [getD_eq_getElem _ _ (by simp; omega), getElem_take, getElem_ofFn]
     congr 1; ext; simp; omega
 
@@ -318,7 +318,7 @@ theorem rank_eq (r : ℕ) : rankCount 37 6 r =
     congr 1
     ext B
     rw [mem_filter, mem_powersetCard]
-    have hw : ∀ i, i ∈ W A ↔ ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, mod_lt _ h⟩ : Fin 37) ∈ A := by
+    have hw : ∀ i, i ∈ W A ↔ ∀ j ≤ 6, ∀ h : 0 < 37, (⟨(i.val + j) % 37, Nat.mod_lt _ h⟩ : Fin 37) ∈ A := by
       intro i; unfold W; simp
     constructor
     · rintro ⟨-, h1, h2⟩
@@ -342,7 +342,7 @@ theorem P_coeff (r : ℕ) : P.coeff r = rankCount 37 6 r := by
   rw [rank_eq, P, finsetSum_coeff]
   apply sum_congr rfl
   intro A _
-  rw [coeff_X_pow_mul', coeff_one_add_X_pow, cast_id]
+  rw [coeff_X_pow_mul', coeff_one_add_X_pow, Nat.cast_id]
 
 theorem rank_le (r : ℕ) : rankCount 37 6 r ≤ 2 ^ 74 := by
   classical
@@ -391,17 +391,17 @@ theorem digit (c : ℕ → ℕ) (B : ℕ) (hc : ∀ i, c i < B) (r N : ℕ) (hr 
     ring
   rw [e, show ∑ i ∈ range r, c i * B ^ i + c r * B ^ r + B ^ r * (B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x)
       = ∑ i ∈ range r, c i * B ^ i + B ^ r * (c r + B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x) by ring]
-  rw [add_mul_div_left _ _ (by positivity), div_eq_of_lt (low_le c B hc r), zero_add,
+  rw [Nat.add_mul_div_left _ _ (by positivity), div_eq_of_lt (low_le c B hc r), zero_add,
     add_mul_mod_self_left, mod_eq_of_lt (hc r)]
 
 theorem rank_digit (r : ℕ) (hr : r < 75) : rankCount 37 6 r = totC / BB ^ r % BB := by
   have hdeg : P.natDegree < 75 := by
     have : P.natDegree ≤ 74 := by
-      rw [natDegree_le_iff_coeff_eq_zero]
+      rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
       intro N hN
       rw [P_coeff, rank_zero N hN]
     omega
-  have hev := eval_eq_sum_range' hdeg BB
+  have hev := Polynomial.eval_eq_sum_range' hdeg BB
   have hev2 : P.eval BB = totC := by
     rw [← sumA_eq, P, eval_finsetSum]
     simp
