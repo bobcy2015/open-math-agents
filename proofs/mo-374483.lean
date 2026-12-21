@@ -420,12 +420,12 @@ private theorem strip_direction (n : ℕ) {v : ℂ → ℝ}
     (mem_of_superset (openStrip_isOpen.mem_nhds hz) openStrip_subset_closedStrip), hh.fderiv]
   simp [mul_comm]
 
-private def radialLift (r : ℝ) : ℂ := ((-log r : ℝ) : ℂ) * I
+private def radialLift (r : ℝ) : ℂ := ((-Real.log r : ℝ) : ℂ) * I
 
 private theorem circleExp_radialLift {r : ℝ} (hr : 0 < r) :
     circleExp (radialLift r) = (r : ℂ) := by
   rw [circleExp, radialLift]
-  have he : I * (((-log r : ℝ) : ℂ) * I) = (log r : ℂ) := by
+  have he : I * (((-Real.log r : ℝ) : ℂ) * I) = (Real.log r : ℂ) := by
     push_cast
     linear_combination -((log r : ℝ) : ℂ) * I_sq
   rw [he, ← ofReal_exp, exp_log hr]
@@ -433,8 +433,8 @@ private theorem circleExp_radialLift {r : ℝ} (hr : 0 < r) :
 private theorem no_continuous_real_seed {v : ℂ → ℝ} (hv : ContinuousOn v closedStrip)
     (he : EqOn v (fun z => (seed (circleExp z)).re) openStrip) : False := by
   let l : Filter ℝ := 𝓝[Ioo (0 : ℝ) 1] 1
-  have hl : Tendsto log l (𝓝 0) := by
-    change Tendsto log (𝓝[Ioo (0 : ℝ) 1] 1) (𝓝 0)
+  have hl : Tendsto Real.log l (𝓝 0) := by
+    change Tendsto Real.log (𝓝[Ioo (0 : ℝ) 1] 1) (𝓝 0)
     simpa only [log_one] using (continuousAt_log one_ne_zero).tendsto.mono_left
       (nhdsWithin_le_nhds (a := (1 : ℝ)) (s := Ioo 0 1))
   have hm : ∀ᶠ r in l, r ∈ Ioo (0 : ℝ) 1 := self_mem_nhdsWithin
@@ -494,13 +494,13 @@ private theorem circleExp_lipschitz : LipschitzOnWith 1 circleExp closedStrip :=
 private theorem shear_eq (u : ℂ → ℝ) :
     angularShear u = id + fun z => (u z : ℂ) := by
   funext z
-  apply ext <;> simp [angularShear]
+  apply Complex.ext <;> simp [angularShear]
 
 private theorem smooth_line (k : ℕ) (y : ℝ) :
     ContDiff ℝ k (fun x : ℝ => (⟨x, y⟩ : ℂ)) := by
   have he : (fun x : ℝ => (⟨x, y⟩ : ℂ)) = fun x : ℝ => (x : ℂ) + (y : ℂ) * I := by
     funext x
-    apply ext <;> simp
+    apply Complex.ext <;> simp
   rw [he]
   exact Complex.ofRealCLM.contDiff.add contDiff_const
 
