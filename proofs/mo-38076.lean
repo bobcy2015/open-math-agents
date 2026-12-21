@@ -69,7 +69,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
       rw [coeff_map]; rfl
     rw [← hcoeff, ← hdeg]
     exact Polynomial.leadingCoeff_ne_zero.mpr hf₀_ne
-  have hinjAF : Injective (algebraMap K[X] (RatFunc K)) :=
+  have hinjAF : Function.Injective (algebraMap K[X] (RatFunc K)) :=
     IsFractionRing.injective K[X] (RatFunc K)
   have hlc_ne : f.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hf_ne
   have hlcF_ne : algebraMap K[X] (RatFunc K) f.leadingCoeff ≠ 0 :=
@@ -79,10 +79,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
   let L := fK.SplittingField
   let B := integralClosure K[X] L
   have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension (RatFunc K) L
-  have hinjAL : Injective (algebraMap K[X] L) := by
+  have hinjAL : Function.Injective (algebraMap K[X] L) := by
     rw [IsScalarTower.algebraMap_eq K[X] (RatFunc K) L]
     exact (algebraMap (RatFunc K) L).injective.comp hinjAF
-  have hinjAB : Injective (algebraMap K[X] B) := fun x y h =>
+  have hinjAB : Function.Injective (algebraMap K[X] B) := fun x y h =>
     hinjAL (by simpa [← IsScalarTower.algebraMap_apply K[X] B L] using congrArg val h)
   have : FaithfulSMul K[X] B := (faithfulSMul_iff_algebraMap_injective K[X] B).mpr hinjAB
   -- Maximal ideal p = ker(ev) of K[X] and a maximal ideal P of B lying over p
