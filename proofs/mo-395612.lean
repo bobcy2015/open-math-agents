@@ -13,7 +13,7 @@ private lemma pow_reduce {R : Type*} [Ring R] {n : ℕ} (hn : 1 < n)
   | h k ih =>
     by_cases hk : k < n
     · exact ⟨⟨k, hk⟩, rfl⟩
-    · have hkn : n ≤ k := le_of_not_lt hk
+    · have hkn : n ≤ k := Nat.le_of_not_lt hk
       have hlt : k - n + 1 < k := by omega
       obtain ⟨r, hr⟩ := ih (k - n + 1) hlt
       refine ⟨r, ?_⟩
