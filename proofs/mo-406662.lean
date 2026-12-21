@@ -7,7 +7,7 @@ import Mathlib
 -- Author: Thomas Ciszek
 
 namespace OMA.P_mo_406662
-open OMA.S_mo_406662
+open OMA.S_mo_406662 Set Function Nat Finset Matrix Polynomial
 
 section core
 open Polynomial
@@ -23,7 +23,7 @@ lemma three_eq : (3 : R[X]) = 0 := by
 
 lemma coeff_comp_negX (q : R[X]) (n : ℕ) :
     (q.comp (-X)).coeff n = (-1) ^ n * q.coeff n := by
-  refine Polynomial.induction_on' q ?_ ?_
+  refine induction_on' q ?_ ?_
   · intro p q hp hq
     rw [add_comp, coeff_add, coeff_add, hp, hq, mul_add]
   · intro m a
@@ -65,7 +65,7 @@ lemma small_inv (t : R) (ht : t ≠ 0) (r : R[X]) (hr : r.degree < 3)
     · simp [h0]
     · exact (natDegree_lt_iff_degree_lt h0).mpr hr
   have hr' := r.as_sum_range' 3 hn
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at hr'
+  simp only [sum_range_succ, sum_range_zero, zero_add] at hr'
   have key : r.comp (X - C t) - r =
       C (r.coeff 2 * t ^ 2 - r.coeff 1 * t) + C (-(2 * r.coeff 2 * t)) * X := by
     conv_lhs => rw [hr']
@@ -73,8 +73,8 @@ lemma small_inv (t : R) (ht : t ≠ 0) (r : R[X]) (hr : r.degree < 3)
       map_add, map_sub, map_mul, map_neg, map_pow, map_ofNat]
     ring
   rw [h, sub_self] at key
-  have e1 := congrArg (fun p => Polynomial.coeff p 1) key
-  have e0 := congrArg (fun p => Polynomial.coeff p 0) key
+  have e1 := congrArg (fun p => coeff p 1) key
+  have e0 := congrArg (fun p => coeff p 0) key
   simp only [coeff_add, coeff_C_succ, coeff_C_mul, coeff_X_one, coeff_C_zero, coeff_X_zero,
     coeff_zero, zero_add, mul_one, mul_zero, add_zero] at e1 e0
   have hc : r.coeff 2 = 0 := by
@@ -96,7 +96,7 @@ lemma small_inv (t : R) (ht : t ≠ 0) (r : R[X]) (hr : r.degree < 3)
 lemma inv_mem (t : R) (ht : t ≠ 0) : ∀ p : R[X], p.comp (X - C t) = p →
     ∃ q : R[X], p = q.comp (X ^ 3 - C t ^ 2 * X) := by
   intro p
-  induction' hn : p.natDegree using Nat.strong_induction_on with n ih generalizing p
+  induction' hn : p.natDegree using strong_induction_on with n ih generalizing p
   intro hp
   have hN := monicN t
   have hNd : (X ^ 3 - C t ^ 2 * X : R[X]).degree = 3 := by
@@ -159,7 +159,7 @@ lemma even_of (q : R[X]) (h : q.comp (-X) = q) : ∃ q2 : R[X], q = q2.comp (X ^
   ext n
   rw [hx, coeff_expand two_pos]
   split_ifs with h2
-  · rw [coeff_contract two_ne_zero, Nat.div_mul_cancel h2]
+  · rw [coeff_contract two_ne_zero, div_mul_cancel h2]
   · exact hodd n h2
 
 lemma sign_step (t : R) (q : R[X])
@@ -178,16 +178,16 @@ end core
 open Polynomial in
 lemma comp_mem {k : Type} [Field k] (M q : Polynomial (MvPolynomial (Fin 1) k)) :
     q.comp M ∈ Algebra.adjoin k
-      ({Polynomial.C (MvPolynomial.X 0), M} : Set (Polynomial (MvPolynomial (Fin 1) k))) := by
-  have hC : ∀ a : MvPolynomial (Fin 1) k, (Polynomial.C a : Polynomial (MvPolynomial (Fin 1) k)) ∈
-      Algebra.adjoin k ({Polynomial.C (MvPolynomial.X 0), M} :
+      ({C (MvPolynomial.X 0), M} : Set (Polynomial (MvPolynomial (Fin 1) k))) := by
+  have hC : ∀ a : MvPolynomial (Fin 1) k, (C a : Polynomial (MvPolynomial (Fin 1) k)) ∈
+      Algebra.adjoin k ({C (MvPolynomial.X 0), M} :
         Set (Polynomial (MvPolynomial (Fin 1) k))) := by
     intro a
     induction a using MvPolynomial.induction_on with
     | C c =>
-      have : (Polynomial.C (MvPolynomial.C c) : Polynomial (MvPolynomial (Fin 1) k)) =
+      have : (C (MvPolynomial.C c) : Polynomial (MvPolynomial (Fin 1) k)) =
           algebraMap k _ c := by
-        simp [Polynomial.algebraMap_apply, MvPolynomial.algebraMap_eq]
+        simp [algebraMap_apply, MvPolynomial.algebraMap_eq]
       rw [this]
       exact Subalgebra.algebraMap_mem _ c
     | add a b ha hb =>
@@ -198,14 +198,14 @@ lemma comp_mem {k : Type} [Field k] (M q : Polynomial (MvPolynomial (Fin 1) k)) 
       refine mul_mem ha ?_
       have : i = 0 := Subsingleton.elim i 0
       subst this
-      exact Algebra.subset_adjoin (Set.mem_insert _ _)
-  refine Polynomial.induction_on' q ?_ ?_
+      exact Algebra.subset_adjoin (mem_insert _ _)
+  refine induction_on' q ?_ ?_
   · intro p q hp hq
     rw [add_comp]
     exact add_mem hp hq
   · intro n a
     rw [← C_mul_X_pow_eq_monomial, mul_comp, C_comp, X_pow_comp]
-    exact mul_mem (hC a) (pow_mem (Algebra.subset_adjoin (Set.mem_insert_of_mem _ (Set.mem_singleton _))) n)
+    exact mul_mem (hC a) (pow_mem (Algebra.subset_adjoin (mem_insert_of_mem _ (mem_singleton _))) n)
 
 open MvPolynomial in
 lemma perm_inv {k : Type} [Field k] (g : MvPolynomial (Fin 3) k)
@@ -234,23 +234,23 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
   have hκθ : κ.comp θ = AlgHom.id k _ := by
     ext i
     fin_cases i <;> simp [hθ, hκ]
-  have hθinj : Function.Injective θ := by
+  have hθinj : Injective θ := by
     refine Function.LeftInverse.injective (g := κ) (fun x => ?_)
     rw [← AlgHom.comp_apply, hκθ, AlgHom.id_apply]
   set e := finSuccEquiv k 1 with he
   set t : MvPolynomial (Fin 1) k := X 0 with htdef
   have ht : t ≠ 0 := X_ne_zero 0
-  have he0 : e (X 0) = Polynomial.X := finSuccEquiv_X_zero
-  have he1 : e (X 1) = Polynomial.C t := by
+  have he0 : e (X 0) = X := finSuccEquiv_X_zero
+  have he1 : e (X 1) = C t := by
     show finSuccEquiv k 1 (X (Fin.succ 0)) = _
     exact finSuccEquiv_X_succ
   set M2 : MvPolynomial (Fin 2) k := (X 0 ^ 3 - X 1 ^ 2 * X 0) ^ 2 with hM2
-  have heM2 : e M2 = (Polynomial.X ^ 3 - Polynomial.C t ^ 2 * Polynomial.X) ^ 2 := by
+  have heM2 : e M2 = (X ^ 3 - C t ^ 2 * X) ^ 2 := by
     simp [hM2, he0, he1]
   have hθ1 : θ (X 1) = g1 := by simp [hθ, hg1]
   have hθM2 : θ M2 = g6 := by
-    simp only [hθ, hM2, hg6, map_pow, map_sub, map_mul, aeval_X, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons]
+    simp only [hθ, hM2, hg6, map_pow, map_sub, map_mul, aeval_X, cons_val_zero,
+      cons_val_one, head_cons]
     linear_combination
       (2 * ((X 0 - X 1) ^ 3 - (X 0 + X 1 + X 2) ^ 2 * (X 0 - X 1)) *
           (-(X 0) ^ 2 * X 1 - X 0 ^ 2 * X 2 + X 0 * X 1 ^ 2 + X 1 ^ 2 * X 2) -
@@ -260,13 +260,13 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
       rw [hg1]
       linear_combination (X 1 : MvPolynomial (Fin 3) k) * h3
     rw [this]
-    exact sub_mem (Algebra.subset_adjoin (Set.mem_insert _ _))
-      (Algebra.subset_adjoin (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
+    exact sub_mem (Algebra.subset_adjoin (mem_insert _ _))
+      (Algebra.subset_adjoin (mem_insert_of_mem _ (mem_singleton _)))
   have g6mem : g6 ∈ SV0 k := by
     have ha : (X 0 - X 1 : MvPolynomial (Fin 3) k) ∈ SV0 k :=
-      Algebra.subset_adjoin (Set.mem_insert _ _)
+      Algebra.subset_adjoin (mem_insert _ _)
     have hb : (X 1 - X 2 : MvPolynomial (Fin 3) k) ∈ SV0 k :=
-      Algebra.subset_adjoin (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+      Algebra.subset_adjoin (mem_insert_of_mem _ (mem_singleton _))
     have hc : (X 0 - X 2 : MvPolynomial (Fin 3) k) ∈ SV0 k := by
       rw [show (X 0 - X 2 : MvPolynomial (Fin 3) k) = (X 0 - X 1) + (X 1 - X 2) by ring]
       exact add_mem ha hb
@@ -297,21 +297,21 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
     rw [hcomp, AlgHom.coe_comp]
     refine hθinj.comp ?_
     have hβ : (e.toAlgHom.comp (aeval ![X 1, M2])) =
-        ((Polynomial.aeval ((Polynomial.X ^ 3 - Polynomial.C t ^ 2 * Polynomial.X) ^ 2)).restrictScalars k).comp
+        ((aeval ((X ^ 3 - C t ^ 2 * X) ^ 2)).restrictScalars k).comp
           (e.toAlgHom.comp (rename (Equiv.swap (0 : Fin 2) 1))) := by
       ext i
       fin_cases i
       · simp [he1, Equiv.swap_apply_def]
       · simp [he0, heM2, Equiv.swap_apply_def]
     refine Function.Injective.of_comp (f := e) ?_
-    have hinj : Function.Injective (e.toAlgHom.comp (aeval ![X 1, M2])) := by
+    have hinj : Injective (e.toAlgHom.comp (aeval ![X 1, M2])) := by
       rw [hβ, AlgHom.coe_comp, AlgHom.coe_comp]
       refine Function.Injective.comp ?_ (Function.Injective.comp ?_ ?_)
       · intro a b hab
-        have hab' : (a - b).comp ((Polynomial.X ^ 3 - Polynomial.C t ^ 2 * Polynomial.X) ^ 2) = 0 := by
-          rw [Polynomial.sub_comp, Polynomial.comp_eq_aeval, Polynomial.comp_eq_aeval]
+        have hab' : (a - b).comp ((X ^ 3 - C t ^ 2 * X) ^ 2) = 0 := by
+          rw [sub_comp, comp_eq_aeval, comp_eq_aeval]
           simpa [sub_eq_zero] using hab
-        exact sub_eq_zero.mp (comp_eq_zero_of (by rw [Polynomial.natDegree_pow, natDegN]; norm_num) hab')
+        exact sub_eq_zero.mp (comp_eq_zero_of (by rw [natDegree_pow, natDegN]; norm_num) hab')
       · exact e.injective
       · exact rename_injective _ (Equiv.injective _)
     exact hinj
@@ -323,8 +323,8 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
         rintro x (rfl | rfl)
         · exact (AlgHom.mem_range θ).mpr ⟨X 0, by simp [hθ]⟩
         · refine (AlgHom.mem_range θ).mpr ⟨X 0 - X 1, ?_⟩
-          simp only [hθ, map_sub, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons]
+          simp only [hθ, map_sub, aeval_X, cons_val_zero, cons_val_one,
+            head_cons]
           linear_combination (-(X 1) : MvPolynomial (Fin 3) k) * h3
       obtain ⟨F, rfl⟩ := (AlgHom.mem_range θ).mp (hSV hf)
       set τs : MvPolynomial (Fin 2) k →ₐ[k] MvPolynomial (Fin 2) k := aeval ![-X 0, X 1] with hτs
@@ -340,24 +340,24 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
         refine MvPolynomial.algHom_ext (fun i => ?_)
         fin_cases i
         · simp only [AlgHom.comp_apply, hθ, hτs, aeval_X, rename_X, map_sub, map_add, map_neg,
-            Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons, s0, s1, s2]
+            Fin.zero_eta, Fin.mk_one, Fin.isValue, cons_val_zero, cons_val_one,
+            head_cons, s0, s1, s2]
           ring
         · simp only [AlgHom.comp_apply, hθ, hτs, aeval_X, rename_X, map_sub, map_add, map_neg,
-            Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons, s0, s1, s2]
+            Fin.zero_eta, Fin.mk_one, Fin.isValue, cons_val_zero, cons_val_one,
+            head_cons, s0, s1, s2]
           ring
       have hc_comm : (rename (Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2)).comp θ =
           θ.comp τc := by
         refine MvPolynomial.algHom_ext (fun i => ?_)
         fin_cases i
         · simp only [AlgHom.comp_apply, hθ, hτc, aeval_X, rename_X, map_sub, map_add, map_neg,
-            Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons, c0, c1, c2]
+            Fin.zero_eta, Fin.mk_one, Fin.isValue, cons_val_zero, cons_val_one,
+            head_cons, c0, c1, c2]
           linear_combination (X 1 : MvPolynomial (Fin 3) k) * h3
         · simp only [AlgHom.comp_apply, hθ, hτc, aeval_X, rename_X, map_sub, map_add, map_neg,
-            Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons, c0, c1, c2]
+            Fin.zero_eta, Fin.mk_one, Fin.isValue, cons_val_zero, cons_val_one,
+            head_cons, c0, c1, c2]
           ring
       have hFs : τs F = F := hθinj (by
         rw [← AlgHom.comp_apply, ← hs_comm, AlgHom.comp_apply]
@@ -365,20 +365,20 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
       have hFc : τc F = F := hθinj (by
         rw [← AlgHom.comp_apply, ← hc_comm, AlgHom.comp_apply]
         exact hinv _)
-      have hes : e (τs F) = (e F).comp (-Polynomial.X) := by
+      have hes : e (τs F) = (e F).comp (-X) := by
         have H : e.toAlgHom.comp τs =
-            ((Polynomial.aeval (-Polynomial.X)).restrictScalars k).comp e.toAlgHom := by
+            ((aeval (-X)).restrictScalars k).comp e.toAlgHom := by
           ext i
           fin_cases i
           · simp [hτs, he0]
           · simp [hτs, he1]
         have := congrArg (fun φ => φ F) H
         simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply] at this
-        rw [Polynomial.comp_eq_aeval]
+        rw [comp_eq_aeval]
         exact this
-      have hec : e (τc F) = (e F).comp (Polynomial.X - Polynomial.C t) := by
+      have hec : e (τc F) = (e F).comp (X - C t) := by
         have H : e.toAlgHom.comp τc =
-            ((Polynomial.aeval (Polynomial.X - Polynomial.C t)).restrictScalars k).comp
+            ((aeval (X - C t)).restrictScalars k).comp
               e.toAlgHom := by
           ext i
           fin_cases i
@@ -386,22 +386,22 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
           · simp [hτc, he1]
         have := congrArg (fun φ => φ F) H
         simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply] at this
-        rw [Polynomial.comp_eq_aeval]
+        rw [comp_eq_aeval]
         exact this
-      have hps : (e F).comp (-Polynomial.X) = e F := by rw [← hes, hFs]
-      have hpc : (e F).comp (Polynomial.X - Polynomial.C t) = e F := by rw [← hec, hFc]
+      have hps : (e F).comp (-X) = e F := by rw [← hes, hFs]
+      have hpc : (e F).comp (X - C t) = e F := by rw [← hec, hFc]
       obtain ⟨q, hq⟩ := inv_mem t ht (e F) hpc
       obtain ⟨q2, hq2⟩ := sign_step t q (by rw [← hq]; exact hps)
       have hpmem : e F ∈ Algebra.adjoin k
-          ({Polynomial.C t, (Polynomial.X ^ 3 - Polynomial.C t ^ 2 * Polynomial.X) ^ 2} :
+          ({C t, (X ^ 3 - C t ^ 2 * X) ^ 2} :
             Set (Polynomial (MvPolynomial (Fin 1) k))) := by
         rw [hq, hq2]
         exact comp_mem _ _
       have hFmem : F ∈ Algebra.adjoin k ({X 1, M2} : Set (MvPolynomial (Fin 2) k)) := by
         have hmap := AlgHom.map_adjoin e.toAlgHom ({X 1, M2} : Set (MvPolynomial (Fin 2) k))
-        rw [Set.image_pair] at hmap
-        have hx1 : e.toAlgHom (X 1) = Polynomial.C t := he1
-        have hx2 : e.toAlgHom M2 = (Polynomial.X ^ 3 - Polynomial.C t ^ 2 * Polynomial.X) ^ 2 := heM2
+        rw [image_pair] at hmap
+        have hx1 : e.toAlgHom (X 1) = C t := he1
+        have hx2 : e.toAlgHom M2 = (X ^ 3 - C t ^ 2 * X) ^ 2 := heM2
         rw [hx1, hx2] at hmap
         rw [← hmap] at hpmem
         obtain ⟨G, hG, hGe⟩ := Subalgebra.mem_map.mp hpmem
@@ -410,7 +410,7 @@ theorem solution : ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k 3],
         exact hG
       have hfin : θ F ∈ (Algebra.adjoin k ({X 1, M2} : Set (MvPolynomial (Fin 2) k))).map θ :=
         Subalgebra.mem_map.mpr ⟨F, hFmem, rfl⟩
-      rw [AlgHom.map_adjoin, Set.image_pair, hθ1, hθM2] at hfin
+      rw [AlgHom.map_adjoin, image_pair, hθ1, hθM2] at hfin
       exact hfin
     · intro hf
       constructor
