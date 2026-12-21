@@ -70,7 +70,7 @@ theorem part1 (n : ℕ) : (loops (n + 1)).card =
   have hunion : loops (n + 1) = (range (n + 1)).biUnion
       (fun j => ((first (j + 1)) ×ˢ (loops (n - j))).image (fun p => p.1 ++ p.2)) := by
     ext w
-    simp only [mem_biUnion, mem_image, mem_product, mem_range,
+    simp only [mem_biUnion, mem_image, Finset.mem_product, Finset.mem_range,
       Prod.exists]
     constructor
     · intro hw
@@ -127,7 +127,7 @@ theorem part1 (n : ℕ) : (loops (n + 1)).card =
 
 theorem card_words (n : ℕ) : (words n).card = 9 ^ n := by
   unfold words
-  rw [card_image_of_injective _ ofFn_injective, card_univ]
+  rw [Finset.card_image_of_injective _ ofFn_injective, card_univ]
   simp [Move]
 
 theorem first_le (n : ℕ) : (first n).card ≤ 9 ^ n := by
@@ -243,7 +243,7 @@ theorem loops_lower (n : ℕ) : 9 ^ n ≤ (n + 1) ^ 2 * (loops n).card := by
   have h1 : (loops n).card =
       ((univ : Finset (Fin n → Move)).filter (fun f => pos (ofFn f) = 0)).card := by
     unfold loops words
-    rw [filter_image, card_image_of_injective _ ofFn_injective]
+    rw [filter_image, Finset.card_image_of_injective _ ofFn_injective]
   have h2 : ∀ f : Fin n → Move,
       pos (ofFn f) = S (fun i => (f i).1) - S (fun i => (f i).2) := by
     intro f
@@ -277,7 +277,7 @@ theorem loops_lower (n : ℕ) : 9 ^ n ≤ (n + 1) ^ 2 * (loops n).card := by
     rw [smul_eq_mul, ← hM, sq]
   have h5 : ∑ c ∈ univ.image S, M c = 3 ^ n := by
     have h := card_eq_sum_card_image S (univ : Finset (Fin n → Fin 3))
-    rw [card_univ] at h
+    rw [Finset.card_univ] at h
     simp only [← hM] at h
     rw [← h]
     simp
@@ -285,7 +285,7 @@ theorem loops_lower (n : ℕ) : 9 ^ n ≤ (n + 1) ^ 2 * (loops n).card := by
       (univ.image S).card * ∑ c ∈ univ.image S, M c ^ 2 := by
     exact_mod_cast sq_sum_le_card_mul_sum_sq (s := univ.image S) (f := M)
   have h7 : (univ.image S).card ≤ (n + 1) ^ 2 := by
-    have hsub : univ.image S ⊆ ((range (n + 1)) ×ˢ (range (n + 1))).image
+    have hsub : univ.image S ⊆ ((Finset.range (n + 1)) ×ˢ (Finset.range (n + 1))).image
         (fun p : ℕ × ℕ => ((p.1 : ℤ), (p.2 : ℤ))) := by
       intro c hc
       obtain ⟨g, _, rfl⟩ := Finset.mem_image.mp hc
@@ -307,9 +307,9 @@ theorem loops_lower (n : ℕ) : 9 ^ n ≤ (n + 1) ^ 2 * (loops n).card := by
         · simp [Prod.fst_sum, offset, sum_boole]
         · simp [Prod.snd_sum, offset, sum_boole]
     calc (univ.image S).card
-        ≤ (((range (n + 1)) ×ˢ (range (n + 1))).image
-          (fun p : ℕ × ℕ => ((p.1 : ℤ), (p.2 : ℤ)))).card := card_le_card hsub
-      _ ≤ ((range (n + 1)) ×ˢ (range (n + 1))).card := card_image_le
+        ≤ (((Finset.range (n + 1)) ×ˢ (Finset.range (n + 1))).image
+          (fun p : ℕ × ℕ => ((p.1 : ℤ), (p.2 : ℤ)))).card := Finset.card_le_card hsub
+      _ ≤ ((Finset.range (n + 1)) ×ˢ (Finset.range (n + 1))).card := card_image_le
       _ = (n + 1) ^ 2 := by rw [card_product, card_range, sq]
   calc 9 ^ n = (3 ^ n) ^ 2 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
     _ = (∑ c ∈ univ.image S, M c) ^ 2 := by rw [h5]
@@ -323,7 +323,7 @@ theorem lower (n : ℕ) : 9 ^ n ≤ (n + 1) ^ 3 * (first (n + 2)).card := by
       (fun w => ∀ j ∈ range (n + 1), 0 ≤ (pos (w.take j)).1) ↔
       (w.length = n ∧ pos w = 0) ∧ ∀ j ∈ range (n + 1), 0 ≤ (pos (w.take j)).1 := by
     intro w
-    simp only [mem_filter, mem_loops]
+    simp only [Finset.mem_filter, mem_loops]
   have a := loops_lower n
   have b := loops_le_nn n _ hmem
   have c := nn_le_first n _ hmem
