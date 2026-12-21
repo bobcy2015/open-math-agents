@@ -217,7 +217,7 @@ lemma sums_wt (n : ℕ) : (∑ j ∈ range (n+1), |wt n j|) ≤ exp (5*((n:ℝ)+
       apply weight_bound
       have := mem_range.mp hj
       omega
-    _ = ((n:ℝ)+1)*exp (4*((n:ℝ)+2)) := by simp
+    _ = ((n:ℝ)+1)*Real.exp (4*((n:ℝ)+2)) := by simp
     _ ≤ exp ((n:ℝ)+2)*exp (4*((n:ℝ)+2)) := by
       gcongr
       linarith [add_one_le_exp ((n:ℝ)+2)]
@@ -225,12 +225,12 @@ lemma sums_wt (n : ℕ) : (∑ j ∈ range (n+1), |wt n j|) ≤ exp (5*((n:ℝ)+
 
 
 lemma err_bound {R : ℝ} (hR : 0 ≤ R) (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ R) :
-    ‖err n w‖ ≤ ((R+1)*exp (R+10)*exp ((2*exp (R+5))*R)) * (1/2:ℝ)^n := by
-  let C := 2*exp (R+5)
+    ‖err n w‖ ≤ ((R+1)*Real.exp (R+10)*exp ((2*exp (R+5))*R)) * (1/2:ℝ)^n := by
+  let C := 2*Real.exp (R+5)
   have hC : 1 ≤ C := by
     dsimp [C]
     linarith [add_one_le_exp (R+5)]
-  let T := C⁻¹^n * exp (C*R)
+  let T := C⁻¹^n * Real.exp (C*R)
   have hT : 0 ≤ T := by dsimp [T]; positivity
   let P := ∑ j ∈ range (n+1), (wt n j:ℂ)*tay n ((node n j:ℂ)*w)
   have hrow : ‖row n w - P‖ ≤ exp (5*((n:ℝ)+2))*T := by
@@ -306,7 +306,7 @@ def idx (q : Ix) : ℕ := q.1^2 + 2*q.1 + q.2.val
 
 lemma idx_lt_of_lt {a b : Ix} (hab : a.1 < b.1) : idx a < idx b := by
   have h : a.1+1 ≤ b.1 := hab
-  have hsq : (a.1+1)^2 ≤ b.1^2 := pow_le_pow_left h 2
+  have hsq : (a.1+1)^2 ≤ b.1^2 := Nat.pow_le_pow_left h 2
   have ha := a.2.isLt
   unfold idx
   nlinarith
@@ -345,20 +345,20 @@ lemma row_hasSum (n : ℕ) (w : ℂ) : HasSum (fun j : Fin (n+1) => entry w ⟨n
   apply sum_congr rfl
   intro j hj
   simp only [entry,freq,ofReal_add,ofReal_natCast,ofReal_one,
-    add_mul,exp_add]
+    add_mul,Complex.exp_add]
   ring
 
 lemma blocks (w : ℂ) (hw : w.re < 0) :
     HasSum (fun n : ℕ => exp (((n:ℂ)+1)*w)*row n w) (num w/w) := by
   have hn : w ≠ 0 := by intro h; simp [h] at hw
   have hq : ‖exp w‖ < 1 := by rw [norm_exp,exp_lt_one_iff]; exact hw
-  have hq' : 1 - exp w ≠ 0 := sub_ne_zero.mpr (by
+  have hq' : 1 - Complex.Complex.exp w ≠ 0 := sub_ne_zero.mpr (by
     intro h; rw [← h] at hq; simp at hq)
   have hg := (hasSum_geometric_of_norm_lt_one hq).mul_right (exp w*(exp w-1))
   have h := ((err_summable w).hasSum.add hg).div_const w
   convert! h using 1
   · ext n
-    simp only [err,add_mul,one_mul,exp_add,exp_nat_mul]
+    simp only [err,add_mul,one_mul,Complex.exp_add,Complex.exp_nat_mul]
     field_simp
     ring
   · unfold num
@@ -370,7 +370,7 @@ lemma entry_sum (w : ℂ) (hw : w.re < -20) : Summable (entry w) := by
   apply (summable_sigma_of_nonneg (fun q : Ix => norm_nonneg (entry w q))).mpr
   refine ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
   apply Summable.of_nonneg_of_le (fun n => tsum_nonneg (fun _ => norm_nonneg _)) _
-    ((summable_geometric_of_lt_one (exp_nonneg (-15)) (by simp)).mul_left (exp (-10)))
+    ((summable_geometric_of_lt_one (exp_nonneg (-15)) (by simp)).mul_left (Real.exp (-10)))
   intro n
   rw [tsum_fintype]
   calc
@@ -431,10 +431,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_498254.main) := by
   intro h
   have hp : pole ≠ 0 := by
     intro he
-    have := congrArg re he
+    have := congrArg Complex.re he
     norm_num [pole] at this
   have hb := h 2 coef F (by decide) expansion mer (fun z hz => only_pole z hz ▸ pole_order)
     ⟨{pole}, fun z hz => ⟨pole, by simp, hp, 1, by norm_num, by simpa using only_pole z hz⟩⟩
     pole (by rw [pole_order]; decide)
-  norm_num [pole,pow_two,mul_im] at hb
+  norm_num [pole,pow_two,Complex.mul_im] at hb
 
