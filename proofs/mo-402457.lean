@@ -247,7 +247,7 @@ lemma hasFDerivAt_Phi (A : Matrix (Fin k) (Fin k) ℂ) (B : Matrix (Fin k) (Fin 
       rw [mul_sub, sub_eq_add_neg]
       simp only [neg_mul, mul_assoc]
     have e4 := congrFun (congrFun e3 i) j
-    rw [add_apply] at e4
+    rw [Matrix.add_apply] at e4
     exact e4
 
 end Calc
