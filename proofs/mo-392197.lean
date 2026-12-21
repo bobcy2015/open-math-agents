@@ -2,11 +2,11 @@ import OMAStatements.S_mo_392197
 
 namespace OMA.P_mo_392197
 
-open MeasureTheory
+open MeasureTheory Set Finset Real ENNReal
 
 /-- The n-th term of the Weierstrass function with a = 1/10 and b = 1000. -/
 noncomputable def weierTerm (n : ℕ) (t : ℝ) : ℝ :=
-  ((1 : ℝ) / 10) ^ n * Real.cos (2 * Real.pi * (1000 : ℝ) ^ n * t)
+  ((1 : ℝ) / 10) ^ n * cos (2 * pi * (1000 : ℝ) ^ n * t)
 
 /-- A continuous nowhere-Lipschitz Weierstrass function on ℝ. -/
 noncomputable def weier (t : ℝ) : ℝ :=
@@ -23,8 +23,8 @@ noncomputable def y0 (t : ℝ) : ℝ :=
 
 private lemma norm_weierTerm_le (n : ℕ) (t : ℝ) :
     ‖weierTerm n t‖ ≤ ((1 : ℝ) / 10) ^ n := by
-  rw [weierTerm, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
-  exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
+  rw [weierTerm, norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
+  exact mul_le_of_le_one_right (by positivity) (abs_cos_le_one _)
 
 private lemma summable_geom_tenth :
     Summable (fun n : ℕ => ((1 : ℝ) / 10) ^ n) :=
@@ -47,17 +47,17 @@ private lemma integrand_nonneg (t x p : ℝ) : 0 ≤ integrand t x p := by
   split_ifs <;> norm_num
 
 private lemma neg_lintegral_integrand_eq_zero (y : ℝ → ℝ) :
-    ∫⁻ t in Set.Icc (0 : ℝ) 1,
-      ENNReal.ofReal (-integrand t (y t) (derivWithin y (Set.Icc 0 1) t)) = 0 := by
-  have h0 : ∀ t, ENNReal.ofReal (-integrand t (y t) (derivWithin y (Set.Icc 0 1) t)) = 0 := by
+    ∫⁻ t in Icc (0 : ℝ) 1,
+      ofReal (-integrand t (y t) (derivWithin y (Icc 0 1) t)) = 0 := by
+  have h0 : ∀ t, ofReal (-integrand t (y t) (derivWithin y (Icc 0 1) t)) = 0 := by
     intro t
-    exact ENNReal.ofReal_of_nonpos (neg_nonpos.mpr (integrand_nonneg _ _ _))
+    exact ofReal_of_nonpos (neg_nonpos.mpr (integrand_nonneg _ _ _))
   simp [h0]
 
 private lemma functional_integrand_eq (y : ℝ → ℝ) :
     OMA.S_mo_392197.functional 0 1 integrand y =
-      ((∫⁻ t in Set.Icc (0 : ℝ) 1,
-        ENNReal.ofReal (integrand t (y t) (derivWithin y (Set.Icc 0 1) t))) : EReal) := by
+      ((∫⁻ t in Icc (0 : ℝ) 1,
+        ofReal (integrand t (y t) (derivWithin y (Icc 0 1) t))) : EReal) := by
   unfold OMA.S_mo_392197.functional OMA.S_mo_392197.extIntegral
   rw [neg_lintegral_integrand_eq_zero]
   simp
@@ -68,7 +68,7 @@ private lemma hasDerivAt_y0 (t : ℝ) : HasDerivAt y0 (weier t) t :=
     (continuous_weier.stronglyMeasurable.stronglyMeasurableAtFilter)
     continuous_weier.continuousAt
 
-private lemma contDiffOn_one_y0 : ContDiffOn ℝ 1 y0 (Set.Icc 0 1) := by
+private lemma contDiffOn_one_y0 : ContDiffOn ℝ 1 y0 (Icc 0 1) := by
   have hdiff : ContDiff ℝ 1 y0 := by
     rw [contDiff_one_iff_deriv]
     refine ⟨fun t => (hasDerivAt_y0 t).differentiableAt, ?_⟩
@@ -77,17 +77,17 @@ private lemma contDiffOn_one_y0 : ContDiffOn ℝ 1 y0 (Set.Icc 0 1) := by
     exact continuous_weier
   exact hdiff.contDiffOn
 
-private lemma derivWithin_y0 {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    derivWithin y0 (Set.Icc 0 1) t = weier t :=
+private lemma derivWithin_y0 {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    derivWithin y0 (Icc 0 1) t = weier t :=
   (hasDerivAt_y0 t).hasDerivWithinAt.derivWithin
     (uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 1) t ht)
 
 private lemma functional_y0 : OMA.S_mo_392197.functional 0 1 integrand y0 = 0 := by
   rw [functional_integrand_eq]
   have hcongr :
-      ∫⁻ t in Set.Icc (0 : ℝ) 1,
-        ENNReal.ofReal (integrand t (y0 t) (derivWithin y0 (Set.Icc 0 1) t)) =
-      ∫⁻ _t in Set.Icc (0 : ℝ) 1, (0 : ENNReal) := by
+      ∫⁻ t in Icc (0 : ℝ) 1,
+        ofReal (integrand t (y0 t) (derivWithin y0 (Icc 0 1) t)) =
+      ∫⁻ _t in Icc (0 : ℝ) 1, (0 : ENNReal) := by
     refine setLIntegral_congr_fun measurableSet_Icc (fun t ht => ?_)
     rw [derivWithin_y0 ht]
     unfold integrand
@@ -95,52 +95,52 @@ private lemma functional_y0 : OMA.S_mo_392197.functional 0 1 integrand y0 = 0 :=
   rw [hcongr]
   simp
 
-private lemma hasExtIntegral_integrand {y : ℝ → ℝ} (hy : ContDiffOn ℝ 1 y (Set.Icc 0 1)) :
+private lemma hasExtIntegral_integrand {y : ℝ → ℝ} (hy : ContDiffOn ℝ 1 y (Icc 0 1)) :
     OMA.S_mo_392197.HasExtIntegral 0 1
-      (fun t => integrand t (y t) (derivWithin y (Set.Icc 0 1) t)) := by
+      (fun t => integrand t (y t) (derivWithin y (Icc 0 1) t)) := by
   refine ⟨?_, Or.inr ?_⟩
-  · have hg_cont : ContinuousOn (derivWithin y (Set.Icc 0 1)) (Set.Icc 0 1) :=
+  · have hg_cont : ContinuousOn (derivWithin y (Icc 0 1)) (Icc 0 1) :=
       hy.continuousOn_derivWithin (uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 1)) le_rfl
-    let S : Set ℝ := Set.Icc (0 : ℝ) 1 ∩ (fun t => derivWithin y (Set.Icc 0 1) t - weier t) ⁻¹' {0}
+    let S : Set ℝ := Icc (0 : ℝ) 1 ∩ (fun t => derivWithin y (Icc 0 1) t - weier t) ⁻¹' {0}
     have hS_closed : IsClosed S :=
       (hg_cont.sub continuous_weier.continuousOn).preimage_isClosed_of_isClosed
         isClosed_Icc isClosed_singleton
     classical
     let h : ℝ → ℝ := fun t => if t ∈ S then 0 else 1
-    have hh_meas : AEStronglyMeasurable h (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+    have hh_meas : AEStronglyMeasurable h (volume.restrict (Icc (0 : ℝ) 1)) :=
       (Measurable.ite hS_closed.measurableSet measurable_const measurable_const).aestronglyMeasurable
     refine hh_meas.congr ?_
     filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
-    show h t = integrand t (y t) (derivWithin y (Set.Icc 0 1) t)
+    show h t = integrand t (y t) (derivWithin y (Icc 0 1) t)
     dsimp [h, integrand, S]
-    by_cases heq : derivWithin y (Set.Icc 0 1) t = weier t
+    by_cases heq : derivWithin y (Icc 0 1) t = weier t
     · simp [heq, ht]
     · simp [heq, sub_ne_zero.mpr heq]
   · rw [neg_lintegral_integrand_eq_zero]
-    exact ENNReal.zero_ne_top
+    exact zero_ne_top
 
 private lemma exists_lipschitz_bound_of_contDiffOn_two {y : ℝ → ℝ}
-    (hy : ContDiffOn ℝ 2 y (Set.Icc (0 : ℝ) 1)) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ t₁ ∈ Set.Icc (0 : ℝ) 1, ∀ t₂ ∈ Set.Icc (0 : ℝ) 1,
-      |derivWithin y (Set.Icc 0 1) t₁ - derivWithin y (Set.Icc 0 1) t₂| ≤ K * |t₁ - t₂| := by
-  let g : ℝ → ℝ := derivWithin y (Set.Icc 0 1)
-  have hu : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) 1) := uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 1)
-  have hg_c1 : ContDiffOn ℝ 1 g (Set.Icc 0 1) :=
+    (hy : ContDiffOn ℝ 2 y (Icc (0 : ℝ) 1)) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ t₁ ∈ Icc (0 : ℝ) 1, ∀ t₂ ∈ Icc (0 : ℝ) 1,
+      |derivWithin y (Icc 0 1) t₁ - derivWithin y (Icc 0 1) t₂| ≤ K * |t₁ - t₂| := by
+  let g : ℝ → ℝ := derivWithin y (Icc 0 1)
+  have hu : UniqueDiffOn ℝ (Icc (0 : ℝ) 1) := uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 1)
+  have hg_c1 : ContDiffOn ℝ 1 g (Icc 0 1) :=
     hy.derivWithin hu (by decide : (1 : WithTop ℕ∞) + 1 ≤ 2)
-  have hg_diff : DifferentiableOn ℝ g (Set.Icc 0 1) := hg_c1.differentiableOn (by decide)
-  have hg'_cont : ContinuousOn (derivWithin g (Set.Icc 0 1)) (Set.Icc 0 1) :=
+  have hg_diff : DifferentiableOn ℝ g (Icc 0 1) := hg_c1.differentiableOn (by decide)
+  have hg'_cont : ContinuousOn (derivWithin g (Icc 0 1)) (Icc 0 1) :=
     hg_c1.continuousOn_derivWithin hu le_rfl
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hg'_cont
   refine ⟨max C 0, le_max_right C 0, fun t₁ ht₁ t₂ ht₂ => ?_⟩
-  have hbound : ∀ x ∈ Set.Icc (0 : ℝ) 1, ‖derivWithin g (Set.Icc 0 1) x‖ ≤ max C 0 :=
+  have hbound : ∀ x ∈ Icc (0 : ℝ) 1, ‖derivWithin g (Icc 0 1) x‖ ≤ max C 0 :=
     fun x hx => le_trans (hC x hx) (le_max_left C 0)
   have hmv := (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_derivWithin_le
     hg_diff hbound ht₂ ht₁
-  simpa [Real.norm_eq_abs] using hmv
+  simpa [norm_eq_abs] using hmv
 
-private lemma cos_two_pi_div_three : Real.cos (2 * Real.pi / 3) = -(1 / 2 : ℝ) := by
-  have h : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 := by ring
-  rw [h, Real.cos_pi_sub, Real.cos_pi_div_three]
+private lemma cos_two_pi_div_three : cos (2 * pi / 3) = -(1 / 2 : ℝ) := by
+  have h : 2 * pi / 3 = pi - pi / 3 := by ring
+  rw [h, cos_pi_sub, cos_pi_div_three]
 
 private lemma weier_tail_bound (m : ℕ) (t : ℝ) :
     |∑' n : ℕ, weierTerm (n + (m + 1)) t| ≤ (1 / 9 : ℝ) * ((1 : ℝ) / 10) ^ m := by
@@ -149,7 +149,7 @@ private lemma weier_tail_bound (m : ℕ) (t : ℝ) :
   have hsum_geom : Summable (fun n : ℕ => ((1 : ℝ) / 10) ^ (n + (m + 1))) :=
     summable_geom_tenth.comp_injective (add_left_injective (m + 1))
   have h1 : |∑' n : ℕ, weierTerm (n + (m + 1)) t| ≤ ∑' n : ℕ, ‖weierTerm (n + (m + 1)) t‖ := by
-    rw [← Real.norm_eq_abs]
+    rw [← norm_eq_abs]
     exact norm_tsum_le_tsum_norm hsum_norm
   have h2 : ∑' n : ℕ, ‖weierTerm (n + (m + 1)) t‖ ≤ ∑' n : ℕ, ((1 : ℝ) / 10) ^ (n + (m + 1)) :=
     hsum_norm.tsum_le_tsum (fun n => norm_weierTerm_le (n + (m + 1)) t) hsum_geom
@@ -164,54 +164,54 @@ private lemma weier_tail_bound (m : ℕ) (t : ℝ) :
   linarith
 
 private lemma weier_head_bound (m : ℕ) (t₁ t₂ : ℝ) (hdist : |t₁ - t₂| ≤ 1 / (1000 : ℝ) ^ m) :
-    |(∑ n ∈ Finset.range m, weierTerm n t₁) - (∑ n ∈ Finset.range m, weierTerm n t₂)| ≤
+    |(∑ n ∈ range m, weierTerm n t₁) - (∑ n ∈ range m, weierTerm n t₂)| ≤
       (8 / 99 : ℝ) * ((1 : ℝ) / 10) ^ m := by
-  rw [← Finset.sum_sub_distrib]
-  have h1 : |∑ n ∈ Finset.range m, (weierTerm n t₁ - weierTerm n t₂)| ≤
-      ∑ n ∈ Finset.range m, |weierTerm n t₁ - weierTerm n t₂| :=
-    Finset.abs_sum_le_sum_abs _ _
+  rw [← sum_sub_distrib]
+  have h1 : |∑ n ∈ range m, (weierTerm n t₁ - weierTerm n t₂)| ≤
+      ∑ n ∈ range m, |weierTerm n t₁ - weierTerm n t₂| :=
+    abs_sum_le_sum_abs _ _
   have hterm : ∀ n : ℕ, |weierTerm n t₁ - weierTerm n t₂| ≤
-      2 * Real.pi * |t₁ - t₂| * (100 : ℝ) ^ n := by
+      2 * pi * |t₁ - t₂| * (100 : ℝ) ^ n := by
     intro n
     unfold weierTerm
     rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity)]
-    have hcos : |Real.cos (2 * Real.pi * (1000 : ℝ) ^ n * t₁) -
-        Real.cos (2 * Real.pi * (1000 : ℝ) ^ n * t₂)| ≤
-        |2 * Real.pi * (1000 : ℝ) ^ n * t₁ - 2 * Real.pi * (1000 : ℝ) ^ n * t₂| := by
+    have hcos : |cos (2 * pi * (1000 : ℝ) ^ n * t₁) -
+        cos (2 * pi * (1000 : ℝ) ^ n * t₂)| ≤
+        |2 * pi * (1000 : ℝ) ^ n * t₁ - 2 * pi * (1000 : ℝ) ^ n * t₂| := by
       have hlip := Real.lipschitzWith_cos.dist_le_mul
-        (2 * Real.pi * (1000 : ℝ) ^ n * t₁) (2 * Real.pi * (1000 : ℝ) ^ n * t₂)
-      simpa [Real.dist_eq] using hlip
-    have hlin : |2 * Real.pi * (1000 : ℝ) ^ n * t₁ - 2 * Real.pi * (1000 : ℝ) ^ n * t₂| =
-        2 * Real.pi * (1000 : ℝ) ^ n * |t₁ - t₂| := by
+        (2 * pi * (1000 : ℝ) ^ n * t₁) (2 * pi * (1000 : ℝ) ^ n * t₂)
+      simpa [dist_eq] using hlip
+    have hlin : |2 * pi * (1000 : ℝ) ^ n * t₁ - 2 * pi * (1000 : ℝ) ^ n * t₂| =
+        2 * pi * (1000 : ℝ) ^ n * |t₁ - t₂| := by
       rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity)]
-    have hmul : ((1 : ℝ) / 10) ^ n * (2 * Real.pi * (1000 : ℝ) ^ n * |t₁ - t₂|) =
-        2 * Real.pi * |t₁ - t₂| * (100 : ℝ) ^ n := by
+    have hmul : ((1 : ℝ) / 10) ^ n * (2 * pi * (1000 : ℝ) ^ n * |t₁ - t₂|) =
+        2 * pi * |t₁ - t₂| * (100 : ℝ) ^ n := by
       have h100 : ((1 : ℝ) / 10) ^ n * (1000 : ℝ) ^ n = (100 : ℝ) ^ n := by
         rw [← mul_pow]
         norm_num
       calc
-        ((1 : ℝ) / 10) ^ n * (2 * Real.pi * (1000 : ℝ) ^ n * |t₁ - t₂|)
-          = 2 * Real.pi * |t₁ - t₂| * (((1 : ℝ) / 10) ^ n * (1000 : ℝ) ^ n) := by ring
-        _ = 2 * Real.pi * |t₁ - t₂| * (100 : ℝ) ^ n := by rw [h100]
+        ((1 : ℝ) / 10) ^ n * (2 * pi * (1000 : ℝ) ^ n * |t₁ - t₂|)
+          = 2 * pi * |t₁ - t₂| * (((1 : ℝ) / 10) ^ n * (1000 : ℝ) ^ n) := by ring
+        _ = 2 * pi * |t₁ - t₂| * (100 : ℝ) ^ n := by rw [h100]
     calc
       ((1 : ℝ) / 10) ^ n *
-          |Real.cos (2 * Real.pi * (1000 : ℝ) ^ n * t₁) -
-            Real.cos (2 * Real.pi * (1000 : ℝ) ^ n * t₂)|
+          |cos (2 * pi * (1000 : ℝ) ^ n * t₁) -
+            cos (2 * pi * (1000 : ℝ) ^ n * t₂)|
         ≤ ((1 : ℝ) / 10) ^ n *
-            |2 * Real.pi * (1000 : ℝ) ^ n * t₁ - 2 * Real.pi * (1000 : ℝ) ^ n * t₂| :=
+            |2 * pi * (1000 : ℝ) ^ n * t₁ - 2 * pi * (1000 : ℝ) ^ n * t₂| :=
           mul_le_mul_of_nonneg_left hcos (by positivity)
-      _ = ((1 : ℝ) / 10) ^ n * (2 * Real.pi * (1000 : ℝ) ^ n * |t₁ - t₂|) := by rw [hlin]
-      _ = 2 * Real.pi * |t₁ - t₂| * (100 : ℝ) ^ n := hmul
-  have h2 : ∑ n ∈ Finset.range m, |weierTerm n t₁ - weierTerm n t₂| ≤
-      2 * Real.pi * |t₁ - t₂| * ∑ n ∈ Finset.range m, (100 : ℝ) ^ n := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum (fun n _ => hterm n)
-  have hgeom : ∑ n ∈ Finset.range m, (100 : ℝ) ^ n ≤ (100 : ℝ) ^ m / 99 := by
+      _ = ((1 : ℝ) / 10) ^ n * (2 * pi * (1000 : ℝ) ^ n * |t₁ - t₂|) := by rw [hlin]
+      _ = 2 * pi * |t₁ - t₂| * (100 : ℝ) ^ n := hmul
+  have h2 : ∑ n ∈ range m, |weierTerm n t₁ - weierTerm n t₂| ≤
+      2 * pi * |t₁ - t₂| * ∑ n ∈ range m, (100 : ℝ) ^ n := by
+    rw [mul_sum]
+    exact sum_le_sum (fun n _ => hterm n)
+  have hgeom : ∑ n ∈ range m, (100 : ℝ) ^ n ≤ (100 : ℝ) ^ m / 99 := by
     rw [geom_sum_eq (by norm_num : (100 : ℝ) ≠ 1)]
     linarith
-  have h3 : 2 * Real.pi * |t₁ - t₂| ≤ 8 / (1000 : ℝ) ^ m := by
-    have hpi : 2 * Real.pi ≤ 8 := by linarith [Real.pi_lt_four]
-    have h1' : 2 * Real.pi * |t₁ - t₂| ≤ 8 * |t₁ - t₂| :=
+  have h3 : 2 * pi * |t₁ - t₂| ≤ 8 / (1000 : ℝ) ^ m := by
+    have hpi : 2 * pi ≤ 8 := by linarith [pi_lt_four]
+    have h1' : 2 * pi * |t₁ - t₂| ≤ 8 * |t₁ - t₂| :=
       mul_le_mul_of_nonneg_right hpi (abs_nonneg _)
     have h2' : 8 * |t₁ - t₂| ≤ 8 * (1 / (1000 : ℝ) ^ m) :=
       mul_le_mul_of_nonneg_left hdist (by norm_num)
@@ -224,9 +224,9 @@ private lemma weier_head_bound (m : ℕ) (t₁ t₂ : ℝ) (hdist : |t₁ - t₂
       (8 / (1000 : ℝ) ^ m) * ((100 : ℝ) ^ m / 99)
         = (8 / 99 : ℝ) * ((100 : ℝ) ^ m / (1000 : ℝ) ^ m) := by ring
       _ = (8 / 99 : ℝ) * ((1 : ℝ) / 10) ^ m := by rw [hdiv]
-  have hsum_nonneg : 0 ≤ ∑ n ∈ Finset.range m, (100 : ℝ) ^ n :=
-    Finset.sum_nonneg (fun _ _ => by positivity)
-  have h5 : 2 * Real.pi * |t₁ - t₂| * ∑ n ∈ Finset.range m, (100 : ℝ) ^ n ≤
+  have hsum_nonneg : 0 ≤ ∑ n ∈ range m, (100 : ℝ) ^ n :=
+    sum_nonneg (fun _ _ => by positivity)
+  have h5 : 2 * pi * |t₁ - t₂| * ∑ n ∈ range m, (100 : ℝ) ^ n ≤
       (8 / (1000 : ℝ) ^ m) * ((100 : ℝ) ^ m / 99) :=
     mul_le_mul h3 hgeom hsum_nonneg (by positivity)
   linarith
@@ -250,17 +250,17 @@ private lemma weier_oscillation (m k : ℕ) (t₁ t₂ : ℝ)
       linarith [ht₁.1, ht₂.2]
     constructor <;> linarith
   have hsplit : ∀ t : ℝ, weier t =
-      (∑ n ∈ Finset.range m, weierTerm n t) + weierTerm m t +
+      (∑ n ∈ range m, weierTerm n t) + weierTerm m t +
         ∑' n : ℕ, weierTerm (n + (m + 1)) t := by
     intro t
     unfold weier
-    rw [← (summable_weierTerm t).sum_add_tsum_nat_add (m + 1), Finset.sum_range_succ]
-  have hcos1 : (1 / 2 : ℝ) ≤ Real.cos (2 * Real.pi * (1000 : ℝ) ^ m * t₁) := by
-    let θ₁ : ℝ := 2 * Real.pi * ((1000 : ℝ) ^ m * t₁ - (k : ℝ))
-    have harg : 2 * Real.pi * (1000 : ℝ) ^ m * t₁ = θ₁ + (k : ℕ) * (2 * Real.pi) := by
+    rw [← (summable_weierTerm t).sum_add_tsum_nat_add (m + 1), sum_range_succ]
+  have hcos1 : (1 / 2 : ℝ) ≤ cos (2 * pi * (1000 : ℝ) ^ m * t₁) := by
+    let θ₁ : ℝ := 2 * pi * ((1000 : ℝ) ^ m * t₁ - (k : ℝ))
+    have harg : 2 * pi * (1000 : ℝ) ^ m * t₁ = θ₁ + (k : ℕ) * (2 * pi) := by
       dsimp [θ₁]
       ring
-    rw [harg, Real.cos_add_nat_mul_two_pi]
+    rw [harg, cos_add_nat_mul_two_pi]
     have hu1 : (k : ℝ) < (1000 : ℝ) ^ m * t₁ := by
       have := (div_lt_iff₀ hb_pos).mp ht₁.1
       linarith
@@ -269,38 +269,38 @@ private lemma weier_oscillation (m k : ℕ) (t₁ t₂ : ℝ)
       linarith
     have hθ_nonneg : 0 ≤ θ₁ := by
       dsimp [θ₁]
-      have : 0 < Real.pi := Real.pi_pos
+      have : 0 < pi := pi_pos
       nlinarith
-    have hθ_le : θ₁ ≤ Real.pi / 3 := by
+    have hθ_le : θ₁ ≤ pi / 3 := by
       dsimp [θ₁]
-      have : 0 < Real.pi := Real.pi_pos
+      have : 0 < pi := pi_pos
       nlinarith
-    have hpi_le : Real.pi / 3 ≤ Real.pi := by linarith [Real.pi_pos]
-    rw [← Real.cos_pi_div_three]
-    exact Real.cos_le_cos_of_nonneg_of_le_pi hθ_nonneg hpi_le hθ_le
-  have hcos2 : Real.cos (2 * Real.pi * (1000 : ℝ) ^ m * t₂) ≤ -(1 / 2 : ℝ) := by
-    let θ₂ : ℝ := 2 * Real.pi * ((1000 : ℝ) ^ m * t₂ - (k : ℝ))
-    have harg : 2 * Real.pi * (1000 : ℝ) ^ m * t₂ = θ₂ + (k : ℕ) * (2 * Real.pi) := by
+    have hpi_le : pi / 3 ≤ pi := by linarith [pi_pos]
+    rw [← cos_pi_div_three]
+    exact cos_le_cos_of_nonneg_of_le_pi hθ_nonneg hpi_le hθ_le
+  have hcos2 : cos (2 * pi * (1000 : ℝ) ^ m * t₂) ≤ -(1 / 2 : ℝ) := by
+    let θ₂ : ℝ := 2 * pi * ((1000 : ℝ) ^ m * t₂ - (k : ℝ))
+    have harg : 2 * pi * (1000 : ℝ) ^ m * t₂ = θ₂ + (k : ℕ) * (2 * pi) := by
       dsimp [θ₂]
       ring
-    rw [harg, Real.cos_add_nat_mul_two_pi]
+    rw [harg, cos_add_nat_mul_two_pi]
     have hu1 : (k : ℝ) + 1 / 3 < (1000 : ℝ) ^ m * t₂ := by
       have := (div_lt_iff₀ hb_pos).mp ht₂.1
       linarith
     have hu2 : (1000 : ℝ) ^ m * t₂ < (k : ℝ) + 1 / 2 := by
       have := (lt_div_iff₀ hb_pos).mp ht₂.2
       linarith
-    have hθ_ge : 2 * Real.pi / 3 ≤ θ₂ := by
+    have hθ_ge : 2 * pi / 3 ≤ θ₂ := by
       dsimp [θ₂]
-      have : 0 < Real.pi := Real.pi_pos
+      have : 0 < pi := pi_pos
       nlinarith
-    have hθ_le : θ₂ ≤ Real.pi := by
+    have hθ_le : θ₂ ≤ pi := by
       dsimp [θ₂]
-      have : 0 < Real.pi := Real.pi_pos
+      have : 0 < pi := pi_pos
       nlinarith
-    have h2pi_nonneg : 0 ≤ 2 * Real.pi / 3 := by linarith [Real.pi_pos]
+    have h2pi_nonneg : 0 ≤ 2 * pi / 3 := by linarith [pi_pos]
     rw [← cos_two_pi_div_three]
-    exact Real.cos_le_cos_of_nonneg_of_le_pi h2pi_nonneg hθ_le hθ_ge
+    exact cos_le_cos_of_nonneg_of_le_pi h2pi_nonneg hθ_le hθ_ge
   have hmain : ((1 : ℝ) / 10) ^ m ≤ weierTerm m t₁ - weierTerm m t₂ := by
     unfold weierTerm
     have ha : 0 < ((1 : ℝ) / 10) ^ m := by positivity
@@ -316,12 +316,12 @@ private lemma weier_oscillation (m k : ℕ) (t₁ t₂ : ℝ)
   linarith
 
 private lemma functional_ge_of_contDiffOn_two {y : ℝ → ℝ}
-    (hy : ContDiffOn ℝ 2 y (Set.Icc (0 : ℝ) 1)) :
-    ((ENNReal.ofReal (1 / 6 : ℝ) : ENNReal) : EReal) ≤
+    (hy : ContDiffOn ℝ 2 y (Icc (0 : ℝ) 1)) :
+    ((ofReal (1 / 6 : ℝ) : ENNReal) : EReal) ≤
       OMA.S_mo_392197.functional 0 1 integrand y := by
   rw [functional_integrand_eq]
   rw [EReal.coe_ennreal_le_coe_ennreal_iff]
-  let g : ℝ → ℝ := derivWithin y (Set.Icc 0 1)
+  let g : ℝ → ℝ := derivWithin y (Icc 0 1)
   obtain ⟨K, hK_nonneg, hK⟩ := exists_lipschitz_bound_of_contDiffOn_two hy
   obtain ⟨m, hm⟩ : ∃ m : ℕ, 2 * K ≤ (100 : ℝ) ^ m := by
     obtain ⟨m, hm⟩ := exists_nat_gt (2 * K)
@@ -331,10 +331,10 @@ private lemma functional_ge_of_contDiffOn_two {y : ℝ → ℝ}
     linarith
   have hb_pos : (0 : ℝ) < (1000 : ℝ) ^ m := by positivity
   let P : ℕ → Set ℝ := fun k =>
-    Set.Ioo ((k : ℝ) / (1000 : ℝ) ^ m) (((k : ℝ) + 1 / 6) / (1000 : ℝ) ^ m)
+    Ioo ((k : ℝ) / (1000 : ℝ) ^ m) (((k : ℝ) + 1 / 6) / (1000 : ℝ) ^ m)
   let N : ℕ → Set ℝ := fun k =>
-    Set.Ioo (((k : ℝ) + 1 / 3) / (1000 : ℝ) ^ m) (((k : ℝ) + 1 / 2) / (1000 : ℝ) ^ m)
-  have hP_sub : ∀ k < 1000 ^ m, P k ⊆ Set.Icc (0 : ℝ) 1 := by
+    Ioo (((k : ℝ) + 1 / 3) / (1000 : ℝ) ^ m) (((k : ℝ) + 1 / 2) / (1000 : ℝ) ^ m)
+  have hP_sub : ∀ k < 1000 ^ m, P k ⊆ Icc (0 : ℝ) 1 := by
     intro k hk t ht
     have hk_le : (k : ℝ) + 1 ≤ (1000 : ℝ) ^ m := by exact_mod_cast hk
     constructor
@@ -343,7 +343,7 @@ private lemma functional_ge_of_contDiffOn_two {y : ℝ → ℝ}
         rw [div_le_one hb_pos]
         linarith
       exact le_trans (le_of_lt ht.2) h1
-  have hN_sub : ∀ k < 1000 ^ m, N k ⊆ Set.Icc (0 : ℝ) 1 := by
+  have hN_sub : ∀ k < 1000 ^ m, N k ⊆ Icc (0 : ℝ) 1 := by
     intro k hk t ht
     have hk_le : (k : ℝ) + 1 ≤ (1000 : ℝ) ^ m := by exact_mod_cast hk
     constructor
@@ -388,27 +388,27 @@ private lemma functional_ge_of_contDiffOn_two {y : ℝ → ℝ}
     linarith
   classical
   let A : ℕ → Set ℝ := fun k => if (∀ t ∈ P k, g t ≠ weier t) then P k else N k
-  have hA_sub_J : ∀ k : ℕ, A k ⊆ Set.Ioo ((k : ℝ) / (1000 : ℝ) ^ m) (((k : ℝ) + 1) / (1000 : ℝ) ^ m) := by
+  have hA_sub_J : ∀ k : ℕ, A k ⊆ Ioo ((k : ℝ) / (1000 : ℝ) ^ m) (((k : ℝ) + 1) / (1000 : ℝ) ^ m) := by
     intro k t ht
     dsimp [A] at ht
     split_ifs at ht with h
     · exact ⟨ht.1, lt_trans ht.2 (div_lt_div_of_pos_right (by linarith) hb_pos)⟩
     · exact ⟨lt_trans (div_lt_div_of_pos_right (by linarith) hb_pos) ht.1,
         lt_trans ht.2 (div_lt_div_of_pos_right (by linarith) hb_pos)⟩
-  have hA_sub : ∀ k ∈ Finset.range (1000 ^ m), A k ⊆ Set.Icc (0 : ℝ) 1 := by
+  have hA_sub : ∀ k ∈ range (1000 ^ m), A k ⊆ Icc (0 : ℝ) 1 := by
     intro k hk
     have hk' : k < 1000 ^ m := Finset.mem_range.mp hk
     dsimp [A]
     split_ifs
     · exact hP_sub k hk'
     · exact hN_sub k hk'
-  have hA_meas : ∀ k ∈ Finset.range (1000 ^ m), MeasurableSet (A k) := by
+  have hA_meas : ∀ k ∈ range (1000 ^ m), MeasurableSet (A k) := by
     intro k _
     dsimp [A]
     split_ifs <;> exact measurableSet_Ioo
-  have hA_disj : Set.PairwiseDisjoint (Finset.range (1000 ^ m) : Set ℕ) A := by
+  have hA_disj : PairwiseDisjoint (range (1000 ^ m) : Set ℕ) A := by
     intro k₁ _ k₂ _ hne
-    rw [Function.onFun, Set.disjoint_left]
+    rw [Function.onFun, disjoint_left]
     intro t ht₁ ht₂
     have h1 := hA_sub_J k₁ ht₁
     have h2 := hA_sub_J k₂ ht₂
@@ -421,8 +421,8 @@ private lemma functional_ge_of_contDiffOn_two {y : ℝ → ℝ}
       have : ((k₂ : ℝ) + 1) / (1000 : ℝ) ^ m ≤ (k₁ : ℝ) / (1000 : ℝ) ^ m :=
         div_le_div_of_nonneg_right hk (le_of_lt hb_pos)
       linarith [h2.2, h1.1]
-  have hA_one : ∀ k ∈ Finset.range (1000 ^ m), ∀ t ∈ A k,
-      ENNReal.ofReal (integrand t (y t) (g t)) = 1 := by
+  have hA_one : ∀ k ∈ range (1000 ^ m), ∀ t ∈ A k,
+      ofReal (integrand t (y t) (g t)) = 1 := by
     intro k hk t ht
     have hk' : k < 1000 ^ m := Finset.mem_range.mp hk
     have hne : g t ≠ weier t := by
@@ -434,42 +434,42 @@ private lemma functional_ge_of_contDiffOn_two {y : ℝ → ℝ}
         · exact hN t ht
     unfold integrand
     simp [hne]
-  have hA_vol : ∀ k ∈ Finset.range (1000 ^ m),
-      volume (A k) = ENNReal.ofReal ((1 / 6 : ℝ) / (1000 : ℝ) ^ m) := by
+  have hA_vol : ∀ k ∈ range (1000 ^ m),
+      volume (A k) = ofReal ((1 / 6 : ℝ) / (1000 : ℝ) ^ m) := by
     intro k _
     dsimp [A]
     split_ifs
-    · rw [Real.volume_Ioo]
+    · rw [volume_Ioo]
       congr 1
       ring
-    · rw [Real.volume_Ioo]
+    · rw [volume_Ioo]
       congr 1
       ring
-  have hU_sub : (⋃ k ∈ Finset.range (1000 ^ m), A k) ⊆ Set.Icc (0 : ℝ) 1 :=
-    Set.iUnion₂_subset hA_sub
+  have hU_sub : (⋃ k ∈ range (1000 ^ m), A k) ⊆ Icc (0 : ℝ) 1 :=
+    iUnion₂_subset hA_sub
   calc
-    ENNReal.ofReal (1 / 6 : ℝ)
-      = ((1000 ^ m : ℕ) : ENNReal) * ENNReal.ofReal ((1 / 6 : ℝ) / (1000 : ℝ) ^ m) := by
-        rw [← ENNReal.ofReal_natCast (1000 ^ m), ← ENNReal.ofReal_mul (by positivity)]
+    ofReal (1 / 6 : ℝ)
+      = ((1000 ^ m : ℕ) : ENNReal) * ofReal ((1 / 6 : ℝ) / (1000 : ℝ) ^ m) := by
+        rw [← ofReal_natCast (1000 ^ m), ← ofReal_mul (by positivity)]
         congr 1
         have hcast : ((1000 ^ m : ℕ) : ℝ) = (1000 : ℝ) ^ m := by push_cast; rfl
         rw [hcast]
         field_simp
-    _ = ∑ _k ∈ Finset.range (1000 ^ m), ENNReal.ofReal ((1 / 6 : ℝ) / (1000 : ℝ) ^ m) := by
-        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    _ = ∑ k ∈ Finset.range (1000 ^ m), volume (A k) := by
-        refine Finset.sum_congr rfl (fun k hk => (hA_vol k hk).symm)
-    _ = ∑ k ∈ Finset.range (1000 ^ m), ∫⁻ _t in A k, (1 : ENNReal) := by
-        refine Finset.sum_congr rfl (fun k _ => by simp)
-    _ = ∑ k ∈ Finset.range (1000 ^ m),
-          ∫⁻ t in A k, ENNReal.ofReal (integrand t (y t) (g t)) := by
-        refine Finset.sum_congr rfl (fun k hk => ?_)
+    _ = ∑ _k ∈ range (1000 ^ m), ofReal ((1 / 6 : ℝ) / (1000 : ℝ) ^ m) := by
+        rw [sum_const, card_range, nsmul_eq_mul]
+    _ = ∑ k ∈ range (1000 ^ m), volume (A k) := by
+        refine sum_congr rfl (fun k hk => (hA_vol k hk).symm)
+    _ = ∑ k ∈ range (1000 ^ m), ∫⁻ _t in A k, (1 : ENNReal) := by
+        refine sum_congr rfl (fun k _ => by simp)
+    _ = ∑ k ∈ range (1000 ^ m),
+          ∫⁻ t in A k, ofReal (integrand t (y t) (g t)) := by
+        refine sum_congr rfl (fun k hk => ?_)
         refine setLIntegral_congr_fun (hA_meas k hk) (fun t ht => (hA_one k hk t ht).symm)
-    _ = ∫⁻ t in ⋃ k ∈ Finset.range (1000 ^ m), A k,
-          ENNReal.ofReal (integrand t (y t) (g t)) := by
+    _ = ∫⁻ t in ⋃ k ∈ range (1000 ^ m), A k,
+          ofReal (integrand t (y t) (g t)) := by
         rw [lintegral_biUnion_finset hA_disj hA_meas]
-    _ ≤ ∫⁻ t in Set.Icc (0 : ℝ) 1,
-          ENNReal.ofReal (integrand t (y t) (g t)) :=
+    _ ≤ ∫⁻ t in Icc (0 : ℝ) 1,
+          ofReal (integrand t (y t) (g t)) :=
         lintegral_mono_set hU_sub
 
 end OMA.P_mo_392197
@@ -479,19 +479,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_392197.main := by
   · intro y hy
     exact OMA.P_mo_392197.hasExtIntegral_integrand hy
   · have h1 :
-        sInf { v : EReal | ∃ y : ℝ → ℝ, ContDiffOn ℝ 1 y (Set.Icc 0 1) ∧
+        sInf { v : EReal | ∃ y : ℝ → ℝ, ContDiffOn ℝ 1 y (Icc 0 1) ∧
           v = OMA.S_mo_392197.functional 0 1 OMA.P_mo_392197.integrand y } ≤ 0 :=
       sInf_le ⟨OMA.P_mo_392197.y0, OMA.P_mo_392197.contDiffOn_one_y0,
         OMA.P_mo_392197.functional_y0.symm⟩
     have h2 :
-        ((ENNReal.ofReal (1 / 6 : ℝ) : ENNReal) : EReal) ≤
-        sInf { v : EReal | ∃ y : ℝ → ℝ, ContDiffOn ℝ 2 y (Set.Icc 0 1) ∧
+        ((ofReal (1 / 6 : ℝ) : ENNReal) : EReal) ≤
+        sInf { v : EReal | ∃ y : ℝ → ℝ, ContDiffOn ℝ 2 y (Icc 0 1) ∧
           v = OMA.S_mo_392197.functional 0 1 OMA.P_mo_392197.integrand y } := by
       refine le_sInf ?_
       rintro v ⟨y, hy, rfl⟩
       exact OMA.P_mo_392197.functional_ge_of_contDiffOn_two hy
-    have hpos : (0 : EReal) < ((ENNReal.ofReal (1 / 6 : ℝ) : ENNReal) : EReal) := by
-      change ((0 : ENNReal) : EReal) < ((ENNReal.ofReal (1 / 6 : ℝ) : ENNReal) : EReal)
+    have hpos : (0 : EReal) < ((ofReal (1 / 6 : ℝ) : ENNReal) : EReal) := by
+      change ((0 : ENNReal) : EReal) < ((ofReal (1 / 6 : ℝ) : ENNReal) : EReal)
       rw [EReal.coe_ennreal_lt_coe_ennreal_iff]
       exact ENNReal.ofReal_pos.mpr (by norm_num)
     exact lt_of_le_of_lt h1 (lt_of_lt_of_le hpos h2)
