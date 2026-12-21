@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a380191
-open PowerSeries
+open PowerSeries Finset Nat
 
 -- Problem: A380191: Triangle read by rows: Riordan array (2 - D(x), x * D(x)) where D(x) is g.f. of A001764.
 -- Upstream: formal-conjectures statements/oeis-a380191.lean:0 (declaration OMA.S_oeis_a380191.main)
@@ -16,10 +16,10 @@ open OMA.S_oeis_a380191 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
   have hcoeff_mul : ∀ (f g : PowerSeries ℚ) (n : ℕ),
       coeff n (f * g) =
-      ∑ i ∈ Finset.range (n + 1), coeff i f * coeff (n - i) g := by
+      ∑ i ∈ range (n + 1), coeff i f * coeff (n - i) g := by
     intro f g n
     rw [coeff_mul]
-    exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    exact Finset.sum_antidiagonal_eq_sum_range_succ
       (fun i j => coeff i f * coeff j g) n
   let deriv : PowerSeries ℚ → PowerSeries ℚ :=
     fun f => mk (fun n => ((n + 1 : ℕ) : ℚ) * coeff (n + 1) f)
@@ -52,15 +52,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     intro f g
     ext n
     rw [hderiv_coeff, map_add, hcoeff_mul, hcoeff_mul, hcoeff_mul]
-    rw [Finset.mul_sum]
-    have hsplit : ∑ i ∈ Finset.range (n + 2),
+    rw [mul_sum]
+    have hsplit : ∑ i ∈ range (n + 2),
         ((n + 1 : ℕ) : ℚ) * (coeff i f * coeff (n + 1 - i) g) =
-        (∑ i ∈ Finset.range (n + 2),
+        (∑ i ∈ range (n + 2),
           (i : ℚ) * coeff i f * coeff (n + 1 - i) g) +
-        (∑ i ∈ Finset.range (n + 2),
+        (∑ i ∈ range (n + 2),
           coeff i f * (((n + 1 - i : ℕ) : ℚ) * coeff (n + 1 - i) g)) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [← sum_add_distrib]
+      refine sum_congr rfl fun i hi => ?_
       have hle : i ≤ n + 1 := by
         have := Finset.mem_range.mp hi
         omega
@@ -70,22 +70,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
       rw [hcast]
       ring
     rw [hsplit]
-    have h1 : ∑ i ∈ Finset.range (n + 2),
+    have h1 : ∑ i ∈ range (n + 2),
         (i : ℚ) * coeff i f * coeff (n + 1 - i) g =
-        ∑ i ∈ Finset.range (n + 1),
+        ∑ i ∈ range (n + 1),
         coeff i (deriv f) * coeff (n - i) g := by
-      rw [Finset.sum_range_succ'
+      rw [sum_range_succ'
         (fun i => (i : ℚ) * coeff i f * coeff (n + 1 - i) g) (n + 1)]
-      simp only [Nat.cast_zero, zero_mul, add_zero]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [cast_zero, zero_mul, add_zero]
+      refine sum_congr rfl fun i _ => ?_
       rw [hderiv_coeff, show n + 1 - (i + 1) = n - i by omega]
-    have h2 : ∑ i ∈ Finset.range (n + 2),
+    have h2 : ∑ i ∈ range (n + 2),
         coeff i f * (((n + 1 - i : ℕ) : ℚ) * coeff (n + 1 - i) g) =
-        ∑ i ∈ Finset.range (n + 1),
+        ∑ i ∈ range (n + 1),
         coeff i f * coeff (n - i) (deriv g) := by
-      rw [Finset.sum_range_succ]
-      simp only [Nat.sub_self, Nat.cast_zero, zero_mul, mul_zero, add_zero]
-      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [sum_range_succ]
+      simp only [sub_self, cast_zero, zero_mul, mul_zero, add_zero]
+      refine sum_congr rfl fun i hi => ?_
       have hle : i ≤ n := by
         have := Finset.mem_range.mp hi
         omega
@@ -112,9 +112,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
   let recStep : (ℕ → ℚ) → ℕ → ℚ := fun f k =>
     match k with
     | 0 => 1
-    | m + 1 => ∑ i ∈ Finset.range (m + 1),
-        ∑ j ∈ Finset.range (m + 1 - i), f i * f j * f (m - i - j)
-  let yIter : ℕ → ℕ → ℚ := fun N => Nat.rec (fun _ => 0) (fun _ prev => recStep prev) N
+    | m + 1 => ∑ i ∈ range (m + 1),
+        ∑ j ∈ range (m + 1 - i), f i * f j * f (m - i - j)
+  let yIter : ℕ → ℕ → ℚ := fun N => rec (fun _ => 0) (fun _ prev => recStep prev) N
   have hyIter_stab : ∀ N k : ℕ, k < N → yIter (N + 1) k = yIter N k := by
     intro N
     induction N with
@@ -126,26 +126,26 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
       | succ m =>
         change recStep (yIter (M + 1)) (m + 1) = recStep (yIter M) (m + 1)
         dsimp only [recStep]
-        refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun j hj => ?_
+        refine sum_congr rfl fun i hi => sum_congr rfl fun j hj => ?_
         have hi' : i < M := by have := Finset.mem_range.mp hi; omega
         have hj' : j < M := by have := Finset.mem_range.mp hj; omega
         have hk' : m - i - j < M := by omega
         rw [ih i hi', ih j hj', ih (m - i - j) hk']
   have hyIter_ge : ∀ N₁ N₂ k : ℕ, k < N₁ → N₁ ≤ N₂ → yIter N₂ k = yIter N₁ k := by
     intro N₁ N₂ k hk hle
-    induction N₂, hle using Nat.le_induction with
+    induction N₂, hle using le_induction with
     | base => rfl
     | succ M hM ih =>
       rw [hyIter_stab M k (by omega), ih]
   let ySeq : ℕ → ℚ := fun n => yIter (n + 1) n
   have hy0 : ySeq 0 = 1 := rfl
   have hy_succ : ∀ m : ℕ, ySeq (m + 1) =
-      ∑ i ∈ Finset.range (m + 1),
-        ∑ j ∈ Finset.range (m + 1 - i), ySeq i * ySeq j * ySeq (m - i - j) := by
+      ∑ i ∈ range (m + 1),
+        ∑ j ∈ range (m + 1 - i), ySeq i * ySeq j * ySeq (m - i - j) := by
     intro m
     change recStep (yIter (m + 1)) (m + 1) = _
     dsimp only [recStep]
-    refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun j hj => ?_
+    refine sum_congr rfl fun i hi => sum_congr rfl fun j hj => ?_
     have hi' : i < m + 1 := Finset.mem_range.mp hi
     have hj' : j < m + 1 - i := Finset.mem_range.mp hj
     rw [hyIter_ge (i + 1) (m + 1) i (by omega) (by omega),
@@ -161,11 +161,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     | succ m =>
       rw [if_neg (by omega), zero_add, coeff_succ_X_mul, pow_three,
         hcoeff_mul, hy_succ m]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      rw [hcoeff_mul, Finset.mul_sum]
+      refine sum_congr rfl fun i hi => ?_
+      rw [hcoeff_mul, mul_sum]
       have hi' : i ≤ m := by have := Finset.mem_range.mp hi; omega
       rw [show m + 1 - i = m - i + 1 by omega]
-      refine Finset.sum_congr rfl fun j hj => ?_
+      refine sum_congr rfl fun j hj => ?_
       rw [coeff_mk, coeff_mk, coeff_mk]
       ring
   have hE0 : X * Y ^ 3 - Y + 1 = 0 := by
@@ -257,34 +257,34 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     intro n
     unfold D
     rw [coeff_mk, coeff_mk]
-    have hbin : Nat.choose (3 * (n + 1)) (n + 1) * ((n + 1) * (2 * n + 2) * (2 * n + 1)) =
-        Nat.choose (3 * n) n * ((3 * n + 3) * (3 * n + 2) * (3 * n + 1)) := by
-      apply Nat.cast_injective (R := ℚ)
+    have hbin : choose (3 * (n + 1)) (n + 1) * ((n + 1) * (2 * n + 2) * (2 * n + 1)) =
+        choose (3 * n) n * ((3 * n + 3) * (3 * n + 2) * (3 * n + 1)) := by
+      apply cast_injective (R := ℚ)
       push_cast
-      rw [Nat.cast_choose ℚ (show n + 1 ≤ 3 * (n + 1) by omega),
-        Nat.cast_choose ℚ (show n ≤ 3 * n by omega),
+      rw [cast_choose ℚ (show n + 1 ≤ 3 * (n + 1) by omega),
+        cast_choose ℚ (show n ≤ 3 * n by omega),
         show 3 * (n + 1) - (n + 1) = 2 * n + 2 by omega,
         show 3 * n - n = 2 * n by omega, show 3 * (n + 1) = 3 * n + 3 by omega,
-        Nat.factorial_succ (3 * n + 2), Nat.factorial_succ (3 * n + 1),
-        Nat.factorial_succ (3 * n), Nat.factorial_succ n,
-        Nat.factorial_succ (2 * n + 1), Nat.factorial_succ (2 * n)]
+        factorial_succ (3 * n + 2), factorial_succ (3 * n + 1),
+        factorial_succ (3 * n), factorial_succ n,
+        factorial_succ (2 * n + 1), factorial_succ (2 * n)]
       push_cast
       field_simp <;> ring
-    have hbinQ : (Nat.choose (3 * (n + 1)) (n + 1) : ℚ) *
+    have hbinQ : (choose (3 * (n + 1)) (n + 1) : ℚ) *
         (((n + 1 : ℕ) : ℚ) * ((2 * n + 2 : ℕ) : ℚ) * ((2 * n + 1 : ℕ) : ℚ)) =
-        (Nat.choose (3 * n) n : ℚ) *
+        (choose (3 * n) n : ℚ) *
         (((3 * n + 3 : ℕ) : ℚ) * ((3 * n + 2 : ℕ) : ℚ) * ((3 * n + 1 : ℕ) : ℚ)) := by
       exact_mod_cast hbin
     have hd1 : ((2 * (n + 1) + 1 : ℕ) : ℚ) ≠ 0 := by positivity
     have hd2 : ((2 * n + 1 : ℕ) : ℚ) ≠ 0 := by positivity
     field_simp
     push_cast at hbinQ ⊢
-    have hR : (Nat.choose (3 * (n + 1)) (n + 1) : ℚ) * (2 * ((n : ℚ) + 1) * (2 * (n : ℚ) + 1)) -
-        (Nat.choose (3 * n) n : ℚ) * (3 * (3 * (n : ℚ) + 1) * (3 * (n : ℚ) + 2)) = 0 := by
+    have hR : (choose (3 * (n + 1)) (n + 1) : ℚ) * (2 * ((n : ℚ) + 1) * (2 * (n : ℚ) + 1)) -
+        (choose (3 * n) n : ℚ) * (3 * (3 * (n : ℚ) + 1) * (3 * (n : ℚ) + 2)) = 0 := by
       have hn1 : (n : ℚ) + 1 ≠ 0 := by positivity
-      have h' : ((n : ℚ) + 1) * ((Nat.choose (3 * (n + 1)) (n + 1) : ℚ) *
+      have h' : ((n : ℚ) + 1) * ((choose (3 * (n + 1)) (n + 1) : ℚ) *
           (2 * ((n : ℚ) + 1) * (2 * (n : ℚ) + 1)) -
-          (Nat.choose (3 * n) n : ℚ) * (3 * (3 * (n : ℚ) + 1) * (3 * (n : ℚ) + 2))) = 0 := by
+          (choose (3 * n) n : ℚ) * (3 * (3 * (n : ℚ) + 1) * (3 * (n : ℚ) + 2))) = 0 := by
         linear_combination hbinQ
       exact (mul_eq_zero.mp h').resolve_left hn1
     linear_combination (2 * (n : ℚ) + 3) * hR
@@ -306,7 +306,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     rw [hD_eq_Y]
     exact hY_eq
   -- Step 2: Prove (1 - 4*X) * B^2 = 1 and sum_{i=0}^n C(2i,i)*C(2(n-i),n-i) = 4^n
-  let B : PowerSeries ℚ := mk (fun n => (Nat.choose (2 * n) n : ℚ))
+  let B : PowerSeries ℚ := mk (fun n => (choose (2 * n) n : ℚ))
   have hB_ode : (1 - 4 * X) * deriv B = 2 * B := by
     ext n
     have hrew : (1 - 4 * X) * deriv B =
@@ -316,13 +316,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     have hrew2 : 2 * B = C 2 * B := by
       rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
     rw [hrew, hrew2, map_sub, coeff_C_mul, coeff_C_mul]
-    have hbin : Nat.choose (2 * (n + 1)) (n + 1) * (n + 1) =
-        Nat.choose (2 * n) n * (4 * n + 2) := by
-      have h := Nat.succ_mul_centralBinom_succ n
-      rw [Nat.centralBinom_eq_two_mul_choose, Nat.centralBinom_eq_two_mul_choose] at h
+    have hbin : choose (2 * (n + 1)) (n + 1) * (n + 1) =
+        choose (2 * n) n * (4 * n + 2) := by
+      have h := succ_mul_centralBinom_succ n
+      rw [centralBinom_eq_two_mul_choose, centralBinom_eq_two_mul_choose] at h
       nlinarith only [h]
-    have hbinQ : (Nat.choose (2 * (n + 1)) (n + 1) : ℚ) * ((n + 1 : ℕ) : ℚ) =
-        (Nat.choose (2 * n) n : ℚ) * ((4 * n + 2 : ℕ) : ℚ) := by exact_mod_cast hbin
+    have hbinQ : (choose (2 * (n + 1)) (n + 1) : ℚ) * ((n + 1 : ℕ) : ℚ) =
+        (choose (2 * n) n : ℚ) * ((4 * n + 2 : ℕ) : ℚ) := by exact_mod_cast hbin
     cases n with
     | zero =>
       rw [hX0, mul_zero, sub_zero, hderiv_coeff]
@@ -352,8 +352,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
       norm_num
     rw [hconst, hcc]
     simp
-  have hconv4 : ∀ m : ℕ, ∑ i ∈ Finset.range (m + 1),
-      (Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * (m - i)) (m - i) : ℚ) = (4 : ℚ) ^ m := by
+  have hconv4 : ∀ m : ℕ, ∑ i ∈ range (m + 1),
+      (choose (2 * i) i : ℚ) * (choose (2 * (m - i)) (m - i) : ℚ) = (4 : ℚ) ^ m := by
     intro m
     induction m with
     | zero => simp
@@ -379,18 +379,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     rw [mul_pow, show f * (X ^ i * D ^ i) = X ^ i * (f * D ^ i) by ring,
       coeff_X_pow_mul', if_neg (by omega)]
   let BD : PowerSeries ℚ := mk (fun n =>
-    ∑ i ∈ Finset.range (n + 1), (Nat.choose (2 * i) i : ℚ) *
+    ∑ i ∈ range (n + 1), (choose (2 * i) i : ℚ) *
       coeff n ((X * D) ^ i))
   let P : ℕ → PowerSeries ℚ := fun N =>
-    ∑ i ∈ Finset.range (N + 1), C (Nat.choose (2 * i) i : ℚ) * (X * D) ^ i
+    ∑ i ∈ range (N + 1), C (choose (2 * i) i : ℚ) * (X * D) ^ i
   have hBD_eq_P : ∀ (N m : ℕ), m ≤ N → coeff m BD = coeff m (P N) := by
     intro N m hm
     dsimp only [BD, P]
     rw [coeff_mk, map_sum]
-    have hsub : Finset.range (m + 1) ⊆ Finset.range (N + 1) :=
-      Finset.range_mono (by omega)
-    rw [← Finset.sum_subset hsub]
-    · refine Finset.sum_congr rfl fun i _ => ?_
+    have hsub : range (m + 1) ⊆ range (N + 1) :=
+      range_mono (by omega)
+    rw [← sum_subset hsub]
+    · refine sum_congr rfl fun i _ => ?_
       rw [coeff_C_mul]
     · intro i _ hi
       have hgt : m < i := by
@@ -404,102 +404,102 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
         ∀ h : PowerSeries ℚ, coeff N (h * f) = coeff N (h * g) := by
       intro f g hfg h
       rw [hcoeff_mul, hcoeff_mul]
-      refine Finset.sum_congr rfl fun i hi => ?_
+      refine sum_congr rfl fun i hi => ?_
       rw [hfg (N - i) (by omega)]
     have hsq_eq : ∀ m ≤ N, coeff m (BD ^ 2) = coeff m ((P N) ^ 2) := by
       intro m hm
       rw [pow_two, pow_two, hcoeff_mul, hcoeff_mul]
-      refine Finset.sum_congr rfl fun i hi => ?_
+      refine sum_congr rfl fun i hi => ?_
       have hi' : i ≤ N := by have := Finset.mem_range.mp hi; omega
       rw [hBD_eq_P N i hi', hBD_eq_P N (m - i) (by omega)]
     rw [hmul_eq (BD ^ 2) ((P N) ^ 2) hsq_eq (1 - 4 * X * D)]
     -- Expand (1 - 4*X*D) * (P N)^2
     have hP2 : (P N) ^ 2 =
-        (∑ m ∈ Finset.range (N + 1), (4 * X * D) ^ m) +
-        ∑ i ∈ Finset.range (N + 1), ∑ j ∈ (Finset.range (N + 1)).filter (fun j => N < i + j),
-          C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+        (∑ m ∈ range (N + 1), (4 * X * D) ^ m) +
+        ∑ i ∈ range (N + 1), ∑ j ∈ (range (N + 1)).filter (fun j => N < i + j),
+          C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
             (X * D) ^ (i + j) := by
       rw [pow_two]
       dsimp only [P]
-      rw [Finset.sum_mul]
-      have hterm : ∀ i ∈ Finset.range (N + 1),
-          C (Nat.choose (2 * i) i : ℚ) * (X * D) ^ i *
-            (∑ j ∈ Finset.range (N + 1),
-              C (Nat.choose (2 * j) j : ℚ) * (X * D) ^ j) =
-          (∑ j ∈ (Finset.range (N + 1)).filter (fun j => i + j ≤ N),
-            C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+      rw [sum_mul]
+      have hterm : ∀ i ∈ range (N + 1),
+          C (choose (2 * i) i : ℚ) * (X * D) ^ i *
+            (∑ j ∈ range (N + 1),
+              C (choose (2 * j) j : ℚ) * (X * D) ^ j) =
+          (∑ j ∈ (range (N + 1)).filter (fun j => i + j ≤ N),
+            C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
               (X * D) ^ (i + j)) +
-          (∑ j ∈ (Finset.range (N + 1)).filter (fun j => N < i + j),
-            C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+          (∑ j ∈ (range (N + 1)).filter (fun j => N < i + j),
+            C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
               (X * D) ^ (i + j)) := by
         intro i _
-        rw [Finset.mul_sum]
+        rw [mul_sum]
         have heq : ∀ j : ℕ,
-            C (Nat.choose (2 * i) i : ℚ) * (X * D) ^ i *
-              (C (Nat.choose (2 * j) j : ℚ) * (X * D) ^ j) =
-            C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+            C (choose (2 * i) i : ℚ) * (X * D) ^ i *
+              (C (choose (2 * j) j : ℚ) * (X * D) ^ j) =
+            C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
               (X * D) ^ (i + j) := by
           intro j
           rw [map_mul, pow_add]
           ring
         simp_rw [heq]
-        have hpart := (Finset.sum_filter_add_sum_filter_not (Finset.range (N + 1))
+        have hpart := (sum_filter_add_sum_filter_not (range (N + 1))
           (fun j => i + j ≤ N)
-          (fun j => C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+          (fun j => C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
             (X * D) ^ (i + j))).symm
         rw [hpart]
         congr 1
-        refine Finset.sum_congr ?_ (fun _ _ => rfl)
+        refine sum_congr ?_ (fun _ _ => rfl)
         ext j
-        simp only [Finset.mem_filter]
+        simp only [mem_filter]
         constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by omega⟩
-      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+      rw [sum_congr rfl hterm, sum_add_distrib]
       congr 1
       -- Reindex the low-degree double sum by m = i + j
-      have hlow : ∑ i ∈ Finset.range (N + 1),
-          ∑ j ∈ (Finset.range (N + 1)).filter (fun j => i + j ≤ N),
-            C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+      have hlow : ∑ i ∈ range (N + 1),
+          ∑ j ∈ (range (N + 1)).filter (fun j => i + j ≤ N),
+            C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
               (X * D) ^ (i + j) =
-          ∑ m ∈ Finset.range (N + 1),
-            (∑ i ∈ Finset.range (m + 1),
-              C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * (m - i)) (m - i) : ℚ))) *
+          ∑ m ∈ range (N + 1),
+            (∑ i ∈ range (m + 1),
+              C ((choose (2 * i) i : ℚ) * (choose (2 * (m - i)) (m - i) : ℚ))) *
               (X * D) ^ m := by
-        have hl : ∀ i ∈ Finset.range (N + 1),
-            ∑ j ∈ (Finset.range (N + 1)).filter (fun j => i + j ≤ N),
-              C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+        have hl : ∀ i ∈ range (N + 1),
+            ∑ j ∈ (range (N + 1)).filter (fun j => i + j ≤ N),
+              C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
                 (X * D) ^ (i + j) =
-            ∑ m ∈ Finset.range (N + 1),
+            ∑ m ∈ range (N + 1),
               if i ≤ m then
-                C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * (m - i)) (m - i) : ℚ)) *
+                C ((choose (2 * i) i : ℚ) * (choose (2 * (m - i)) (m - i) : ℚ)) *
                   (X * D) ^ m
               else 0 := by
           intro i hi
-          rw [← Finset.sum_filter]
-          refine Finset.sum_bij (fun j _ => i + j) ?_ ?_ ?_ ?_
+          rw [← sum_filter]
+          refine sum_bij (fun j _ => i + j) ?_ ?_ ?_ ?_
           · intro j hj
-            simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
+            simp only [mem_filter, mem_range] at hj ⊢
             omega
           · intro j₁ _ j₂ _ h
             omega
           · intro m hm
-            simp only [Finset.mem_filter, Finset.mem_range] at hm
+            simp only [mem_filter, mem_range] at hm
             refine ⟨m - i, ?_, by omega⟩
-            simp only [Finset.mem_filter, Finset.mem_range]
+            simp only [mem_filter, mem_range]
             omega
           · intro j _
             rw [show i + j - i = j by omega]
-        rw [Finset.sum_congr rfl hl, Finset.sum_comm]
-        refine Finset.sum_congr rfl fun m hm => ?_
-        rw [Finset.sum_mul]
-        rw [← Finset.sum_filter]
-        have hfilt : (Finset.range (N + 1)).filter (fun i => i ≤ m) = Finset.range (m + 1) := by
+        rw [sum_congr rfl hl, sum_comm]
+        refine sum_congr rfl fun m hm => ?_
+        rw [sum_mul]
+        rw [← sum_filter]
+        have hfilt : (range (N + 1)).filter (fun i => i ≤ m) = range (m + 1) := by
           ext i
-          simp only [Finset.mem_filter, Finset.mem_range]
+          simp only [mem_filter, mem_range]
           have := Finset.mem_range.mp hm
           omega
         rw [hfilt]
       rw [hlow]
-      refine Finset.sum_congr rfl fun m _ => ?_
+      refine sum_congr rfl fun m _ => ?_
       rw [← map_sum, hconv4 m]
       have h4m : C ((4 : ℚ) ^ m) * (X * D) ^ m =
           (4 * X * D) ^ m := by
@@ -509,20 +509,20 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
       exact h4m
     rw [hP2, mul_add, map_add]
     have hgeom : (1 - 4 * X * D) *
-        (∑ m ∈ Finset.range (N + 1), (4 * X * D) ^ m) =
+        (∑ m ∈ range (N + 1), (4 * X * D) ^ m) =
         1 - (4 * X * D) ^ (N + 1) := by
       have hgs := geom_sum_mul_neg (4 * X * D) (N + 1)
       rw [mul_comm]
       exact hgs
     have htail : coeff N ((1 - 4 * X * D) *
-        ∑ i ∈ Finset.range (N + 1), ∑ j ∈ (Finset.range (N + 1)).filter (fun j => N < i + j),
-          C ((Nat.choose (2 * i) i : ℚ) * (Nat.choose (2 * j) j : ℚ)) *
+        ∑ i ∈ range (N + 1), ∑ j ∈ (range (N + 1)).filter (fun j => N < i + j),
+          C ((choose (2 * i) i : ℚ) * (choose (2 * j) j : ℚ)) *
             (X * D) ^ (i + j)) = 0 := by
-      rw [Finset.mul_sum, map_sum]
-      apply Finset.sum_eq_zero
+      rw [mul_sum, map_sum]
+      apply sum_eq_zero
       intro i _
-      rw [Finset.mul_sum, map_sum]
-      apply Finset.sum_eq_zero
+      rw [mul_sum, map_sum]
+      apply sum_eq_zero
       intro j hj
       have hij : N < i + j := (Finset.mem_filter.mp hj).2
       rw [← mul_assoc]
@@ -584,18 +584,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
     rw [show (2 - D) * BD * (X * D) ^ k =
         ((2 - D) * (X * D) ^ k) * BD by ring]
     rw [hcoeff_mul, hcoeff_mul]
-    refine Finset.sum_congr rfl fun i hi => ?_
+    refine sum_congr rfl fun i hi => ?_
     rw [hBD_eq_P n (n - i) (by omega)]
   rw [hmul_eq]
   dsimp only [P]
-  rw [Finset.mul_sum, map_sum]
-  have hsub : Finset.range (n - k + 1) ⊆ Finset.range (n + 1) :=
-    Finset.range_mono (by omega)
-  rw [← Finset.sum_subset hsub]
-  · refine Finset.sum_congr rfl fun i _ => ?_
+  rw [mul_sum, map_sum]
+  have hsub : range (n - k + 1) ⊆ range (n + 1) :=
+    range_mono (by omega)
+  rw [← sum_subset hsub]
+  · refine sum_congr rfl fun i _ => ?_
     have hrew : (2 - D) * (X * D) ^ k *
-        (C (Nat.choose (2 * i) i : ℚ) * (X * D) ^ i) =
-        C (Nat.choose (2 * i) i : ℚ) * ((2 - D) * (X * D) ^ (i + k)) := by
+        (C (choose (2 * i) i : ℚ) * (X * D) ^ i) =
+        C (choose (2 * i) i : ℚ) * ((2 - D) * (X * D) ^ (i + k)) := by
       rw [pow_add]
       ring
     rw [hrew, coeff_C_mul]
@@ -604,8 +604,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380191.main := by
       have : ¬ i < n - k + 1 := fun h => hi (Finset.mem_range.mpr h)
       omega
     have hrew : (2 - D) * (X * D) ^ k *
-        (C (Nat.choose (2 * i) i : ℚ) * (X * D) ^ i) =
-        (C (Nat.choose (2 * i) i : ℚ) * (2 - D)) * (X * D) ^ (i + k) := by
+        (C (choose (2 * i) i : ℚ) * (X * D) ^ i) =
+        (C (choose (2 * i) i : ℚ) * (2 - D)) * (X * D) ^ (i + k) := by
       rw [pow_add]
       ring
     rw [hrew]
