@@ -207,12 +207,12 @@ theorem shiftCarrier (u v t : ℝ) : carrier u t*carrier v t = carrier (u+v) t :
   rw [carrier,carrier,← exp_add,carrier]; push_cast; ring_nf
 
 private lemma cosDerivC (a t : ℝ) : HasDerivAt (fun s => (cos (a*s):ℂ)) ((-sin (a*t)*a:ℝ):ℂ) t := by
-  have hc : HasDerivAt (fun s : ℝ => cos (a*s)) (-sin (a*t)*a) t := by
+  have hc : HasDerivAt (fun s : ℝ => cos (a*s)) (-Real.sin (a*t)*a) t := by
     simpa using ((hasDerivAt_id t).const_mul a).cos
   exact Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t hc
 
-private lemma sinDerivC (a t : ℝ) : HasDerivAt (fun s => (sin (a*s):ℂ)) ((cos (a*t)*a:ℝ):ℂ) t := by
-  have hc : HasDerivAt (fun s : ℝ => sin (a*s)) (cos (a*t)*a) t := by
+private lemma sinDerivC (a t : ℝ) : HasDerivAt (fun s => (Real.sin (a*s):ℂ)) ((Real.cos (a*t)*a:ℝ):ℂ) t := by
+  have hc : HasDerivAt (fun s : ℝ => Real.sin (a*s)) (Real.cos (a*t)*a) t := by
     simpa using ((hasDerivAt_id t).const_mul a).sin
   exact Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t hc
 
@@ -280,7 +280,7 @@ theorem halfTransfer (δ g ω : ℝ) (hg : g≠0) :
     nlinarith [sq_abs δ,sq_abs g,abs_nonneg δ,abs_nonneg g]
   · intro h
     refine ⟨(Real.pi/2)/L,by positivity,?_⟩
-    rw [prob,show L*((Real.pi/2)/L)=Real.pi/2 by field_simp, sin_pi_div_two]
+    rw [prob,show L*((Real.pi/2)/L)=Real.pi/2 by field_simp, Real.sin_pi_div_two]
     have h2 := sq_le_sq' (by linarith [abs_nonneg δ,abs_nonneg g] : -|g| ≤ |δ|) h
     simp only [one_pow,mul_one,sq_abs] at *
     rw [le_div_iff₀ (sq_pos_of_pos hL)]
