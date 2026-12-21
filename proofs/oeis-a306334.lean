@@ -410,8 +410,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306334.main := by
       ext n
       rcases n with _ | n <;> simp
     rw [hA]
-    set A : PowerSeries ℚ := mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) with hAdef
-    have c2 : (C (2 : ℚ) : PowerSeries ℚ) = 2 := map_ofNat C 2
+    set A : PowerSeries ℚ := PowerSeries.mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) with hAdef
+    have c2 : (PowerSeries.C (2 : ℚ) : PowerSeries ℚ) = 2 := map_ofNat PowerSeries.C 2
     have c3 : (C (3 : ℚ) : PowerSeries ℚ) = 3 := map_ofNat C 3
     have c5 : (C (5 : ℚ) : PowerSeries ℚ) = 5 := map_ofNat C 5
     have hD : A * ((1 - 2 * X - X ^ 2 + X ^ 3) *
