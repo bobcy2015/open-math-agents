@@ -9,7 +9,7 @@ private lemma pow_reduce {R : Type*} [Ring R] {n : ℕ} (hn : 1 < n)
     (hpow : ∀ x : R, x ^ n = x) (x : R) :
     ∀ k : ℕ, ∃ r : Fin n, x ^ k = x ^ (r : ℕ) := by
   intro k
-  induction k using strong_induction_on with
+  induction k using Nat.strong_induction_on with
   | h k ih =>
     by_cases hk : k < n
     · exact ⟨⟨k, hk⟩, rfl⟩
@@ -170,13 +170,13 @@ private lemma domain_comm_of_pow_eq_self {D : Type*} [Ring D] [IsDomain D] {n : 
   -- Step 1: characteristic of D is a prime p
   have h2pow : ((2 ^ n - 2 : ℕ) : D) = 0 := by
     have hle : 2 ≤ 2 ^ n := by
-      have : 2 ^ 1 ≤ 2 ^ n := pow_le_pow_right (by omega) (by omega)
+      have : 2 ^ 1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
       simpa using this
     rw [cast_sub hle, cast_pow, cast_ofNat]
     have h2 := hpow (2 : D)
     rw [h2, sub_self]
   have h2pos : 0 < 2 ^ n - 2 := by
-    have : 2 ^ 2 ≤ 2 ^ n := pow_le_pow_right (by omega) (by omega)
+    have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
     omega
   set p := ringChar D
   have hp_dvd : p ∣ 2 ^ n - 2 := (ringChar.spec D (2 ^ n - 2)).mp h2pow
@@ -184,7 +184,7 @@ private lemma domain_comm_of_pow_eq_self {D : Type*} [Ring D] [IsDomain D] {n : 
     intro h0
     rw [h0, zero_dvd_iff] at hp_dvd
     omega
-  have hp : Prime p := by
+  have hp : Nat.Prime p := by
     rcases CharP.char_is_prime_or_zero D p with h | h
     · exact h
     · exact absurd h hp_ne
@@ -245,7 +245,7 @@ private lemma domain_comm_of_pow_eq_self {D : Type*} [Ring D] [IsDomain D] {n : 
     · intro j _ hj
       simp [hj]
     · intro hr'
-      exact absurd (mem_univ r) hr'
+      exact absurd (Finset.mem_univ r) hr'
   have hspanA_one : (1 : D) ∈ spanA := by
     simpa using hspanA_term 1 0
   have hspanA_mul : ∀ x ∈ spanA, ∀ y ∈ spanA, x * y ∈ spanA := by
@@ -303,7 +303,7 @@ private lemma domain_comm_of_pow_eq_self {D : Type*} [Ring D] [IsDomain D] {n : 
       FiniteField.roots_X_pow_card_sub_X F
     have hcard : (X ^ q - X : Polynomial F).roots.card =
         (X ^ q - X : Polynomial F).natDegree := by
-      rw [hroots, card_val, card_univ,
+      rw [hroots, card_val, Finset.card_univ,
         FiniteField.X_pow_card_sub_X_natDegree_eq F Fintype.one_lt_card]
     have hprod := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic hcard
     rw [hroots] at hprod
@@ -321,7 +321,7 @@ private lemma domain_comm_of_pow_eq_self {D : Type*} [Ring D] [IsDomain D] {n : 
       map_mul' := fun u v => by
         ext z
         have hcomm : (u : D) * (v : D) = (v : D) * (u : D) := by
-          have := congrArg val (mul_comm u v)
+          have := congrArg Subtype.val (mul_comm u v)
           simpa using this
         change z * ((u : D) * (v : D)) = (z * (v : D)) * (u : D)
         rw [hcomm, mul_assoc]
@@ -336,7 +336,7 @@ private lemma domain_comm_of_pow_eq_self {D : Type*} [Ring D] [IsDomain D] {n : 
   have hLa_pow : (L a) ^ q - L a = 0 := by
     have haq : aF ^ q = aF := FiniteField.pow_card aF
     have haqD : a ^ q = a := by
-      have := congrArg val haq
+      have := congrArg Subtype.val haq
       simpa [aF] using this
     rw [← map_pow, haqD, sub_self]
   let g : F → AddMonoid.End D := fun u => L a - R_F u
