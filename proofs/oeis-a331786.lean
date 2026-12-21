@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a331786
 import Mathlib
 
+open PowerSeries Nat
+
 namespace OMA.S_oeis_a331786.Proof
 
 private lemma q0 : digitSum 0 = 0 := by
@@ -10,10 +12,10 @@ private lemma q1 (k : ℕ) : digitSum k = k % 10 + digitSum (k / 10) := by
   by_cases hk : k = 0
   · subst hk; simp [digitSum]
   · unfold digitSum
-    rw [Nat.digits_def' (by decide : 2 ≤ 10) (Nat.pos_of_ne_zero hk), List.sum_cons]
+    rw [digits_def' (by decide : 2 ≤ 10) (pos_of_ne_zero hk), List.sum_cons]
 
 private lemma q2 {k : ℕ} (hk : k < 10) : digitSum k = k := by
-  rw [q1, Nat.mod_eq_of_lt hk, Nat.div_eq_of_lt hk, q0, add_zero]
+  rw [q1, mod_eq_of_lt hk, div_eq_of_lt hk, q0, add_zero]
 
 private lemma q3 (x : ℕ) :
     ∀ s r : ℕ, r < 10 ^ s → digitSum (x * 10 ^ s + r) = digitSum x + digitSum r
@@ -49,19 +51,19 @@ private lemma q5 (v : ℕ) :
 
 private lemma q6 : ∀ k : ℕ, digitSum k % 9 = k % 9 := by
   intro k
-  induction k using Nat.strong_induction_on with
+  induction k using strong_induction_on with
   | h k ih =>
     by_cases hk : k = 0
     · subst hk; simp [q0]
     · rw [q1 k]
-      have hlt : k / 10 < k := Nat.div_lt_self (Nat.pos_of_ne_zero hk) (by decide)
+      have hlt : k / 10 < k := div_lt_self (pos_of_ne_zero hk) (by decide)
       have hih := ih (k / 10) hlt
       omega
 
 private lemma q7 : ∀ w : ℕ, digitSum (10 ^ w - 1) = 9 * w
   | 0 => by simp [q0]
   | w + 1 => by
-    have hpow : 1 ≤ 10 ^ w := Nat.one_le_pow _ _ (by decide)
+    have hpow : 1 ≤ 10 ^ w := one_le_pow _ _ (by decide)
     have heq : 10 ^ (w + 1) - 1 = (10 ^ w - 1) * 10 + 9 := by
       rw [pow_succ]; omega
     rw [heq, q1]
@@ -72,7 +74,7 @@ private lemma q7 : ∀ w : ℕ, digitSum (10 ^ w - 1) = 9 * w
 
 private lemma q8 {w d : ℕ} (hw : 1 ≤ w) (hd : d ≤ 9) :
     digitSum (10 ^ w - 1 - d) = 9 * w - d := by
-  have hpow : 1 ≤ 10 ^ (w - 1) := Nat.one_le_pow _ _ (by decide)
+  have hpow : 1 ≤ 10 ^ (w - 1) := one_le_pow _ _ (by decide)
   have hw1 : 10 ^ w = 10 ^ (w - 1) * 10 := by
     conv_lhs => rw [show w = (w - 1) + 1 by omega, pow_succ]
   have heq : 10 ^ w - 1 - d = (10 ^ (w - 1) - 1) * 10 + (9 - d) := by omega
@@ -85,7 +87,7 @@ private lemma q8 {w d : ℕ} (hw : 1 ≤ w) (hd : d ≤ 9) :
 private lemma q9 {w j : ℕ} (hw : 1 ≤ w) (hj : j < 10) :
     digitSum (10 ^ w + j) = 1 + j := by
   have hlt : j < 10 ^ w := by
-    have : 10 ^ 1 ≤ 10 ^ w := Nat.pow_le_pow_right (by decide) hw
+    have : 10 ^ 1 ≤ 10 ^ w := pow_le_pow_right (by decide) hw
     omega
   have h1 : 10 ^ w + j = 1 * 10 ^ w + j := by ring
   rw [h1, q3 1 w j hlt, q2 (by decide), q2 hj]
@@ -105,7 +107,7 @@ private lemma q11 : ∀ s r : ℕ, r < 10 ^ s - 1 → digitSum r < 9 * s
   | 0, r, hr => by omega
   | s + 1, r, hr => by
     have hpow : 10 ^ (s + 1) = 10 ^ s * 10 := pow_succ 10 s
-    have hpow1 : 1 ≤ 10 ^ s := Nat.one_le_pow _ _ (by decide)
+    have hpow1 : 1 ≤ 10 ^ s := one_le_pow _ _ (by decide)
     rw [q1 r]
     by_cases hmod : r % 10 < 9
     · have hr' : r / 10 < 10 ^ s := by omega
@@ -117,14 +119,14 @@ private lemma q11 : ∀ s r : ℕ, r < 10 ^ s - 1 → digitSum r < 9 * s
 
 private lemma q12 : ∀ r : ℕ, 0 < r → 0 < digitSum r := by
   intro r
-  induction r using Nat.strong_induction_on with
+  induction r using strong_induction_on with
   | h r ih =>
     intro hr
     rw [q1 r]
     by_cases hm : 0 < r % 10
     · omega
     · have hdiv_pos : 0 < r / 10 := by omega
-      have hdiv_lt : r / 10 < r := Nat.div_lt_self hr (by decide)
+      have hdiv_lt : r / 10 < r := div_lt_self hr (by decide)
       have := ih (r / 10) hdiv_lt hdiv_pos
       omega
 
@@ -147,32 +149,32 @@ private lemma q13 : ∀ s d : ℕ, d ≤ 9 * s → ∃ r < 10 ^ s, digitSum r = 
 private def q14 (n : ℕ) : ℕ :=
   let s := (n - 1) / 9
   let t := (n - 1) % 9 + 1
-  10 ^ s * (2 * t - Nat.gcd t 9 + 1) - 2
+  10 ^ s * (2 * t - gcd t 9 + 1) - 2
 
 private lemma q15 (n : ℕ) (hn : 1 ≤ n) :
-    Nat.gcd ((n - 1) % 9 + 1) 9 = Nat.gcd 9 n := by
+    gcd ((n - 1) % 9 + 1) 9 = gcd 9 n := by
   set s := (n - 1) / 9
   set t := (n - 1) % 9 + 1
   have hnt : n = t + s * 9 := by omega
-  rw [hnt, Nat.gcd_comm 9 (t + s * 9), Nat.gcd_add_mul_right_left]
+  rw [hnt, gcd_comm 9 (t + s * 9), gcd_add_mul_right_left]
 
 private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
     ∀ m : ℕ, hasAvoidRun n m → m ≤ q14 n := by
   set s := (n - 1) / 9
   set t := (n - 1) % 9 + 1
-  set g := Nat.gcd t 9
+  set g := gcd t 9
   set K := 2 * t - g + 1
   have ht1 : 1 ≤ t := by omega
   have ht9 : t ≤ 9 := by omega
   have hnt : n = 9 * s + t := by omega
-  have hg_pos : 1 ≤ g := Nat.gcd_pos_of_pos_right t (by decide)
-  have hg_le_t : g ≤ t := Nat.gcd_le_left 9 (by omega)
-  have hg_dvd_t : g ∣ t := Nat.gcd_dvd_left t 9
-  have hg_dvd_9 : g ∣ 9 := Nat.gcd_dvd_right t 9
+  have hg_pos : 1 ≤ g := gcd_pos_of_pos_right t (by decide)
+  have hg_le_t : g ≤ t := gcd_le_left 9 (by omega)
+  have hg_dvd_t : g ∣ t := gcd_dvd_left t 9
+  have hg_dvd_9 : g ∣ 9 := gcd_dvd_right t 9
   have hg_dvd_n : g ∣ n := by
     rw [hnt]; exact dvd_add (dvd_mul_of_dvd_left hg_dvd_9 s) hg_dvd_t
   have hK_ge2 : 2 ≤ K := by omega
-  have hpow_pos : 1 ≤ 10 ^ s := Nat.one_le_pow _ _ (by decide)
+  have hpow_pos : 1 ≤ 10 ^ s := one_le_pow _ _ (by decide)
   have hform : q14 n = 10 ^ s * K - 2 := rfl
   intro m ⟨N, hN⟩
   by_contra hgt
@@ -181,31 +183,31 @@ private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
   -- So N, ..., N + 10^s * K - 2 all have digitSum not divisible by n
   set v := if N % 10 ^ s = 0 then N / 10 ^ s else N / 10 ^ s + 1
   have hv_lo : N ≤ v * 10 ^ s := by
-    have hdm := Nat.div_add_mod N (10 ^ s)
+    have hdm := div_add_mod N (10 ^ s)
     rw [mul_comm] at hdm
-    have hlt := Nat.mod_lt N (by omega : 0 < 10 ^ s)
+    have hlt := mod_lt N (by omega : 0 < 10 ^ s)
     dsimp only [v]; split_ifs with h
     · omega
-    · rw [Nat.add_mul, one_mul]; omega
+    · rw [add_mul, one_mul]; omega
   have hv_hi : v * 10 ^ s ≤ N + 10 ^ s - 1 := by
-    have hdm := Nat.div_add_mod N (10 ^ s)
+    have hdm := div_add_mod N (10 ^ s)
     rw [mul_comm] at hdm
     dsimp only [v]; split_ifs with h
     · omega
-    · rw [Nat.add_mul, one_mul]; omega
+    · rw [add_mul, one_mul]; omega
   -- Every block j < K - 1 = 2 * t - g satisfies 1 ≤ digitSum (v + j) % n ≤ t - 1
   have hgood : ∀ j < 2 * t - g, 1 ≤ digitSum (v + j) % n ∧ digitSum (v + j) % n ≤ t - 1 := by
     intro j hj
     have hblock : ∀ r < 10 ^ s, ¬ (n ∣ digitSum (v + j) + digitSum r) := by
       intro r hr
       have hidx_lo : N ≤ (v + j) * 10 ^ s + r := by
-        rw [Nat.add_mul]; omega
+        rw [add_mul]; omega
       have hidx_hi : (v + j) * 10 ^ s + r < N + m := by
         have hj1 : j + 1 ≤ K - 1 := by omega
         have h1 : (v + j) * 10 ^ s + r < (v + (K - 1)) * 10 ^ s := by
-          have : (j + 1) * 10 ^ s ≤ (K - 1) * 10 ^ s := Nat.mul_le_mul_right _ hj1
+          have : (j + 1) * 10 ^ s ≤ (K - 1) * 10 ^ s := mul_le_mul_right _ hj1
           linarith
-        have h2 : (v + (K - 1)) * 10 ^ s = v * 10 ^ s + (K - 1) * 10 ^ s := Nat.add_mul _ _ _
+        have h2 : (v + (K - 1)) * 10 ^ s = v * 10 ^ s + (K - 1) * 10 ^ s := add_mul _ _ _
         have h3 : (K - 1) * 10 ^ s + 10 ^ s = 10 ^ s * K := by
           have : (K - 1 + 1) * 10 ^ s = 10 ^ s * K := by
             rw [show K - 1 + 1 = K by omega, mul_comm]
@@ -216,10 +218,10 @@ private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
         q3 (v + j) s r hr] at hnd
       exact hnd
     set c := digitSum (v + j) % n
-    have hc_lt : c < n := Nat.mod_lt _ (by omega)
+    have hc_lt : c < n := mod_lt _ (by omega)
     have hc_ne0 : c ≠ 0 := by
       intro hc0
-      have hdvd : n ∣ digitSum (v + j) := Nat.dvd_of_mod_eq_zero hc0
+      have hdvd : n ∣ digitSum (v + j) := dvd_of_mod_eq_zero hc0
       have := hblock 0 (by omega)
       rw [q0, add_zero] at this
       exact this hdvd
@@ -230,11 +232,11 @@ private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
       apply hblock r hr
       rw [hdr]
       have hmod : (digitSum (v + j) + (n - c)) % n = 0 := by
-        have := Nat.div_add_mod (digitSum (v + j)) n
+        have := div_add_mod (digitSum (v + j)) n
         have : digitSum (v + j) + (n - c) = n * (digitSum (v + j) / n + 1) := by
-          rw [Nat.mul_add, mul_one]; omega
-        rw [this]; exact Nat.mul_mod_right n _
-      exact Nat.dvd_of_mod_eq_zero hmod
+          rw [mul_add, mul_one]; omega
+        rw [this]; exact mul_mod_right n _
+      exact dvd_of_mod_eq_zero hmod
     exact ⟨by omega, hc_le⟩
   -- If t = 1, hgood 0 is immediately absurd
   by_cases ht_eq1 : t = 1
@@ -257,18 +259,18 @@ private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
       have hgk := hgood (t - u0) (by omega)
       rw [hno1 (t - u0) hk_le] at hgk
       have hmod_t : (digitSum v + (t - u0)) % n = t % n := by
-        rw [Nat.add_mod, show u0 = digitSum v % n from rfl,
-          Nat.mod_eq_of_lt (by omega : t - u0 < n),
+        rw [add_mod, show u0 = digitSum v % n from rfl,
+          mod_eq_of_lt (by omega : t - u0 < n),
           show digitSum v % n + (t - digitSum v % n) = t by omega]
       rw [hmod_t] at hgk
       by_cases htn : t < n
-      · rw [Nat.mod_eq_of_lt htn] at hgk; omega
+      · rw [mod_eq_of_lt htn] at hgk; omega
       · have hteq : t = n := by omega
-        rw [hteq, Nat.mod_self] at hgk; omega
+        rw [hteq, mod_self] at hgk; omega
     set u := digitSum (v + j0) % n
     have hu_eq : u = u0 + j0 := by
       dsimp only [u]; rw [hno1 j0 le_rfl]
-      rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : j0 < n), Nat.mod_eq_of_lt (by omega)]
+      rw [add_mod, mod_eq_of_lt (by omega : j0 < n), mod_eq_of_lt (by omega)]
     have hu_ge : j0 + 1 ≤ u := by omega
     have hu_le : u ≤ t - 1 := (hgood j0 (by omega)).2
     -- After the carry, (v + j0 + 1) % 10 = 0
@@ -285,42 +287,42 @@ private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
       rw [show v + (j0 + 1 + (t - u')) = (v + (j0 + 1)) + (t - u') by omega,
         q5 (v + (j0 + 1)) (t - u') hk_lt10] at hgk
       have hmod_t : (digitSum (v + (j0 + 1)) + (t - u')) % n = t % n := by
-        rw [Nat.add_mod, show u' = digitSum (v + (j0 + 1)) % n from rfl,
-          Nat.mod_eq_of_lt (by omega : t - u' < n),
+        rw [add_mod, show u' = digitSum (v + (j0 + 1)) % n from rfl,
+          mod_eq_of_lt (by omega : t - u' < n),
           show digitSum (v + (j0 + 1)) % n + (t - digitSum (v + (j0 + 1)) % n) = t by omega]
       rw [hmod_t] at hgk
       by_cases htn : t < n
-      · rw [Nat.mod_eq_of_lt htn] at hgk; omega
+      · rw [mod_eq_of_lt htn] at hgk; omega
       · have hteq : t = n := by omega
-        rw [hteq, Nat.mod_self] at hgk; omega
+        rw [hteq, mod_self] at hgk; omega
     -- Now t - g + 1 <= u + 1 - u' <= t - 1, yet g | (u + 1 - u')
     have hdiff_lo : t - g + 1 ≤ u + 1 - u' := by omega
     have hdiff_hi : u + 1 - u' ≤ t - 1 := by omega
     have hmod_g : (u + 1) % g = u' % g := by
       have hd_g : ∀ k, digitSum k % g = k % g := fun k => by
-        rw [← Nat.mod_mod_of_dvd (digitSum k) hg_dvd_9, q6,
-            Nat.mod_mod_of_dvd k hg_dvd_9]
+        rw [← mod_mod_of_dvd (digitSum k) hg_dvd_9, q6,
+            mod_mod_of_dvd k hg_dvd_9]
       have hu_g : u % g = (v + j0) % g := by
-        dsimp only [u]; rw [Nat.mod_mod_of_dvd _ hg_dvd_n, hd_g]
+        dsimp only [u]; rw [mod_mod_of_dvd _ hg_dvd_n, hd_g]
       have hu'_g : u' % g = (v + (j0 + 1)) % g := by
-        dsimp only [u']; rw [Nat.mod_mod_of_dvd _ hg_dvd_n, hd_g]
-      rw [hu'_g, show v + (j0 + 1) = (v + j0) + 1 by omega, Nat.add_mod, Nat.add_mod (v + j0), hu_g]
+        dsimp only [u']; rw [mod_mod_of_dvd _ hg_dvd_n, hd_g]
+      rw [hu'_g, show v + (j0 + 1) = (v + j0) + 1 by omega, add_mod, add_mod (v + j0), hu_g]
     have hdvd_diff : g ∣ (u + 1 - u') := by
       have hle : u' ≤ u + 1 := by omega
       have hmod0 : (u + 1 - u') % g = 0 := by
-        have h1 := Nat.div_add_mod (u + 1) g
-        have h2 := Nat.div_add_mod u' g
+        have h1 := div_add_mod (u + 1) g
+        have h2 := div_add_mod u' g
         have heq : u + 1 - u' = g * ((u + 1) / g - u' / g) := by
-          rw [Nat.mul_sub_left_distrib]; omega
-        rw [heq]; exact Nat.mul_mod_right g _
-      exact Nat.dvd_of_mod_eq_zero hmod0
+          rw [mul_sub_left_distrib]; omega
+        rw [heq]; exact mul_mod_right g _
+      exact dvd_of_mod_eq_zero hmod0
     rcases hg_dvd_t with ⟨a, ha⟩
     rcases hdvd_diff with ⟨b, hb⟩
     have h1 : g * (a - 1) < g * b := by
-      rw [Nat.mul_sub_left_distrib, mul_one]; omega
+      rw [mul_sub_left_distrib, mul_one]; omega
     have h2 : g * b < g * a := by omega
-    have hlt1 : a - 1 < b := lt_of_mul_lt_mul_left h1 (Nat.zero_le g)
-    have hlt2 : b < a := lt_of_mul_lt_mul_left h2 (Nat.zero_le g)
+    have hlt1 : a - 1 < b := lt_of_mul_lt_mul_left h1 (zero_le g)
+    have hlt2 : b < a := lt_of_mul_lt_mul_left h2 (zero_le g)
     omega
   · -- No carry in the entire run 0 .. 2*t - g - 1
     have h0 := hgood 0 (by omega)
@@ -331,34 +333,34 @@ private lemma q16 (n : ℕ) (hn : 1 ≤ n) :
     have hgk := hgood (t - u0) hk_lt
     rw [q5 v (t - u0) hk_nc] at hgk
     have hmod_t : (digitSum v + (t - u0)) % n = t % n := by
-      rw [Nat.add_mod, show u0 = digitSum v % n from rfl,
-        Nat.mod_eq_of_lt (by omega : t - u0 < n),
+      rw [add_mod, show u0 = digitSum v % n from rfl,
+        mod_eq_of_lt (by omega : t - u0 < n),
         show digitSum v % n + (t - digitSum v % n) = t by omega]
     rw [hmod_t] at hgk
     by_cases htn : t < n
-    · rw [Nat.mod_eq_of_lt htn] at hgk; omega
+    · rw [mod_eq_of_lt htn] at hgk; omega
     · have hteq : t = n := by omega
-      rw [hteq, Nat.mod_self] at hgk; omega
+      rw [hteq, mod_self] at hgk; omega
 
 private lemma q17 (n : ℕ) (hn : 2 ≤ n) :
     let t := (n - 1) % 9 + 1
-    let g := Nat.gcd t 9
+    let g := gcd t 9
     ∃ w : ℕ, 2 ≤ w ∧ n ∣ (9 * w - (t - g)) ∧ t - g ≤ 9 * w := by
   intro t g
   have ht1 : 1 ≤ t := by omega
   have ht9 : t ≤ 9 := by omega
-  have hg_le : g ≤ t := Nat.gcd_le_left 9 (by omega)
-  have hg_dvd_t : g ∣ t := Nat.gcd_dvd_left t 9
-  have hg_eq : Nat.gcd 9 n = g := (q15 n (by omega)).symm
+  have hg_le : g ≤ t := gcd_le_left 9 (by omega)
+  have hg_dvd_t : g ∣ t := gcd_dvd_left t 9
+  have hg_eq : gcd 9 n = g := (q15 n (by omega)).symm
   rcases hg_dvd_t with ⟨k, hk⟩
   have hk_pos : 1 ≤ k := by
     by_contra h0; have : k = 0 := by omega
     rw [this, mul_zero] at hk; omega
-  have hbez : (g : ℤ) = (9 : ℤ) * Nat.gcdA 9 n + (n : ℤ) * Nat.gcdB 9 n := by
-    have := Nat.gcd_eq_gcd_ab 9 n
+  have hbez : (g : ℤ) = (9 : ℤ) * gcdA 9 n + (n : ℤ) * gcdB 9 n := by
+    have := gcd_eq_gcd_ab 9 n
     rw [hg_eq] at this; exact this
-  set c : ℤ := Nat.gcdA 9 n * ((k - 1 : ℕ) : ℤ)
-  set d : ℤ := Nat.gcdB 9 n * ((k - 1 : ℕ) : ℤ)
+  set c : ℤ := gcdA 9 n * ((k - 1 : ℕ) : ℤ)
+  set d : ℤ := gcdB 9 n * ((k - 1 : ℕ) : ℤ)
   have hlin : (9 : ℤ) * c + (n : ℤ) * d = ((t - g : ℕ) : ℤ) := by
     have htg : ((t - g : ℕ) : ℤ) = (g : ℤ) * ((k - 1 : ℕ) : ℤ) := by
       zify [hg_le, hk_pos]; rw [hk]; push_cast; ring
@@ -389,17 +391,17 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
   have hn2 : 2 ≤ n := by omega
   set s := (n - 1) / 9
   set t := (n - 1) % 9 + 1
-  set g := Nat.gcd t 9
+  set g := gcd t 9
   set K := 2 * t - g + 1
   have ht1 : 1 ≤ t := by omega
   have ht9 : t ≤ 9 := by omega
   have hnt : n = 9 * s + t := by omega
-  have hg_pos : 1 ≤ g := Nat.gcd_pos_of_pos_right t (by decide)
-  have hg_le_t : g ≤ t := Nat.gcd_le_left 9 (by omega)
-  have hpow_s : 1 ≤ 10 ^ s := Nat.one_le_pow _ _ (by decide)
+  have hg_pos : 1 ≤ g := gcd_pos_of_pos_right t (by decide)
+  have hg_le_t : g ≤ t := gcd_le_left 9 (by omega)
+  have hpow_s : 1 ≤ 10 ^ s := one_le_pow _ _ (by decide)
   rcases q17 n hn2 with ⟨w, hw2, hndvd, h9w_ge⟩
   have hpow_w : 100 ≤ 10 ^ w := by
-    have : 10 ^ 2 ≤ 10 ^ w := Nat.pow_le_pow_right (by decide) hw2
+    have : 10 ^ 2 ≤ 10 ^ w := pow_le_pow_right (by decide) hw2
     norm_num at this; exact this
   set q := 10 ^ w - (t - g + 1)
   set N := q * 10 ^ s + 1
@@ -409,9 +411,9 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
   set val := N + i
   set x := val / 10 ^ s
   set r := val % 10 ^ s
-  have hr_lt : r < 10 ^ s := Nat.mod_lt val (by omega)
+  have hr_lt : r < 10 ^ s := mod_lt val (by omega)
   have hval_eq : val = x * 10 ^ s + r := by
-    have := Nat.div_add_mod val (10 ^ s)
+    have := div_add_mod val (10 ^ s)
     rw [mul_comm] at this
     exact this.symm
   have hds_val : digitSum val = digitSum x + digitSum r := by
@@ -421,23 +423,23 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
     have h1 : q * 10 ^ s ≤ val := by omega
     have h2 : q * 10 ^ s ≤ x * 10 ^ s + r := by omega
     by_contra hlt
-    have : (x + 1) * 10 ^ s ≤ q * 10 ^ s := Nat.mul_le_mul_right _ (by omega)
-    rw [Nat.add_mul, one_mul] at this; omega
+    have : (x + 1) * 10 ^ s ≤ q * 10 ^ s := mul_le_mul_right _ (by omega)
+    rw [add_mul, one_mul] at this; omega
   have hval_hi : val ≤ (10 ^ w + t - 1) * 10 ^ s + (10 ^ s - 1) - 1 := by
     have hq_add : q + (K - 1) = 10 ^ w + t - 1 := by omega
     have h1 : q * 10 ^ s + 10 ^ s * K = (10 ^ w + t - 1) * 10 ^ s + 10 ^ s := by
       have : q * 10 ^ s + (K - 1) * 10 ^ s = (10 ^ w + t - 1) * 10 ^ s := by
-        rw [← Nat.add_mul, hq_add]
+        rw [← add_mul, hq_add]
       have : 10 ^ s * K = (K - 1) * 10 ^ s + 10 ^ s := by
         rw [mul_comm]
         conv_lhs => rw [show K = (K - 1) + 1 by omega]
-        rw [Nat.add_mul, one_mul]
+        rw [add_mul, one_mul]
       omega
     omega
   have hx_hi : x ≤ 10 ^ w + t - 1 := by
     by_contra hgt
-    have : (10 ^ w + t) * 10 ^ s ≤ x * 10 ^ s := Nat.mul_le_mul_right _ (by omega)
-    rw [show 10 ^ w + t = (10 ^ w + t - 1) + 1 by omega, Nat.add_mul, one_mul] at this
+    have : (10 ^ w + t) * 10 ^ s ≤ x * 10 ^ s := mul_le_mul_right _ (by omega)
+    rw [show 10 ^ w + t = (10 ^ w + t - 1) + 1 by omega, add_mul, one_mul] at this
     omega
   rw [hds_val]
   -- Split into 4 cases on x
@@ -452,9 +454,9 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
       rw [hq_eq, q8 (by omega) (by omega)]
     rw [hds_q]
     intro hdvd
-    have hmod0 : (9 * w - (t - g) + digitSum r) % n = 0 := Nat.mod_eq_zero_of_dvd hdvd
-    have hmod1 : (9 * w - (t - g)) % n = 0 := Nat.mod_eq_zero_of_dvd hndvd
-    rw [Nat.add_mod, hmod1, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (by omega)] at hmod0
+    have hmod0 : (9 * w - (t - g) + digitSum r) % n = 0 := mod_eq_zero_of_dvd hdvd
+    have hmod1 : (9 * w - (t - g)) % n = 0 := mod_eq_zero_of_dvd hndvd
+    rw [add_mod, hmod1, zero_add, mod_mod, mod_eq_of_lt (by omega)] at hmod0
     omega
   · by_cases hx2 : x < 10 ^ w
     · -- Case 2: q < x < 10^w, so x = 10^w - 1 - d with 0 ≤ d ≤ t - g - 1
@@ -467,10 +469,10 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
         omega
       rw [hds_x]
       intro hdvd
-      have hmod0 : ((9 * w - (t - g)) + j + digitSum r) % n = 0 := Nat.mod_eq_zero_of_dvd hdvd
-      have hmod1 : (9 * w - (t - g)) % n = 0 := Nat.mod_eq_zero_of_dvd hndvd
-      rw [add_assoc, Nat.add_mod, hmod1, zero_add, Nat.mod_mod,
-        Nat.mod_eq_of_lt (by omega)] at hmod0
+      have hmod0 : ((9 * w - (t - g)) + j + digitSum r) % n = 0 := mod_eq_zero_of_dvd hdvd
+      have hmod1 : (9 * w - (t - g)) % n = 0 := mod_eq_zero_of_dvd hndvd
+      rw [add_assoc, add_mod, hmod1, zero_add, mod_mod,
+        mod_eq_of_lt (by omega)] at hmod0
       omega
     · by_cases hx3 : x < 10 ^ w + t - 1
       · -- Case 3: 10^w ≤ x < 10^w + t - 1
@@ -481,8 +483,8 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
           exact q9 (by omega) (by omega)
         rw [hds_x]
         intro hdvd
-        have hmod0 : (1 + j + digitSum r) % n = 0 := Nat.mod_eq_zero_of_dvd hdvd
-        rw [Nat.mod_eq_of_lt (by omega)] at hmod0
+        have hmod0 : (1 + j + digitSum r) % n = 0 := mod_eq_zero_of_dvd hdvd
+        rw [mod_eq_of_lt (by omega)] at hmod0
         omega
       · -- Case 4: x = 10^w + t - 1
         have hx4 : x = 10 ^ w + t - 1 := by omega
@@ -495,8 +497,8 @@ private lemma q18 (n : ℕ) (hn : 1 ≤ n) : hasAvoidRun n (q14 n) := by
           omega
         rw [hds_x]
         intro hdvd
-        have hmod0 : (t + digitSum r) % n = 0 := Nat.mod_eq_zero_of_dvd hdvd
-        rw [Nat.mod_eq_of_lt (by omega)] at hmod0
+        have hmod0 : (t + digitSum r) % n = 0 := mod_eq_zero_of_dvd hdvd
+        rw [mod_eq_of_lt (by omega)] at hmod0
         omega
 
 private lemma q19 (n : ℕ) (hn : 1 ≤ n) : a n = q14 n := by
@@ -513,13 +515,13 @@ private lemma q20 (n : ℕ) (hn : 10 < n) :
   have ht1 : (n - 1) % 9 = (n - 9 - 1) % 9 := by omega
   have hs2 : (n - 1 - 1) / 9 = (n - 10 - 1) / 9 + 1 := by omega
   have ht2 : (n - 1 - 1) % 9 = (n - 10 - 1) % 9 := by omega
-  have hge (k : ℕ) : 2 ≤ 10 ^ ((k - 1) / 9) * (2 * ((k - 1) % 9 + 1) - Nat.gcd ((k - 1) % 9 + 1) 9 + 1) := by
-    have h1 : 1 ≤ 10 ^ ((k - 1) / 9) := Nat.one_le_pow _ _ (by decide)
-    have h2 : Nat.gcd ((k - 1) % 9 + 1) 9 ≤ (k - 1) % 9 + 1 := Nat.gcd_le_left 9 (by omega)
-    have h3 : 2 ≤ 2 * ((k - 1) % 9 + 1) - Nat.gcd ((k - 1) % 9 + 1) 9 + 1 := by omega
+  have hge (k : ℕ) : 2 ≤ 10 ^ ((k - 1) / 9) * (2 * ((k - 1) % 9 + 1) - gcd ((k - 1) % 9 + 1) 9 + 1) := by
+    have h1 : 1 ≤ 10 ^ ((k - 1) / 9) := one_le_pow _ _ (by decide)
+    have h2 : gcd ((k - 1) % 9 + 1) 9 ≤ (k - 1) % 9 + 1 := gcd_le_left 9 (by omega)
+    have h3 : 2 ≤ 2 * ((k - 1) % 9 + 1) - gcd ((k - 1) % 9 + 1) 9 + 1 := by omega
     nlinarith
-  have hsub (k : ℕ) : Nat.gcd ((k - 1) % 9 + 1) 9 ≤ 2 * ((k - 1) % 9 + 1) := by
-    have := Nat.gcd_le_left 9 (show 0 < (k - 1) % 9 + 1 by omega); omega
+  have hsub (k : ℕ) : gcd ((k - 1) % 9 + 1) 9 ≤ 2 * ((k - 1) % 9 + 1) := by
+    have := gcd_le_left 9 (show 0 < (k - 1) % 9 + 1 by omega); omega
   have h1 := hge n; have h2 := hge (n - 1); have h3 := hge (n - 9); have h4 := hge (n - 10)
   have s1 := hsub n; have s2 := hsub (n - 1); have s3 := hsub (n - 9); have s4 := hsub (n - 10)
   rw [hs1] at h1 ⊢
@@ -537,49 +539,49 @@ private lemma q21 (n : ℕ) (hn : n ≤ 10) :
   · rw [if_neg h0]; exact q19 n (by omega)
 
 private lemma q22 :
-    (1 - PowerSeries.X) * (1 - 10 * PowerSeries.X ^ 9) * PowerSeries.mk (fun n => (a n : ℤ)) =
-      2 * PowerSeries.X ^ 2 *
-        (1 + 2 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 5 +
-          PowerSeries.X ^ 6 - 3 * PowerSeries.X ^ 7 + 5 * PowerSeries.X ^ 8) := by
-  set F : PowerSeries ℤ := PowerSeries.mk (fun n => (a n : ℤ))
-  have hlhs_rw : (1 - PowerSeries.X) * (1 - 10 * PowerSeries.X ^ 9) * F =
-      F - PowerSeries.X * F - 10 * (PowerSeries.X ^ 9 * F) + 10 * (PowerSeries.X ^ 10 * F) := by
-    have h10 : (PowerSeries.X : PowerSeries ℤ) * PowerSeries.X ^ 9 = PowerSeries.X ^ 10 := by
+    (1 - X) * (1 - 10 * X ^ 9) * mk (fun n => (a n : ℤ)) =
+      2 * X ^ 2 *
+        (1 + 2 * X ^ 2 + X ^ 3 + 2 * X ^ 5 +
+          X ^ 6 - 3 * X ^ 7 + 5 * X ^ 8) := by
+  set F : PowerSeries ℤ := mk (fun n => (a n : ℤ))
+  have hlhs_rw : (1 - X) * (1 - 10 * X ^ 9) * F =
+      F - X * F - 10 * (X ^ 9 * F) + 10 * (X ^ 10 * F) := by
+    have h10 : (X : PowerSeries ℤ) * X ^ 9 = X ^ 10 := by
       rw [← pow_succ']
-    calc (1 - PowerSeries.X) * (1 - 10 * PowerSeries.X ^ 9) * F
-        = (1 - PowerSeries.X - 10 * PowerSeries.X ^ 9 + 10 * (PowerSeries.X * PowerSeries.X ^ 9)) * F := by ring
-      _ = (1 - PowerSeries.X - 10 * PowerSeries.X ^ 9 + 10 * PowerSeries.X ^ 10) * F := by rw [h10]
-      _ = F - PowerSeries.X * F - 10 * (PowerSeries.X ^ 9 * F) + 10 * (PowerSeries.X ^ 10 * F) := by ring
-  have hrhs_rw : 2 * PowerSeries.X ^ 2 *
-      (1 + 2 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 5 +
-        PowerSeries.X ^ 6 - 3 * PowerSeries.X ^ 7 + 5 * PowerSeries.X ^ 8) =
-      (2 : ℤ) • (PowerSeries.X : PowerSeries ℤ) ^ 2 +
-      (4 : ℤ) • PowerSeries.X ^ 4 +
-      (2 : ℤ) • PowerSeries.X ^ 5 +
-      (4 : ℤ) • PowerSeries.X ^ 7 +
-      (2 : ℤ) • PowerSeries.X ^ 8 -
-      (6 : ℤ) • PowerSeries.X ^ 9 +
-      (10 : ℤ) • PowerSeries.X ^ 10 := by
+    calc (1 - X) * (1 - 10 * X ^ 9) * F
+        = (1 - X - 10 * X ^ 9 + 10 * (X * X ^ 9)) * F := by ring
+      _ = (1 - X - 10 * X ^ 9 + 10 * X ^ 10) * F := by rw [h10]
+      _ = F - X * F - 10 * (X ^ 9 * F) + 10 * (X ^ 10 * F) := by ring
+  have hrhs_rw : 2 * X ^ 2 *
+      (1 + 2 * X ^ 2 + X ^ 3 + 2 * X ^ 5 +
+        X ^ 6 - 3 * X ^ 7 + 5 * X ^ 8) =
+      (2 : ℤ) • (X : PowerSeries ℤ) ^ 2 +
+      (4 : ℤ) • X ^ 4 +
+      (2 : ℤ) • X ^ 5 +
+      (4 : ℤ) • X ^ 7 +
+      (2 : ℤ) • X ^ 8 -
+      (6 : ℤ) • X ^ 9 +
+      (10 : ℤ) • X ^ 10 := by
     simp only [zsmul_eq_mul, Int.cast_ofNat]
     ring
   rw [hlhs_rw, hrhs_rw]
   ext n
-  have hX1 : PowerSeries.coeff n (PowerSeries.X * F) =
+  have hX1 : coeff n (X * F) =
       if 1 ≤ n then (a (n - 1) : ℤ) else 0 := by
-    have := PowerSeries.coeff_X_pow_mul' F 1 n
+    have := coeff_X_pow_mul' F 1 n
     simpa [F, pow_one] using this
-  have hX9 : PowerSeries.coeff n (PowerSeries.X ^ 9 * F) =
+  have hX9 : coeff n (X ^ 9 * F) =
       if 9 ≤ n then (a (n - 9) : ℤ) else 0 := by
-    simpa [F] using PowerSeries.coeff_X_pow_mul' F 9 n
-  have hX10 : PowerSeries.coeff n (PowerSeries.X ^ 10 * F) =
+    simpa [F] using coeff_X_pow_mul' F 9 n
+  have hX10 : coeff n (X ^ 10 * F) =
       if 10 ≤ n then (a (n - 10) : ℤ) else 0 := by
-    simpa [F] using PowerSeries.coeff_X_pow_mul' F 10 n
-  have hmul10 : ∀ G : PowerSeries ℤ, PowerSeries.coeff n ((10 : PowerSeries ℤ) * G) =
-      10 * PowerSeries.coeff n G := fun G => by
+    simpa [F] using coeff_X_pow_mul' F 10 n
+  have hmul10 : ∀ G : PowerSeries ℤ, coeff n ((10 : PowerSeries ℤ) * G) =
+      10 * coeff n G := fun G => by
     have : (10 : PowerSeries ℤ) * G = (10 : ℤ) • G := by simp [zsmul_eq_mul]
     rw [this, map_zsmul, zsmul_eq_mul, Int.cast_ofNat]
   simp only [map_add, map_sub, hmul10, hX1, hX9, hX10, map_zsmul]
-  simp only [zsmul_eq_mul, PowerSeries.coeff_X_pow, PowerSeries.coeff_mk, F]
+  simp only [zsmul_eq_mul, coeff_X_pow, coeff_mk, F]
   by_cases hn : n ≤ 10
   · interval_cases n <;> simp [q21, q14]
   · have hgt : 10 < n := by omega
@@ -595,10 +597,10 @@ private lemma q22 :
 
 private lemma q23 :
     (∀ n > 10, (a n : ℤ) = (a (n - 1) : ℤ) + 10 * (a (n - 9) : ℤ) - 10 * (a (n - 10) : ℤ)) ∧
-    (1 - PowerSeries.X) * (1 - 10 * PowerSeries.X ^ 9) * PowerSeries.mk (fun n => (a n : ℤ)) =
-      2 * PowerSeries.X ^ 2 *
-        (1 + 2 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 5 +
-          PowerSeries.X ^ 6 - 3 * PowerSeries.X ^ 7 + 5 * PowerSeries.X ^ 8) :=
+    (1 - X) * (1 - 10 * X ^ 9) * mk (fun n => (a n : ℤ)) =
+      2 * X ^ 2 *
+        (1 + 2 * X ^ 2 + X ^ 3 + 2 * X ^ 5 +
+          X ^ 6 - 3 * X ^ 7 + 5 * X ^ 8) :=
   ⟨q20, q22⟩
 
 end OMA.S_oeis_a331786.Proof
