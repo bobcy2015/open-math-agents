@@ -6,7 +6,7 @@ bounded by an integral of |f| against a weight W_j; a weighted Hoelder inequalit
 total variation of phi (the sum of the weights is at most 2^k V) give the bound.
 -/
 
-open MeasureTheory Finset Real ENNReal Complex
+open MeasureTheory Finset Real ENNReal
 
 namespace OMA.S_mo_369813
 
