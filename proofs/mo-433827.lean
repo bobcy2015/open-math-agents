@@ -6,26 +6,26 @@ namespace MO433827Proof
 
 private lemma restrict_pi_Icc (m : ℕ) :
     (volume : Measure (Fin m → ℝ)).restrict
-      (pi univ (fun _ => Icc 0 (2 * pi))) =
-    pi (fun _ : Fin m => volume.restrict (Icc 0 (2 * pi))) := by
+      (pi univ (fun _ => Icc 0 (2 * Real.pi))) =
+    pi (fun _ : Fin m => volume.restrict (Icc 0 (2 * Real.pi))) := by
   symm
   apply pi_eq
   intro s hs
   rw [restrict_apply (MeasurableSet.univ_pi hs)]
-  have hinter : pi univ s ∩ pi univ (fun _ : Fin m => Icc 0 (2 * pi)) =
-      pi univ (fun i => s i ∩ Icc 0 (2 * pi)) := by
+  have hinter : pi univ s ∩ pi univ (fun _ : Fin m => Icc 0 (2 * Real.pi)) =
+      pi univ (fun i => s i ∩ Icc 0 (2 * Real.pi)) := by
     ext x
     simp only [mem_inter_iff, mem_pi, mem_univ, forall_true_left, forall_and]
   rw [hinter]
   change (pi (fun _ : Fin m => volume))
-    (pi univ (fun i => s i ∩ Icc 0 (2 * pi))) = _
+    (pi univ (fun i => s i ∩ Icc 0 (2 * Real.pi))) = _
   rw [pi_pi]
   refine prod_congr rfl fun i _ => ?_
   rw [restrict_apply (hs i)]
 
 private lemma integral_exp_int_Icc (k : ℤ) :
-    ∫ θ in Icc 0 (2 * pi), exp (I * (k : ℂ) * θ) =
-      if k = 0 then (2 * pi : ℂ) else 0 := by
+    ∫ θ in Icc 0 (2 * Real.pi), exp (I * (k : ℂ) * θ) =
+      if k = 0 then (2 * Real.pi : ℂ) else 0 := by
   rw [integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le (by positivity)]
   by_cases hk : k = 0
@@ -35,7 +35,7 @@ private lemma integral_exp_int_Icc (k : ℤ) :
     have hne : I * (k : ℂ) ≠ 0 :=
       mul_ne_zero I_ne_zero (Int.cast_ne_zero.mpr hk)
     let f : ℝ → ℂ := fun θ => (I * (k : ℂ))⁻¹ * exp (I * (k : ℂ) * θ)
-    have hderiv : ∀ θ ∈ uIcc 0 (2 * pi),
+    have hderiv : ∀ θ ∈ uIcc 0 (2 * Real.pi),
         HasDerivAt f (exp (I * (k : ℂ) * θ)) θ := by
       intro θ _
       have h1 : HasDerivAt (fun t : ℝ => I * (k : ℂ) * (t : ℂ))
@@ -54,13 +54,13 @@ private lemma integral_exp_int_Icc (k : ℤ) :
         rw [mul_one, mul_left_comm, inv_mul_cancel₀ hne, mul_one]
       rwa [hval] at h3
     have hint : IntervalIntegrable (fun θ : ℝ => exp (I * (k : ℂ) * θ))
-        volume 0 (2 * pi) :=
+        volume 0 (2 * Real.pi) :=
       (by continuity : Continuous fun θ : ℝ =>
-        exp (I * (k : ℂ) * θ)).intervalIntegrable 0 (2 * pi)
+        exp (I * (k : ℂ) * θ)).intervalIntegrable 0 (2 * Real.pi)
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-    have hexp : exp (I * (k : ℂ) * ↑(2 * pi)) = 1 := by
-      have harg : I * (k : ℂ) * ↑(2 * pi) =
-          (k : ℂ) * (2 * ↑pi * I) := by
+    have hexp : exp (I * (k : ℂ) * ↑(2 * Real.pi)) = 1 := by
+      have harg : I * (k : ℂ) * ↑(2 * Real.pi) =
+          (k : ℂ) * (2 * ↑Real.pi * I) := by
         push_cast
         ring
       rw [harg]
@@ -140,13 +140,13 @@ private lemma fourier_repr :
       ∀ (b : Fin m → ℕ) (a : Fin n → ℂ),
         (∑' x : {x : Fin n → ℕ // M.mulVec x = b},
           ∏ i : Fin n, a i ^ x.1 i / ((x.1 i).factorial : ℂ)) =
-        (2 * pi : ℂ) ^ (-(m : ℤ)) *
-          ∫ θ in pi univ (fun _ : Fin m => Icc 0 (2 * pi)),
+        (2 * Real.pi : ℂ) ^ (-(m : ℤ)) *
+          ∫ θ in pi univ (fun _ : Fin m => Icc 0 (2 * Real.pi)),
             exp
               (∑ i : Fin n, a i * exp (I * ∑ j : Fin m, (M j i : ℂ) * θ j) -
                 I * ∑ j : Fin m, (b j : ℂ) * θ j) := by
   intro m n M _ b a
-  let D : Set (Fin m → ℝ) := pi univ (fun _ => Icc 0 (2 * pi))
+  let D : Set (Fin m → ℝ) := pi univ (fun _ => Icc 0 (2 * Real.pi))
   let c : (Fin n → ℕ) → ℂ := fun x => ∏ i : Fin n, a i ^ x i / ((x i).factorial : ℂ)
   let g : (Fin n → ℕ) → (Fin m → ℝ) → ℂ := fun x θ =>
     c x * ∏ j : Fin m, exp (I * (((M.mulVec x) j : ℤ) - (b j : ℤ)) * θ j)
@@ -166,7 +166,7 @@ private lemma fourier_repr :
     dsimp [g, c]
     rw [norm_mul, hnorm_phase, mul_one, norm_prod]
     refine prod_congr rfl fun i _ => ?_
-    rw [norm_div, norm_pow, norm_natCast]
+    rw [norm_div, norm_pow, Complex.norm_natCast]
   have hf_norm_sum : ∀ i : Fin n, Summable (fun k : ℕ => ‖a i‖ ^ k / (k.factorial : ℝ)) :=
     fun i => summable_pow_div_factorial ‖a i‖
   have htsum_eq : ∀ θ : Fin m → ℝ,
@@ -184,9 +184,9 @@ private lemma fourier_repr :
         push_cast
         ring
       rw [norm_div, norm_pow, norm_mul, harg, norm_exp_ofReal_mul_I, mul_one,
-        norm_natCast]
+        Complex.norm_natCast]
     have hpt := (prod_tsum_fin n term hterm_norm).1
-    rw [sub_eq_add_neg, exp_add, exp_sum]
+    rw [sub_eq_add_neg, Complex.exp_add, exp_sum]
     have hprod_exp : (∏ i : Fin n,
         exp (a i * exp (I * ∑ j : Fin m, (M j i : ℂ) * θ j))) =
         ∑' x : Fin n → ℕ, ∏ i : Fin n, term i (x i) := by
@@ -224,16 +224,16 @@ private lemma fourier_repr :
   have hmeas_g : ∀ x : Fin n → ℕ, AEStronglyMeasurable (g x) (volume.restrict D) := by
     intro x
     exact (by continuity : Continuous (g x)).aestronglyMeasurable
-  have hvol_D : volume D = ofReal ((2 * pi) ^ m) := by
+  have hvol_D : volume D = ofReal ((2 * Real.pi) ^ m) := by
     change (pi (fun _ : Fin m => volume))
-      (pi univ fun _ : Fin m => Icc 0 (2 * pi)) = _
+      (pi univ fun _ : Fin m => Icc 0 (2 * Real.pi)) = _
     rw [pi_pi (fun _ : Fin m => volume)]
     simp_rw [volume_Icc, sub_zero]
     rw [prod_const, card_univ, Fintype.card_fin, ← ofReal_pow (by positivity)]
   have hsum_norm : ∑' x : Fin n → ℕ, ∫⁻ θ in D, ‖g x θ‖ₑ ≠ ⊤ := by
     have hterm : ∀ x : Fin n → ℕ,
         ∫⁻ θ in D, ‖g x θ‖ₑ =
-          ofReal ((2 * pi) ^ m) *
+          ofReal ((2 * Real.pi) ^ m) *
             ofReal (∏ i : Fin n, ‖a i‖ ^ x i / ((x i).factorial : ℝ)) := by
       intro x
       have heq : (fun θ => (‖g x θ‖ₑ : ENNReal)) =
@@ -254,13 +254,13 @@ private lemma fourier_repr :
     exact mul_ne_top ofReal_ne_top hfin_sum.tsum_ofReal_lt_top.ne
   rw [integral_tsum hmeas_g hsum_norm]
   have hint_g : ∀ x : Fin n → ℕ,
-      ∫ θ in D, g x θ = if M.mulVec x = b then (2 * pi : ℂ) ^ m * c x else 0 := by
+      ∫ θ in D, g x θ = if M.mulVec x = b then (2 * Real.pi : ℂ) ^ m * c x else 0 := by
     intro x
     dsimp [g]
     rw [integral_const_mul]
     have hprod_int : ∫ θ in D,
         (∏ j : Fin m, exp (I * (((M.mulVec x) j : ℤ) - (b j : ℤ)) * θ j)) =
-        ∏ j : Fin m, if (M.mulVec x) j = b j then (2 * pi : ℂ) else 0 := by
+        ∏ j : Fin m, if (M.mulVec x) j = b j then (2 * Real.pi : ℂ) else 0 := by
       dsimp [D]
       rw [restrict_pi_Icc]
       rw [integral_fintype_prod_eq_prod
@@ -286,20 +286,20 @@ private lemma fourier_repr :
         push Not at h
         exact hx (funext h)
       rcases hex with ⟨j₀, hj₀⟩
-      have hzero : (∏ j : Fin m, if (M.mulVec x) j = b j then (2 * pi : ℂ) else 0) = 0 :=
+      have hzero : (∏ j : Fin m, if (M.mulVec x) j = b j then (2 * Real.pi : ℂ) else 0) = 0 :=
         prod_eq_zero (mem_univ j₀) (by simp [hj₀])
       rw [hzero, mul_zero]
   simp_rw [hint_g]
-  have hsub : (∑' x : Fin n → ℕ, if M.mulVec x = b then (2 * pi : ℂ) ^ m * c x else 0) =
-      (2 * pi : ℂ) ^ m * ∑' x : {x : Fin n → ℕ // M.mulVec x = b}, c x.1 := by
-    change _ = (2 * pi : ℂ) ^ m * ∑' x : ↑{x : Fin n → ℕ | M.mulVec x = b}, c x.1
+  have hsub : (∑' x : Fin n → ℕ, if M.mulVec x = b then (2 * Real.pi : ℂ) ^ m * c x else 0) =
+      (2 * Real.pi : ℂ) ^ m * ∑' x : {x : Fin n → ℕ // M.mulVec x = b}, c x.1 := by
+    change _ = (2 * Real.pi : ℂ) ^ m * ∑' x : ↑{x : Fin n → ℕ | M.mulVec x = b}, c x.1
     rw [tsum_subtype {x : Fin n → ℕ | M.mulVec x = b} c, ← tsum_mul_left]
     refine tsum_congr fun x => ?_
     by_cases hx : M.mulVec x = b <;> simp [indicator, hx]
   rw [hsub]
-  have h2pi : (2 * pi : ℂ) ≠ 0 := by
-    norm_num [pi_ne_zero]
-  rw [← mul_assoc, ← zpow_natCast (2 * pi : ℂ) m, ← zpow_add₀ h2pi]
+  have h2pi : (2 * Real.pi : ℂ) ≠ 0 := by
+    norm_num [Real.pi_ne_zero]
+  rw [← mul_assoc, ← zpow_natCast (2 * Real.pi : ℂ) m, ← zpow_add₀ h2pi]
   simp [c]
 
 private lemma multinomial_spec :
@@ -317,10 +317,10 @@ private lemma multinomial_spec :
   have h1 := fourier_repr 1 n M hM b a
   have h2 := fourier_repr 1 1 M1 hM1 b a1
   have hint_eq :
-      (∫ θ in pi univ (fun _ : Fin 1 => Icc 0 (2 * pi)),
+      (∫ θ in pi univ (fun _ : Fin 1 => Icc 0 (2 * Real.pi)),
         exp (∑ i : Fin n, a i * exp (I * ∑ j : Fin 1, (M j i : ℂ) * θ j) -
           I * ∑ j : Fin 1, (b j : ℂ) * θ j)) =
-      (∫ θ in pi univ (fun _ : Fin 1 => Icc 0 (2 * pi)),
+      (∫ θ in pi univ (fun _ : Fin 1 => Icc 0 (2 * Real.pi)),
         exp (∑ i : Fin 1, a1 i * exp (I * ∑ j : Fin 1, (M1 j i : ℂ) * θ j) -
           I * ∑ j : Fin 1, (b j : ℂ) * θ j)) := by
     congr 1
