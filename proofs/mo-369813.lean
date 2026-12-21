@@ -10,6 +10,8 @@ open MeasureTheory Finset Real ENNReal
 
 namespace OMA.S_mo_369813
 
+abbrev ofReal := ENNReal.ofReal
+
 /-- Weighted Hoelder inequality in  -/
 theorem pf_jensen (p : ℝ) (hp : 1 < p) (F w : ℝ → ENNReal) (hF : AEMeasurable F)
     (hw : AEMeasurable w) :
