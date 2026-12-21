@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a347599
 
 namespace OMA.GenocchiProof
-open Finset OMA.S_oeis_a347599
+open Finset OMA.S_oeis_a347599 PowerSeries Nat
 
 -- Rows before d are free. From d onward, parity specifies which images lie below the diagonal.
 def board (n d p : ℕ) : Finset (Equiv.Perm (Fin n)) :=
@@ -52,12 +52,12 @@ lemma delete_count {n : ℕ} (a : Fin (n+1)) (p : ℕ) :
     refine Fin.cases (by simp) (fun i hi => ?_) j
     have hi' : a.val ≤ i.val := by simpa using hi
     rw [insert_lt hb s i hi', H i hi']
-    simp [Nat.add_comm, Nat.add_left_comm]
+    simp [add_comm, add_left_comm]
   · rintro ⟨H,hb⟩
     refine ⟨hb, fun i hi => ?_⟩
     have hh := H i.succ (by simpa using hi)
     rw [insert_lt hb s i hi] at hh
-    simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hh
+    simpa [add_assoc, add_comm, add_left_comm] using hh
 
 lemma board_step {n d p : ℕ} (h : d < n) :
     board n d p = (board n (d+1) p).filter fun s =>
@@ -76,7 +76,7 @@ lemma board_step {n d p : ℕ} (h : d < n) :
 def count (r d : ℕ) := (board (d+2*r) d d).card
 
 lemma count_zero (d : ℕ) : count 0 d = d.factorial := by
-  simp [count, board, fun (i : Fin d) => Nat.not_le_of_lt i.isLt, Fintype.card_perm]
+  simp [count, board, fun (i : Fin d) => not_le_of_lt i.isLt, Fintype.card_perm]
 
 -- Split on the second row of the pair. Counting its two possible inequalities together
 -- leaves that row free and increases the number of initial free rows by one.
@@ -138,7 +138,7 @@ lemma even_board_empty (r : ℕ) (hr : 0 < r) : P (2*r) = 0 := by
   have H := (mem_filter.mp hs).2 (⟨r-1,by omega⟩ : Fin (2*r))
   rw [floor_outside _ _ (by positivity)] at H
   have hh := (s (⟨r-1,by omega⟩ : Fin (2*r))).isLt
-  simp only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sub (by omega : 1 ≤ r), Nat.cast_one] at H
+  simp only [cast_mul, cast_ofNat, cast_sub (by omega : 1 ≤ r), cast_one] at H
   omega
 
 -- Row zero represents the final, unrestricted row. Even positive rows represent the
@@ -171,7 +171,7 @@ lemma reordered_entry (r : ℕ) (s : Equiv.Perm (Fin (2*r+1))) (i : Fin (2*r+1))
 
 lemma odd_board_count (r : ℕ) : P (2*r+1) = count r 1 := by
   unfold count
-  rw [Nat.add_comm 1]
+  rw [add_comm 1]
   apply card_equiv (Equiv.mulRight (reorder r))
   intro s
   simp only [board, mem_filter, mem_univ, true_and]
@@ -181,22 +181,22 @@ lemma odd_board_count (r : ℕ) : P (2*r+1) = count r 1 := by
   exact forall_congr' (reordered_entry r s)
 
 noncomputable def series : PowerSeries ℚ :=
-  2 * PowerSeries.X * (PowerSeries.exp ℚ + 1)⁻¹
+  2 * X * (exp ℚ + 1)⁻¹
 
-lemma series_eq : series * (PowerSeries.exp ℚ + 1) = 2 * PowerSeries.X := by
-  rw [series, mul_assoc, PowerSeries.inv_mul_cancel, mul_one]
+lemma series_eq : series * (exp ℚ + 1) = 2 * X := by
+  rw [series, mul_assoc, inv_mul_cancel, mul_one]
   norm_num
 
-lemma series_neg : PowerSeries.evalNegHom series = series - 2 * PowerSeries.X := by
-  let E := PowerSeries.exp ℚ
-  have h : series * (E+1) = 2*PowerSeries.X := series_eq
-  have h' := congrArg PowerSeries.evalNegHom h
-  simp only [map_mul, map_add, map_one, map_ofNat, PowerSeries.evalNegHom_X] at h'
-  have he : E * PowerSeries.evalNegHom E = 1 :=
-    PowerSeries.exp_mul_exp_neg_eq_one
-  have h'' : PowerSeries.evalNegHom series * (E+1) = -(2*PowerSeries.X)*E := by
+lemma series_neg : evalNegHom series = series - 2 * X := by
+  let E := exp ℚ
+  have h : series * (E+1) = 2*X := series_eq
+  have h' := congrArg evalNegHom h
+  simp only [map_mul, map_add, map_one, map_ofNat, evalNegHom_X] at h'
+  have he : E * evalNegHom E = 1 :=
+    exp_mul_exp_neg_eq_one
+  have h'' : evalNegHom series * (E+1) = -(2*X)*E := by
     calc
-      _ = (PowerSeries.evalNegHom series * (PowerSeries.evalNegHom E+1)) * E := by
+      _ = (evalNegHom series * (evalNegHom E+1)) * E := by
         rw [mul_assoc, add_mul, one_mul, mul_comm _ E, he]
         ring
       _ = _ := by rw [h']; ring
@@ -204,41 +204,41 @@ lemma series_neg : PowerSeries.evalNegHom series = series - 2 * PowerSeries.X :=
   · rw [h'', sub_mul, h]
     ring
   · intro H
-    have := congrArg PowerSeries.constantCoeff H
+    have := congrArg constantCoeff H
     norm_num [E] at this
 
 lemma G_odd (r : ℕ) : G (2*r+3) = 0 := by
-  have h := congrArg (PowerSeries.coeff (2*r+3)) series_neg
-  change PowerSeries.coeff _ (PowerSeries.rescale (-1 : ℚ) series) = _ at h
-  rw [PowerSeries.coeff_rescale, map_sub, two_mul (PowerSeries.X : PowerSeries ℚ), map_add, PowerSeries.coeff_X] at h
+  have h := congrArg (coeff (2*r+3)) series_neg
+  change coeff _ (rescale (-1 : ℚ) series) = _ at h
+  rw [coeff_rescale, map_sub, two_mul (X : PowerSeries ℚ), map_add, coeff_X] at h
   simp only [show 2*r+3 ≠ 1 by omega, if_false, add_zero, sub_zero] at h
   rw [pow_add, pow_mul] at h
   norm_num at h
-  change _ * PowerSeries.coeff _ series = 0
-  rw [show PowerSeries.coeff (2*r+3) series = 0 by linarith]
+  change _ * coeff _ series = 0
+  rw [show coeff (2*r+3) series = 0 by linarith]
   ring
 
 -- Coefficient comparison after multiplying the generating series by exp(X) + 1.
 lemma moment_binomial (n : ℕ) :
     (∑ i ∈ range (n+1), (n.choose i : ℚ) * G i) + G n = if n = 1 then 2 else 0 := by
-  have hh := congrArg (PowerSeries.coeff n) series_eq
-  rw [mul_add, mul_one, map_add, PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, two_mul, map_add, PowerSeries.coeff_X] at hh
+  have hh := congrArg (coeff n) series_eq
+  rw [mul_add, mul_one, map_add, coeff_mul,
+    Finset.sum_antidiagonal_eq_sum_range_succ_mk, two_mul, map_add, coeff_X] at hh
   have hsum : (∑ i ∈ range (n+1), (n.choose i : ℚ) * G i) =
-      n.factorial * (∑ i ∈ range (n+1), PowerSeries.coeff i series *
-        PowerSeries.coeff (n-i) (PowerSeries.exp ℚ)) := by
+      n.factorial * (∑ i ∈ range (n+1), coeff i series *
+        coeff (n-i) (exp ℚ)) := by
     rw [mul_sum]
     apply sum_congr rfl
     intro i hi
     have hfac : (n.choose i : ℚ) * i.factorial * (n-i).factorial = n.factorial := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial (mem_range_succ_iff.mp hi)
-    change _ * ((i.factorial : ℚ) * PowerSeries.coeff i series) = _
-    rw [PowerSeries.coeff_exp]
+      exact_mod_cast choose_mul_factorial_mul_factorial (mem_range_succ_iff.mp hi)
+    change _ * ((i.factorial : ℚ) * coeff i series) = _
+    rw [coeff_exp]
     change _ = _ * (_ * (1 / ((n-i).factorial : ℚ)))
     field_simp
-    linear_combination PowerSeries.coeff i series * hfac
+    linear_combination coeff i series * hfac
   rw [hsum]
-  change _ + (n.factorial : ℚ) * PowerSeries.coeff n series = _
+  change _ + (n.factorial : ℚ) * coeff n series = _
   rw [← mul_add, hh]
   split_ifs with h
   · subst n
@@ -290,7 +290,7 @@ lemma central_eval (k : ℕ) : (central k).eval 0 = (k.factorial : ℚ)^2 := by
   induction k with
   | zero => simp [central]
   | succ k ih =>
-    simp [central, ih, Nat.factorial_succ]
+    simp [central, ih, factorial_succ]
     ring
 
 lemma central_shift (k : ℕ) :
@@ -327,7 +327,7 @@ lemma central_moment (k : ℕ) :
     simp [central_eval]
     ring
   rw [hc] at h
-  rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one]
+  rw [factorial_succ, cast_mul, cast_add_one]
   linarith only [h]
 
 noncomputable def M (r k : ℕ) : ℚ :=
@@ -351,8 +351,8 @@ lemma M_count (r k : ℕ) : M r k = k.factorial * (count r (k+1) : ℚ) := by
   | zero => simpa [M, count_zero] using central_moment k
   | succ r ih =>
     have h₁ := M_succ r k
-    rw [ih k, ih (k+1), Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one] at h₁
-    have h₂ := congrArg (Nat.cast : ℕ → ℚ) (count_succ r (k+1))
+    rw [ih k, ih (k+1), factorial_succ, cast_mul, cast_add_one] at h₁
+    have h₂ := congrArg (cast : ℕ → ℚ) (count_succ r (k+1))
     push_cast at h₂
     linear_combination h₁ - (k.factorial : ℚ) * h₂
 
@@ -364,8 +364,8 @@ lemma even_G_count (r : ℕ) : |G (2*r+2)| = count r 1 := by
     simp only [map_neg, map_one]
     rw [← mul_assoc, ← mul_pow]
     ring
-  simp only [M, hpoly, moment_C_mul, moment_X, Nat.factorial_zero, Nat.cast_one, one_mul,
-    Nat.zero_add] at h
+  simp only [M, hpoly, moment_C_mul, moment_X, factorial_zero, cast_one, one_mul,
+    zero_add] at h
   have hh := congrArg abs h
   simpa [abs_mul, abs_pow] using hh
 
