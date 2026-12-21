@@ -2,12 +2,12 @@ import OMAStatements.S_mo_232525
 
 open MeasureTheory ProbabilityTheory Set Finset Measure Real ENNReal
 
-private lemma log_one_add_ge {y : ℝ} (hy : 0 ≤ y) : y - y ^ 2 / 2 ≤ log (1 + y) := by
-  let f : ℝ → ℝ := fun x => log (1 + x) - x + x ^ 2 / 2
+private lemma log_one_add_ge {y : ℝ} (hy : 0 ≤ y) : y - y ^ 2 / 2 ≤ Real.log (1 + y) := by
+  let f : ℝ → ℝ := fun x => Real.log (1 + x) - x + x ^ 2 / 2
   have hf_deriv : ∀ x ∈ Ici (0 : ℝ), HasDerivAt f (1 / (1 + x) - 1 + x) x := by
     intro x hx
     have hx1 : 0 < 1 + x := by linarith [Set.mem_Ici.mp hx]
-    have hlog : HasDerivAt (fun t : ℝ => log (1 + t)) (1 / (1 + x)) x := by
+    have hlog : HasDerivAt (fun t : ℝ => Real.log (1 + t)) (1 / (1 + x)) x := by
       simpa using ((hasDerivAt_id x).const_add 1).log hx1.ne'
     have hsq : HasDerivAt (fun t : ℝ => t ^ 2 / 2) x x := by
       refine ((hasDerivAt_pow 2 x).div_const 2).congr_deriv ?_
@@ -31,7 +31,7 @@ private lemma log_one_add_ge {y : ℝ} (hy : 0 ≤ y) : y - y ^ 2 / 2 ≤ log (1
     monotoneOn_of_deriv_nonneg (convex_Ici 0) hf_cont hf_diff hf_nonneg
   have h0 := hmono (Set.mem_Ici.mpr le_rfl) hy hy
   dsimp [f] at h0
-  simp only [add_zero, log_one, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+  simp only [add_zero, Real.log_one, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, zero_div] at h0
   linarith
 
@@ -183,7 +183,7 @@ private lemma one_sided_quotient_bound
       have hid : (fun ω => f i (X i ω)) = f i ∘ X i := rfl
       rw [hid, (hLaw i).integral_comp (hf_meas i).aestronglyMeasurable]
       exact gaussian_quad_integral_le (mul_nonneg hθ (hα i).le) ht
-    have hnonneg : ∀ i ∈ univ, 0 ≤ ∫ ω, f i (X i ω) ∂P := fun i _ =>
+    have hnonneg : ∀ i ∈ Finset.univ, 0 ≤ ∫ ω, f i (X i ω) ∂P := fun i _ =>
       integral_nonneg fun ω => (exp_pos _).le
     have hprod_bound := prod_le_prod hnonneg (fun i _ => hterm i)
     refine hprod_bound.trans_eq ?_
