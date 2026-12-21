@@ -36,7 +36,7 @@ lemma psi_hasDeriv (u : ℝ) (hu : u < 0) : HasDerivAt psi (dpsi u) u := by
   have h1 := (hasDerivAt_binEntropy hp0 hp1).comp u
     (((hasDerivAt_exp u).const_add 1).div_const 2)
   have h2 := h1.const_sub (Real.log 2)
-  show HasDerivAt (fun x => log 2 - (binEntropy ∘ fun x => (1 + exp x) / 2) x)
+  show HasDerivAt (fun x => Real.log 2 - (binEntropy ∘ fun x => (1 + exp x) / 2) x)
     (dpsi u) u
   exact h2.congr_deriv (by unfold dpsi; ring)
 
@@ -131,7 +131,7 @@ lemma bt_max (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) (j : ℕ) (hj : j ≤ n) :
   · subst hm0
     simp only [hp, cast_zero, zero_div]
     unfold bt
-    rcases eq_zero_or_pos j with hj0 | hj0
+    rcases Nat.eq_zero_or_pos j with hj0 | hj0
     · subst hj0; rfl
     · simp [zero_pow hj0.ne']
   rcases (show m = n ∨ m < n by omega) with hmn | hmn
@@ -380,7 +380,7 @@ lemma part_a (k : ℕ) (hk : 0 < k) (c : ℝ) (hc : 0 < c) : IsCompact {x | c �
   have e : {x | c ≤ weight k x} =
       Set.Icc (-1) 1 ∩ {x | c ≤ exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))} := by
     ext x
-    simp only [mem_ofPred_eq, mem_inter_iff, mem_Icc, weight]
+    simp only [mem_ofPred_eq, mem_inter_iff, Set.mem_Icc, weight]
     rw [← abs_le]
     split_ifs with h
     · simp [h]
