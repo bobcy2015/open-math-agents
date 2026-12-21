@@ -38,9 +38,8 @@ lemma coeff_delta_pow (F : Series) (d k : ℕ) :
   induction d generalizing k with
   | zero => simp
   | succ d ih =>
-    rw [← Nat.add_assoc, Nat.add_right_comm k d 1, pow_succ', mul_assoc,
-      ← Nat.add_right_comm k d 1, coeff_delta_succ, Nat.add_right_comm k d 1,
-      iterate_succ_apply', fwdDiff, ih, ih]
+    rw [show k + (d + 1) = (k + d) + 1 by omega, pow_succ, mul_assoc,
+      coeff_delta_succ, iterate_succ_apply', fwdDiff, ih, ih]
 
 lemma diff_eval (P : Polynomial ℚ) (F : Series) {N : ℕ}
     (h : ∀ k ≥ N, coeff k F = P.eval (k : ℚ)) (d : ℕ) :
@@ -107,8 +106,8 @@ lemma order_le (F : Series) (U V : Polynomial ℚ) (m n : ℕ)
     rw [hU, hV, ← delta, ← mul_assoc, ← pow_add]
     exact congrArg (fun e => delta ^ e * F) hn
   apply hne
-  rw [hp, eval_mul, eval_pow, map_sub,
-    map_one, eval_X, sub_self, zero_pow (by omega), zero_mul]
+  rw [hp, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_sub,
+    Polynomial.eval_one, Polynomial.eval_X, sub_self, zero_pow (by omega), zero_mul]
 
 lemma multiplicity_ne_zero (P : Polynomial ℚ) (hp : P ≠ 0) :
     OMA.S_mo_515626.multiplicity P ≠ 0 := by
@@ -133,7 +132,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_515626.main := by
     ring
   have hw : W.eval 1 ≠ 0 := hWe ▸ multiplicity_ne_zero R hR
   have hu : (U * V).eval 1 ≠ 0 := by
-    rw [eval_mul, hUe, hVe]
+    rw [Polynomial.eval_mul, hUe, hVe]
     exact mul_ne_zero (multiplicity_ne_zero P hP) (multiplicity_ne_zero Q hQ)
   have hd : R.natDegree = P.natDegree + Q.natDegree :=
     le_antisymm (order_le (A * B) (U * V) W _ _ hUV hW hw)
