@@ -1,14 +1,16 @@
 import OMAStatements.S_mo_409380
 import Mathlib
 
+open Set Nat Finset MeasureTheory Metric Real Complex
+
 /-!
 Disproof of MathOverflow #409380 (`OMA.S_mo_409380.main`).
 
 Counterexample: the lacunary power series `f(z) = ∑' k : ℕ, z ^ (2 ^ k)` on the open unit disc.
-1. `f` is holomorphic on `Metric.ball 0 1` by uniform convergence on every smaller open ball
-   `Metric.ball 0 R` (`R < 1`).
-2. For `1 / 2 ≤ ‖z‖ < 1`, splitting the sum at `N = Nat.log 2 ⌊(1 - ‖z‖)⁻¹⌋₊ + 1` yields
-   `‖f z‖ ≤ 5 * Real.log (1 / (1 - ‖z‖))`.
+1. `f` is holomorphic on `ball 0 1` by uniform convergence on every smaller open ball
+   `ball 0 R` (`R < 1`).
+2. For `1 / 2 ≤ ‖z‖ < 1`, splitting the sum at `N = log 2 ⌊(1 - ‖z‖)⁻¹⌋₊ + 1` yields
+   `‖f z‖ ≤ 5 * log (1 / (1 - ‖z‖))`.
 3. For any `0 < r₁, r₂ < 1` and any `K : ℕ`, isolating the `2 ^ K`-th Fourier mode of
    `g_{1 - r₁} - g_{1 - r₂}` gives the single-mode Bessel lower bound
    `2 * π * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 ≤ ∫ θ in 0..2π, ‖g_{1 - r₁}(e^{iθ}) - g_{1 - r₂}(e^{iθ})‖ ^ 2`.
@@ -27,7 +29,7 @@ private lemma summable_pow_two_pow {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun k : ℕ => r ^ (2 ^ k)) :=
   Summable.of_nonneg_of_le
     (fun _ => pow_nonneg hr0 _)
-    (fun _ => pow_le_pow_of_le_one hr0 hr1.le (Nat.le_of_lt Nat.lt_two_pow_self))
+    (fun _ => pow_le_pow_of_le_one hr0 hr1.le (le_of_lt lt_two_pow_self))
     (summable_geometric_of_lt_one hr0 hr1)
 
 private lemma summable_complex_pow_two_pow {z : ℂ} (hz : ‖z‖ < 1) :
@@ -36,33 +38,33 @@ private lemma summable_complex_pow_two_pow {z : ℂ} (hz : ‖z‖ < 1) :
   simpa only [norm_pow] using summable_pow_two_pow (norm_nonneg z) hz
 
 private lemma lacunary_differentiableOn :
-    DifferentiableOn ℂ lacunary (Metric.ball (0 : ℂ) 1) := by
+    DifferentiableOn ℂ lacunary (ball (0 : ℂ) 1) := by
   intro z hz
-  have hzn : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hzn : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
   set R : ℝ := (‖z‖ + 1) / 2 with hR_def
   have hR0 : 0 ≤ R := by
     have := norm_nonneg z
     linarith
   have hR1 : R < 1 := by linarith
-  have hzR : z ∈ Metric.ball (0 : ℂ) R := by
-    simp only [Metric.mem_ball, dist_zero_right]
+  have hzR : z ∈ ball (0 : ℂ) R := by
+    simp only [mem_ball, dist_zero_right]
     linarith
-  have hdiffR : DifferentiableOn ℂ lacunary (Metric.ball (0 : ℂ) R) := by
-    refine Complex.differentiableOn_tsum_of_summable_norm
+  have hdiffR : DifferentiableOn ℂ lacunary (ball (0 : ℂ) R) := by
+    refine differentiableOn_tsum_of_summable_norm
       (summable_pow_two_pow hR0 hR1)
       (fun k => (differentiable_pow (2 ^ k)).differentiableOn)
-      Metric.isOpen_ball ?_
+      isOpen_ball ?_
     intro k w hw
-    have hwn : ‖w‖ < R := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    have hwn : ‖w‖ < R := by simpa [mem_ball, dist_zero_right] using hw
     rw [norm_pow]
     exact pow_le_pow_left₀ (norm_nonneg w) hwn.le _
   exact (hdiffR.differentiableAt (Metric.isOpen_ball.mem_nhds hzR)).differentiableWithinAt
 
 private lemma lacunary_log_bound :
-    ∀ z ∈ Metric.ball (0 : ℂ) 1, (1 / 2 : ℝ) ≤ ‖z‖ →
-      ‖lacunary z‖ ≤ 5 * Real.log (1 / (1 - ‖z‖)) := by
+    ∀ z ∈ ball (0 : ℂ) 1, (1 / 2 : ℝ) ≤ ‖z‖ →
+      ‖lacunary z‖ ≤ 5 * log (1 / (1 - ‖z‖)) := by
   intro z hz hhalf
-  have hr1 : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hr1 : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
   set r : ℝ := ‖z‖ with hr_def
   have hr0 : 0 ≤ r := by linarith
   have h1mr : 0 < 1 - r := by linarith
@@ -74,22 +76,22 @@ private lemma lacunary_log_bound :
   obtain ⟨m, hm_def⟩ : ∃ m : ℕ, m = ⌊t⌋₊ := ⟨⌊t⌋₊, rfl⟩
   have hm2 : 2 ≤ m := by
     rw [hm_def]
-    exact Nat.le_floor (by norm_num; exact ht2)
+    exact le_floor (by norm_num; exact ht2)
   have hm0 : m ≠ 0 := by omega
-  obtain ⟨N, hN_def⟩ : ∃ N : ℕ, N = Nat.log 2 m + 1 := ⟨Nat.log 2 m + 1, rfl⟩
+  obtain ⟨N, hN_def⟩ : ∃ N : ℕ, N = log 2 m + 1 := ⟨log 2 m + 1, rfl⟩
   -- Upper bound on `N * log 2`
-  have hpow_le_m : (2 : ℝ) ^ (Nat.log 2 m) ≤ (m : ℝ) := by
-    exact_mod_cast Nat.pow_log_le_self 2 hm0
+  have hpow_le_m : (2 : ℝ) ^ (log 2 m) ≤ (m : ℝ) := by
+    exact_mod_cast pow_log_le_self 2 hm0
   have hm_le_t : (m : ℝ) ≤ t := by
     rw [hm_def]
-    exact Nat.floor_le ht0.le
-  have hpow_le_t : (2 : ℝ) ^ (Nat.log 2 m) ≤ t := hpow_le_m.trans hm_le_t
-  have hlog_pow : (Nat.log 2 m : ℝ) * Real.log 2 ≤ Real.log t := by
-    have h := Real.log_le_log (by positivity) hpow_le_t
-    rwa [Real.log_pow] at h
-  have hlog2_le : Real.log 2 ≤ Real.log t := Real.log_le_log (by norm_num) ht2
-  have hN_log2 : (N : ℝ) * Real.log 2 ≤ 2 * Real.log t := by
-    have hNcast : (N : ℝ) = (Nat.log 2 m : ℝ) + 1 := by
+    exact floor_le ht0.le
+  have hpow_le_t : (2 : ℝ) ^ (log 2 m) ≤ t := hpow_le_m.trans hm_le_t
+  have hlog_pow : (log 2 m : ℝ) * log 2 ≤ log t := by
+    have h := log_le_log (by positivity) hpow_le_t
+    rwa [log_pow] at h
+  have hlog2_le : log 2 ≤ log t := log_le_log (by norm_num) ht2
+  have hN_log2 : (N : ℝ) * log 2 ≤ 2 * log t := by
+    have hNcast : (N : ℝ) = (log 2 m : ℝ) + 1 := by
       rw [hN_def]
       push_cast
       rfl
@@ -98,33 +100,33 @@ private lemma lacunary_log_bound :
   -- Lower bound on `2 ^ N`: `t < 2 ^ N`, so `r ^ (2 ^ N) ≤ 1 / 2`
   have hm_lt_pow : m < 2 ^ N := by
     rw [hN_def]
-    exact Nat.lt_pow_succ_log_self (by norm_num) m
+    exact lt_pow_succ_log_self (by norm_num) m
   have ht_lt_pow : t < (2 ^ N : ℝ) := by
     have h1 : t < (m : ℝ) + 1 := by
       rw [hm_def]
-      exact Nat.lt_floor_add_one t
+      exact lt_floor_add_one t
     have h2 : (m : ℝ) + 1 ≤ (2 ^ N : ℝ) := by exact_mod_cast hm_lt_pow
     linarith
   have h2N_mul : 1 ≤ (2 ^ N : ℝ) * (1 - r) := by
     have := (div_lt_iff₀ h1mr).mp ht_lt_pow
     linarith
   have hr_pow_N : r ^ (2 ^ N) ≤ 1 / 2 := by
-    have hexp1 : r ≤ Real.exp (r - 1) := by
-      have := Real.add_one_le_exp (r - 1)
+    have hexp1 : r ≤ exp (r - 1) := by
+      have := add_one_le_exp (r - 1)
       linarith
-    have hexp2 : r ^ (2 ^ N) ≤ (Real.exp (r - 1)) ^ (2 ^ N) :=
+    have hexp2 : r ^ (2 ^ N) ≤ (exp (r - 1)) ^ (2 ^ N) :=
       pow_le_pow_left₀ hr0 hexp1 _
-    have hexp3 : (Real.exp (r - 1)) ^ (2 ^ N) = Real.exp ((2 ^ N : ℝ) * (r - 1)) := by
-      rw [← Real.exp_nat_mul]
+    have hexp3 : (exp (r - 1)) ^ (2 ^ N) = exp ((2 ^ N : ℝ) * (r - 1)) := by
+      rw [← exp_nat_mul]
       congr 1
       norm_cast
-    have hexp4 : Real.exp ((2 ^ N : ℝ) * (r - 1)) ≤ Real.exp (-1) := by
+    have hexp4 : exp ((2 ^ N : ℝ) * (r - 1)) ≤ exp (-1) := by
       apply Real.exp_le_exp.mpr
       linarith
-    have hexp5 : Real.exp (-1) ≤ 1 / 2 := by
-      rw [Real.exp_neg, one_div]
+    have hexp5 : exp (-1) ≤ 1 / 2 := by
+      rw [exp_neg, one_div]
       refine inv_anti₀ (by norm_num) ?_
-      have := Real.add_one_le_exp (1 : ℝ)
+      have := add_one_le_exp (1 : ℝ)
       linarith
     linarith
   -- Bound the full sum by splitting at `N`
@@ -134,12 +136,12 @@ private lemma lacunary_log_bound :
       Summable (fun k : ℕ => ‖z ^ (2 ^ k)‖))
     simpa only [lacunary, norm_pow] using h1
   have hsplit : ∑' k : ℕ, r ^ (2 ^ k) =
-      (∑ k ∈ Finset.range N, r ^ (2 ^ k)) + ∑' j : ℕ, r ^ (2 ^ (j + N)) :=
+      (∑ k ∈ range N, r ^ (2 ^ k)) + ∑' j : ℕ, r ^ (2 ^ (j + N)) :=
     (hsum.sum_add_tsum_nat_add N).symm
-  have hhead : ∑ k ∈ Finset.range N, r ^ (2 ^ k) ≤ (N : ℝ) := by
-    calc ∑ k ∈ Finset.range N, r ^ (2 ^ k)
-        ≤ ∑ _k ∈ Finset.range N, (1 : ℝ) :=
-          Finset.sum_le_sum fun k _ => pow_le_one₀ hr0 hr1.le
+  have hhead : ∑ k ∈ range N, r ^ (2 ^ k) ≤ (N : ℝ) := by
+    calc ∑ k ∈ range N, r ^ (2 ^ k)
+        ≤ ∑ _k ∈ range N, (1 : ℝ) :=
+          sum_le_sum fun k _ => pow_le_one₀ hr0 hr1.le
       _ = (N : ℝ) := by simp
   have htail_geom : Summable (fun j : ℕ => (1 / 2 : ℝ) ^ (j + 1)) := by
     have := (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
@@ -150,7 +152,7 @@ private lemma lacunary_log_bound :
       intro j
       have hexp_ge : (j + 1) * 2 ^ N ≤ 2 ^ (j + N) := by
         calc (j + 1) * 2 ^ N
-            ≤ 2 ^ j * 2 ^ N := Nat.mul_le_mul_right (2 ^ N) Nat.lt_two_pow_self
+            ≤ 2 ^ j * 2 ^ N := mul_le_mul_right (2 ^ N) lt_two_pow_self
           _ = 2 ^ (j + N) := (pow_add 2 j N).symm
       calc r ^ (2 ^ (j + N))
           ≤ r ^ ((j + 1) * 2 ^ N) := pow_le_pow_of_le_one hr0 hr1.le hexp_ge
@@ -165,100 +167,100 @@ private lemma lacunary_log_bound :
       _ = (1 / 2 : ℝ) * (1 - 1 / 2 : ℝ)⁻¹ := by
           rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
       _ = 1 := by norm_num
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlog2_gt : (3 / 5 : ℝ) ≤ Real.log 2 := by
-    have := Real.log_two_gt_d9
+  have hlog2_pos : 0 < log 2 := log_pos (by norm_num)
+  have hlog2_gt : (3 / 5 : ℝ) ≤ log 2 := by
+    have := log_two_gt_d9
     linarith
-  have hfinal : ((N : ℝ) + 1) ≤ 5 * Real.log t := by
-    have hmul : ((N : ℝ) + 1) * Real.log 2 ≤ (5 * Real.log t) * Real.log 2 := by
-      have h1 : ((N : ℝ) + 1) * Real.log 2 ≤ 3 * Real.log t := by linarith
-      have hlogt_nonneg : 0 ≤ Real.log t := Real.log_nonneg (by linarith)
+  have hfinal : ((N : ℝ) + 1) ≤ 5 * log t := by
+    have hmul : ((N : ℝ) + 1) * log 2 ≤ (5 * log t) * log 2 := by
+      have h1 : ((N : ℝ) + 1) * log 2 ≤ 3 * log t := by linarith
+      have hlogt_nonneg : 0 ≤ log t := log_nonneg (by linarith)
       nlinarith
     exact le_of_mul_le_mul_right hmul hlog2_pos
   linarith
 
 private lemma integral_exp_int_mul_I (n : ℤ) :
-    ∫ θ in (0 : ℝ)..(2 * Real.pi), Complex.exp ((n : ℂ) * Complex.I * θ) =
-      if n = 0 then (2 * Real.pi : ℂ) else 0 := by
+    ∫ θ in (0 : ℝ)..(2 * pi), exp ((n : ℂ) * I * θ) =
+      if n = 0 then (2 * pi : ℂ) else 0 := by
   by_cases hn : n = 0
   · subst hn
     simp
   · rw [if_neg hn]
-    have hc : (n : ℂ) * Complex.I ≠ 0 :=
-      mul_ne_zero (Int.cast_ne_zero.mpr hn) Complex.I_ne_zero
+    have hc : (n : ℂ) * I ≠ 0 :=
+      mul_ne_zero (Int.cast_ne_zero.mpr hn) I_ne_zero
     rw [integral_exp_mul_complex hc]
-    have h2pi : Complex.exp ((n : ℂ) * Complex.I * ((2 * Real.pi : ℝ) : ℂ)) = 1 := by
-      have heq : (n : ℂ) * Complex.I * ((2 * Real.pi : ℝ) : ℂ) =
-          (n : ℂ) * (2 * Real.pi * Complex.I) := by
+    have h2pi : exp ((n : ℂ) * I * ((2 * pi : ℝ) : ℂ)) = 1 := by
+      have heq : (n : ℂ) * I * ((2 * pi : ℝ) : ℂ) =
+          (n : ℂ) * (2 * pi * I) := by
         push_cast
         ring
       rw [heq]
-      exact Complex.exp_int_mul_two_pi_mul_I n
+      exact exp_int_mul_two_pi_mul_I n
     rw [h2pi]
     simp
 
 private lemma integral_radialSlice_diff_mul_exp {r₁ r₂ : ℝ}
     (hr₁0 : 0 < r₁) (hr₁1 : r₁ < 1) (hr₂0 : 0 < r₂) (hr₂1 : r₂ < 1) (K : ℕ) :
-    ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      (lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I)) -
-        lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I))) *
-        Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ) =
-      ((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * Real.pi : ℂ) := by
+    ∫ θ in (0 : ℝ)..(2 * pi),
+      (lacunary ((r₂ : ℂ) * exp (θ * I)) -
+        lacunary ((r₁ : ℂ) * exp (θ * I))) *
+        exp (-((2 ^ K : ℕ) : ℂ) * I * θ) =
+      ((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * pi : ℂ) := by
   let F : ℕ → ℝ → ℂ := fun k θ =>
     ((r₂ ^ (2 ^ k) - r₁ ^ (2 ^ k) : ℝ) : ℂ) *
-      Complex.exp ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) : ℂ) * Complex.I * θ)
+      exp ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) : ℂ) * I * θ)
   let bound : ℕ → ℝ → ℝ := fun k _ => r₂ ^ (2 ^ k) + r₁ ^ (2 ^ k)
   have hbound_sum : Summable (fun k : ℕ => r₂ ^ (2 ^ k) + r₁ ^ (2 ^ k)) :=
     (summable_pow_two_pow hr₂0.le hr₂1).add (summable_pow_two_pow hr₁0.le hr₁1)
   have hF_cont : ∀ k : ℕ, Continuous (F k) := by
     intro k
     exact continuous_const.mul (Complex.continuous_exp.comp
-      (continuous_const.mul Complex.continuous_ofReal))
+      (continuous_const.mul continuous_ofReal))
   have hF_bound : ∀ k : ℕ, ∀ θ : ℝ, ‖F k θ‖ ≤ bound k θ := by
     intro k θ
     dsimp only [F, bound]
-    rw [norm_mul, Complex.norm_real]
+    rw [norm_mul, norm_real]
     have hexp_norm :
-        ‖Complex.exp ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) : ℂ) * Complex.I * θ)‖ = 1 := by
-      have heq : ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) : ℂ) * Complex.I * θ) =
-          ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) * θ : ℝ) : ℂ) * Complex.I := by
+        ‖exp ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) : ℂ) * I * θ)‖ = 1 := by
+      have heq : ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) : ℂ) * I * θ) =
+          ((((2 ^ k : ℤ) - (2 ^ K : ℤ) : ℤ) * θ : ℝ) : ℂ) * I := by
         push_cast
         ring
-      rw [heq, Complex.norm_exp_ofReal_mul_I]
-    rw [hexp_norm, mul_one, Real.norm_eq_abs]
+      rw [heq, norm_exp_ofReal_mul_I]
+    rw [hexp_norm, mul_one, norm_eq_abs]
     have h1 : 0 ≤ r₂ ^ (2 ^ k) := pow_nonneg hr₂0.le _
     have h2 : 0 ≤ r₁ ^ (2 ^ k) := pow_nonneg hr₁0.le _
     exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
   have hF_sum : ∀ θ : ℝ,
       HasSum (fun k => F k θ)
-        ((lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I)) -
-          lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I))) *
-          Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)) := by
+        ((lacunary ((r₂ : ℂ) * exp (θ * I)) -
+          lacunary ((r₁ : ℂ) * exp (θ * I))) *
+          exp (-((2 ^ K : ℕ) : ℂ) * I * θ)) := by
     intro θ
-    have hz₂ : ‖(r₂ : ℂ) * Complex.exp (θ * Complex.I)‖ < 1 := by
-      rw [norm_mul, Complex.norm_real, Complex.norm_exp_ofReal_mul_I, mul_one,
-        Real.norm_of_nonneg hr₂0.le]
+    have hz₂ : ‖(r₂ : ℂ) * exp (θ * I)‖ < 1 := by
+      rw [norm_mul, norm_real, norm_exp_ofReal_mul_I, mul_one,
+        norm_of_nonneg hr₂0.le]
       exact hr₂1
-    have hz₁ : ‖(r₁ : ℂ) * Complex.exp (θ * Complex.I)‖ < 1 := by
-      rw [norm_mul, Complex.norm_real, Complex.norm_exp_ofReal_mul_I, mul_one,
-        Real.norm_of_nonneg hr₁0.le]
+    have hz₁ : ‖(r₁ : ℂ) * exp (θ * I)‖ < 1 := by
+      rw [norm_mul, norm_real, norm_exp_ofReal_mul_I, mul_one,
+        norm_of_nonneg hr₁0.le]
       exact hr₁1
-    have hs₂ : HasSum (fun k : ℕ => ((r₂ : ℂ) * Complex.exp (θ * Complex.I)) ^ (2 ^ k))
-        (lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I))) :=
+    have hs₂ : HasSum (fun k : ℕ => ((r₂ : ℂ) * exp (θ * I)) ^ (2 ^ k))
+        (lacunary ((r₂ : ℂ) * exp (θ * I))) :=
       (summable_complex_pow_two_pow hz₂).hasSum
-    have hs₁ : HasSum (fun k : ℕ => ((r₁ : ℂ) * Complex.exp (θ * Complex.I)) ^ (2 ^ k))
-        (lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I))) :=
+    have hs₁ : HasSum (fun k : ℕ => ((r₁ : ℂ) * exp (θ * I)) ^ (2 ^ k))
+        (lacunary ((r₁ : ℂ) * exp (θ * I))) :=
       (summable_complex_pow_two_pow hz₁).hasSum
-    have hs := (hs₂.sub hs₁).mul_right (Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ))
+    have hs := (hs₂.sub hs₁).mul_right (exp (-((2 ^ K : ℕ) : ℂ) * I * θ))
     refine hs.congr_fun fun k => ?_
     dsimp only [F]
-    rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← sub_mul]
-    conv_rhs => rw [mul_assoc, ← Complex.exp_add]
+    rw [mul_pow, mul_pow, ← exp_nat_mul, ← sub_mul]
+    conv_rhs => rw [mul_assoc, ← exp_add]
     push_cast
     congr 2
     ring
   have hbound_int : IntervalIntegrable (fun t => ∑' n, bound n t)
-      MeasureTheory.volume 0 (2 * Real.pi) := by
+      volume 0 (2 * pi) := by
     dsimp only [bound]
     exact intervalIntegrable_const
   have hdom := intervalIntegral.hasSum_integral_of_dominated_convergence bound
@@ -268,8 +270,8 @@ private lemma integral_radialSlice_diff_mul_exp {r₁ r₂ : ℝ}
     hbound_int
     (Filter.Eventually.of_forall fun θ _ => hF_sum θ)
   have hterm : ∀ k : ℕ,
-      (∫ θ in (0 : ℝ)..(2 * Real.pi), F k θ) =
-        if k = K then ((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * Real.pi : ℂ) else 0 := by
+      (∫ θ in (0 : ℝ)..(2 * pi), F k θ) =
+        if k = K then ((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * pi : ℂ) else 0 := by
     intro k
     dsimp only [F]
     rw [intervalIntegral.integral_const_mul, integral_exp_int_mul_I]
@@ -278,7 +280,7 @@ private lemma integral_radialSlice_diff_mul_exp {r₁ r₂ : ℝ}
       · intro h
         have h1 : (2 ^ k : ℤ) = (2 ^ K : ℤ) := sub_eq_zero.mp h
         have h2 : (2 : ℕ) ^ k = (2 : ℕ) ^ K := by exact_mod_cast h1
-        exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) h2
+        exact pow_right_injective (by norm_num : 2 ≤ 2) h2
       · intro h
         subst h
         simp
@@ -288,119 +290,119 @@ private lemma integral_radialSlice_diff_mul_exp {r₁ r₂ : ℝ}
     · have hne : (2 ^ k : ℤ) - (2 ^ K : ℤ) ≠ 0 := mt hiff.mp hk
       simp [hk, hne]
   have hdom' : HasSum
-      (fun k => if k = K then ((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * Real.pi : ℂ) else 0)
-      (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I)) -
-          lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I))) *
-          Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)) := by
+      (fun k => if k = K then ((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * pi : ℂ) else 0)
+      (∫ θ in (0 : ℝ)..(2 * pi),
+        (lacunary ((r₂ : ℂ) * exp (θ * I)) -
+          lacunary ((r₁ : ℂ) * exp (θ * I))) *
+          exp (-((2 ^ K : ℕ) : ℂ) * I * θ)) := by
     simpa only [hterm] using hdom
   exact hdom'.unique (hasSum_ite_eq K _)
 
 private lemma continuous_lacunary_slice {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    Continuous (fun θ : ℝ => lacunary ((r : ℂ) * Complex.exp (θ * Complex.I))) := by
-  have hcont_on : ContinuousOn lacunary (Metric.ball (0 : ℂ) 1) :=
+    Continuous (fun θ : ℝ => lacunary ((r : ℂ) * exp (θ * I))) := by
+  have hcont_on : ContinuousOn lacunary (ball (0 : ℂ) 1) :=
     lacunary_differentiableOn.continuousOn
-  have hmap : Continuous (fun θ : ℝ => (r : ℂ) * Complex.exp (θ * Complex.I)) :=
+  have hmap : Continuous (fun θ : ℝ => (r : ℂ) * exp (θ * I)) :=
     continuous_const.mul (Complex.continuous_exp.comp
       (Complex.continuous_ofReal.mul continuous_const))
   refine hcont_on.comp_continuous hmap fun θ => ?_
-  simp only [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_real,
-    Complex.norm_exp_ofReal_mul_I, mul_one, Real.norm_of_nonneg hr0.le]
+  simp only [mem_ball, dist_zero_right, norm_mul, norm_real,
+    norm_exp_ofReal_mul_I, mul_one, norm_of_nonneg hr0.le]
   exact hr1
 
 private lemma norm_sub_exp_sq (u : ℂ) (c : ℝ) (α : ℝ) :
-    ‖u - (c : ℂ) * Complex.exp ((α : ℂ) * Complex.I)‖ ^ 2 =
-      ‖u‖ ^ 2 - 2 * c * (u * Complex.exp (-(α : ℂ) * Complex.I)).re + c ^ 2 := by
-  rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_sub]
-  have hnorm_v : Complex.normSq ((c : ℂ) * Complex.exp ((α : ℂ) * Complex.I)) = c ^ 2 := by
-    rw [← Complex.sq_norm, norm_mul, Complex.norm_real, Complex.norm_exp_ofReal_mul_I,
-      mul_one, Real.norm_eq_abs, sq_abs]
-  have hconj : starRingEnd ℂ ((c : ℂ) * Complex.exp ((α : ℂ) * Complex.I)) =
-      (c : ℂ) * Complex.exp (-(α : ℂ) * Complex.I) := by
-    rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj]
+    ‖u - (c : ℂ) * exp ((α : ℂ) * I)‖ ^ 2 =
+      ‖u‖ ^ 2 - 2 * c * (u * exp (-(α : ℂ) * I)).re + c ^ 2 := by
+  rw [sq_norm, sq_norm, normSq_sub]
+  have hnorm_v : normSq ((c : ℂ) * exp ((α : ℂ) * I)) = c ^ 2 := by
+    rw [← sq_norm, norm_mul, norm_real, norm_exp_ofReal_mul_I,
+      mul_one, norm_eq_abs, sq_abs]
+  have hconj : starRingEnd ℂ ((c : ℂ) * exp ((α : ℂ) * I)) =
+      (c : ℂ) * exp (-(α : ℂ) * I) := by
+    rw [map_mul, conj_ofReal, ← exp_conj]
     simp [map_mul]
   rw [hnorm_v, hconj]
-  have hre : (u * ((c : ℂ) * Complex.exp (-(α : ℂ) * Complex.I))).re =
-      c * (u * Complex.exp (-(α : ℂ) * Complex.I)).re := by
-    have : u * ((c : ℂ) * Complex.exp (-(α : ℂ) * Complex.I)) =
-        (c : ℂ) * (u * Complex.exp (-(α : ℂ) * Complex.I)) := by ring
-    rw [this, Complex.re_ofReal_mul]
+  have hre : (u * ((c : ℂ) * exp (-(α : ℂ) * I))).re =
+      c * (u * exp (-(α : ℂ) * I)).re := by
+    have : u * ((c : ℂ) * exp (-(α : ℂ) * I)) =
+        (c : ℂ) * (u * exp (-(α : ℂ) * I)) := by ring
+    rw [this, re_ofReal_mul]
   rw [hre]
   ring
 
 private lemma bessel_single_mode {r₁ r₂ : ℝ}
     (hr₁0 : 0 < r₁) (hr₁1 : r₁ < 1) (hr₂0 : 0 < r₂) (hr₂1 : r₂ < 1) (K : ℕ) :
-    2 * Real.pi * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 ≤
-      ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ‖lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I)) -
-          lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I))‖ ^ 2 := by
+    2 * pi * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 ≤
+      ∫ θ in (0 : ℝ)..(2 * pi),
+        ‖lacunary ((r₁ : ℂ) * exp (θ * I)) -
+          lacunary ((r₂ : ℂ) * exp (θ * I))‖ ^ 2 := by
   let h : ℝ → ℂ := fun θ =>
-    lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I)) -
-      lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I))
+    lacunary ((r₂ : ℂ) * exp (θ * I)) -
+      lacunary ((r₁ : ℂ) * exp (θ * I))
   set c : ℝ := r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)
   have hh_cont : Continuous h :=
     (continuous_lacunary_slice hr₂0 hr₂1).sub (continuous_lacunary_slice hr₁0 hr₁1)
-  have h1_int : IntervalIntegrable (fun θ => ‖h θ‖ ^ 2) MeasureTheory.volume 0 (2 * Real.pi) :=
+  have h1_int : IntervalIntegrable (fun θ => ‖h θ‖ ^ 2) volume 0 (2 * pi) :=
     ((hh_cont.norm).pow 2).intervalIntegrable _ _
-  have h2_cont : Continuous (fun θ : ℝ => h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)) :=
-    hh_cont.mul (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal))
+  have h2_cont : Continuous (fun θ : ℝ => h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)) :=
+    hh_cont.mul (Complex.continuous_exp.comp (continuous_const.mul continuous_ofReal))
   have h2_int : IntervalIntegrable
-      (fun θ : ℝ => h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ))
-      MeasureTheory.volume 0 (2 * Real.pi) :=
+      (fun θ : ℝ => h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ))
+      volume 0 (2 * pi) :=
     h2_cont.intervalIntegrable _ _
   have h2re_int : IntervalIntegrable
-      (fun θ : ℝ => 2 * c * (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re)
-      MeasureTheory.volume 0 (2 * Real.pi) :=
+      (fun θ : ℝ => 2 * c * (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re)
+      volume 0 (2 * pi) :=
     (continuous_const.mul (Complex.continuous_re.comp h2_cont)).intervalIntegrable _ _
   have hnonneg :
-      0 ≤ ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (‖h θ‖ ^ 2 - 2 * c * (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re +
+      0 ≤ ∫ θ in (0 : ℝ)..(2 * pi),
+        (‖h θ‖ ^ 2 - 2 * c * (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re +
           c ^ 2) := by
     refine intervalIntegral.integral_nonneg (by positivity) fun θ _ => ?_
     have heq := norm_sub_exp_sq (h θ) c (((2 ^ K : ℕ) : ℝ) * θ)
-    have harg : -((((2 ^ K : ℕ) : ℝ) * θ : ℝ) : ℂ) * Complex.I =
-        -((2 ^ K : ℕ) : ℂ) * Complex.I * θ := by
+    have harg : -((((2 ^ K : ℕ) : ℝ) * θ : ℝ) : ℂ) * I =
+        -((2 ^ K : ℕ) : ℂ) * I * θ := by
       push_cast
       ring
     rw [harg] at heq
     rw [← heq]
     exact sq_nonneg _
   have hlin :
-      (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (‖h θ‖ ^ 2 - 2 * c * (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re +
+      (∫ θ in (0 : ℝ)..(2 * pi),
+        (‖h θ‖ ^ 2 - 2 * c * (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re +
           c ^ 2)) =
-      (∫ θ in (0 : ℝ)..(2 * Real.pi), ‖h θ‖ ^ 2) -
-        2 * c * (∫ θ in (0 : ℝ)..(2 * Real.pi),
-          (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re) +
-        (∫ _θ in (0 : ℝ)..(2 * Real.pi), c ^ 2) := by
+      (∫ θ in (0 : ℝ)..(2 * pi), ‖h θ‖ ^ 2) -
+        2 * c * (∫ θ in (0 : ℝ)..(2 * pi),
+          (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) +
+        (∫ _θ in (0 : ℝ)..(2 * pi), c ^ 2) := by
     rw [intervalIntegral.integral_add (h1_int.sub h2re_int) intervalIntegrable_const,
       intervalIntegral.integral_sub h1_int h2re_int,
       intervalIntegral.integral_const_mul]
   have hre_int :
-      (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re) =
-      c * (2 * Real.pi) := by
+      (∫ θ in (0 : ℝ)..(2 * pi),
+        (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) =
+      c * (2 * pi) := by
     have hcomm := Complex.reCLM.intervalIntegral_comp_comm h2_int
-    change (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re) = _
-    rw [show (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re) =
-        (∫ θ in (0 : ℝ)..(2 * Real.pi),
-          h θ * Complex.exp (-((2 ^ K : ℕ) : ℂ) * Complex.I * θ)).re from hcomm]
+    change (∫ θ in (0 : ℝ)..(2 * pi),
+        (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) = _
+    rw [show (∫ θ in (0 : ℝ)..(2 * pi),
+        (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) =
+        (∫ θ in (0 : ℝ)..(2 * pi),
+          h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re from hcomm]
     rw [integral_radialSlice_diff_mul_exp hr₁0 hr₁1 hr₂0 hr₂1 K]
-    have : (((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * Real.pi : ℂ)) =
-        (((c * (2 * Real.pi) : ℝ) : ℂ)) := by
+    have : (((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * pi : ℂ)) =
+        (((c * (2 * pi) : ℝ) : ℂ)) := by
       push_cast [c]
       ring
-    rw [this, Complex.ofReal_re]
-  have hconst_int : (∫ _θ in (0 : ℝ)..(2 * Real.pi), c ^ 2) = 2 * Real.pi * c ^ 2 := by
+    rw [this, ofReal_re]
+  have hconst_int : (∫ _θ in (0 : ℝ)..(2 * pi), c ^ 2) = 2 * pi * c ^ 2 := by
     simp [mul_comm]
   rw [hlin, hre_int, hconst_int] at hnonneg
   have hsymm :
-      (∫ θ in (0 : ℝ)..(2 * Real.pi), ‖h θ‖ ^ 2) =
-      ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ‖lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I)) -
-          lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I))‖ ^ 2 := by
+      (∫ θ in (0 : ℝ)..(2 * pi), ‖h θ‖ ^ 2) =
+      ∫ θ in (0 : ℝ)..(2 * pi),
+        ‖lacunary ((r₁ : ℂ) * exp (θ * I)) -
+          lacunary ((r₂ : ℂ) * exp (θ * I))‖ ^ 2 := by
     refine intervalIntegral.integral_congr fun θ _ => ?_
     dsimp only [h]
     rw [norm_sub_rev]
@@ -416,7 +418,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_409380.main) := by
     ⟨5, by norm_num, 1 / 2, ⟨by norm_num, by norm_num⟩, MO409380Disproof.lacunary_log_bound⟩
   obtain ⟨η, ⟨hη0, hη1⟩, hη_bound⟩ := hcauchy 1 one_pos
   set ε₁ : ℝ := η / 2 with hε₁_def
-  have hε₁_mem : ε₁ ∈ Set.Ioo (0 : ℝ) η := ⟨by linarith, by linarith⟩
+  have hε₁_mem : ε₁ ∈ Ioo (0 : ℝ) η := ⟨by linarith, by linarith⟩
   set r₁ : ℝ := 1 - ε₁ with hr₁_def
   have hr₁0 : 0 < r₁ := by linarith
   have hr₁1 : r₁ < 1 := by linarith
@@ -427,13 +429,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_409380.main) := by
   obtain ⟨K, hK⟩ := Filter.eventually_atTop.mp hev
   have hr₁_pow : r₁ ^ (2 ^ K) ≤ 1 / 4 := by
     have hle : r₁ ^ (2 ^ K) ≤ r₁ ^ K :=
-      pow_le_pow_of_le_one hr₁0.le hr₁1.le (Nat.le_of_lt Nat.lt_two_pow_self)
+      pow_le_pow_of_le_one hr₁0.le hr₁1.le (le_of_lt lt_two_pow_self)
     linarith [hK K le_rfl]
   set ε₂ : ℝ := min (η / 2) (1 / (4 * ((2 ^ K : ℕ) : ℝ))) with hε₂_def
   have h2K_pos : (0 : ℝ) < ((2 ^ K : ℕ) : ℝ) := by positivity
   have hε₂_pos : 0 < ε₂ := lt_min (by linarith) (by positivity)
   have hε₂_lt : ε₂ < η := lt_of_le_of_lt (min_le_left _ _) (by linarith)
-  have hε₂_mem : ε₂ ∈ Set.Ioo (0 : ℝ) η := ⟨hε₂_pos, hε₂_lt⟩
+  have hε₂_mem : ε₂ ∈ Ioo (0 : ℝ) η := ⟨hε₂_pos, hε₂_lt⟩
   set r₂ : ℝ := 1 - ε₂ with hr₂_def
   have hr₂0 : 0 < r₂ := by linarith
   have hr₂1 : r₂ < 1 := by linarith
@@ -452,15 +454,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_409380.main) := by
     linarith
   have hc_ge : (1 / 2 : ℝ) ≤ r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) := by linarith
   have hupper :
-      ∫ θ in (0 : ℝ)..(2 * Real.pi),
+      ∫ θ in (0 : ℝ)..(2 * pi),
         ‖OMA.S_mo_409380.radialSlice MO409380Disproof.lacunary ε₁ θ -
           OMA.S_mo_409380.radialSlice MO409380Disproof.lacunary ε₂ θ‖ ^ 2 < 1 :=
     hη_bound ε₁ hε₁_mem ε₂ hε₂_mem
   have hlower := MO409380Disproof.bessel_single_mode hr₁0 hr₁1 hr₂0 hr₂1 K
-  change ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      ‖MO409380Disproof.lacunary ((r₁ : ℂ) * Complex.exp (θ * Complex.I)) -
-        MO409380Disproof.lacunary ((r₂ : ℂ) * Complex.exp (θ * Complex.I))‖ ^ 2 < 1 at hupper
-  have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  change ∫ θ in (0 : ℝ)..(2 * pi),
+      ‖MO409380Disproof.lacunary ((r₁ : ℂ) * exp (θ * I)) -
+        MO409380Disproof.lacunary ((r₂ : ℂ) * exp (θ * I))‖ ^ 2 < 1 at hupper
+  have hpi : (3 : ℝ) < pi := pi_gt_three
   have hsq : (1 / 4 : ℝ) ≤ (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 := by nlinarith
-  have hpi_lb : (3 / 2 : ℝ) < 2 * Real.pi * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 := by nlinarith
+  have hpi_lb : (3 / 2 : ℝ) < 2 * pi * (r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K)) ^ 2 := by nlinarith
   linarith
