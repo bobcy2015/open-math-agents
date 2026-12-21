@@ -110,14 +110,14 @@ private theorem unit_slice_inside {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t ∈
   have hd : 0 < (n : ℝ) / 2 := by linarith
   have hpow : (t ^ (2 / (n : ℝ))) ^ ((n : ℝ) / 2) = t := by
     rw [← rpow_mul ht.1.le, show 2 / (n : ℝ) * (n / 2) = 1 by field_simp,
-      rpow_one]
+      Real.rpow_one]
   ext y
   change ((t ^ 2 + ‖y‖ ^ 2) ^ ((n : ℝ) / 2) < t * 1) ↔ _
   have he := rpow_lt_rpow_iff (add_nonneg (sq_nonneg t) (sq_nonneg ‖y‖))
     (rpow_nonneg ht.1.le (2 / (n : ℝ))) hd
   rw [hpow] at he
   rw [mul_one, he]
-  rw [mem_ball, dist_zero_right, lt_sqrt (norm_nonneg y)]
+  rw [mem_ball, _root_.dist_zero_right, lt_sqrt (norm_nonneg y)]
   rw [lt_sub_iff_add_lt, add_comm]
 
 private theorem unit_slice_outside {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t ∉ Ioo (0 : ℝ) 1) :
@@ -129,7 +129,7 @@ private theorem unit_slice_outside {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t �
   have hlt : t ^ ((n : ℝ) - 1) < 1 := region_fst_power_lt zero_lt_one hy
   have he := rpow_lt_rpow_iff hpos.le (y := 1) zero_le_one
     (show 0 < (n : ℝ) - 1 by linarith)
-  rw [one_rpow] at he
+  rw [Real.one_rpow] at he
   exact ht ⟨hpos, he.mp hlt⟩
 
 -- The fibers of the unit region are Euclidean balls. Their volumes give the beta integral.
@@ -140,7 +140,7 @@ private theorem volume_region_one (n : ℕ) (hn : 2 ≤ n) :
   have hs : (↑(n - 1) : ℝ) = (n : ℝ) - 1 := by rw [cast_sub (by omega : 1 ≤ n), cast_one]
   let _ : Nonempty (Fin (n - 1)) := Fin.pos_iff_nonempty.mp (by omega)
   let radius : ℝ → ℝ := fun t ↦ sqrt (t ^ (2 / (n : ℝ)) - t ^ 2)
-  let C : ℝ := sqrt pi ^ (n - 1) / Gamma ((n - 1 : ℕ) / (2 : ℝ) + 1)
+  let C : ℝ := Real.sqrt pi ^ (n - 1) / Real.Gamma ((n - 1 : ℕ) / (2 : ℝ) + 1)
   let density : ℝ → ℝ := fun t ↦ C * radius t ^ (n - 1)
   have hC : 0 ≤ C := by
     dsimp [C]
@@ -242,7 +242,7 @@ private theorem radial_smul (n : ℕ) {r : ℝ} (hr : 0 < r) (x : Space n) :
   rw [norm_smul, norm_eq_abs, abs_of_pos hr,
     show (r * x.1) ^ 2 + (r * ‖x.2‖) ^ 2 = r ^ 2 * (x.1 ^ 2 + ‖x.2‖ ^ 2) by ring,
     mul_rpow (sq_nonneg _) (add_nonneg (sq_nonneg _) (sq_nonneg _))]
-  rw [← rpow_natCast, ← rpow_mul hr.le]
+  rw [← Real.rpow_natCast, ← rpow_mul hr.le]
   norm_num only [cast_ofNat]
   rw [show (2 : ℝ) * ((n : ℝ) / 2) = n by ring]
   rfl
@@ -284,7 +284,7 @@ private theorem volume_region (n : ℕ) (hn : 2 ≤ n) {c : ℝ} (hc : 0 < c) :
   have hr : 0 < r := rpow_pos_of_pos hc _
   have hrpow : r ^ ((n : ℝ) - 1) = c := by
     dsimp [r]
-    rw [← rpow_mul hc.le, div_mul_cancel₀ _ he.ne', rpow_one]
+    rw [← rpow_mul hc.le, div_mul_cancel₀ _ he.ne', Real.rpow_one]
   have hs := smul_region_one n hr
   rw [hrpow] at hs
   have hdim : Module.finrank ℝ (Space n) = n := by
@@ -417,7 +417,7 @@ private theorem normalization_mul_cutoff {d : ℝ} (hd : 2 ≤ d) (m : ℝ) :
   rw [← mul_assoc]
   congr 1
   calc
-    A * A ^ (-(1 / d)) = A ^ (1 : ℝ) * A ^ (-(1 / d)) := by rw [rpow_one]
+    A * A ^ (-(1 / d)) = A ^ (1 : ℝ) * A ^ (-(1 / d)) := by rw [Real.rpow_one]
     _ = A ^ (1 - 1 / d) := by rw [← rpow_add hA, ← sub_eq_add_neg]
 
 private theorem value_eq_cutoff {d : ℝ} (hd : 2 ≤ d) (m : ℝ) :
@@ -453,9 +453,9 @@ private theorem value_eq_cutoff {d : ℝ} (hd : 2 ≤ d) (m : ℝ) :
     (rpow_pos_of_pos pi_pos w).ne']
 
 private theorem value_two (m : ℝ) :
-    value 2 m = sqrt m / (2 * sqrt pi) := by
-  have hgamma : Gamma (2 : ℝ) = 1 := by simp
-  have hgamma' : Gamma (3 / 2) = 1 / 2 * sqrt pi := by
+    value 2 m = Real.sqrt m / (2 * Real.sqrt pi) := by
+  have hgamma : Real.Gamma (2 : ℝ) = 1 := by simp
+  have hgamma' : Real.Gamma (3 / 2) = 1 / 2 * Real.sqrt pi := by
     rw [show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
       Gamma_add_one (s := 1 / 2) (by norm_num), Gamma_one_half_eq]
   have hnorm : normalization (2 : ℝ) = pi / 4 := by
@@ -507,7 +507,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_501476.main := by
     field_simp
   have hcvol : c ^ (d / (d - 1)) = m / A := by
     rw [hc_eq, ← rpow_mul hmA.le,
-      show (1 - 1 / d) * (d / (d - 1)) = 1 by field_simp, rpow_one]
+      show (1 - 1 / d) * (d / (d - 1)) = 1 by field_simp, Real.rpow_one]
   have hckernel : c⁻¹ ^ (1 - d / (d - 1)) = R := by
     rw [inv_rpow hc.le, ← rpow_neg hc.le, hc_eq, ← rpow_mul hmA.le, hR_eq]
     congr 1
