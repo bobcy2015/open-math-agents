@@ -355,7 +355,7 @@ private lemma exists_even_dim_small (A k : ℕ) (δ : ℝ) (hδ : 0 < δ) :
   obtain ⟨m, hm_lt, hm1⟩ := hev.exists
   refine ⟨m, hm1, ?_⟩
   have hpow : exp (-(b * (m : ℝ))) = (3 / 4 : ℝ) ^ m := by
-    rw [exp_neg, exp_mul, Real.exp_log (by norm_num), rpow_natCast,
+    rw [exp_neg, exp_mul, Real.exp_log (by norm_num), Real.rpow_natCast,
       ← inv_pow, inv_div]
   have hpoly : ((A * (2 * m) ^ k + A : ℕ) : ℝ) ≤ M * (m : ℝ) ^ k := by
     have hm1R : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
@@ -437,32 +437,32 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_429558.main) := by
       rwa [(OMA.MO429558.isCompact_K d R).isClosed.closure_eq] at hpf
     exact hpK.2
   have hcov : convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin d))) ⊆
-      ⋃ p ∈ S, closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2) :=
+      ⋃ p ∈ S, Metric.closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2) :=
     OMA.MO429558.elekes_hull_subset (OMA.MO429558.cVec d) R hR_nn S hS_ball
-  have hvol_le : volume (convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin d)))) ≤
-      (S.card : ENNReal) * ofReal ((3 / 4 : ℝ) ^ m) := by
+  have hvol_le : MeasureTheory.volume (convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin d)))) ≤
+      (S.card : ENNReal) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) := by
     calc
-      volume (convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin d))))
-        ≤ volume
+      MeasureTheory.volume (convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin d))))
+        ≤ MeasureTheory.volume
             (⋃ p ∈ S, closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2)) :=
-          measure_mono hcov
-      _ ≤ ∑ p ∈ S, volume
+          MeasureTheory.measure_mono hcov
+      _ ≤ ∑ p ∈ S, MeasureTheory.volume
             (closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2)) :=
-          measure_biUnion_finset_le S _
+          MeasureTheory.measure_biUnion_finset_le S _
       _ ≤ ∑ _p ∈ S, ofReal ((3 / 4 : ℝ) ^ m) :=
           sum_le_sum fun p _ => OMA.MO429558.ball_even_dim_le m hm1 _ R hR_nn hR_sq
       _ = (S.card : ENNReal) * ofReal ((3 / 4 : ℝ) ^ m) := by
           rw [sum_const, nsmul_eq_mul]
-  have hcard_le : (S.card : ENNReal) * ofReal ((3 / 4 : ℝ) ^ m) ≤
-      ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) := by
+  have hcard_le : (S.card : ENNReal) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) ≤
+      ENNReal.ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) := by
     have hsc : (S.card : ENNReal) ≤ ((A * d ^ k + A : ℕ) : ENNReal) := by exact_mod_cast hS_card
     calc
-      (S.card : ENNReal) * ofReal ((3 / 4 : ℝ) ^ m)
-        ≤ ((A * d ^ k + A : ℕ) : ENNReal) * ofReal ((3 / 4 : ℝ) ^ m) := by gcongr
-      _ = ofReal ((A * d ^ k + A : ℕ) : ℝ) * ofReal ((3 / 4 : ℝ) ^ m) := by
-          rw [ofReal_natCast]
-      _ = ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) :=
-          (ofReal_mul (cast_nonneg _)).symm
-  have hlt : ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) < ofReal δ :=
-    (ofReal_lt_ofReal_iff hδ).mpr hm_lt
+      (S.card : ENNReal) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m)
+        ≤ ((A * d ^ k + A : ℕ) : ENNReal) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) := by gcongr
+      _ = ENNReal.ofReal ((A * d ^ k + A : ℕ) : ℝ) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) := by
+          rw [ENNReal.ofReal_natCast]
+      _ = ENNReal.ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) :=
+          (ENNReal.ofReal_mul (cast_nonneg _)).symm
+  have hlt : ENNReal.ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) < ENNReal.ofReal δ :=
+    (ENNReal.ofReal_lt_ofReal_iff hδ).mpr hm_lt
   exact not_lt_of_ge hS_vol (lt_of_le_of_lt (hvol_le.trans hcard_le) hlt)
