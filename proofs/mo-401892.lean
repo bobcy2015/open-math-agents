@@ -472,10 +472,10 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
     show p.1 ^ 2 + p.2 ^ 2 < 1
     nlinarith
   have hQvol : volume.real Q = 1 / 4 := by
-    rw [hQ, volume_eq_prod, real, prod_prod, volume_Icc,
+    rw [hQ, volume_eq_prod, Measure.real, prod_prod, volume_Icc,
       toReal_mul, toReal_ofReal (by norm_num)]
     norm_num
-  have hbound : ∀ p ∈ Q, (sqrt k / 2 - 1) ^ 2 ≤ uk k p ^ 2 := by
+  have hbound : ∀ p ∈ Q, (k.sqrt k / 2 - 1) ^ 2 ≤ uk k p ^ 2 := by
     intro p hp
     obtain ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩ := hp
     have hs : p.1 ^ 2 + p.2 ^ 2 ≤ 1 / 8 := by nlinarith
@@ -483,21 +483,21 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
     have hH : -1 ≤ Hk k p := by
       have h := (Hk_sq_le k p).trans (pow_le_one₀ (by positivity) (by linarith))
       nlinarith [sq_nonneg (Hk k p + 1)]
-    have hu : sqrt k / 2 - 1 ≤ uk k p := by
+    have hu : k.sqrt k / 2 - 1 ≤ uk k p := by
       unfold uk; nlinarith [sqrt_nonneg k]
     exact pow_le_pow_left₀ (by linarith) hu 2
   have hsub : unitDisk ⊆ closedBall (0 : ℝ × ℝ) 1 := by
     intro p hp
     simp only [unitDisk, mem_setOf_eq] at hp
-    simp only [mem_closedBall, dist_zero_right, Prod.norm_def, norm_eq_abs]
+    simp only [mem_closedBall, _root_.dist_zero_right, Prod.norm_def, norm_eq_abs]
     exact max_le (abs_le_one_iff_mul_self_le_one.2 (by nlinarith [sq_nonneg p.2]))
       (abs_le_one_iff_mul_self_le_one.2 (by nlinarith [sq_nonneg p.1]))
   have hint : IntegrableOn (fun p => uk k p ^ 2) unitDisk :=
     (((contDiff_uk k).continuous.pow 2).continuousOn.integrableOn_compact
       (isCompact_closedBall 0 1)).mono_set hsub
   have hQmeas : MeasurableSet Q := measurableSet_Icc.prod measurableSet_Icc
-  have h1 : (sqrt k / 2 - 1) ^ 2 * (1 / 4) ≤ ∫ p in unitDisk, uk k p ^ 2 := by
-    calc (sqrt k / 2 - 1) ^ 2 * (1 / 4) = (sqrt k / 2 - 1) ^ 2 * volume.real Q := by
+  have h1 : (k.sqrt k / 2 - 1) ^ 2 * (1 / 4) ≤ ∫ p in unitDisk, uk k p ^ 2 := by
+    calc (k.sqrt k / 2 - 1) ^ 2 * (1 / 4) = (k.sqrt k / 2 - 1) ^ 2 * volume.real Q := by
           rw [hQvol]
       _ ≤ ∫ p in Q, uk k p ^ 2 :=
           setIntegral_ge_of_const_le_real hQmeas
@@ -507,11 +507,11 @@ lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
           setIntegral_mono_set hint (Eventually.of_forall fun _ => sq_nonneg _)
             hQsub.eventuallyLE
   rw [← sqrt_eq_rpow]
-  calc 1 / 2 * (sqrt k / 2 - 1) = sqrt ((sqrt k / 2 - 1) ^ 2 * (1 / 4)) := by
+  calc 1 / 2 * (k.sqrt k / 2 - 1) = sqrt ((sqrt k / 2 - 1) ^ 2 * (1 / 4)) := by
         rw [sqrt_mul (sq_nonneg _), sqrt_sq (by linarith),
           show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, sqrt_sq (by norm_num)]
         ring
-    _ ≤ sqrt (∫ p in unitDisk, uk k p ^ 2) := sqrt_le_sqrt h1
+    _ ≤ k.sqrt (∫ p in unitDisk, uk k p ^ 2) := sqrt_le_sqrt h1
 
 theorem main_proof : type_of% @OMA.S_mo_401892.main := by
   refine ⟨2000, by norm_num, fun r hr K => ?_⟩
@@ -521,7 +521,7 @@ theorem main_proof : type_of% @OMA.S_mo_401892.main := by
   set k : ℕ := ⌈(8 * Real.pi * K' + 4) ^ 2⌉₊ + 4 with hk
   have hk4 : 4 ≤ k := by omega
   have hk1 : 1 ≤ k := by omega
-  have htr : (fun θ => uk k (circlePoint θ)) = fun θ => cos (k * θ) := funext (trace k)
+  have htr : (fun θ => uk k (circlePoint θ)) = fun θ => Real.cos (k * θ) := funext (trace k)
   refine ⟨uk k, contDiff_uk k, ?_, ?_⟩
   · rw [htr]
     have hkpos : (0 : ℝ) < k := by exact_mod_cast hk1
@@ -536,7 +536,7 @@ theorem main_proof : type_of% @OMA.S_mo_401892.main := by
       have h1 := le_ceil ((8 * Real.pi * K' + 4) ^ 2)
       have h2 : (⌈(8 * Real.pi * K' + 4) ^ 2⌉₊ : ℝ) ≤ k := by rw [hk]; push_cast; linarith
       linarith
-    have hsqrt : 8 * Real.pi * K' + 4 ≤ sqrt k :=
+    have hsqrt : 8 * Real.pi * K' + 4 ≤ k.sqrt k :=
       le_sqrt_of_sq_le hkreal
     have hKlr : K * lrCircle r (fun θ => cos (k * θ)) ≤ K' * (2 * Real.pi) :=
       (mul_le_mul_of_nonneg_right hKK' hlr0).trans (mul_le_mul_of_nonneg_left hlr hK'0)
