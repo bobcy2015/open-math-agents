@@ -312,7 +312,7 @@ private lemma eventually_hasLDU_sum
     have hexp (M : Mat) (i j : ι) : schur M i j =
         M (Sum.inl i) (Sum.inl j) -
           M (Sum.inl i) (Sum.inr ()) * Ring.inverse (pivot M) * M (Sum.inr ()) (Sum.inl j) := by
-      simp [schur, Dinv, mul_apply, toBlocks₁₁, toBlocks₁₂, toBlocks₂₁]
+      simp [schur, Dinv, Matrix.mul_apply, toBlocks₁₁, toBlocks₁₂, toBlocks₂₁]
     have hc : ContinuousAt schur (1 : Mat) := by
       apply continuousAt_pi.mpr
       intro i
