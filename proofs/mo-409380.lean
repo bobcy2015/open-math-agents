@@ -385,9 +385,9 @@ private lemma bessel_single_mode {r₁ r₂ : ℝ}
     have hcomm := Complex.reCLM.intervalIntegral_comp_comm h2_int
     change (∫ θ in (0 : ℝ)..(2 * pi),
         (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) = _
-    rw [show (∫ θ in (0 : ℝ)..(2 * pi),
+    rw [show (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re) =
-        (∫ θ in (0 : ℝ)..(2 * pi),
+        (∫ θ in (0 : ℝ)..(2 * Real.pi),
           h θ * exp (-((2 ^ K : ℕ) : ℂ) * I * θ)).re from hcomm]
     rw [integral_radialSlice_diff_mul_exp hr₁0 hr₁1 hr₂0 hr₂1 K]
     have : (((r₂ ^ (2 ^ K) - r₁ ^ (2 ^ K) : ℝ) : ℂ) * (2 * pi : ℂ)) =
@@ -395,7 +395,7 @@ private lemma bessel_single_mode {r₁ r₂ : ℝ}
       push_cast [c]
       ring
     rw [this, ofReal_re]
-  have hconst_int : (∫ _θ in (0 : ℝ)..(2 * pi), c ^ 2) = 2 * Real.pi * c ^ 2 := by
+  have hconst_int : (∫ _θ in (0 : ℝ)..(2 * Real.pi), c ^ 2) = 2 * Real.pi * c ^ 2 := by
     simp [mul_comm]
   rw [hlin, hre_int, hconst_int] at hnonneg
   have hsymm :
