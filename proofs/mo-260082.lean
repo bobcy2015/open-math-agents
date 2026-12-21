@@ -376,29 +376,29 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260082.main) := by
       simp only [y₂]
       nlinarith [Real.pi_pos]
     have hy₁_lt : y₁ < y₂ := by simp only [y₁, y₂]; linarith [Real.pi_pos]
-    let a : ℝ := sqrt (8 * log y₁)
-    let b : ℝ := sqrt (8 * log y₂)
-    have hlog1 : 2 < log y₁ := by
-      rw [← log_exp 2]
+    let a : ℝ := Real.sqrt (8 * log y₁)
+    let b : ℝ := Real.sqrt (8 * log y₂)
+    have hlog1 : 2 < Real.log y₁ := by
+      rw [← Real.log_exp 2]
       exact log_lt_log (exp_pos 2) hy₁_gt
     have ha_ge4 : 4 ≤ a := by
-      have : (4 : ℝ) ^ 2 ≤ 8 * log y₁ := by linarith
-      rw [← sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
+      have : (4 : ℝ) ^ 2 ≤ 8 * Real.log y₁ := by linarith
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
       exact sqrt_le_sqrt this
     have ha_lt_b : a < b := by
-      apply sqrt_lt_sqrt (by linarith)
+      apply Real.sqrt_lt_sqrt (by linarith)
       exact mul_lt_mul_of_pos_left (log_lt_log (by linarith [exp_pos 2]) hy₁_lt)
         (by norm_num)
-    have hexp_a : exp (a ^ 2 / 8) = y₁ := by
-      rw [sq_sqrt (by linarith), show 8 * log y₁ / 8 = log y₁ by ring,
+    have hexp_a : Real.exp (a ^ 2 / 8) = y₁ := by
+      rw [Real.sq_sqrt (by linarith), show 8 * log y₁ / 8 = log y₁ by ring,
         exp_log (by linarith [exp_pos 2])]
-    have hexp_b : exp (b ^ 2 / 8) = y₂ := by
-      have hlog2 : 0 ≤ 8 * log y₂ := by
-        linarith [log_lt_log (by linarith [exp_pos 2]) hy₁_lt]
-      rw [sq_sqrt hlog2, show 8 * log y₂ / 8 = log y₂ by ring,
+    have hexp_b : Real.exp (b ^ 2 / 8) = y₂ := by
+      have hlog2 : 0 ≤ 8 * Real.log y₂ := by
+        linarith [Real.log_lt_log (by linarith [exp_pos 2]) hy₁_lt]
+      rw [Real.sq_sqrt hlog2, show 8 * log y₂ / 8 = log y₂ by ring,
         exp_log (by linarith [exp_pos 2])]
-    have hIcc_bound : ∀ x ∈ Icc a b,
-        (k : ℝ) < S x ∧ (exp (-1) / Z) * (8 * (k : ℝ)) ^ (-4 : ℤ) ≤ p x := by
+    have hIcc_bound : ∀ x ∈ Set.Icc a b,
+        (k : ℝ) < S x ∧ (Real.exp (-1) / Z) * (8 * (k : ℝ)) ^ (-4 : ℤ) ≤ p x := by
       intro x hx
       have hx_nonneg : 0 ≤ x := by linarith [hx.1]
       have hx_a : a ≤ x := hx.1
