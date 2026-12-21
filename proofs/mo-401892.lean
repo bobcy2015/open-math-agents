@@ -144,7 +144,7 @@ lemma measurableSet_unitDisk : MeasurableSet unitDisk :=
   measurableSet_lt (by fun_prop) measurable_const
 
 lemma integral_disk_pow (m : ℕ) :
-    ∫ p in unitDisk, (p.1 ^ 2 + p.2 ^ 2) ^ m = pi / (m + 1) := by
+    ∫ p in unitDisk, (p.1 ^ 2 + p.2 ^ 2) ^ m = Real.pi / (m + 1) := by
   rw [← integral_indicator measurableSet_unitDisk, ← integral_comp_polarCoord_symm]
   have hcongr : EqOn (fun q : ℝ × ℝ => q.1 • unitDisk.indicator
       (fun p : ℝ × ℝ => (p.1 ^ 2 + p.2 ^ 2) ^ m) (polarCoord.symm q))
@@ -164,7 +164,7 @@ lemma integral_disk_pow (m : ℕ) :
       · show ¬ ((q.1 * cos q.2) ^ 2 + (q.1 * sin q.2) ^ 2 < 1)
         rw [hs]; nlinarith
   rw [setIntegral_congr_fun polarCoord.open_target.measurableSet hcongr]
-  have htarget : polarCoord.target = Ioi (0 : ℝ) ×ˢ Ioo (-pi) pi := rfl
+  have htarget : polarCoord.target = Ioi (0 : ℝ) ×ˢ Ioo (-Real.pi) Real.pi := rfl
   rw [htarget, volume_eq_prod,
     setIntegral_prod_mul (fun r : ℝ => if r < 1 then r ^ (2 * m + 1) else 0) (fun _ : ℝ => (1 : ℝ))]
   have h1 : ∫ r in Ioi (0 : ℝ), (if r < 1 then r ^ (2 * m + 1) else 0) = 1 / (2 * m + 2) := by
@@ -181,7 +181,7 @@ lemma integral_disk_pow (m : ℕ) :
     toReal_ofReal (by linarith [pi_pos])]
   field_simp; ring
 
-lemma h1Sq_le (k : ℕ) (hk : 1 ≤ k) : h1Sq (uk k) ≤ 38 * pi * k := by
+lemma h1Sq_le (k : ℕ) (hk : 1 ≤ k) : h1Sq (uk k) ≤ 38 * Real.pi * k := by
   have hcont : Continuous fun p => uk k p ^ 2 + fderiv ℝ (uk k) p ((1 : ℝ), (0 : ℝ)) ^ 2 +
       fderiv ℝ (uk k) p ((0 : ℝ), (1 : ℝ)) ^ 2 := by
     have hd := (contDiff_uk k).continuous_fderiv (by simp)
@@ -207,14 +207,14 @@ lemma h1Sq_le (k : ℕ) (hk : 1 ≤ k) : h1Sq (uk k) ≤ 38 * pi * k := by
     ((measure_mono hsub).trans_lt measure_closedBall_lt_top).ne
   have h0 := integral_disk_pow 0
   simp only [pow_zero, cast_zero, zero_add, div_one] at h0
-  have hvol : volume.real unitDisk = pi := by
+  have hvol : volume.real unitDisk = Real.pi := by
     rw [← h0, setIntegral_const, smul_eq_mul, mul_one]
   have hk1 : ((k - 1 : ℕ) : ℝ) + 1 = k := by
     rw [cast_sub hk]; ring
   have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
   have hk1' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hrhs : ∫ p in unitDisk, ((2 + 34 * (k : ℝ)) + 2 * (k : ℝ) ^ 2 * (p.1 ^ 2 + p.2 ^ 2) ^ (k - 1)) =
-      (2 + 34 * (k : ℝ)) * pi + 2 * pi * k := by
+      (2 + 34 * (k : ℝ)) * Real.pi + 2 * Real.pi * k := by
     have hc : IntegrableOn (fun _ : ℝ × ℝ => (2 + 34 * (k : ℝ))) unitDisk :=
       integrableOn_const (C := (2 + 34 * (k : ℝ))) hfin (by simp)
     rw [integral_add hc, setIntegral_const, integral_const_mul,
@@ -279,52 +279,52 @@ lemma measurable_Gk (k : ℕ) : Measurable (fun q : ℝ × ℝ => Gk k q.1 q.2) 
       (cos (k * q.1) - cos (k * q.2)) ^ 2).measurable.div
     (by fun_prop : Continuous fun q : ℝ × ℝ => 4 * sin ((q.1 - q.2) / 2) ^ 2).measurable
 
-lemma cos_ge_half {t : ℝ} (ht : |t| ≤ pi / 3) : 1 / 2 ≤ cos t := by
+lemma cos_ge_half {t : ℝ} (ht : |t| ≤ Real.pi / 3) : 1 / 2 ≤ cos t := by
   rw [← cos_abs, ← cos_pi_div_three]
   exact cos_le_cos_of_nonneg_of_le_pi (abs_nonneg t) (by linarith [pi_pos]) ht
 
 lemma Gk_window (k : ℕ) (hk : 1 ≤ k) (j : ℕ) {θ α : ℝ}
-    (hθ1 : (6 * j + 2) * pi ≤ 3 * k * θ) (hθ2 : 3 * k * θ ≤ (6 * j + 4) * pi)
-    (hα1 : 6 * j * pi ≤ 3 * k * α) (hα2 : 3 * k * α ≤ (6 * j + 1) * pi) :
-    9 * (k : ℝ) ^ 2 / (16 * pi ^ 2) ≤ Gk k θ α := by
+    (hθ1 : (6 * j + 2) * Real.pi ≤ 3 * k * θ) (hθ2 : 3 * k * θ ≤ (6 * j + 4) * Real.pi)
+    (hα1 : 6 * j * Real.pi ≤ 3 * k * α) (hα2 : 3 * k * α ≤ (6 * j + 1) * Real.pi) :
+    9 * (k : ℝ) ^ 2 / (16 * Real.pi ^ 2) ≤ Gk k θ α := by
   have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hpi := pi_pos
   -- cos (k θ) ≤ -1/2
   have hc1 : cos (k * θ) ≤ -(1 / 2) := by
-    set t := k * θ - (2 * j + 1) * pi with ht
-    have he : k * θ = (t + pi) + j * (2 * pi) := by rw [ht]; ring
+    set t := k * θ - (2 * j + 1) * Real.pi with ht
+    have he : k * θ = (t + Real.pi) + j * (2 * Real.pi) := by rw [ht]; ring
     rw [he, cos_add_nat_mul_two_pi, cos_add_pi]
-    have : |t| ≤ pi / 3 := by rw [abs_le]; constructor <;> nlinarith
+    have : |t| ≤ Real.pi / 3 := by rw [abs_le]; constructor <;> nlinarith
     linarith [cos_ge_half this]
   -- cos (k α) ≥ 1/2
   have hc2 : 1 / 2 ≤ cos (k * α) := by
-    set s := k * α - 2 * j * pi with hs
-    have he : k * α = s + j * (2 * pi) := by rw [hs]; ring
+    set s := k * α - 2 * j * Real.pi with hs
+    have he : k * α = s + j * (2 * Real.pi) := by rw [hs]; ring
     rw [he, cos_add_nat_mul_two_pi]
     exact cos_ge_half (by rw [abs_le]; constructor <;> nlinarith)
-  have hnum : 1 ≤ (cos (k * θ) - cos (k * α)) ^ 2 := by nlinarith
+  have hnum : 1 ≤ (Real.cos (k * θ) - Real.cos (k * α)) ^ 2 := by nlinarith
   -- the half difference d
   set d := (θ - α) / 2 with hd
-  have hkd1 : pi / 6 ≤ k * d := by rw [hd]; nlinarith
-  have hkd2 : k * d ≤ 2 * pi / 3 := by rw [hd]; nlinarith
+  have hkd1 : Real.pi / 6 ≤ k * d := by rw [hd]; nlinarith
+  have hkd2 : k * d ≤ 2 * Real.pi / 3 := by rw [hd]; nlinarith
   have hd0 : 0 < d := by
     by_contra h
     have : (k : ℝ) * d ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hkpos.le (not_lt.1 h)
     linarith
-  have hdpi : d < pi := by nlinarith
-  have hsin0 : 0 < sin d := sin_pos_of_pos_of_lt_pi hd0 hdpi
-  have hsinle : sin d ≤ d := sin_le hd0.le
-  have hks : k * sin d ≤ 2 * pi / 3 := by nlinarith
-  have hks0 : 0 ≤ k * sin d := by positivity
-  have hD : 0 < 4 * sin d ^ 2 := by positivity
+  have hdpi : d < Real.pi := by nlinarith
+  have hsin0 : 0 < Real.sin d := sin_pos_of_pos_of_lt_pi hd0 hdpi
+  have hsinle : Real.sin d ≤ d := sin_le hd0.le
+  have hks : k * Real.sin d ≤ 2 * Real.pi / 3 := by nlinarith
+  have hks0 : 0 ≤ k * Real.sin d := by positivity
+  have hD : 0 < 4 * Real.sin d ^ 2 := by positivity
   unfold Gk
   rw [div_le_div_iff₀ (by positivity) hD]
-  have : 36 * ((k : ℝ) * sin d) ^ 2 ≤ 16 * pi ^ 2 := by nlinarith
+  have : 36 * ((k : ℝ) * sin d) ^ 2 ≤ 16 * Real.pi ^ 2 := by nlinarith
   nlinarith
 
 lemma vol_real_Icc {a b : ℝ} (h : a ≤ b) : volume.real (Icc a b) = b - a := by
-  rw [real, volume_Icc, toReal_ofReal (by linarith)]
+  rw [Measure.real, volume_Icc, toReal_ofReal (by linarith)]
 
 lemma mem_window {k : ℕ} (hk : 1 ≤ k) {A B x : ℝ} (hx : x ∈ Icc (A / (3 * k)) (B / (3 * k))) :
     A ≤ 3 * k * x ∧ 3 * k * x ≤ B := by
@@ -339,7 +339,7 @@ lemma hHalf_lower (k : ℕ) (hk : 1 ≤ k) :
     (k : ℝ) / 8 ≤ hHalfSq (fun θ => cos (k * θ)) := by
   have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
   have hpi := pi_pos
-  set I := Icc (0 : ℝ) (2 * pi) with hI
+  set I := Icc (0 : ℝ) (2 * Real.pi) with hI
   have hfinI : volume I ≠ ⊤ := by rw [hI, volume_Icc]; exact ofReal_ne_top
   have : IsFiniteMeasure (volume.restrict I) := isFiniteMeasure_restrict.2 hfinI
   have hL2 : 0 ≤ ∫ θ in I, cos (k * θ) ^ 2 :=
@@ -357,9 +357,9 @@ lemma hHalf_lower (k : ℕ) (hk : 1 ≤ k) :
         rw [norm_eq_abs, abs_of_nonneg (Gk_nonneg _ _ _)]; exact Gk_le _ _ _)
   have hFnn : ∀ θ, 0 ≤ ∫ α in I, Gk k θ α := fun θ =>
     setIntegral_nonneg measurableSet_Icc (fun _ _ => Gk_nonneg _ _ _)
-  set W : ℕ → Set ℝ := fun j => Icc ((6 * j + 2) * pi / (3 * k)) ((6 * j + 4) * pi / (3 * k))
+  set W : ℕ → Set ℝ := fun j => Icc ((6 * j + 2) * Real.pi / (3 * k)) ((6 * j + 4) * Real.pi / (3 * k))
     with hW
-  set V : ℕ → Set ℝ := fun j => Icc (6 * j * pi / (3 * k)) ((6 * j + 1) * pi / (3 * k))
+  set V : ℕ → Set ℝ := fun j => Icc (6 * j * Real.pi / (3 * k)) ((6 * j + 1) * Real.pi / (3 * k))
     with hV
   have hWI : ∀ j ∈ range k, W j ⊆ I := by
     intro j hj x hx
@@ -373,17 +373,17 @@ lemma hHalf_lower (k : ℕ) (hk : 1 ≤ k) :
       have := Finset.mem_range.1 hj; exact_mod_cast this
     obtain ⟨h1, h2⟩ := mem_window hk hx
     constructor <;> nlinarith
-  have hvolW : ∀ j, volume.real (W j) = 2 * pi / (3 * k) := by
+  have hvolW : ∀ j, volume.real (W j) = 2 * Real.pi / (3 * k) := by
     intro j; rw [hW, vol_real_Icc (by gcongr; linarith)]; field_simp; ring
-  have hvolV : ∀ j, volume.real (V j) = pi / (3 * k) := by
+  have hvolV : ∀ j, volume.real (V j) = Real.pi / (3 * k) := by
     intro j; rw [hV, vol_real_Icc (by gcongr; linarith)]; field_simp; ring
-  set c0 : ℝ := 9 * (k : ℝ) ^ 2 / (16 * pi ^ 2) with hc0
+  set c0 : ℝ := 9 * (k : ℝ) ^ 2 / (16 * Real.pi ^ 2) with hc0
   -- lower bound of the inner integral on each window
   have hF_low : ∀ j ∈ range k, ∀ θ ∈ W j,
-      c0 * (pi / (3 * k)) ≤ ∫ α in I, Gk k θ α := by
+      c0 * (Real.pi / (3 * k)) ≤ ∫ α in I, Gk k θ α := by
     intro j hj θ hθ
     have hθw := mem_window hk hθ
-    calc c0 * (pi / (3 * k)) = c0 * volume.real (V j) := by rw [hvolV]
+    calc c0 * (Real.pi / (3 * k)) = c0 * volume.real (V j) := by rw [hvolV]
       _ ≤ ∫ α in V j, Gk k θ α := by
           refine setIntegral_ge_of_const_le_real measurableSet_Icc
             (by rw [hV, volume_Icc]; exact ofReal_ne_top) (fun α hα => ?_)
@@ -410,14 +410,14 @@ lemma hHalf_lower (k : ℕ) (hk : 1 ≤ k) :
     integral_biUnion_finset (range k) (fun j _ => measurableSet_Icc) hdisj
       (fun j hj => hFint.mono_set (hWI j hj))
   have hpiece : ∀ j ∈ range k,
-      c0 * (pi / (3 * k)) * (2 * pi / (3 * k)) ≤ ∫ θ in W j, (∫ α in I, Gk k θ α) := by
+      c0 * (Real.pi / (3 * k)) * (2 * Real.pi / (3 * k)) ≤ ∫ θ in W j, (∫ α in I, Gk k θ α) := by
     intro j hj
     rw [← hvolW j]
     exact setIntegral_ge_of_const_le_real measurableSet_Icc
       (by rw [hW, volume_Icc]; exact ofReal_ne_top) (hF_low j hj)
       (hFint.mono_set (hWI j hj))
   have hmain : (k : ℝ) / 8 ≤ ∫ θ in I, ∫ α in I, Gk k θ α := by
-    calc (k : ℝ) / 8 = ∑ j ∈ range k, c0 * (pi / (3 * k)) * (2 * pi / (3 * k)) := by
+    calc (k : ℝ) / 8 = ∑ j ∈ range k, c0 * (Real.pi / (3 * k)) * (2 * Real.pi / (3 * k)) := by
           rw [sum_const, card_range, nsmul_eq_mul, hc0]; field_simp; ring
       _ ≤ ∑ j ∈ range k, ∫ θ in W j, (∫ α in I, Gk k θ α) := sum_le_sum hpiece
       _ = ∫ θ in ⋃ j ∈ range k, W j, (∫ α in I, Gk k θ α) := hsum.symm
@@ -432,19 +432,19 @@ lemma hHalf_lower (k : ℕ) (hk : 1 ≤ k) :
 
 lemma lr_le (k : ℕ) {r : ℝ} (hr : 1 ≤ r) :
     0 ≤ lrCircle r (fun θ => cos (k * θ)) ∧
-      lrCircle r (fun θ => cos (k * θ)) ≤ 2 * pi := by
+      lrCircle r (fun θ => cos (k * θ)) ≤ 2 * Real.pi := by
   have hpi := pi_pos
   have hr0 : 0 < r := by linarith
-  have hcont : Continuous fun θ : ℝ => |cos (k * θ)| ^ r :=
-    (by fun_prop : Continuous fun θ : ℝ => |cos (k * θ)|).rpow_const
+  have hcont : Continuous fun θ : ℝ => |Real.cos (k * θ)| ^ r :=
+    (by fun_prop : Continuous fun θ : ℝ => |Real.cos (k * θ)|).rpow_const
       (fun _ => Or.inr hr0.le)
-  have hint : IntegrableOn (fun θ : ℝ => |cos (k * θ)| ^ r) (Icc 0 (2 * pi)) :=
+  have hint : IntegrableOn (fun θ : ℝ => |cos (k * θ)| ^ r) (Icc 0 (2 * Real.pi)) :=
     hcont.continuousOn.integrableOn_compact isCompact_Icc
-  have hnn : 0 ≤ ∫ θ in Icc 0 (2 * pi), |cos (k * θ)| ^ r :=
+  have hnn : 0 ≤ ∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r :=
     setIntegral_nonneg measurableSet_Icc (fun _ _ => rpow_nonneg (abs_nonneg _) _)
-  have hle : ∫ θ in Icc 0 (2 * pi), |cos (k * θ)| ^ r ≤ 2 * pi := by
-    have h1 : ∫ θ in Icc 0 (2 * pi), |cos (k * θ)| ^ r ≤
-        ∫ θ in Icc 0 (2 * pi), (1 : ℝ) :=
+  have hle : ∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r ≤ 2 * Real.pi := by
+    have h1 : ∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r ≤
+        ∫ θ in Icc 0 (2 * Real.pi), (1 : ℝ) :=
       setIntegral_mono_on hint (integrableOn_const (by
         rw [volume_Icc]; exact ofReal_ne_top) (by simp)) measurableSet_Icc
         (fun θ _ => rpow_le_one (abs_nonneg _) (abs_cos_le_one _) hr0.le)
@@ -452,12 +452,12 @@ lemma lr_le (k : ℕ) {r : ℝ} (hr : 1 ≤ r) :
     linarith
   refine ⟨rpow_nonneg hnn _, ?_⟩
   unfold lrCircle
-  calc (∫ θ in Icc 0 (2 * pi), |cos (k * θ)| ^ r) ^ (1 / r)
-      ≤ (2 * pi) ^ (1 / r) := rpow_le_rpow hnn hle (by positivity)
-    _ ≤ (2 * pi) ^ (1 : ℝ) :=
+  calc (∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r) ^ (1 / r)
+      ≤ (2 * Real.pi) ^ (1 / r) := rpow_le_rpow hnn hle (by positivity)
+    _ ≤ (2 * Real.pi) ^ (1 : ℝ) :=
         rpow_le_rpow_of_exponent_le (by linarith [pi_gt_three])
           ((div_le_one hr0).2 hr)
-    _ = 2 * pi := rpow_one _
+    _ = 2 * Real.pi := rpow_one _
 
 lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
     1 / 2 * (sqrt k / 2 - 1) ≤ (∫ p in unitDisk, uk k p ^ 2) ^ (1 / 2 : ℝ) := by
@@ -518,27 +518,27 @@ theorem main_proof : type_of% @OMA.S_mo_401892.main := by
   set K' := max K 0 with hK'
   have hK'0 : 0 ≤ K' := le_max_right _ _
   have hKK' : K ≤ K' := le_max_left _ _
-  set k : ℕ := ⌈(8 * pi * K' + 4) ^ 2⌉₊ + 4 with hk
+  set k : ℕ := ⌈(8 * Real.pi * K' + 4) ^ 2⌉₊ + 4 with hk
   have hk4 : 4 ≤ k := by omega
   have hk1 : 1 ≤ k := by omega
   have htr : (fun θ => uk k (circlePoint θ)) = fun θ => cos (k * θ) := funext (trace k)
   refine ⟨uk k, contDiff_uk k, ?_, ?_⟩
   · rw [htr]
     have hkpos : (0 : ℝ) < k := by exact_mod_cast hk1
-    calc h1Sq (uk k) ≤ 38 * pi * k := h1Sq_le k hk1
+    calc h1Sq (uk k) ≤ 38 * Real.pi * k := h1Sq_le k hk1
       _ ≤ 2000 * ((k : ℝ) / 8) := by nlinarith [pi_le_four]
       _ ≤ 2000 * hHalfSq (fun θ => cos (k * θ)) := by
           gcongr; exact hHalf_lower k hk1
   · rw [htr]
     obtain ⟨hlr0, hlr⟩ := lr_le k hr
     have hl2 := l2_lower k hk4
-    have hkreal : (8 * pi * K' + 4) ^ 2 ≤ (k : ℝ) := by
-      have h1 := le_ceil ((8 * pi * K' + 4) ^ 2)
-      have h2 : (⌈(8 * pi * K' + 4) ^ 2⌉₊ : ℝ) ≤ k := by rw [hk]; push_cast; linarith
+    have hkreal : (8 * Real.pi * K' + 4) ^ 2 ≤ (k : ℝ) := by
+      have h1 := le_ceil ((8 * Real.pi * K' + 4) ^ 2)
+      have h2 : (⌈(8 * Real.pi * K' + 4) ^ 2⌉₊ : ℝ) ≤ k := by rw [hk]; push_cast; linarith
       linarith
-    have hsqrt : 8 * pi * K' + 4 ≤ sqrt k :=
+    have hsqrt : 8 * Real.pi * K' + 4 ≤ sqrt k :=
       le_sqrt_of_sq_le hkreal
-    have hKlr : K * lrCircle r (fun θ => cos (k * θ)) ≤ K' * (2 * pi) :=
+    have hKlr : K * lrCircle r (fun θ => cos (k * θ)) ≤ K' * (2 * Real.pi) :=
       (mul_le_mul_of_nonneg_right hKK' hlr0).trans (mul_le_mul_of_nonneg_left hlr hK'0)
     nlinarith [pi_pos]
 
