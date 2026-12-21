@@ -430,10 +430,10 @@ private theorem gamma_upper {m t b : ℕ} (ht : 0 < t)
 private theorem offset_budget {t : ℕ} (ht : 3 ≤ t) : 8 * t + 4 ≤ 2 ^ (2 * t) := by
   calc
     _ ≤ 8 * 2 ^ t := by
-      have h := lt_pow_self (n := t) (a := 2) (by decide)
+      have h := Nat.lt_pow_self (n := t) (a := 2) (by decide)
       omega
     _ = 2 ^ (t + 3) := by rw [pow_add]; ring
-    _ ≤ _ := pow_le_pow_right (by decide) (by omega)
+    _ ≤ _ := Nat.pow_le_pow_right (by decide) (by omega)
 
 private theorem find_scale (C : ℝ) : ∃ t : ℕ, 3 ≤ t ∧ 3072 * C * (t : ℝ) ^ 2 < (2 : ℝ) ^ t := by
   have hlim := tendsto_pow_const_mul_const_pow_of_abs_lt_one 2 (r := (1 / 2 : ℝ)) (by norm_num)
@@ -464,17 +464,17 @@ private theorem twice_pigeonhole_budget {t : ℕ} (ht : 3 ≤ t) :
     omega
   have hK : 8 * t + 3 ≤ K := calc
     _ ≤ 2 ^ (2 * t) := (by omega : 8 * t + 3 ≤ 8 * t + 4).trans (offset_budget ht)
-    _ ≤ _ := pow_le_pow_right (by decide) (by omega)
+    _ ≤ _ := Nat.pow_le_pow_right (by decide) (by omega)
   have hc : (d + 1) ^ K ≤ 2 ^ E := calc
-    _ ≤ (2 ^ (8 * t + 3)) ^ K := pow_le_pow_left hd' _
-    _ ≤ (2 ^ K) ^ K := pow_le_pow_left (pow_le_pow_right (by decide) hK) _
+    _ ≤ (2 ^ (8 * t + 3)) ^ K := Nat.pow_le_pow_left hd' _
+    _ ≤ (2 ^ K) ^ K := Nat.pow_le_pow_left (pow_le_pow_right (by decide) hK) _
     _ = _ := by rw [← pow_mul, hE]
   rw [maxCells_pos_level (show 0 < 8 * t by omega)]
   change 2 ^ E * (2 ^ E * (d + 1) ^ K) < 2 ^ d
   calc
     _ ≤ 2 ^ E * (2 ^ E * 2 ^ E) := by gcongr
     _ = 2 ^ (E + (E + E)) := by simp only [pow_add]
-    _ < _ := pow_lt_pow_right (by decide) (by
+    _ < _ := Nat.pow_lt_pow_right (by decide) (by
       rw [hd]
       have : 0 < E := by dsimp [E]; positivity
       omega)
@@ -518,18 +518,18 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_508792.main) := by
       rw [show 8 * t + 4 = (8 * t + 3) + 1 by omega, pow_succ, ← hm]
       dsimp [m]
       omega
-    _ ≤ _ := pow_le_pow_right (by decide) (offset_budget ht)
+    _ ≤ _ := Nat.pow_le_pow_right (by decide) (offset_budget ht)
   have hmb : m ≤ 2 ^ (2 * b) := by
     rw [hm]
-    exact pow_le_pow_right (by decide) (by dsimp [b]; omega)
-  have hg : gammaTwo (Simplex m) ≤ ofReal D := by
+    exact Nat.pow_le_pow_right (by decide) (by dsimp [b]; omega)
+  have hg : gammaTwo (Simplex m) ≤ ENNReal.ofReal D := by
     convert gamma_upper ht' hmcap hmb using 2
     dsimp [D, b]
     push_cast
     ring
   obtain ⟨p, _, hp, hlocal⟩ := hlabels m (by dsimp [m]; omega)
   obtain ⟨x, hx⟩ := exists_local_lower (n := n) (K := K) hd (twice_pigeonhole_budget ht) p
-  have hcost : cost p ≤ ofReal (2 * D) := by
+  have hcost : cost p ≤ ENNReal.ofReal (2 * D) := by
     rw [ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
     simpa only [ofReal_ofNat] using hp.trans (mul_le_mul_of_nonneg_left hg (by positivity))
   have hineq := local_upper_mul_weight p n x (mul_nonneg hC.le (sqrt_nonneg _))
