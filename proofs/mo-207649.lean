@@ -250,7 +250,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_207649.main := by
   have hk : sqrt 2 * σ * ((m 2 - m 0) / (sqrt 2 * σ)) = m 2 - m 0 :=
     mul_div_cancel₀ _ hs.ne'
   have hI : ∀ (i : Fin 3) (c t : ℝ), gaussianReal (m i) (σ ^ 2).toNNReal (Iio t) =
-      ∫⁻ x in Ioi c, ofReal (sqrt 2 * σ) *
+      ∫⁻ x in Ioi c, ENNReal.ofReal (sqrt 2 * σ) *
         gaussianPDF (m i) (σ ^ 2).toNNReal (t - sqrt 2 * σ * (x - c)) := by
     intro i c t
     rw [gaussianReal_of_var_ne_zero _ hv0, withDensity_apply _ measurableSet_Iio]
@@ -258,15 +258,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_207649.main := by
   have hmono : ∀ i : Fin 3,
       Measurable fun t : ℝ => gaussianReal (m i) (σ ^ 2).toNNReal (Iio t) :=
     fun i => Monotone.measurable fun a b hab => measure_mono (Iio_subset_Iio hab)
-  have hB : ∀ (i : Fin 3) (c t : ℝ), Measurable fun x : ℝ => ofReal (sqrt 2 * σ) *
+  have hB : ∀ (i : Fin 3) (c t : ℝ), Measurable fun x : ℝ => ENNReal.ofReal (sqrt 2 * σ) *
         gaussianPDF (m i) (σ ^ 2).toNNReal (t - sqrt 2 * σ * (x - c)) := fun i c t =>
     ((measurable_gaussianPDF _ _).comp (f := fun x : ℝ => t - sqrt 2 * σ * (x - c))
       (by fun_prop)).const_mul _
   have hG : ∀ c d : ℝ, Measurable fun p : ℝ × ℝ × ℝ =>
       gaussianPDF (m 0) (σ ^ 2).toNNReal p.1 *
-        (ofReal (sqrt 2 * σ) *
+        (ENNReal.ofReal (sqrt 2 * σ) *
           gaussianPDF (m 1) (σ ^ 2).toNNReal (p.1 - sqrt 2 * σ * (p.2.1 - c))) *
-        (ofReal (sqrt 2 * σ) *
+        (ENNReal.ofReal (sqrt 2 * σ) *
           gaussianPDF (m 2) (σ ^ 2).toNNReal (p.1 - sqrt 2 * σ * (p.2.2 - d))) := by
     intro c d
     have h0 : Measurable fun p : ℝ × ℝ × ℝ => gaussianPDF (m 0) (σ ^ 2).toNNReal p.1 :=
@@ -289,21 +289,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_207649.main := by
       (show Measurable fun t : ℝ => gaussianReal (m 1) (σ ^ 2).toNNReal (Iio t) *
         gaussianReal (m 2) (σ ^ 2).toNNReal (Iio t) from (hmono 1).mul (hmono 2))]
   calc _ = ∫⁻ t, gaussianPDF (m 0) (σ ^ 2).toNNReal t *
-        ((∫⁻ x in Ioi ((m 1 - m 0) / (sqrt 2 * σ)), ofReal (sqrt 2 * σ) *
+        ((∫⁻ x in Ioi ((m 1 - m 0) / (sqrt 2 * σ)), ENNReal.ofReal (sqrt 2 * σ) *
           gaussianPDF (m 1) (σ ^ 2).toNNReal
             (t - sqrt 2 * σ * (x - (m 1 - m 0) / (sqrt 2 * σ)))) *
-        (∫⁻ y in Ioi ((m 2 - m 0) / (sqrt 2 * σ)), ofReal (sqrt 2 * σ) *
+        (∫⁻ y in Ioi ((m 2 - m 0) / (sqrt 2 * σ)), ENNReal.ofReal (sqrt 2 * σ) *
           gaussianPDF (m 2) (σ ^ 2).toNNReal
             (t - sqrt 2 * σ * (y - (m 2 - m 0) / (sqrt 2 * σ))))) := by
         refine lintegral_congr fun t => ?_
         simp only [Pi.mul_apply]
         rw [hI 1 ((m 1 - m 0) / (sqrt 2 * σ)) t, hI 2 ((m 2 - m 0) / (sqrt 2 * σ)) t]
     _ = _ := assemble (gaussianPDF (m 0) (σ ^ 2).toNNReal)
-        (fun t x => ofReal (sqrt 2 * σ) * gaussianPDF (m 1) (σ ^ 2).toNNReal
+        (fun t x => ENNReal.ofReal (sqrt 2 * σ) * gaussianPDF (m 1) (σ ^ 2).toNNReal
           (t - sqrt 2 * σ * (x - (m 1 - m 0) / (sqrt 2 * σ))))
-        (fun t y => ofReal (sqrt 2 * σ) * gaussianPDF (m 2) (σ ^ 2).toNNReal
+        (fun t y => ENNReal.ofReal (sqrt 2 * σ) * gaussianPDF (m 2) (σ ^ 2).toNNReal
           (t - sqrt 2 * σ * (y - (m 2 - m 0) / (sqrt 2 * σ))))
-        (fun x y => ofReal ((1 / (pi * sqrt 3)) *
+        (fun x y => ENNReal.ofReal ((1 / (pi * sqrt 3)) *
           exp (-(x ^ 2 - x * y + y ^ 2) / (3 / 2))))
         (hB 1 _) (hB 2 _) (hG _ _)
         (fun x y => core (m 0) (m 1) (m 2) σ (sqrt 2 * σ) _ _ x y hσ hs hs2 hh hk) _ _
