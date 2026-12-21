@@ -4,48 +4,48 @@ import OMAStatements.S_mo_501476
 -- writing a = (p + 1) / q, the integral of t ^ p * (1 - t ^ q) ^ b
 -- from 0 to 1 equals Gamma a * Gamma (b + 1) / (Gamma (a + b + 1) * q).
 
-open MeasureTheory Set
+open MeasureTheory Set Nat Measure Metric Real ENNReal Complex
 open scoped Pointwise
 open OMA.S_mo_501476
 
 private theorem realBeta (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     (∫ x : ℝ in 0..1, x ^ (a - 1) * (1 - x) ^ (b - 1)) =
-      Real.Gamma a * Real.Gamma b / Real.Gamma (a + b) := by
-  apply Complex.ofReal_injective
+      Gamma a * Gamma b / Gamma (a + b) := by
+  apply ofReal_injective
   rw [← intervalIntegral.integral_ofReal]
   calc
-    _ = Complex.betaIntegral (a : ℂ) (b : ℂ) := by
-      unfold Complex.betaIntegral
+    _ = betaIntegral (a : ℂ) (b : ℂ) := by
+      unfold betaIntegral
       apply intervalIntegral.integral_congr
       intro x hx
       rw [uIcc_of_le zero_le_one] at hx
       push_cast
-      simp only [Complex.ofReal_cpow hx.1, Complex.ofReal_cpow (sub_nonneg.mpr hx.2),
-        Complex.ofReal_sub, Complex.ofReal_one]
+      simp only [ofReal_cpow hx.1, ofReal_cpow (sub_nonneg.mpr hx.2),
+        ofReal_sub, ofReal_one]
     _ = _ := by
-      rw [Complex.betaIntegral_eq_Gamma_mul_div _ _ (by simpa) (by simpa)]
-      push_cast [Complex.Gamma_ofReal]
-      rw [← Complex.ofReal_add, Complex.Gamma_ofReal]
+      rw [betaIntegral_eq_Gamma_mul_div _ _ (by simpa) (by simpa)]
+      push_cast [Gamma_ofReal]
+      rw [← ofReal_add, Gamma_ofReal]
 
 private theorem sliceIntegral (p q b : ℝ) (hq : 1 ≤ q) (hp : q ≤ p + 1)
     (hb : 0 ≤ b) :
     (∫ t : ℝ in 0..1, t ^ p * (1 - t ^ q) ^ b) =
-      Real.Gamma ((p + 1) / q) * Real.Gamma (b + 1) /
-        (Real.Gamma ((p + 1) / q + b + 1) * q) := by
+      Gamma ((p + 1) / q) * Gamma (b + 1) /
+        (Gamma ((p + 1) / q + b + 1) * q) := by
   let a : ℝ := (p + 1) / q
   have hq0 : 0 < q := by linarith
   have ha : 1 ≤ a := (le_div_iff₀ hq0).2 (by simpa)
   let g : ℝ → ℝ := fun x ↦ x ^ (a - 1) * (1 - x) ^ b
-  have hgc : Continuous g := (Real.continuous_rpow_const (by linarith)).mul
-    ((Real.continuous_rpow_const hb).comp (continuous_const.sub continuous_id))
+  have hgc : Continuous g := (continuous_rpow_const (by linarith)).mul
+    ((continuous_rpow_const hb).comp (continuous_const.sub continuous_id))
   have hsub := intervalIntegral.integral_comp_mul_deriv
     (a := (0 : ℝ)) (b := (1 : ℝ)) (g := g)
-    (fun x _ ↦ Real.hasDerivAt_rpow_const (Or.inr hq) :
+    (fun x _ ↦ hasDerivAt_rpow_const (Or.inr hq) :
       ∀ x ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ ↦ t ^ q) (q * x ^ (q - 1)) x)
-    ((continuous_const.mul (Real.continuous_rpow_const (by linarith))).continuousOn) hgc
-  rw [Real.zero_rpow hq0.ne', Real.one_rpow] at hsub
+    ((continuous_const.mul (continuous_rpow_const (by linarith))).continuousOn) hgc
+  rw [zero_rpow hq0.ne', one_rpow] at hsub
   have hbeta : (∫ x : ℝ in 0..1, g x) =
-      Real.Gamma a * Real.Gamma (b + 1) / Real.Gamma (a + b + 1) := by
+      Gamma a * Gamma (b + 1) / Gamma (a + b + 1) := by
     simpa only [g, add_sub_cancel_right, ← add_assoc] using
       realBeta a (b + 1) (by linarith) (by linarith)
   have hintegrand : (∫ t : ℝ in 0..1, (g ∘ fun t : ℝ ↦ t ^ q) t * (q * t ^ (q - 1))) =
@@ -53,17 +53,17 @@ private theorem sliceIntegral (p q b : ℝ) (hq : 1 ≤ q) (hp : q ≤ p + 1)
     apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
     intro t ht
     change ((t ^ q) ^ (a - 1) * (1 - t ^ q) ^ b) * (q * t ^ (q - 1)) = _
-    rw [← Real.rpow_mul ht.1.le]
+    rw [← rpow_mul ht.1.le]
     calc
       _ = q * ((t ^ (q * (a - 1)) * t ^ (q - 1)) * (1 - t ^ q) ^ b) := by ring
       _ = _ := by
-        rw [← Real.rpow_add ht.1]
+        rw [← rpow_add ht.1]
         congr 3
         dsimp [a]
         field_simp
         ring
   rw [hintegrand, intervalIntegral.integral_const_mul, hbeta] at hsub
-  change _ = Real.Gamma a * Real.Gamma (b + 1) / (Real.Gamma (a + b + 1) * q)
+  change _ = Gamma a * Gamma (b + 1) / (Gamma (a + b + 1) * q)
   rw [← div_div]
   exact (eq_div_iff hq0.ne').2 (by simpa [mul_comm] using hsub)
 
@@ -71,15 +71,15 @@ private def region (n : ℕ) (c : ℝ) : Set (Space n) :=
   {x | radialPower n x < x.1 * c}
 
 private theorem radial_nonneg (n : ℕ) (x : Space n) : 0 ≤ radialPower n x :=
-  Real.rpow_nonneg (by positivity) _
+  rpow_nonneg (by positivity) _
 
 private theorem radial_pos (n : ℕ) (x : Space n) (hx : 0 < x.1) :
     0 < radialPower n x :=
-  Real.rpow_pos_of_pos (by nlinarith [sq_nonneg ‖x.2‖, sq_pos_of_pos hx]) _
+  rpow_pos_of_pos (by nlinarith [sq_nonneg ‖x.2‖, sq_pos_of_pos hx]) _
 
 private theorem radial_cont (n : ℕ) : Continuous (radialPower n) := by
   unfold radialPower
-  exact (Real.continuous_rpow_const (by positivity)).comp
+  exact (continuous_rpow_const (by positivity)).comp
     ((continuous_fst.pow 2).add (continuous_snd.norm.pow 2))
 
 private theorem region_measurable (n : ℕ) (c : ℝ) : MeasurableSet (region n c) :=
@@ -94,30 +94,30 @@ private theorem region_fst_power_lt {n : ℕ} {c : ℝ} (hc : 0 < c) {x : Space 
     (hx : x ∈ region n c) : x.1 ^ ((n : ℝ) - 1) < c := by
   have ht := region_fst_pos hc hx
   have hle : (x.1 ^ 2) ^ ((n : ℝ) / 2) ≤ radialPower n x :=
-    Real.rpow_le_rpow (sq_nonneg _) (le_add_of_nonneg_right (sq_nonneg _)) (by positivity)
-  rw [← Real.rpow_natCast, ← Real.rpow_mul ht.le] at hle
-  norm_num only [Nat.cast_ofNat] at hle
+    rpow_le_rpow (sq_nonneg _) (le_add_of_nonneg_right (sq_nonneg _)) (by positivity)
+  rw [← rpow_natCast, ← rpow_mul ht.le] at hle
+  norm_num only [cast_ofNat] at hle
   rw [show (2 : ℝ) * ((n : ℝ) / 2) = n by ring] at hle
   have hh : x.1 ^ (n : ℝ) < x.1 * c := hle.trans_lt hx
-  rw [Real.rpow_sub_one ht.ne', div_lt_iff₀ ht, mul_comm c]
+  rw [rpow_sub_one ht.ne', div_lt_iff₀ ht, mul_comm c]
   exact hh
 
 private theorem unit_slice_inside {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     Prod.mk t ⁻¹' region n 1 =
-      Metric.ball (0 : EuclideanSpace ℝ (Fin (n - 1)))
-        (Real.sqrt (t ^ (2 / (n : ℝ)) - t ^ 2)) := by
+      ball (0 : EuclideanSpace ℝ (Fin (n - 1)))
+        (sqrt (t ^ (2 / (n : ℝ)) - t ^ 2)) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hd : 0 < (n : ℝ) / 2 := by linarith
   have hpow : (t ^ (2 / (n : ℝ))) ^ ((n : ℝ) / 2) = t := by
-    rw [← Real.rpow_mul ht.1.le, show 2 / (n : ℝ) * (n / 2) = 1 by field_simp,
-      Real.rpow_one]
+    rw [← rpow_mul ht.1.le, show 2 / (n : ℝ) * (n / 2) = 1 by field_simp,
+      rpow_one]
   ext y
   change ((t ^ 2 + ‖y‖ ^ 2) ^ ((n : ℝ) / 2) < t * 1) ↔ _
-  have he := Real.rpow_lt_rpow_iff (add_nonneg (sq_nonneg t) (sq_nonneg ‖y‖))
-    (Real.rpow_nonneg ht.1.le (2 / (n : ℝ))) hd
+  have he := rpow_lt_rpow_iff (add_nonneg (sq_nonneg t) (sq_nonneg ‖y‖))
+    (rpow_nonneg ht.1.le (2 / (n : ℝ))) hd
   rw [hpow] at he
   rw [mul_one, he]
-  rw [Metric.mem_ball, dist_zero_right, Real.lt_sqrt (norm_nonneg y)]
+  rw [mem_ball, dist_zero_right, lt_sqrt (norm_nonneg y)]
   rw [lt_sub_iff_add_lt, add_comm]
 
 private theorem unit_slice_outside {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t ∉ Ioo (0 : ℝ) 1) :
@@ -127,41 +127,41 @@ private theorem unit_slice_outside {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t �
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hpos : 0 < t := region_fst_pos zero_lt_one hy
   have hlt : t ^ ((n : ℝ) - 1) < 1 := region_fst_power_lt zero_lt_one hy
-  have he := Real.rpow_lt_rpow_iff hpos.le (y := 1) zero_le_one
+  have he := rpow_lt_rpow_iff hpos.le (y := 1) zero_le_one
     (show 0 < (n : ℝ) - 1 by linarith)
-  rw [Real.one_rpow] at he
+  rw [one_rpow] at he
   exact ht ⟨hpos, he.mp hlt⟩
 
 -- The fibers of the unit region are Euclidean balls. Their volumes give the beta integral.
 private theorem volume_region_one (n : ℕ) (hn : 2 ≤ n) :
-    volume (region n 1) = ENNReal.ofReal (normalization n) := by
+    volume (region n 1) = ofReal (normalization n) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hd : 0 < (n : ℝ) := by linarith
-  have hs : (↑(n - 1) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+  have hs : (↑(n - 1) : ℝ) = (n : ℝ) - 1 := by rw [cast_sub (by omega : 1 ≤ n), cast_one]
   let _ : Nonempty (Fin (n - 1)) := Fin.pos_iff_nonempty.mp (by omega)
-  let radius : ℝ → ℝ := fun t ↦ Real.sqrt (t ^ (2 / (n : ℝ)) - t ^ 2)
-  let C : ℝ := Real.sqrt Real.pi ^ (n - 1) / Real.Gamma ((n - 1 : ℕ) / (2 : ℝ) + 1)
+  let radius : ℝ → ℝ := fun t ↦ sqrt (t ^ (2 / (n : ℝ)) - t ^ 2)
+  let C : ℝ := sqrt pi ^ (n - 1) / Gamma ((n - 1 : ℕ) / (2 : ℝ) + 1)
   let density : ℝ → ℝ := fun t ↦ C * radius t ^ (n - 1)
   have hC : 0 ≤ C := by
     dsimp [C]
-    exact div_nonneg (by positivity) (Real.Gamma_pos_of_pos (by positivity)).le
+    exact div_nonneg (by positivity) (Gamma_pos_of_pos (by positivity)).le
   have hcont : Continuous density := continuous_const.mul
     ((Real.continuous_sqrt.comp
-      ((Real.continuous_rpow_const (by positivity)).sub (continuous_id.pow 2))).pow _)
-  have hnn : ∀ t, 0 ≤ density t := fun t ↦ mul_nonneg hC (pow_nonneg (Real.sqrt_nonneg _) _)
-  rw [Measure.volume_eq_prod, Measure.prod_apply (region_measurable n 1)]
+      ((continuous_rpow_const (by positivity)).sub (continuous_id.pow 2))).pow _)
+  have hnn : ∀ t, 0 ≤ density t := fun t ↦ mul_nonneg hC (pow_nonneg (sqrt_nonneg _) _)
+  rw [volume_eq_prod, prod_apply (region_measurable n 1)]
   calc
-    _ = ∫⁻ t : ℝ, (Ioo (0 : ℝ) 1).indicator (fun t ↦ ENNReal.ofReal (density t)) t := by
+    _ = ∫⁻ t : ℝ, (Ioo (0 : ℝ) 1).indicator (fun t ↦ ofReal (density t)) t := by
       apply lintegral_congr
       intro t
       by_cases ht : t ∈ Ioo (0 : ℝ) 1
       · rw [indicator_of_mem ht, unit_slice_inside hn ht, EuclideanSpace.volume_ball,
           Fintype.card_fin]
-        change ENNReal.ofReal (radius t) ^ (n - 1) * ENNReal.ofReal C = _
-        rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _), mul_comm,
-          ← ENNReal.ofReal_mul hC]
+        change ofReal (radius t) ^ (n - 1) * ofReal C = _
+        rw [← ofReal_pow (sqrt_nonneg _), mul_comm,
+          ← ofReal_mul hC]
       · rw [indicator_of_notMem ht, unit_slice_outside hn ht, measure_empty]
-    _ = ENNReal.ofReal (∫ t : ℝ in 0..1, density t) := by
+    _ = ofReal (∫ t : ℝ in 0..1, density t) := by
       rw [lintegral_indicator measurableSet_Ioo, intervalIntegral.integral_of_le zero_le_one,
         integral_Ioc_eq_integral_Ioo]
       exact (ofReal_integral_eq_lintegral_ofReal
@@ -183,21 +183,21 @@ private theorem volume_region_one (n : ℕ) (hn : 2 ≤ n) :
         apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
         intro t ht
         have hr : t ^ (2 / (n : ℝ)) - t ^ 2 = t ^ (2 / (n : ℝ)) * (1 - t ^ q) := by
-          rw [mul_sub, mul_one, ← Real.rpow_add ht.1, ← Real.rpow_natCast]
+          rw [mul_sub, mul_one, ← rpow_add ht.1, ← rpow_natCast]
           congr 2
           dsimp [q]
           field_simp
           ring
         have hq' : 0 ≤ 1 - t ^ q := by
           have hle : t ^ q ≤ (1 : ℝ) ^ q :=
-            Real.rpow_le_rpow ht.1.le ht.2.le (by linarith)
-          rw [Real.one_rpow] at hle
+            rpow_le_rpow ht.1.le ht.2.le (by linarith)
+          rw [one_rpow] at hle
           exact sub_nonneg.mpr hle
-        have ht' : 0 ≤ t ^ (2 / (n : ℝ)) := Real.rpow_nonneg ht.1.le _
+        have ht' : 0 ≤ t ^ (2 / (n : ℝ)) := rpow_nonneg ht.1.le _
         dsimp only [density, radius]
-        rw [hr, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (mul_nonneg ht' hq'),
+        rw [hr, sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul (mul_nonneg ht' hq'),
           show (1 / 2 : ℝ) * ↑(n - 1) = b by rw [hs]; dsimp [b]; ring,
-          Real.mul_rpow ht' hq', ← Real.rpow_mul ht.1.le,
+          mul_rpow ht' hq', ← rpow_mul ht.1.le,
           show 2 / (n : ℝ) * b = p by dsimp [p, b]; ring]
       have ha : (p + 1) / q = (2 * (n : ℝ) - 1) / (2 * n - 2) := by
         dsimp [p, q]
@@ -210,20 +210,20 @@ private theorem volume_region_one (n : ℕ) (hn : 2 ≤ n) :
         dsimp [b, v]
         field_simp
         ring
-      have hC' : C = Real.pi ^ b / Real.Gamma (b + 1) := by
-        have hpi : Real.sqrt Real.pi ^ (n - 1) = Real.pi ^ b := by
-          rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul Real.pi_nonneg, hs]
+      have hC' : C = pi ^ b / Gamma (b + 1) := by
+        have hpi : sqrt pi ^ (n - 1) = pi ^ b := by
+          rw [sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul pi_nonneg, hs]
           congr 1
           dsimp [b]
           ring
         dsimp [C]
         rw [hpi, hs]
       rw [heq, intervalIntegral.integral_const_mul, sliceIntegral p q b hq hp hb,
-        hab, ha, hC', Real.Gamma_add_one hv.ne']
+        hab, ha, hC', Gamma_add_one hv.ne']
       unfold normalization gammaRatio
-      change _ = Real.pi ^ b * (_ / Real.Gamma v) / _
-      have hgamma := (Real.Gamma_pos_of_pos (show 0 < b + 1 by linarith)).ne'
-      have hden := (Real.Gamma_pos_of_pos hv).ne'
+      change _ = pi ^ b * (_ / Gamma v) / _
+      have hgamma := (Gamma_pos_of_pos (show 0 < b + 1 by linarith)).ne'
+      have hden := (Gamma_pos_of_pos hv).ne'
       have hscale : v * q = (n : ℝ) := by
         let D : ℝ := 2 * (n : ℝ) - 2
         have hD : D ≠ 0 := by dsimp [D]; linarith
@@ -232,18 +232,18 @@ private theorem volume_region_one (n : ℕ) (hn : 2 ≤ n) :
         calc
           _ = (n : ℝ) * (D * n) / (D * n) := by congr 1; ring
           _ = _ := mul_div_cancel_right₀ _ (mul_ne_zero hD hd.ne')
-      rw [show v * Real.Gamma v * q = Real.Gamma v * (n : ℝ) by
+      rw [show v * Gamma v * q = Gamma v * (n : ℝ) by
         rw [mul_comm v, mul_assoc, hscale]]
       field_simp [hgamma, hden, hd.ne']
 
 private theorem radial_smul (n : ℕ) {r : ℝ} (hr : 0 < r) (x : Space n) :
     radialPower n (r • x) = r ^ (n : ℝ) * radialPower n x := by
   change ((r * x.1) ^ 2 + ‖r • x.2‖ ^ 2) ^ ((n : ℝ) / 2) = _
-  rw [norm_smul, Real.norm_eq_abs, abs_of_pos hr,
+  rw [norm_smul, norm_eq_abs, abs_of_pos hr,
     show (r * x.1) ^ 2 + (r * ‖x.2‖) ^ 2 = r ^ 2 * (x.1 ^ 2 + ‖x.2‖ ^ 2) by ring,
-    Real.mul_rpow (sq_nonneg _) (add_nonneg (sq_nonneg _) (sq_nonneg _))]
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hr.le]
-  norm_num only [Nat.cast_ofNat]
+    mul_rpow (sq_nonneg _) (add_nonneg (sq_nonneg _) (sq_nonneg _))]
+  rw [← rpow_natCast, ← rpow_mul hr.le]
+  norm_num only [cast_ofNat]
   rw [show (2 : ℝ) * ((n : ℝ) / 2) = n by ring]
   rfl
 
@@ -253,10 +253,10 @@ private theorem smul_region_one (n : ℕ) {r : ℝ} (hr : 0 < r) :
       r • x ∈ region n (r ^ ((n : ℝ) - 1)) ↔ x ∈ region n 1 := by
     change radialPower n (r • x) < (r * x.1) * r ^ ((n : ℝ) - 1) ↔
       radialPower n x < x.1 * 1
-    rw [radial_smul n hr, Real.rpow_sub_one hr.ne', mul_one,
+    rw [radial_smul n hr, rpow_sub_one hr.ne', mul_one,
       show r * x.1 * (r ^ (n : ℝ) / r) = r ^ (n : ℝ) * x.1 by
         field_simp]
-    exact mul_lt_mul_iff_right₀ (Real.rpow_pos_of_pos hr _)
+    exact mul_lt_mul_iff_right₀ (rpow_pos_of_pos hr _)
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
@@ -268,23 +268,23 @@ private theorem smul_region_one (n : ℕ) {r : ℝ} (hr : 0 < r) :
 private theorem gammaRatio_pos {d : ℝ} (hd : 2 ≤ d) : 0 < gammaRatio d := by
   unfold gammaRatio
   exact div_pos
-    (Real.Gamma_pos_of_pos (div_pos (by linarith) (by linarith)))
-    (Real.Gamma_pos_of_pos (div_pos (by positivity) (by linarith)))
+    (Gamma_pos_of_pos (div_pos (by linarith) (by linarith)))
+    (Gamma_pos_of_pos (div_pos (by positivity) (by linarith)))
 
 private theorem normalization_pos {d : ℝ} (hd : 2 ≤ d) : 0 < normalization d := by
   unfold normalization
-  exact div_pos (mul_pos (Real.rpow_pos_of_pos Real.pi_pos _) (gammaRatio_pos hd)) (by linarith)
+  exact div_pos (mul_pos (rpow_pos_of_pos pi_pos _) (gammaRatio_pos hd)) (by linarith)
 
 private theorem volume_region (n : ℕ) (hn : 2 ≤ n) {c : ℝ} (hc : 0 < c) :
     volume (region n c) =
-      ENNReal.ofReal (normalization n * c ^ ((n : ℝ) / ((n : ℝ) - 1))) := by
+      ofReal (normalization n * c ^ ((n : ℝ) / ((n : ℝ) - 1))) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have he : 0 < (n : ℝ) - 1 := by linarith
   let r : ℝ := c ^ (1 / ((n : ℝ) - 1))
-  have hr : 0 < r := Real.rpow_pos_of_pos hc _
+  have hr : 0 < r := rpow_pos_of_pos hc _
   have hrpow : r ^ ((n : ℝ) - 1) = c := by
     dsimp [r]
-    rw [← Real.rpow_mul hc.le, div_mul_cancel₀ _ he.ne', Real.rpow_one]
+    rw [← rpow_mul hc.le, div_mul_cancel₀ _ he.ne', rpow_one]
   have hs := smul_region_one n hr
   rw [hrpow] at hs
   have hdim : Module.finrank ℝ (Space n) = n := by
@@ -293,11 +293,11 @@ private theorem volume_region (n : ℕ) (hn : 2 ≤ n) {c : ℝ} (hc : 0 < c) :
     omega
   let _ : (volume : Measure (Space n)).IsAddHaarMeasure :=
     Measure.prod.instIsAddHaarMeasure volume volume
-  rw [← hs, Measure.addHaar_smul_of_nonneg volume hr.le, hdim, volume_region_one n hn,
-    ← ENNReal.ofReal_mul (pow_nonneg hr.le _), mul_comm]
+  rw [← hs, addHaar_smul_of_nonneg volume hr.le, hdim, volume_region_one n hn,
+    ← ofReal_mul (pow_nonneg hr.le _), mul_comm]
   congr 2
   dsimp [r]
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]
+  rw [← rpow_natCast, ← rpow_mul hc.le]
   congr 1
   ring
 
@@ -348,31 +348,31 @@ private theorem kernel_region_integral (n : ℕ) (hn : 2 ≤ n) {u : ℝ} (hu : 
   have htail (t : ℝ) (ht : 0 < t) :
       μ {x | t < kernel n x} = volume (region n t⁻¹ ∩ region n u⁻¹) := by
     rw [← region_eq_superlevel n ht]
-    exact Measure.restrict_apply (region_measurable n t⁻¹)
-  have hv (t : ℝ) (ht : 0 < t) : volume (region n t⁻¹) = ENNReal.ofReal (A * t ^ s) := by
-    rw [volume_region n hn (inv_pos.mpr ht), Real.inv_rpow ht.le]
+    exact restrict_apply (region_measurable n t⁻¹)
+  have hv (t : ℝ) (ht : 0 < t) : volume (region n t⁻¹) = ofReal (A * t ^ s) := by
+    rw [volume_region n hn (inv_pos.mpr ht), inv_rpow ht.le]
     dsimp [A, s]
-    rw [Real.rpow_neg ht.le]
+    rw [rpow_neg ht.le]
   have hlo : (∫⁻ t in Ioc (0 : ℝ) u, μ {x | t < kernel n x}) =
-      ENNReal.ofReal (A * u ^ s * u) := by
+      ofReal (A * u ^ s * u) := by
     calc
-      _ = ∫⁻ _ in Ioc (0 : ℝ) u, ENNReal.ofReal (A * u ^ s) := by
+      _ = ∫⁻ _ in Ioc (0 : ℝ) u, ofReal (A * u ^ s) := by
         apply setLIntegral_congr_fun measurableSet_Ioc
         intro t ht
-        change μ {x | t < kernel n x} = ENNReal.ofReal (A * u ^ s)
+        change μ {x | t < kernel n x} = ofReal (A * u ^ s)
         have hin := region_mono (n := n) (inv_pos.mpr hu) ((inv_le_inv₀ hu ht.1).mpr ht.2)
         rw [htail t ht.1, inter_eq_right.mpr hin, hv u hu]
       _ = _ := by
-        rw [lintegral_const, Measure.restrict_apply_univ, Real.volume_Ioc, sub_zero,
-          ← ENNReal.ofReal_mul (mul_nonneg hA.le (Real.rpow_nonneg hu.le _))]
+        rw [lintegral_const, restrict_apply_univ, volume_Ioc, sub_zero,
+          ← ofReal_mul (mul_nonneg hA.le (rpow_nonneg hu.le _))]
   have hhi : (∫⁻ t in Ioi u, μ {x | t < kernel n x}) =
-      ENNReal.ofReal (A * (-u ^ (s + 1) / (s + 1))) := by
+      ofReal (A * (-u ^ (s + 1) / (s + 1))) := by
     calc
-      _ = ∫⁻ t in Ioi u, ENNReal.ofReal (A * t ^ s) := by
+      _ = ∫⁻ t in Ioi u, ofReal (A * t ^ s) := by
         apply setLIntegral_congr_fun measurableSet_Ioi
         intro t ht
         have ht0 : 0 < t := hu.trans ht
-        change μ {x | t < kernel n x} = ENNReal.ofReal (A * t ^ s)
+        change μ {x | t < kernel n x} = ofReal (A * t ^ s)
         have hin := region_mono (n := n) (inv_pos.mpr ht0) ((inv_le_inv₀ ht0 hu).mpr ht.le)
         rw [htail t ht0, inter_eq_left.mpr hin, hv t ht0]
       _ = _ := by
@@ -380,19 +380,19 @@ private theorem kernel_region_integral (n : ℕ) (hn : 2 ≤ n) {u : ℝ} (hu : 
           (integrableOn_Ioi_rpow_of_lt hs hu).const_mul A
         have hp : 0 ≤ᵐ[(volume : Measure ℝ).restrict (Ioi u)] (fun t : ℝ ↦ A * t ^ s) := by
           filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioi] with t ht
-          exact mul_nonneg hA.le (Real.rpow_nonneg (hu.trans ht).le _)
+          exact mul_nonneg hA.le (rpow_nonneg (hu.trans ht).le _)
         rw [← ofReal_integral_eq_lintegral_ofReal hi hp, integral_const_mul,
           integral_Ioi_rpow_of_lt hs hu]
   have hlo_nn : 0 ≤ A * u ^ s * u := mul_nonneg
-    (mul_nonneg hA.le (Real.rpow_nonneg hu.le _)) hu.le
+    (mul_nonneg hA.le (rpow_nonneg hu.le _)) hu.le
   have hhi_nn : 0 ≤ A * (-u ^ (s + 1) / (s + 1)) := mul_nonneg hA.le
-    (div_nonneg_of_nonpos (neg_nonpos.mpr (Real.rpow_nonneg hu.le _)) (by linarith))
+    (div_nonneg_of_nonpos (neg_nonpos.mpr (rpow_nonneg hu.le _)) (by linarith))
   have hdis : Disjoint (Ioc (0 : ℝ) u) (Ioi u) := Ioc_disjoint_Ioi le_rfl
   change (∫ x, kernel n x ∂μ) = _
   rw [integral_eq_lintegral_of_nonneg_ae hnon hmeas.aestronglyMeasurable,
     lintegral_eq_lintegral_meas_lt μ hnon hmeas.aemeasurable,
     ← Ioc_union_Ioi_eq_Ioi hu.le, lintegral_union measurableSet_Ioi hdis, hlo, hhi,
-    ← ENNReal.ofReal_add hlo_nn hhi_nn, ENNReal.toReal_ofReal (add_nonneg hlo_nn hhi_nn)]
+    ← ofReal_add hlo_nn hhi_nn, toReal_ofReal (add_nonneg hlo_nn hhi_nn)]
   have hsone : s + 1 = -1 / ((n : ℝ) - 1) := by
     dsimp [s]
     field_simp
@@ -404,7 +404,7 @@ private theorem kernel_region_integral (n : ℕ) (hn : 2 ≤ n) {u : ℝ} (hu : 
   have hexp : s + 1 = 1 - (n : ℝ) / ((n : ℝ) - 1) := by dsimp [s]; ring
   calc
     _ = A * u ^ (s + 1) * (1 - 1 / (s + 1)) := by
-      rw [Real.rpow_add hu, Real.rpow_one]
+      rw [rpow_add hu, rpow_one]
       ring
     _ = _ := by rw [hcoef, hexp]; ring
 
@@ -417,8 +417,8 @@ private theorem normalization_mul_cutoff {d : ℝ} (hd : 2 ≤ d) (m : ℝ) :
   rw [← mul_assoc]
   congr 1
   calc
-    A * A ^ (-(1 / d)) = A ^ (1 : ℝ) * A ^ (-(1 / d)) := by rw [Real.rpow_one]
-    _ = A ^ (1 - 1 / d) := by rw [← Real.rpow_add hA, ← sub_eq_add_neg]
+    A * A ^ (-(1 / d)) = A ^ (1 : ℝ) * A ^ (-(1 / d)) := by rw [rpow_one]
+    _ = A ^ (1 - 1 / d) := by rw [← rpow_add hA, ← sub_eq_add_neg]
 
 private theorem value_eq_cutoff {d : ℝ} (hd : 2 ≤ d) (m : ℝ) :
     normalization d * cutoff d m / ballVolume d = value d m := by
@@ -428,53 +428,53 @@ private theorem value_eq_cutoff {d : ℝ} (hd : 2 ≤ d) (m : ℝ) :
   let z : ℝ := ((d - 1) / 2) * p
   let w : ℝ := 1 - 1 / (2 * d)
   have hexpand : normalization d ^ p =
-      Real.pi ^ z * gammaRatio d ^ p / d ^ p := by
+      pi ^ z * gammaRatio d ^ p / d ^ p := by
     unfold normalization
-    rw [Real.div_rpow (mul_nonneg (Real.rpow_nonneg Real.pi_nonneg _) (gammaRatio_pos hd).le) hd0.le,
-      Real.mul_rpow (Real.rpow_nonneg Real.pi_nonneg _) (gammaRatio_pos hd).le,
-      ← Real.rpow_mul Real.pi_nonneg]
+    rw [div_rpow (mul_nonneg (rpow_nonneg pi_nonneg _) (gammaRatio_pos hd).le) hd0.le,
+      mul_rpow (rpow_nonneg pi_nonneg _) (gammaRatio_pos hd).le,
+      ← rpow_mul pi_nonneg]
   have hnexp : d ^ p = d / d ^ (1 / d) := by
     dsimp [p]
-    rw [Real.rpow_sub hd0, Real.rpow_one]
-  have hpi : Real.pi ^ (d / 2) = Real.pi ^ z * Real.pi ^ w := by
-    rw [← Real.rpow_add Real.pi_pos]
+    rw [rpow_sub hd0, rpow_one]
+  have hpi : pi ^ (d / 2) = pi ^ z * pi ^ w := by
+    rw [← rpow_add pi_pos]
     congr 1
     dsimp [z, p, w]
     field_simp
     ring
   rw [normalization_mul_cutoff hd, hexpand, hnexp, ballVolume,
-    Real.Gamma_add_one hhalf.ne', hpi]
+    Gamma_add_one hhalf.ne', hpi]
   unfold value
-  change _ = Real.Gamma (d / 2) * d ^ (1 / d) / (2 * Real.pi ^ w) *
+  change _ = Gamma (d / 2) * d ^ (1 / d) / (2 * pi ^ w) *
     gammaRatio d ^ p * m ^ (1 / d)
-  field_simp [(Real.Gamma_pos_of_pos hhalf).ne',
-    (Real.rpow_pos_of_pos hd0 (1 / d)).ne',
-    (Real.rpow_pos_of_pos Real.pi_pos z).ne',
-    (Real.rpow_pos_of_pos Real.pi_pos w).ne']
+  field_simp [(Gamma_pos_of_pos hhalf).ne',
+    (rpow_pos_of_pos hd0 (1 / d)).ne',
+    (rpow_pos_of_pos pi_pos z).ne',
+    (rpow_pos_of_pos pi_pos w).ne']
 
 private theorem value_two (m : ℝ) :
-    value 2 m = Real.sqrt m / (2 * Real.sqrt Real.pi) := by
-  have hgamma : Real.Gamma (2 : ℝ) = 1 := by simp
-  have hgamma' : Real.Gamma (3 / 2) = 1 / 2 * Real.sqrt Real.pi := by
+    value 2 m = sqrt m / (2 * sqrt pi) := by
+  have hgamma : Gamma (2 : ℝ) = 1 := by simp
+  have hgamma' : Gamma (3 / 2) = 1 / 2 * sqrt pi := by
     rw [show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
-      Real.Gamma_add_one (s := 1 / 2) (by norm_num), Real.Gamma_one_half_eq]
-  have hnorm : normalization (2 : ℝ) = Real.pi / 4 := by
+      Gamma_add_one (s := 1 / 2) (by norm_num), Gamma_one_half_eq]
+  have hnorm : normalization (2 : ℝ) = pi / 4 := by
     unfold normalization gammaRatio
     norm_num only [sub_self, show ((2 : ℝ) - 1) / 2 = 1 / 2 by norm_num,
       show (2 * (2 : ℝ) - 1) / (2 * 2 - 2) = 3 / 2 by norm_num,
       show (2 : ℝ) ^ 2 / (2 * 2 - 2) = 2 by norm_num]
-    rw [hgamma', hgamma, ← Real.sqrt_eq_rpow]
-    nlinarith [Real.sq_sqrt Real.pi_nonneg]
-  have hball : ballVolume (2 : ℝ) = Real.pi := by
+    rw [hgamma', hgamma, ← sqrt_eq_rpow]
+    nlinarith [sq_sqrt pi_nonneg]
+  have hball : ballVolume (2 : ℝ) = pi := by
     unfold ballVolume
-    norm_num [hgamma, Real.rpow_one]
+    norm_num [hgamma, rpow_one]
   rw [← value_eq_cutoff (d := 2) (by norm_num), normalization_mul_cutoff (by norm_num),
-    hnorm, hball, show 1 - 1 / (2 : ℝ) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
-    ← Real.sqrt_eq_rpow, Real.sqrt_div Real.pi_nonneg, show Real.sqrt 4 = 2 by norm_num]
-  have hp : 0 < Real.sqrt Real.pi := Real.sqrt_pos_of_pos Real.pi_pos
+    hnorm, hball, show 1 - 1 / (2 : ℝ) = 1 / 2 by norm_num, ← sqrt_eq_rpow,
+    ← sqrt_eq_rpow, sqrt_div pi_nonneg, show sqrt 4 = 2 by norm_num]
+  have hp : 0 < sqrt pi := sqrt_pos_of_pos pi_pos
   calc
-    _ = Real.sqrt Real.pi / 2 * Real.sqrt m / (Real.sqrt Real.pi) ^ 2 := by
-      rw [Real.sq_sqrt Real.pi_nonneg]
+    _ = sqrt pi / 2 * sqrt m / (sqrt pi) ^ 2 := by
+      rw [sq_sqrt pi_nonneg]
     _ = _ := by field_simp [hp.ne']
 
 theorem OMA.solution : type_of% @OMA.S_mo_501476.main := by
@@ -492,24 +492,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_501476.main := by
   have hmA : 0 < m / A := div_pos hm hA
   have hc_eq : c = (m / A) ^ (1 - 1 / d) := by
     change A ^ (1 / d - 1) * m ^ (1 - 1 / d) = _
-    rw [Real.div_rpow hm.le hA.le, show 1 / d - 1 = -(1 - 1 / d) by ring,
-      Real.rpow_neg hA.le]
+    rw [div_rpow hm.le hA.le, show 1 / d - 1 = -(1 - 1 / d) by ring,
+      rpow_neg hA.le]
     ring
   have hR_eq : R = (m / A) ^ (1 / d) := by
     change A ^ (-(1 / d)) * m ^ (1 / d) = _
-    rw [Real.div_rpow hm.le hA.le, Real.rpow_neg hA.le]
+    rw [div_rpow hm.le hA.le, rpow_neg hA.le]
     ring
-  have hc : 0 < c := by rw [hc_eq]; exact Real.rpow_pos_of_pos hmA _
-  have hR : 0 < R := by rw [hR_eq]; exact Real.rpow_pos_of_pos hmA _
+  have hc : 0 < c := by rw [hc_eq]; exact rpow_pos_of_pos hmA _
+  have hR : 0 < R := by rw [hR_eq]; exact rpow_pos_of_pos hmA _
   have hRc : R ^ (d - 1) = c := by
-    rw [hR_eq, hc_eq, ← Real.rpow_mul hmA.le]
+    rw [hR_eq, hc_eq, ← rpow_mul hmA.le]
     congr 1
     field_simp
   have hcvol : c ^ (d / (d - 1)) = m / A := by
-    rw [hc_eq, ← Real.rpow_mul hmA.le,
-      show (1 - 1 / d) * (d / (d - 1)) = 1 by field_simp, Real.rpow_one]
+    rw [hc_eq, ← rpow_mul hmA.le,
+      show (1 - 1 / d) * (d / (d - 1)) = 1 by field_simp, rpow_one]
   have hckernel : c⁻¹ ^ (1 - d / (d - 1)) = R := by
-    rw [Real.inv_rpow hc.le, ← Real.rpow_neg hc.le, hc_eq, ← Real.rpow_mul hmA.le, hR_eq]
+    rw [inv_rpow hc.le, ← rpow_neg hc.le, hc_eq, ← rpow_mul hmA.le, hR_eq]
     congr 1
     field_simp
     ring
@@ -521,20 +521,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_501476.main := by
     have hlt := region_fst_power_lt hc hx
     change x.1 ^ (d - 1) < c at hlt
     rw [← hRc] at hlt
-    exact ⟨hx, ht.le, ((Real.rpow_lt_rpow_iff ht.le hR.le he).mp hlt).le⟩
+    exact ⟨hx, ht.le, ((rpow_lt_rpow_iff ht.le hR.le he).mp hlt).le⟩
   rw [hset]
   refine ⟨?_, ?_, ?_⟩
   · have hk := kernel_region_integral n hn (inv_pos.mpr hc)
     change (∫ x in region n (c⁻¹)⁻¹, kernel n x) = d * A * (c⁻¹) ^ (1 - d / (d - 1)) at hk
     rw [inv_inv, hckernel] at hk
     have hB : 0 < ballVolume d :=
-      div_pos (Real.rpow_pos_of_pos Real.pi_pos _) (Real.Gamma_pos_of_pos (by linarith))
+      div_pos (rpow_pos_of_pos pi_pos _) (Gamma_pos_of_pos (by linarith))
     change (1 / (d * ballVolume d)) * (∫ x in region n c, kernel n x) = value d m
     rw [hk, ← value_eq_cutoff hd]
     change (1 / (d * ballVolume d)) * (d * A * R) = A * R / ballVolume d
     field_simp [hd0.ne', hB.ne']
   · have hv := volume_region n hn hc
-    change volume (region n c) = ENNReal.ofReal (A * c ^ (d / (d - 1))) at hv
+    change volume (region n c) = ofReal (A * c ^ (d / (d - 1))) at hv
     rw [hv, hcvol, mul_div_cancel₀ _ hA.ne']
   · intro h
     subst n
