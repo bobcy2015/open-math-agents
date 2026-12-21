@@ -7,6 +7,8 @@ open scoped ENNReal
 
 namespace OMA.P_mo_355252
 
+abbrev ofReal := ENNReal.ofReal
+
 lemma nat_ineq (N m : ℕ) : (N + 1) ^ (m + 1) ≤ N ^ (m + 1) + (m + 1) * (N + 1) ^ m := by
   induction m with
   | zero => simp
