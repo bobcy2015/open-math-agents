@@ -3,7 +3,7 @@ import Mathlib
 
 namespace OMA.W215
 
-open Nat in
+open Nat in Set Finset List Matrix Int
 lemma fac_swap (e m : ℕ) : ∀ j, e + 2 * j ≤ m → (e + j)! * (m - j)! ≤ e ! * m ! := by
   intro j
   induction j with
@@ -12,14 +12,14 @@ lemma fac_swap (e m : ℕ) : ∀ j, e + 2 * j ≤ m → (e + j)! * (m - j)! ≤ 
     intro h
     have ih' := ih (by omega)
     have h1 : (e + (j + 1))! = (e + j + 1) * (e + j)! := by
-      rw [show e + (j + 1) = (e + j) + 1 by omega, Nat.factorial_succ]
+      rw [show e + (j + 1) = (e + j) + 1 by omega, factorial_succ]
     have h2 : (m - j)! = (m - j) * (m - (j + 1))! := by
-      rw [show m - j = (m - (j + 1)) + 1 by omega, Nat.factorial_succ]
+      rw [show m - j = (m - (j + 1)) + 1 by omega, factorial_succ]
     rw [h1]
     have h3 : (e + j + 1) * (m - (j + 1))! ≤ (m - j) * (m - (j + 1))! :=
-      Nat.mul_le_mul_right _ (by omega)
+      mul_le_mul_right _ (by omega)
     calc (e + j + 1) * (e + j)! * (m - (j + 1))! = (e + j)! * ((e + j + 1) * (m - (j + 1))!) := by ring
-      _ ≤ (e + j)! * ((m - j) * (m - (j + 1))!) := Nat.mul_le_mul_left _ h3
+      _ ≤ (e + j)! * ((m - j) * (m - (j + 1))!) := mul_le_mul_left _ h3
       _ = (e + j)! * (m - j)! := by rw [h2]
       _ ≤ e ! * m ! := ih'
 
@@ -41,44 +41,44 @@ lemma fac_step (m n k : ℕ) (hm : 1 ≤ m) (hk : k ≤ m) (hkn : k ≤ n) :
     k ! * FF m (n - k) ≤ FF m n := by
   unfold FF
   set N := n - k
-  have hN := Nat.div_add_mod N m
-  have hr := Nat.mod_lt N (by omega : m > 0)
+  have hN := div_add_mod N m
+  have hr := mod_lt N (by omega : m > 0)
   set q := N / m
   set r := N % m
   rcases lt_or_ge (r + k) m with h | h
   · have hq : n / m = q := by
-      rw [show n = (r + k) + m * q by omega, Nat.add_mul_div_left _ _ (by omega),
-        Nat.div_eq_of_lt h]; simp
+      rw [show n = (r + k) + m * q by omega, add_mul_div_left _ _ (by omega),
+        div_eq_of_lt h]; simp
     have hmod : n % m = r + k := by
-      rw [show n = (r + k) + m * q by omega, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h]
+      rw [show n = (r + k) + m * q by omega, add_mul_mod_self_left, mod_eq_of_lt h]
     rw [hq, hmod]
-    have := Nat.le_of_dvd (Nat.factorial_pos _) (Nat.factorial_mul_factorial_dvd_factorial_add r k)
+    have := le_of_dvd (factorial_pos _) (factorial_mul_factorial_dvd_factorial_add r k)
     calc k ! * (m ! ^ q * r !) = m ! ^ q * (r ! * k !) := by ring
-      _ ≤ m ! ^ q * (r + k)! := Nat.mul_le_mul_left _ this
+      _ ≤ m ! ^ q * (r + k)! := mul_le_mul_left _ this
   · have hq : n / m = q + 1 := by
-      rw [show n = (r + k - m) + m * (q + 1) by rw [Nat.mul_succ]; omega, Nat.add_mul_div_left _ _ (by omega),
-        Nat.div_eq_of_lt (by omega)]; simp
+      rw [show n = (r + k - m) + m * (q + 1) by rw [mul_succ]; omega, add_mul_div_left _ _ (by omega),
+        div_eq_of_lt (by omega)]; simp
     have hmod : n % m = r + k - m := by
-      rw [show n = (r + k - m) + m * (q + 1) by rw [Nat.mul_succ]; omega, Nat.add_mul_mod_self_left,
-        Nat.mod_eq_of_lt (by omega)]
+      rw [show n = (r + k - m) + m * (q + 1) by rw [mul_succ]; omega, add_mul_mod_self_left,
+        mod_eq_of_lt (by omega)]
     rw [hq, hmod]
     have := fac_pair k r m (r + k - m) hk hr.le (by omega)
     calc k ! * (m ! ^ q * r !) = m ! ^ q * (k ! * r !) := by ring
-      _ ≤ m ! ^ q * (m ! * (r + k - m)!) := Nat.mul_le_mul_left _ this
+      _ ≤ m ! ^ q * (m ! * (r + k - m)!) := mul_le_mul_left _ this
       _ = m ! ^ (q + 1) * (r + k - m)! := by ring
 
 lemma perm_onto {α : Type} [Fintype α] [DecidableEq α] (π : Equiv.Perm α) (R : Finset α)
     (h : ∀ x ∈ R, π x ∈ R) : ∀ x, π x ∈ R ↔ x ∈ R := by
   have hsub : R.map π.toEmbedding ⊆ R := by
     intro y hy
-    rw [Finset.mem_map] at hy
+    rw [mem_map] at hy
     obtain ⟨x, hx, rfl⟩ := hy
     exact h x hx
-  have heq : R.map π.toEmbedding = R := Finset.eq_of_subset_of_card_le hsub (by simp)
+  have heq : R.map π.toEmbedding = R := eq_of_subset_of_card_le hsub (by simp)
   intro x
   constructor
   · intro hx
-    rw [← heq, Finset.mem_map] at hx
+    rw [← heq, mem_map] at hx
     obtain ⟨y, hy, hxy⟩ := hx
     have : y = x := π.injective hxy
     exact this ▸ hy
@@ -92,12 +92,12 @@ lemma count (m : ℕ) (hm : 1 ≤ m) : ∀ (N : ℕ) (α : Type) [Fintype α] [D
   induction N with
   | zero =>
     intro α _ _ Rs hl _ hc
-    have : Rs = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have : Rs = [] := eq_nil_of_length_eq_zero (by omega)
     subst this
     have hα : Fintype.card α = 0 := by
       rw [Fintype.card_eq_zero_iff]; exact ⟨fun x => by simpa using hc x⟩
-    calc _ ≤ (Finset.univ : Finset (Equiv.Perm α)).card := Finset.card_filter_le _ _
-      _ = 1 := by rw [Finset.card_univ, Fintype.card_perm, hα]; rfl
+    calc _ ≤ (univ : Finset (Equiv.Perm α)).card := card_filter_le _ _
+      _ = 1 := by rw [card_univ, Fintype.card_perm, hα]; rfl
       _ = FF m (Fintype.card α) := by rw [hα]; simp [FF]
   | succ N ih =>
     intro α _ _ Rs hl hcard hc
@@ -108,16 +108,16 @@ lemma count (m : ℕ) (hm : 1 ≤ m) : ∀ (N : ℕ) (α : Type) [Fintype α] [D
       have hl'' : Rs''.length ≤ N := by simp [Rs'']; simp at hl; omega
       have hcard'' : ∀ R'' ∈ Rs'', R''.card ≤ m := by
         intro R'' hR''
-        simp only [Rs'', List.mem_map] at hR''
+        simp only [Rs'', mem_map] at hR''
         obtain ⟨R', hR', rfl⟩ := hR''
-        rw [Finset.card_subtype]; exact (Finset.card_filter_le _ _).trans (hcard R' (by simp [hR']))
+        rw [card_subtype]; exact (card_filter_le _ _).trans (hcard R' (by simp [hR']))
       have hc'' : ∀ y : β, ∃ R'' ∈ Rs'', y ∈ R'' := by
         intro y
         obtain ⟨R', hR', hy⟩ := hc y.1
         rcases List.mem_cons.1 hR' with h | h
         · subst h; exact absurd hy y.2
         · exact ⟨R'.subtype (fun x => x ∉ R), List.mem_map.2 ⟨R', h, rfl⟩,
-            by rw [Finset.mem_subtype]; exact hy⟩
+            by rw [mem_subtype]; exact hy⟩
       have IH := ih β Rs'' hl'' hcard'' hc''
       set H := Finset.univ.filter (fun π : Equiv.Perm α => ∀ S ∈ R :: Rs', ∀ x ∈ S, π x ∈ S)
       set H'' := Finset.univ.filter (fun π : Equiv.Perm β => ∀ R ∈ Rs'', ∀ x ∈ R, π x ∈ R)
@@ -125,21 +125,21 @@ lemma count (m : ℕ) (hm : 1 ≤ m) : ∀ (N : ℕ) (α : Type) [Fintype α] [D
         if h : (∀ x, π x ∈ R ↔ x ∈ R) then
           (π.subtypePerm h, π.subtypePerm (p := fun x => x ∉ R) (fun x => not_congr (h x)))
         else (1, 1)
-      have hmaps : Set.MapsTo Φ H (↑((Finset.univ : Finset (Equiv.Perm {x // x ∈ R})) ×ˢ H'') : Set (Equiv.Perm {x // x ∈ R} × Equiv.Perm β)) := by
+      have hmaps : MapsTo Φ H (↑((univ : Finset (Equiv.Perm {x // x ∈ R})) ×ˢ H'') : Set (Equiv.Perm {x // x ∈ R} × Equiv.Perm β)) := by
         intro π hπ
-        simp only [H, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hπ
+        simp only [H, coe_filter, mem_univ, true_and, mem_ofPred_eq] at hπ
         have hR := perm_onto π R (hπ R (by simp))
-        simp only [Φ, dif_pos hR, Finset.coe_product, Finset.coe_univ, Set.mem_prod,
-          Set.mem_univ, true_and, H'', Finset.coe_filter, Set.mem_ofPred_eq]
-        refine ⟨Finset.mem_univ _, ?_⟩
+        simp only [Φ, dif_pos hR, coe_product, coe_univ, mem_prod,
+          mem_univ, true_and, H'', coe_filter, mem_ofPred_eq]
+        refine ⟨mem_univ _, ?_⟩
         intro R'' hR'' y hy
-        simp only [Rs'', List.mem_map] at hR''
+        simp only [Rs'', mem_map] at hR''
         obtain ⟨R', hR', rfl⟩ := hR''
-        rw [Finset.mem_subtype] at hy ⊢
+        rw [mem_subtype] at hy ⊢
         exact hπ R' (by simp [hR']) y.1 hy
-      have hinj : Set.InjOn Φ H := by
+      have hinj : InjOn Φ H := by
         intro π1 h1 π2 h2 heq
-        simp only [H, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at h1 h2
+        simp only [H, coe_filter, mem_univ, true_and, mem_ofPred_eq] at h1 h2
         have hR1 := perm_onto π1 R (h1 R (by simp))
         have hR2 := perm_onto π2 R (h2 R (by simp))
         simp only [Φ, dif_pos hR1, dif_pos hR2, Prod.mk.injEq] at heq
@@ -150,16 +150,16 @@ lemma count (m : ℕ) (hm : 1 ≤ m) : ∀ (N : ℕ) (α : Type) [Fintype α] [D
           exact this
         · have := congrArg (fun σ => (σ ⟨x, hx⟩ : α)) e2
           exact this
-      have hle := Finset.card_le_card_of_injOn Φ hmaps hinj
-      rw [Finset.card_product, Finset.card_univ, Fintype.card_perm] at hle
+      have hle := card_le_card_of_injOn Φ hmaps hinj
+      rw [card_product, card_univ, Fintype.card_perm] at hle
       have hβ : Fintype.card β = Fintype.card α - R.card := by
         simp only [β]
         rw [Fintype.card_subtype_compl, Fintype.card_coe]
       rw [Fintype.card_coe] at hle
       rw [hβ] at IH
       have hk : R.card ≤ m := hcard R (by simp)
-      exact le_trans hle (le_trans (Nat.mul_le_mul_left _ IH)
-        (fac_step m _ _ hm hk (Finset.card_le_univ R)))
+      exact le_trans hle (le_trans (mul_le_mul_left _ IH)
+        (fac_step m _ _ hm hk (card_le_univ R)))
 
 end OMA.W215
 
@@ -168,7 +168,7 @@ namespace OMA.W215
 open OMA.S_mo_384833
 
 def Amat {n : ℕ} (σ : Equiv.Perm (Fin n)) (b : Fin n → Bool) : IntMatrix n :=
-  Matrix.of fun i j => if i = σ j ∧ b j = true then 1 else 0
+  of fun i j => if i = σ j ∧ b j = true then 1 else 0
 
 def cond {n m : ℕ} (g : Gate n m) (σ : Equiv.Perm (Fin n)) : Prop :=
   ∀ c, ∃ a, g.rows a = σ (g.cols c)
@@ -178,35 +178,35 @@ def colsIn {n m : ℕ} (g : Gate n m) (b : Fin n → Bool) : Prop :=
 
 lemma prodA {n : ℕ} (τ σ : Equiv.Perm (Fin n)) (b : Fin n → Bool) :
     ∏ i, Amat σ b (τ i) i = if (τ = σ ∧ ∀ j, b j = true) then 1 else 0 := by
-  simp only [Amat, Matrix.of_apply]
-  rw [Finset.prod_boole]
+  simp only [Amat, of_apply]
+  rw [prod_boole]
   congr 1
   apply propext
   constructor
   · intro h
-    exact ⟨Equiv.ext fun i => (h i (Finset.mem_univ _)).1, fun j => (h j (Finset.mem_univ _)).2⟩
+    exact ⟨Equiv.ext fun i => (h i (mem_univ _)).1, fun j => (h j (mem_univ _)).2⟩
   · rintro ⟨rfl, h⟩ i _
     exact ⟨rfl, h i⟩
 
 lemma promised {n : ℕ} (σ : Equiv.Perm (Fin n)) (hσ : Equiv.Perm.sign σ = 1) (b : Fin n → Bool) :
     Promised (Amat σ b) ∧ (Amat σ b).det = if (∀ j, b j = true) then 1 else 0 := by
   have hdet : (Amat σ b).det = if (∀ j, b j = true) then 1 else 0 := by
-    rw [Matrix.det_apply]
+    rw [det_apply]
     simp only [prodA]
-    rw [Finset.sum_eq_single σ]
+    rw [sum_eq_single σ]
     · simp [hσ]
     · intro τ _ hτ; simp [hτ]
     · simp
   have hperm : (Amat σ b).permanent = if (∀ j, b j = true) then 1 else 0 := by
-    unfold Matrix.permanent
+    unfold permanent
     simp only [prodA]
-    rw [Finset.sum_eq_single σ]
+    rw [sum_eq_single σ]
     · simp
     · intro τ _ hτ; simp [hτ]
     · simp
   refine ⟨⟨?_, ?_, ?_⟩, hdet⟩
   · intro i j
-    simp only [Amat, Matrix.of_apply]
+    simp only [Amat, of_apply]
     split_ifs <;> simp
   · rw [hdet, hperm]
   · rw [hdet]; split_ifs <;> simp
@@ -222,7 +222,7 @@ lemma cond_surj {n m : ℕ} (g : Gate n m) (σ : Equiv.Perm (Fin n)) (h : cond g
   exact ⟨Equiv.ofBijective f hinj.bijective_of_finite, fun c => hf c⟩
 
 lemma units_smul_one (u : ℤˣ) : u • (1 : ZMod 2) = 1 := by
-  rcases Int.units_eq_one_or u with rfl | rfl
+  rcases units_eq_one_or u with rfl | rfl
   · simp
   · rfl
 
@@ -230,20 +230,20 @@ open Classical in
 lemma gate_eval {n m : ℕ} (g : Gate n m) (σ : Equiv.Perm (Fin n)) (b : Fin n → Bool) :
     g.eval (Amat σ b) = if (cond g σ ∧ colsIn g b) then 1 else 0 := by
   unfold Gate.eval modTwo
-  rw [Matrix.det_apply]
+  rw [det_apply]
   have hterm : ∀ τ : Equiv.Perm (Fin g.order),
       ∏ c, ((Amat σ b).map (fun a => (a : ZMod 2))).submatrix g.rows g.cols (τ c) c =
       if (∀ c, g.rows (τ c) = σ (g.cols c) ∧ b (g.cols c) = true) then 1 else 0 := by
     intro τ
-    simp only [Matrix.submatrix_apply, Matrix.map_apply, Amat, Matrix.of_apply, Int.cast_ite,
-      Int.cast_one, Int.cast_zero]
-    rw [Finset.prod_boole]
+    simp only [submatrix_apply, map_apply, Amat, of_apply, cast_ite,
+      cast_one, cast_zero]
+    rw [prod_boole]
     simp
   simp only [hterm]
   by_cases h : cond g σ ∧ colsIn g b
   · rw [if_pos h]
     obtain ⟨τ0, hτ0⟩ := cond_surj g σ h.1
-    rw [Finset.sum_eq_single τ0]
+    rw [sum_eq_single τ0]
     · rw [if_pos (fun c => ⟨hτ0 c, h.2 c⟩)]
       exact units_smul_one _
     · intro τ _ hτ
@@ -257,7 +257,7 @@ lemma gate_eval {n m : ℕ} (g : Gate n m) (σ : Equiv.Perm (Fin n)) (b : Fin n 
         exact congrArg Fin.val (g.rows.injective this)
     · simp
   · rw [if_neg h]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro τ _
     rw [if_neg]
     · simp
@@ -271,7 +271,7 @@ lemma term_eval {n m : ℕ} (L : List (Gate n m)) (σ : Equiv.Perm (Fin n)) (b :
   induction L with
   | nil => simp
   | cons g L ih =>
-    rw [List.map_cons, List.prod_cons, ih, gate_eval]
+    rw [map_cons, prod_cons, ih, gate_eval]
     by_cases h1 : cond g σ <;> by_cases h2 : colsIn g b <;>
       by_cases h3 : (∀ g ∈ L, cond g σ) <;> by_cases h4 : (∀ g ∈ L, colsIn g b) <;>
       simp [h1, h2, h3, h4]
@@ -282,7 +282,7 @@ lemma sum_bool {n : ℕ} (U : Finset (Fin n)) :
   have h1 : ∀ b : Fin n → Bool, (if (∀ r ∈ U, b r = true) then (1 : ZMod 2) else 0) =
       ∏ r, (if r ∈ U then (if b r = true then 1 else 0) else 1) := by
     intro b
-    rw [Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_boole]
+    rw [prod_ite, prod_const_one, mul_one, prod_boole]
     simp
   simp only [h1]
   rw [← Fintype.prod_sum (fun r (x : Bool) => if r ∈ U then (if x = true then (1 : ZMod 2) else 0) else 1)]
@@ -293,7 +293,7 @@ lemma sum_bool {n : ℕ} (U : Finset (Fin n)) :
     · simp [hr]
     · simp [hr]; rfl
   simp only [h2]
-  rw [Finset.prod_boole]
+  rw [prod_boole]
   simp
 
 end OMA.W215
@@ -310,16 +310,16 @@ lemma cover_card {n m : ℕ} (L : List (Gate n m)) :
     have hsub : Finset.univ.filter (fun r => ∃ g' ∈ g :: L, ∃ c, g'.cols c = r) ⊆
         (Finset.univ.map g.cols) ∪ Finset.univ.filter (fun r => ∃ g ∈ L, ∃ c, g.cols c = r) := by
       intro r hr
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.mem_cons] at hr
+      simp only [mem_filter, mem_univ, true_and, mem_cons] at hr
       obtain ⟨g', hg', c, rfl⟩ := hr
       rcases hg' with rfl | hg'
-      · exact Finset.mem_union_left _ (Finset.mem_map_of_mem _ (Finset.mem_univ _))
-      · exact Finset.mem_union_right _ (by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact ⟨g', hg', c, rfl⟩)
-    calc _ ≤ _ := Finset.card_le_card hsub
-      _ ≤ _ := Finset.card_union_le _ _
+      · exact mem_union_left _ (mem_map_of_mem _ (mem_univ _))
+      · exact mem_union_right _ (by simp only [mem_filter, mem_univ, true_and]; exact ⟨g', hg', c, rfl⟩)
+    calc _ ≤ _ := card_le_card hsub
+      _ ≤ _ := card_union_le _ _
       _ ≤ m + m * L.length := by
-        rw [Finset.card_map, Finset.card_univ, Fintype.card_fin]
-        exact Nat.add_le_add g.le_bound ih
+        rw [card_map, card_univ, Fintype.card_fin]
+        exact add_le_add g.le_bound ih
       _ = m * (g :: L).length := by simp [mul_add, add_comm]
 
 end OMA.W215
@@ -334,15 +334,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_384833.main := by
     push Not at hne
     have hsum : ∑ b : Fin n → Bool, F.eval (Amat σ b) = 1 := by
       have : ∀ b, F.eval (Amat σ b) =
-          if (∀ r ∈ (Finset.univ : Finset (Fin n)), b r = true) then 1 else 0 := by
+          if (∀ r ∈ (univ : Finset (Fin n)), b r = true) then 1 else 0 := by
         intro b
         rw [hF _ (promised σ hσ b).1, (promised σ hσ b).2]
         by_cases hb : ∀ j, b j = true <;> simp [hb]
       simp only [this]; rw [sum_bool]; simp
     have hzero : ∑ b : Fin n → Bool, F.eval (Amat σ b) = 0 := by
       unfold Formula.eval
-      rw [Finset.sum_comm]
-      apply Finset.sum_eq_zero
+      rw [sum_comm]
+      apply sum_eq_zero
       intro t _
       simp only [term_eval]
       let U := Finset.univ.filter (fun r => ∃ g ∈ F t, ∃ c, g.cols c = r)
@@ -353,12 +353,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_384833.main := by
         have e : (∀ g ∈ F t, colsIn g b) ↔ (∀ r ∈ U, b r = true) := by
           constructor
           · intro h r hr
-            simp only [U, Finset.mem_filter, Finset.mem_univ, true_and] at hr
+            simp only [U, mem_filter, mem_univ, true_and] at hr
             obtain ⟨g, hg, c, rfl⟩ := hr
             exact h g hg c
           · intro h g hg c
             exact h _ (by
-              simp only [U, Finset.mem_filter, Finset.mem_univ, true_and]; exact ⟨g, hg, c, rfl⟩)
+              simp only [U, mem_filter, mem_univ, true_and]; exact ⟨g, hg, c, rfl⟩)
         by_cases hc : (∀ g ∈ F t, cond g σ)
         · by_cases hb : (∀ r ∈ U, b r = true)
           · rw [if_pos ⟨hc, e.2 hb⟩, if_pos hc, if_pos hb]
@@ -371,7 +371,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_384833.main := by
         intro hall
         obtain ⟨r, hr⟩ := hne t hc
         have := hall r
-        simp only [U, Finset.mem_filter, Finset.mem_univ, true_and] at this
+        simp only [U, mem_filter, mem_univ, true_and] at this
         obtain ⟨g, hg, c, hgc⟩ := this
         exact hr g hg c hgc
       · simp [hc]
@@ -395,58 +395,58 @@ theorem OMA.solution : type_of% @OMA.S_mo_384833.main := by
       intro t
       rcases (G t).eq_empty_or_nonempty with h0 | ⟨σ0, hσ0⟩
       · rw [h0]; simp
-      simp only [G, Finset.mem_filter, Finset.mem_univ, true_and] at hσ0
+      simp only [G, mem_filter, mem_univ, true_and] at hσ0
       let Rs := (F t).map (fun g => Finset.univ.map g.cols)
       have hcnt := count m hm1 Rs.length (Fin n) Rs le_rfl
         (by
           intro R hR
-          simp only [Rs, List.mem_map] at hR
+          simp only [Rs, mem_map] at hR
           obtain ⟨g, _, rfl⟩ := hR
-          rw [Finset.card_map, Finset.card_univ, Fintype.card_fin]; exact g.le_bound)
+          rw [card_map, card_univ, Fintype.card_fin]; exact g.le_bound)
         (by
           intro x
           obtain ⟨g, hg, c, rfl⟩ := hσ0.2 x
-          exact ⟨_, List.mem_map.2 ⟨g, hg, rfl⟩, Finset.mem_map_of_mem _ (Finset.mem_univ c)⟩)
+          exact ⟨_, List.mem_map.2 ⟨g, hg, rfl⟩, mem_map_of_mem _ (mem_univ c)⟩)
       rw [Fintype.card_fin] at hcnt
-      refine le_trans (Finset.card_le_card_of_injOn (fun σ => σ0⁻¹ * σ) ?_ ?_) hcnt
+      refine le_trans (card_le_card_of_injOn (fun σ => σ0⁻¹ * σ) ?_ ?_) hcnt
       · intro σ hσ
-        simp only [G, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hσ
-        simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
+        simp only [G, coe_filter, mem_univ, true_and, mem_ofPred_eq] at hσ
+        simp only [coe_filter, mem_univ, true_and, mem_ofPred_eq]
         intro R hR x hx
-        simp only [Rs, List.mem_map] at hR
+        simp only [Rs, mem_map] at hR
         obtain ⟨g, hg, rfl⟩ := hR
-        rw [Finset.mem_map] at hx
+        rw [mem_map] at hx
         obtain ⟨c, _, rfl⟩ := hx
         obtain ⟨a, ha⟩ := hσ.1 g hg c
         obtain ⟨τ0, hτ0⟩ := cond_surj g σ0 (hσ0.1 g hg)
         have h1 : σ (g.cols c) = σ0 (g.cols (τ0.symm a)) := by
           rw [← ha, ← hτ0, Equiv.apply_symm_apply]
-        rw [Finset.mem_map]
-        refine ⟨τ0.symm a, Finset.mem_univ _, ?_⟩
+        rw [mem_map]
+        refine ⟨τ0.symm a, mem_univ _, ?_⟩
         simp only [Equiv.Perm.mul_apply, h1]
         simp
       · intro σ1 _ σ2 _ h
         exact mul_left_cancel h
     have hsub : E ⊆ Finset.univ.biUnion G := by
       intro σ hσ
-      simp only [E, Finset.mem_filter, Finset.mem_univ, true_and] at hσ
+      simp only [E, mem_filter, mem_univ, true_and] at hσ
       obtain ⟨t, ht⟩ := key σ hσ
-      rw [Finset.mem_biUnion]
-      exact ⟨t, Finset.mem_univ _, by simp only [G, Finset.mem_filter, Finset.mem_univ, true_and]; exact ht⟩
+      rw [mem_biUnion]
+      exact ⟨t, mem_univ _, by simp only [G, mem_filter, mem_univ, true_and]; exact ht⟩
     have hEc : E.card ≤ s * FF m n := by
-      calc E.card ≤ (Finset.univ.biUnion G).card := Finset.card_le_card hsub
-        _ ≤ ∑ t, (G t).card := Finset.card_biUnion_le
-        _ ≤ ∑ _t : Fin s, FF m n := Finset.sum_le_sum (fun t _ => hG t)
+      calc E.card ≤ (Finset.univ.biUnion G).card := card_le_card hsub
+        _ ≤ ∑ t, (G t).card := card_biUnion_le
+        _ ≤ ∑ _t : Fin s, FF m n := sum_le_sum (fun t _ => hG t)
         _ = s * FF m n := by simp
     unfold FF at hEc
     calc n.factorial = 2 * E.card := hE.symm
-      _ ≤ 2 * (s * (m.factorial ^ (n / m) * (n % m).factorial)) := Nat.mul_le_mul_left _ hEc
+      _ ≤ 2 * (s * (m.factorial ^ (n / m) * (n % m).factorial)) := mul_le_mul_left _ hEc
       _ = _ := by ring
   · intro d hd
     have hn1 : Equiv.Perm.sign (1 : Equiv.Perm (Fin n)) = 1 := by simp
     obtain ⟨t, -, hcov⟩ := key 1 hn1
-    have hfull : Finset.univ.filter (fun r => ∃ g ∈ F t, ∃ c, g.cols c = r) = Finset.univ := by
-      ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]; exact hcov r
+    have hfull : Finset.univ.filter (fun r => ∃ g ∈ F t, ∃ c, g.cols c = r) = univ := by
+      ext r; simp only [mem_filter, mem_univ, true_and, iff_true]; exact hcov r
     have := cover_card (F t)
-    rw [hfull, Finset.card_univ, Fintype.card_fin] at this
-    exact this.trans (Nat.mul_le_mul_left _ (hd t))
+    rw [hfull, card_univ, Fintype.card_fin] at this
+    exact this.trans (mul_le_mul_left _ (hd t))
