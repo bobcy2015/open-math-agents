@@ -211,19 +211,19 @@ private theorem coreWave_analytic : AnalyticOnNhd ℝ coreWave univ := by
 
 private theorem realWave_level_isolated {x t : ℝ} (ht : 0 < t) (hx : realWave x = t) :
     ∀ᶠ y in 𝓝 x, realWave y = t → y = x := by
-  have hpos : 0 < sin x := by
+  have hpos : 0 < Real.sin x := by
     by_contra h
     rw [realWave_of_nonpos (le_of_not_gt h)] at hx
     exact ht.ne hx
-  have hc : ContinuousAt (fun z => (sin z)⁻¹) x :=
+  have hc : ContinuousAt (fun z => (Real.sin z)⁻¹) x :=
     Real.continuous_sin.continuousAt.inv₀ hpos.ne'
   have hcore := analytic_level_isolated coreWave_analytic
     ⟨0, Real.pi / 2, by
-      simp only [coreWave, sin_zero, mul_zero, sin_pi_div_two, mul_one]
+      simp only [coreWave, Real.sin_zero, mul_zero, Real.sin_pi_div_two, mul_one]
       exact (exp_pos _).ne⟩ ((sin x)⁻¹)
   have hsin := analytic_level_isolated (fun _ _ => analyticAt_sin)
     ⟨0, Real.pi / 2, by simp⟩ x
-  have hpos' : ∀ᶠ y in 𝓝 x, 0 < sin y :=
+  have hpos' : ∀ᶠ y in 𝓝 x, 0 < Real.sin y :=
     Real.continuous_sin.continuousAt.eventually (lt_mem_nhds hpos)
   filter_upwards [hc.eventually hcore, hsin, hpos'] with y hy hySin hyPos hEq
   apply hySin
@@ -232,7 +232,7 @@ private theorem realWave_level_isolated {x t : ℝ} (ht : 0 < t) (hx : realWave 
   rw [← realWave_of_pos hyPos, ← realWave_of_pos hpos, hEq, hx]
 
 private theorem solSection_zero_components {t : ℝ} (ht : 0 < t) {p : ℝ × ℝ}
-    (hp : solSection t p = 0) : realWave p.1 = t ∧ cos p.2 = 1 := by
+    (hp : solSection t p = 0) : realWave p.1 = t ∧ Real.cos p.2 = 1 := by
   have hre := congrArg re hp
   have him := congrArg im hp
   simp only [solSection, phase, add_re, sub_re, ofReal_re,
@@ -240,11 +240,11 @@ private theorem solSection_zero_components {t : ℝ} (ht : 0 < t) {p : ℝ × �
   simp only [solSection, phase, add_im, sub_im, ofReal_im,
     one_im, zero_im, exp_ofReal_mul_I_im, add_zero, zero_add,
     sub_zero] at him
-  have hcos_pos : 0 < cos p.2 := by linarith [realWave_le_one p.1]
-  have hsq := sin_sq_add_cos_sq p.2
+  have hcos_pos : 0 < Real.cos p.2 := by linarith [realWave_le_one p.1]
+  have hsq := Real.sin_sq_add_cos_sq p.2
   rw [him, zero_pow (by decide), zero_add] at hsq
-  have hcos : cos p.2 = 1 := by
-    have hprod : (cos p.2 - 1) * (cos p.2 + 1) = 0 := by nlinarith
+  have hcos : Real.cos p.2 = 1 := by
+    have hprod : (Real.cos p.2 - 1) * (Real.cos p.2 + 1) = 0 := by nlinarith
     exact sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_right (by linarith))
   exact ⟨by linarith, hcos⟩
 
@@ -254,7 +254,7 @@ private theorem solSection_isolated {t : ℝ} (ht : 0 < t) (p : ℝ × ℝ)
   obtain ⟨hx, hy⟩ := solSection_zero_components ht hp
   have hx' : ∀ᶠ q : ℝ × ℝ in 𝓝 p, realWave q.1 = t → q.1 = p.1 :=
     continuous_fst.continuousAt.eventually (realWave_level_isolated ht hx)
-  have hy' : ∀ᶠ q : ℝ × ℝ in 𝓝 p, cos q.2 = cos p.2 → q.2 = p.2 :=
+  have hy' : ∀ᶠ q : ℝ × ℝ in 𝓝 p, Real.cos q.2 = Real.cos p.2 → q.2 = p.2 :=
     continuous_snd.continuousAt.eventually
       (analytic_level_isolated (fun _ _ => analyticAt_cos) ⟨0, Real.pi, by norm_num⟩ p.2)
   have hloc : ∀ᶠ q : ℝ × ℝ in 𝓝 p, solSection t q = 0 → q = p := by
