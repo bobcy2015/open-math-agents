@@ -145,7 +145,7 @@ lemma count_adj {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = 
     congr 1
     have : mulVec X1 (z.ofLp ∘ Sum.inr) i - mulVec X2 (z.ofLp ∘ Sum.inr) i =
         u i * ∑ j, y j + ∑ j, w j * y j := by
-      simp only [mulVec, dotProduct, comp]
+      simp only [mulVec, dotProduct, Function.comp]
       rw [← sum_sub_distrib]
       simp_rw [← sub_mul, hdiff, add_mul, sum_add_distrib, mul_sum]
       rfl
@@ -158,7 +158,7 @@ lemma count_adj {m n : ℕ} {C : Block m m} {D : Block n n} (hC : C.transpose = 
     congr 1
     have : mulVec (transpose X1) (z.ofLp ∘ Sum.inl) j - mulVec (transpose X2) (z.ofLp ∘ Sum.inl) j =
         ∑ i, u i * x i + w j * ∑ i, x i := by
-      simp only [mulVec, dotProduct, comp, transpose_apply]
+      simp only [mulVec, dotProduct, Function.comp, transpose_apply]
       rw [← sum_sub_distrib]
       simp_rw [← sub_mul, hdiff, add_mul, sum_add_distrib, mul_sum]
       rfl
@@ -401,7 +401,7 @@ lemma charFun_dc {m n : ℕ} (ρ : Measure (Block m n)) (t : EuclideanSpace ℝ 
   rw [charFun_apply, charFun_apply_real, integral_map (meas_vec.comp meas_dc).aemeasurable (by fun_prop),
     integral_map (meas_Zs _).aemeasurable (by fun_prop)]
   congr 1; funext X
-  simp only [comp_apply, inner_dc, ofReal_one, one_mul]
+  simp only [Function.comp_apply, inner_dc, ofReal_one, one_mul]
   rfl
 
 lemma part1 (m n : ℕ) (μ : Measure (Block m n)) [IsProbabilityMeasure μ]
