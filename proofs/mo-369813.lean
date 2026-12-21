@@ -27,7 +27,7 @@ theorem pf_jensen (p : ℝ) (hp : 1 < p) (F w : ℝ → ENNReal) (hF : AEMeasura
     rw [sub_mul, one_mul, hmul']
   have heq (y : ℝ) : (F y ^ p * w y) ^ (1 / p) * w y ^ (1 - 1 / p) =
       F y * w y := by
-    rw [mul_rpow_of_nonneg _ _ ha, ← rpow_mul, hmul,
+    rw [mul_rpow_of_nonneg _ _ ha, ← ENNReal.rpow_mul, hmul,
       rpow_one, mul_assoc, ← rpow_add_of_nonneg _ _ ha hb,
       hab, rpow_one]
   have h := lintegral_mul_norm_pow_le ((hF.pow_const p).mul hw) hw ha hb hab
@@ -36,7 +36,7 @@ theorem pf_jensen (p : ℝ) (hp : 1 < p) (F w : ℝ → ENNReal) (hF : AEMeasura
     simpa only [Pi.mul_apply, heq] using h
   have hpow := rpow_le_rpow hbound hp0.le
   rw [mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul,
-    ← rpow_mul, hmul', hexp, rpow_one] at hpow
+    ← ENNReal.rpow_mul, hmul', hexp, rpow_one] at hpow
   simpa only [mul_comm] using hpow
 
 /-- A Schwartz function on the line has finite total variation. -/
