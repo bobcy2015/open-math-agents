@@ -9,7 +9,7 @@ import Mathlib
 -- the AM-HM inequality gives the discrete strict convexity of h_(l-1)/h_l in t, which is
 -- the sign of the logarithmic derivative of the ratio.
 
-open MvPolynomial Polynomial Finset
+open MvPolynomial Polynomial Finset Nat
 
 namespace M467
 
@@ -29,12 +29,12 @@ lemma hsymm_option {α : Type*} [Fintype α] [DecidableEq α] (w : Option α →
       w none * MvPolynomial.eval w (hsymm (Option α) ℝ k) +
         MvPolynomial.eval (w ∘ some) (hsymm α ℝ (k + 1)) := by
   rw [eval_hsymm, eval_hsymm, eval_hsymm]
-  rw [← (symOptionSuccEquiv (α := α) (n := k)).symm.sum_comp, Fintype.sum_sum_type, Finset.mul_sum]
+  rw [← (symOptionSuccEquiv (α := α) (n := k)).symm.sum_comp, Fintype.sum_sum_type, mul_sum]
   congr 1
-  · refine Finset.sum_congr rfl fun s _ => ?_
+  · refine sum_congr rfl fun s _ => ?_
     show ((SymOptionSuccEquiv.decode (Sum.inl s) : Multiset (Option α)).map w).prod = _
     rw [SymOptionSuccEquiv.decode_inl, Sym.coe_cons, Multiset.map_cons, Multiset.prod_cons]
-  · refine Finset.sum_congr rfl fun s _ => ?_
+  · refine sum_congr rfl fun s _ => ?_
     show ((SymOptionSuccEquiv.decode (Sum.inr s) : Multiset (Option α)).map w).prod = _
     simp [Multiset.map_map]
 
@@ -61,11 +61,11 @@ noncomputable def cf (a t l j : ℕ) : ℝ :=
   if j ≤ l then ((a.multichoose (l - j) * t.multichoose j : ℕ) : ℝ) else 0
 
 noncomputable def Q (a t l : ℕ) : ℝ[X] :=
-  ∑ j ∈ range (l + 1), Polynomial.C (cf a t l j) * Polynomial.X ^ j
+  ∑ j ∈ range (l + 1), C (cf a t l j) * X ^ j
 
 lemma coeff_Q (a t l j : ℕ) : (Q a t l).coeff j = cf a t l j := by
-  simp only [Q, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
-  rw [Finset.sum_ite_eq (range (l + 1)) j (fun k => cf a t l k)]
+  simp only [Q, finsetSum_coeff, coeff_C_mul_X_pow]
+  rw [sum_ite_eq (range (l + 1)) j (fun k => cf a t l k)]
   split_ifs with h
   · rfl
   · simp only [mem_range] at h
@@ -73,68 +73,68 @@ lemma coeff_Q (a t l j : ℕ) : (Q a t l).coeff j = cf a t l j := by
 
 lemma Q_zero (a t : ℕ) : Q a t 0 = 1 := by
   ext j
-  rw [coeff_Q, Polynomial.coeff_one]
+  rw [coeff_Q, coeff_one]
   rcases j with _ | j <;> simp [cf]
 
 lemma Q_A (a t k : ℕ) : Q (a + 1) t (k + 1) = Q (a + 1) t k + Q a t (k + 1) := by
   ext j
-  rw [Polynomial.coeff_add, coeff_Q, coeff_Q, coeff_Q]
+  rw [coeff_add, coeff_Q, coeff_Q, coeff_Q]
   unfold cf
   by_cases h1 : j ≤ k
   · rw [if_pos (by omega), if_pos h1, if_pos (by omega)]
-    rw [show k + 1 - j = (k - j) + 1 by omega, Nat.multichoose_succ_succ]
+    rw [show k + 1 - j = (k - j) + 1 by omega, multichoose_succ_succ]
     push_cast; ring
   · by_cases h2 : j = k + 1
     · subst h2; simp
     · rw [if_neg (by omega), if_neg h1, if_neg (by omega)]; simp
 
 lemma Q_B (a t k : ℕ) :
-    Q a (t + 1) (k + 1) = Polynomial.X * Q a (t + 1) k + Q a t (k + 1) := by
+    Q a (t + 1) (k + 1) = X * Q a (t + 1) k + Q a t (k + 1) := by
   ext j
-  rw [Polynomial.coeff_add]
+  rw [coeff_add]
   rcases j with _ | j
-  · rw [Polynomial.coeff_X_mul_zero, coeff_Q, coeff_Q]
+  · rw [coeff_X_mul_zero, coeff_Q, coeff_Q]
     simp [cf]
-  · rw [Polynomial.coeff_X_mul, coeff_Q, coeff_Q, coeff_Q]
+  · rw [coeff_X_mul, coeff_Q, coeff_Q, coeff_Q]
     unfold cf
     by_cases h1 : j ≤ k
     · rw [if_pos (by omega), if_pos h1, if_pos (by omega)]
-      rw [show k + 1 - (j + 1) = k - j by omega, Nat.multichoose_succ_succ]
+      rw [show k + 1 - (j + 1) = k - j by omega, multichoose_succ_succ]
       push_cast; ring
     · rw [if_neg (by omega), if_neg h1, if_neg (by omega)]; simp
 
 
 lemma mc_succ (a u : ℕ) : (u + 1) * a.multichoose (u + 1) = (a + u) * a.multichoose u := by
   rcases a with _ | a
-  · rw [Nat.multichoose_zero_succ]
+  · rw [multichoose_zero_succ]
     rcases u with _ | u
     · simp
-    · rw [Nat.multichoose_zero_succ]; simp
-  · rw [Nat.multichoose_eq, Nat.multichoose_eq, show a + 1 + (u + 1) - 1 = a + u + 1 by omega,
+    · rw [multichoose_zero_succ]; simp
+  · rw [multichoose_eq, multichoose_eq, show a + 1 + (u + 1) - 1 = a + u + 1 by omega,
       show a + 1 + u - 1 = a + u by omega]
-    have := Nat.add_one_mul_choose_eq (a + u) u
+    have := add_one_mul_choose_eq (a + u) u
     rw [show a + 1 + u = a + u + 1 by omega]
-    linarith [this, mul_comm (Nat.choose (a + u + 1) (u + 1)) (u + 1)]
+    linarith [this, mul_comm (choose (a + u + 1) (u + 1)) (u + 1)]
 
 lemma mc_succ_real (a u : ℕ) :
     ((u : ℝ) + 1) * (a.multichoose (u + 1) : ℝ) = ((a : ℝ) + u) * (a.multichoose u : ℝ) := by
   exact_mod_cast mc_succ a u
 
 lemma Q_rec (a t l : ℕ) :
-    Polynomial.C ((l : ℝ) + 2) * Q a t (l + 2) =
-      Polynomial.C ((l : ℝ) + 1 + a) * Q a t (l + 1) +
-        Polynomial.C ((l : ℝ) + 1 + t) * (Polynomial.X * Q a t (l + 1)) -
-          Polynomial.C ((a : ℝ) + t + l) * (Polynomial.X * Q a t l) := by
+    C ((l : ℝ) + 2) * Q a t (l + 2) =
+      C ((l : ℝ) + 1 + a) * Q a t (l + 1) +
+        C ((l : ℝ) + 1 + t) * (X * Q a t (l + 1)) -
+          C ((a : ℝ) + t + l) * (X * Q a t l) := by
   ext j
-  simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul]
+  simp only [coeff_sub, coeff_add, coeff_C_mul]
   rcases j with _ | j
-  · simp only [Polynomial.coeff_X_mul_zero, coeff_Q, cf]
-    simp only [zero_le, if_true, Nat.sub_zero, Nat.multichoose_zero_right, mul_one, mul_zero,
+  · simp only [coeff_X_mul_zero, coeff_Q, cf]
+    simp only [zero_le, if_true, sub_zero, multichoose_zero_right, mul_one, mul_zero,
       sub_zero, add_zero]
     have := mc_succ_real a (l + 1)
     push_cast at this ⊢
     linarith
-  · simp only [Polynomial.coeff_X_mul, coeff_Q, cf]
+  · simp only [coeff_X_mul, coeff_Q, cf]
     by_cases h1 : j ≤ l
     · rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos h1]
       obtain ⟨u, rfl⟩ : ∃ u, l = j + u := ⟨l - j, by omega⟩
@@ -156,7 +156,7 @@ lemma Q_rec (a t l : ℕ) :
       · subst h2
         rw [if_pos (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega)]
         rw [show l + 2 - (l + 1 + 1) = 0 by omega, show l + 1 - (l + 1) = 0 by omega]
-        simp only [Nat.multichoose_zero_right, one_mul, mul_zero, add_zero, sub_zero]
+        simp only [multichoose_zero_right, one_mul, mul_zero, add_zero, sub_zero]
         have := mc_succ_real t (l + 1)
         push_cast at this ⊢
         linarith
@@ -164,15 +164,15 @@ lemma Q_rec (a t l : ℕ) :
         simp
 
 lemma Q_der (a t l : ℕ) :
-    Polynomial.X * Polynomial.derivative (Q a t (l + 1)) - Polynomial.derivative (Q a t (l + 1)) =
-      Polynomial.C ((l : ℝ) + 1) * Q a t (l + 1) - Polynomial.C ((a : ℝ) + t + l) * Q a t l := by
+    X * derivative (Q a t (l + 1)) - derivative (Q a t (l + 1)) =
+      C ((l : ℝ) + 1) * Q a t (l + 1) - C ((a : ℝ) + t + l) * Q a t l := by
   ext j
-  simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_derivative]
-  have hX : (Polynomial.X * Polynomial.derivative (Q a t (l + 1))).coeff j =
+  simp only [coeff_sub, coeff_C_mul, coeff_derivative]
+  have hX : (X * derivative (Q a t (l + 1))).coeff j =
       (j : ℝ) * (Q a t (l + 1)).coeff j := by
     rcases j with _ | j
     · simp
-    · rw [Polynomial.coeff_X_mul, Polynomial.coeff_derivative]; push_cast; ring
+    · rw [coeff_X_mul, coeff_derivative]; push_cast; ring
   rw [hX, coeff_Q, coeff_Q, coeff_Q]
   unfold cf
   by_cases h1 : j ≤ l
@@ -195,17 +195,17 @@ lemma Q_nonneg_coeff (a t l j : ℕ) : 0 ≤ cf a t l j := by
   unfold cf; split_ifs <;> positivity
 
 lemma Q_pos (a t l : ℕ) (ha : 1 ≤ a) (x : ℝ) (hx : 0 < x) : 0 < (Q a t l).eval x := by
-  rw [Q, Polynomial.eval_finsetSum]
-  rw [Finset.sum_range_succ']
-  have h0 : 0 < Polynomial.eval x (Polynomial.C (cf a t l 0) * Polynomial.X ^ 0) := by
-    simp only [pow_zero, mul_one, Polynomial.eval_C, cf, zero_le, if_true, Nat.sub_zero,
-      Nat.multichoose_zero_right, mul_one]
+  rw [Q, eval_finsetSum]
+  rw [sum_range_succ']
+  have h0 : 0 < eval x (C (cf a t l 0) * X ^ 0) := by
+    simp only [pow_zero, mul_one, eval_C, cf, zero_le, if_true, sub_zero,
+      multichoose_zero_right, mul_one]
     have : 0 < a.multichoose l := by
-      rw [Nat.multichoose_eq]; exact Nat.choose_pos (by omega)
+      rw [multichoose_eq]; exact choose_pos (by omega)
     exact_mod_cast this
-  have h1 : 0 ≤ ∑ i ∈ range l, Polynomial.eval x (Polynomial.C (cf a t l (i + 1)) * Polynomial.X ^ (i + 1)) := by
-    apply Finset.sum_nonneg; intro i _
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+  have h1 : 0 ≤ ∑ i ∈ range l, eval x (C (cf a t l (i + 1)) * X ^ (i + 1)) := by
+    apply sum_nonneg; intro i _
+    simp only [eval_mul, eval_C, eval_pow, eval_X]
     exact mul_nonneg (Q_nonneg_coeff _ _ _ _) (by positivity)
   linarith
 
@@ -217,7 +217,7 @@ def cT {m : ℕ} (b : Fin m → Bool) : ℕ := ∑ j, if b j then 1 else 0
 
 lemma Q_zero_zero (k : ℕ) : Q 0 0 (k + 1) = 0 := by
   ext j
-  rw [coeff_Q, Polynomial.coeff_zero]
+  rw [coeff_Q, coeff_zero]
   unfold cf
   split_ifs with h
   · rcases j with _ | j
@@ -256,9 +256,9 @@ lemma formula (x : ℝ) : ∀ (m : ℕ) (b : Fin m → Bool) (k : ℕ),
       simp only [Function.comp_apply, finSuccEquiv_symm_none]
       cases hb : b 0
       · simp only [Bool.false_eq_true, if_false, zero_add, one_mul]
-        rw [add_comm 1, Q_A, Polynomial.eval_add]
+        rw [add_comm 1, Q_A, eval_add]
       · simp only [if_true, zero_add]
-        rw [add_comm 1, Q_B, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X]
+        rw [add_comm 1, Q_B, eval_add, eval_mul, eval_X]
 
 
 noncomputable def H (n l t : ℕ) (x : ℝ) : ℝ := (Q (n - t) t l).eval x
@@ -269,36 +269,36 @@ lemma H_pos {n l t : ℕ} (ht : t + 1 ≤ n) {x : ℝ} (hx : 0 < x) : 0 < H n l 
 lemma H_zero (n t : ℕ) (x : ℝ) : H n 0 t x = 1 := by simp [H, Q_zero]
 
 lemma H_one {n t : ℕ} (ht : t ≤ n) (x : ℝ) : H n 1 t x = n + (x - 1) * t := by
-  simp only [H, Q, Finset.sum_range_succ, Finset.sum_range_zero, cf, Polynomial.eval_add,
-    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-  simp only [zero_le, if_true, le_refl, Nat.sub_zero, Nat.sub_self, Nat.multichoose_one_right,
-    Nat.multichoose_zero_right, pow_zero, pow_one, mul_one, one_mul, zero_add]
-  rw [Nat.cast_sub ht]
-  simp only [Polynomial.eval_zero, zero_add]
+  simp only [H, Q, sum_range_succ, sum_range_zero, cf, eval_add,
+    eval_mul, eval_C, eval_pow, eval_X]
+  simp only [zero_le, if_true, le_refl, sub_zero, sub_self, multichoose_one_right,
+    multichoose_zero_right, pow_zero, pow_one, mul_one, one_mul, zero_add]
+  rw [cast_sub ht]
+  simp only [eval_zero, zero_add]
   ring
 
 lemma H_rec {n t : ℕ} (ht : t ≤ n) (l : ℕ) (x : ℝ) :
     ((l : ℝ) + 2) * H n (l + 2) t x =
       (((l : ℝ) + 1) * (1 + x) + n + (x - 1) * t) * H n (l + 1) t x -
         ((n : ℝ) + l) * x * H n l t x := by
-  have := congrArg (Polynomial.eval x) (Q_rec (n - t) t l)
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add, Polynomial.eval_sub,
-    Polynomial.eval_X] at this
+  have := congrArg (eval x) (Q_rec (n - t) t l)
+  simp only [eval_mul, eval_C, eval_add, eval_sub,
+    eval_X] at this
   simp only [H]
-  rw [this, Nat.cast_sub ht]
+  rw [this, cast_sub ht]
   ring
 
 lemma H_der {n t : ℕ} (ht : t ≤ n) (l : ℕ) (x : ℝ) :
     HasDerivAt (fun y => H n (l + 1) t y)
-      ((Polynomial.derivative (Q (n - t) t (l + 1))).eval x) x ∧
-    (x - 1) * (Polynomial.derivative (Q (n - t) t (l + 1))).eval x =
+      ((derivative (Q (n - t) t (l + 1))).eval x) x ∧
+    (x - 1) * (derivative (Q (n - t) t (l + 1))).eval x =
       ((l : ℝ) + 1) * H n (l + 1) t x - ((n : ℝ) + l) * H n l t x := by
-  refine ⟨Polynomial.hasDerivAt _ x, ?_⟩
-  have := congrArg (Polynomial.eval x) (Q_der (n - t) t l)
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub,
-    Polynomial.eval_X] at this
+  refine ⟨hasDerivAt _ x, ?_⟩
+  have := congrArg (eval x) (Q_der (n - t) t l)
+  simp only [eval_mul, eval_C, eval_sub,
+    eval_X] at this
   simp only [H]
-  rw [Nat.cast_sub ht] at this
+  rw [cast_sub ht] at this
   have e : (((n : ℝ) - t) + t + l) = (n : ℝ) + l := by ring
   rw [e] at this
   linarith
@@ -378,7 +378,7 @@ lemma sum_range_ite (c : ℕ) : ∀ n : ℕ,
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Finset.sum_range_succ, ih]
+    rw [sum_range_succ, ih]
     split_ifs with h <;> omega
 
 lemma cF_block (n c : ℕ) (hc : c ≤ n) :
@@ -390,10 +390,10 @@ lemma cF_block (n c : ℕ) (hc : c ≤ n) :
 
 lemma cF_add_cT {m : ℕ} (b : Fin m → Bool) : cF b + cT b = m := by
   unfold cF cT
-  rw [← Finset.sum_add_distrib]
+  rw [← sum_add_distrib]
   have : ∀ j, ((if b j = true then 0 else 1) + if b j = true then 1 else 0) = 1 := by
     intro j; cases b j <;> rfl
-  simp only [this, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
+  simp only [this, sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
 
 lemma re_eq (n l t : ℕ) (ht : t ≤ n) (x : ℝ) :
     OMA.S_mo_467261.repeatedEvaluation n l t x = H n l t x := by
@@ -430,9 +430,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_467261.main := by
     rfl
   rw [hfun]
   -- derivative data
-  set dA := fun x : ℝ => (Polynomial.derivative (Q (n - (j + 1)) (j + 1) (l + 1))).eval x
-  set dB := fun x : ℝ => (Polynomial.derivative (Q (n - (j + 2)) (j + 2) (l + 1))).eval x
-  set dC := fun x : ℝ => (Polynomial.derivative (Q (n - j) j (l + 1))).eval x
+  set dA := fun x : ℝ => (derivative (Q (n - (j + 1)) (j + 1) (l + 1))).eval x
+  set dB := fun x : ℝ => (derivative (Q (n - (j + 2)) (j + 2) (l + 1))).eval x
+  set dC := fun x : ℝ => (derivative (Q (n - j) j (l + 1))).eval x
   have hder : ∀ x : ℝ, 1 < x → HasDerivAt
       (fun x => H n (l + 1) (j + 1) x ^ 2 / (H n (l + 1) (j + 2) x * H n (l + 1) j x))
       (((2 : ℕ) * H n (l + 1) (j + 1) x ^ (2 - 1) * dA x *
@@ -485,12 +485,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_467261.main := by
     have hnum : (x - 1) * ((((2 : ℕ) : ℝ) * A ^ (2 - 1) * dA x * (B * C) -
         A ^ 2 * (dB x * C + B * dC x))) =
         ((n : ℝ) + l) * A * (A * B * C0 + A * C * B0 - 2 * A0 * B * C) := by
-      simp only [Nat.cast_ofNat, show 2 - 1 = 1 from rfl, pow_one]
+      simp only [cast_ofNat, show 2 - 1 = 1 from rfl, pow_one]
       linear_combination (2 * A * B * C) * eA - (A ^ 2 * C) * eB - (A ^ 2 * B) * eC
     have hpos : 0 < ((n : ℝ) + l) * A * (A * B * C0 + A * C * B0 - 2 * A0 * B * C) := by
       have : (0 : ℝ) < (n : ℝ) + l := by
         have : (4 : ℝ) ≤ n := by exact_mod_cast hn
-        linarith [(Nat.cast_nonneg l : (0 : ℝ) ≤ l)]
+        linarith [(cast_nonneg l : (0 : ℝ) ≤ l)]
       have h3 : 0 < A * B * C0 + A * C * B0 - 2 * A0 * B * C := by linarith
       positivity
     rw [← hnum] at hpos
