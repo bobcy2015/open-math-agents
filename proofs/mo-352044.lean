@@ -88,7 +88,7 @@ lemma card_le_four_pow {n : ℕ} {C : Finset (Diagram n)} (hC : joint C) :
   have hcode_inj : InjOn code (C : Set (Diagram n)) := by
     intro g1 hg1 g2 hg2 heq
     exact hInj hg1 hg2 (rim_eq_of_code_eq T heq)
-  calc C.card = (C.image code).card := (card_image_of_injOn hcode_inj).symm
+  calc C.card = (C.image code).card := (Finset.card_image_of_injOn hcode_inj).symm
     _ ≤ Fintype.card (Fin n → Bool × Bool) := card_le_univ _
     _ = 4 ^ n := by simp
 
@@ -180,19 +180,19 @@ lemma perimeters_card_le_program {n : ℕ} (T : Tiles ℝ n) (hT : Positive T) :
   let C : Finset (Diagram n) := (perimeters T).attach.image g_of
   have hC_fits : ∀ g ∈ C, ∃ x y : Gap n → ℝ, Fits T g x y := by
     intro g hg
-    rw [mem_image] at hg
+    rw [Finset.mem_image] at hg
     rcases hg with ⟨p, _, rfl⟩
     exact (hg_spec p).1
   have hC_inj : InjOn (rim T) (C : Set (Diagram n)) := by
     intro g1 hg1 g2 hg2 heq
-    rw [mem_coe, mem_image] at hg1 hg2
+    rw [mem_coe, Finset.mem_image] at hg1 hg2
     rcases hg1 with ⟨p1, _, rfl⟩
     rcases hg2 with ⟨p2, _, rfl⟩
     have hp : p1 = p2 := ext (by rw [← (hg_spec p1).2, ← (hg_spec p2).2, heq])
     rw [hp]
   have hC_img : C.image (rim T) = perimeters T := by
     ext p
-    simp only [mem_image]
+    simp only [Finset.mem_image]
     constructor
     · rintro ⟨g, hg, rfl⟩
       rw [mem_image] at hg
@@ -202,7 +202,7 @@ lemma perimeters_card_le_program {n : ℕ} (T : Tiles ℝ n) (hT : Positive T) :
     · intro hp
       refine ⟨g_of ⟨p, hp⟩, mem_image_of_mem _ (mem_attach _ _), (hg_spec ⟨p, hp⟩).2⟩
   have hC_card : C.card = (perimeters T).card := by
-    rw [← hC_img, card_image_of_injOn hC_inj]
+    rw [← hC_img, Finset.card_image_of_injOn hC_inj]
   have hxy_ex : ∀ g : Diagram n, ∃ x y : Gap n → ℝ, g ∈ C → Fits T g x y := by
     intro g
     by_cases hg : g ∈ C
@@ -222,15 +222,15 @@ lemma perimeters_card_le_program {n : ℕ} (T : Tiles ℝ n) (hT : Positive T) :
   haveI : Module.Finite ℚ W := Module.Finite.span_of_finite ℚ S.finite_toSet
   have hT1_W : ∀ i : Fin n, (T i).1 ∈ W := fun i =>
     Submodule.subset_span (Finset.mem_coe.mpr (by
-      apply mem_union_left; apply mem_union_left; apply mem_union_left
+      apply Finset.mem_union_left; apply mem_union_left; apply mem_union_left
       exact mem_image_of_mem _ (mem_univ i)))
   have hT2_W : ∀ i : Fin n, (T i).2 ∈ W := fun i =>
     Submodule.subset_span (Finset.mem_coe.mpr (by
-      apply mem_union_left; apply mem_union_left; apply mem_union_right
+      apply Finset.mem_union_left; apply mem_union_left; apply mem_union_right
       exact mem_image_of_mem _ (mem_univ i)))
   have hx_W : ∀ g ∈ C, ∀ j : Gap n, x_of g j ∈ W := fun g hg j =>
     Submodule.subset_span (Finset.mem_coe.mpr (by
-      apply Finset.mem_union_left; apply mem_union_right
+      apply Finset.mem_union_left; apply Finset.mem_union_right
       exact Finset.mem_biUnion.mpr ⟨g, hg, mem_image_of_mem _ (mem_univ j)⟩))
   have hy_W : ∀ g ∈ C, ∀ j : Gap n, y_of g j ∈ W := fun g hg j =>
     Submodule.subset_span (Finset.mem_coe.mpr (by
@@ -495,7 +495,7 @@ lemma exists_int_maximizer (n : ℕ) :
   have hcard_ge : program n ≤ (perimeters (integerTiles I)).card := by
     rw [← hC_card, ← Finset.card_image_of_injOn hC_inj_I]
     refine card_le_card (fun p hp => ?_)
-    rw [mem_image] at hp
+    rw [Finset.mem_image] at hp
     rcases hp with ⟨g, hg, rfl⟩
     rw [perimeters, mem_image]
     exact ⟨g, Finset.mem_filter.mpr ⟨mem_univ g, hC_fits_I g hg⟩, rfl⟩
