@@ -450,7 +450,7 @@ theorem q37 : (gaussianReal 0 1) (Iic 0) = ofReal (1 / 2) := by
     have h2 : (gaussianReal 0 1).map (fun x => -x) = gaussianReal 0 1 := by
       rw [gaussianReal_map_neg, neg_zero]
     conv_lhs => rw [← h2, map_apply measurable_neg measurableSet_Ioi]
-    have h3 : (fun x : ℝ => -x) ⁻¹' Ioi 0 = Iio 0 := by
+    have h3 : (fun x : ℝ => -x) ⁻¹' Ioi 0 = Set.Iio 0 := by
       ext x; simp
     rw [h3]
     exact measure_congr Iio_ae_eq_Iic
@@ -461,7 +461,7 @@ theorem q37 : (gaussianReal 0 1) (Iic 0) = ofReal (1 / 2) := by
   rw [h5, one_div, ofReal_inv_of_pos two_pos, ofReal_ofNat]
 
 theorem q38 :
-    Tendsto (fun n : ℕ => (poissonMeasure (n : ℝ≥0)).real (Iic n)) atTop (𝓝 (1 / 2)) := by
+    Tendsto (fun n : ℕ => (poissonMeasure (n : ℝ≥0)).real (Set.Iic n)) atTop (𝓝 (1 / 2)) := by
   have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
   let μs : ℕ → ProbabilityMeasure ℝ := fun n => ⟨q34 n, inferInstance⟩
   let μ₀ : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
@@ -508,7 +508,7 @@ theorem q39 (a : ℝ) (k : ℕ) :
 
 theorem q40 {n : ℕ} (hn : 0 < n) :
     cdf (compoundPoisson n (dirac ((n : ℝ)⁻¹))) 1 =
-      (poissonMeasure (n : ℝ≥0)).real (Iic n) := by
+      (poissonMeasure (n : ℝ≥0)).real (Set.Iic n) := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   rw [cdf_eq_real, measureReal_def, measureReal_def]
   congr 1
@@ -516,7 +516,7 @@ theorem q40 {n : ℕ} (hn : 0 < n) :
   rw [sum_apply _ measurableSet_Iic]
   conv_rhs => rw [← tsum_indicator_apply_singleton _ _ (MeasurableSet.of_discrete)]
   refine tsum_congr fun k => ?_
-  rw [smul_apply, q39, dirac_apply' _ measurableSet_Iic,
+  rw [Measure.smul_apply, q39, dirac_apply' _ measurableSet_Iic,
     smul_eq_mul]
   have hiff : ((k : ℝ) * (n : ℝ)⁻¹ ∈ Iic (1 : ℝ)) ↔ k ∈ Iic n := by
     rw [mem_Iic, mem_Iic, ← div_eq_mul_inv, div_le_one hn0, cast_le]
