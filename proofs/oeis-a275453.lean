@@ -3,6 +3,8 @@ import Mathlib
 
 open PowerSeries
 
+open PowerSeries
+
 namespace OMA.P_oeis_a275453
 
 noncomputable section
@@ -14,7 +16,7 @@ lemma phi_cc : constantCoeff phi ≠ 0 := by simp [phi]
 
 def psi : PowerSeries ℚ := phi⁻¹
 
-lemma phi_psi : phi * psi = 1 := PowerSeries.mul_inv_cancel _ phi_cc
+lemma phi_psi : phi * psi = 1 := mul_inv_cancel _ phi_cc
 
 lemma psi_cc : constantCoeff psi = 1 := by
   have h := congrArg constantCoeff phi_psi
@@ -235,7 +237,7 @@ lemma diagO_eq (n : ℕ) : (Finsupp.single () n).optionElim n = diagO n := by
   ext o; cases o <;> simp [diagO]
 
 lemma coeff_diagO (T : PowerSeries (MvPowerSeries Unit ℚ)) (f : PowerSeries ℚ) (n : ℕ)
-    (hT : PowerSeries.coeff n T = iota f) :
+    (hT : coeff n T = iota f) :
     MvPowerSeries.coeff (diagO n) (OE.symm T) = coeff n f := by
   have h := MvPowerSeries.coeff_coeff_optionEquivLeft (OE.symm T) n (Finsupp.single () n)
   rw [AlgEquiv.apply_symm_apply, hT, coeff_iota, diagO_eq] at h
@@ -255,33 +257,33 @@ def Q1 : MvPolynomial (Option Unit) ℚ :=
 
 def row1 (i : ℕ) : PowerSeries ℚ := C ((1 / 9 : ℚ) ^ i) * ((1 - 3 * X) * psi ^ (i + 1))
 
-def T1 : PowerSeries (MvPowerSeries Unit ℚ) := PowerSeries.mk fun i => iota (row1 i)
+def T1 : PowerSeries (MvPowerSeries Unit ℚ) := mk fun i => iota (row1 i)
 
 lemma OE_Q1 : OE (Q1 : MvPowerSeries (Option Unit) ℚ)
-    = PowerSeries.C (iota (9 * phi)) - PowerSeries.X := by
+    = C (iota (9 * phi)) - X := by
   rw [cH_eq]
   simp only [Q1, phi, map_sub, map_add, map_mul, map_pow, map_ofNat, map_one, cH_X,
     MvPowerSeries.optionEquivLeft_X_some, MvPowerSeries.optionEquivLeft_X_none, iota_X]
   push_cast
   try ring
 
-lemma OE_P1 : OE (P1 : MvPowerSeries (Option Unit) ℚ) = PowerSeries.C (iota (9 - 27 * X)) := by
+lemma OE_P1 : OE (P1 : MvPowerSeries (Option Unit) ℚ) = C (iota (9 - 27 * X)) := by
   rw [cH_eq]
   simp only [P1, map_sub, map_mul, map_ofNat, cH_X, MvPowerSeries.optionEquivLeft_X_some, iota_X]
 
-lemma hT1 : (PowerSeries.C (iota (9 * phi)) - PowerSeries.X) * T1
-    = PowerSeries.C (iota (9 - 27 * X)) := by
+lemma hT1 : (C (iota (9 * phi)) - X) * T1
+    = C (iota (9 - 27 * X)) := by
   ext i : 1
   rcases i with _ | i
-  · rw [sub_mul, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul, T1,
-      PowerSeries.coeff_mk, PowerSeries.coeff_zero_C, sub_zero, ← map_mul]
+  · rw [sub_mul, map_sub, coeff_C_mul, coeff_zero_X_mul, T1,
+      coeff_mk, coeff_zero_C, sub_zero, ← map_mul]
     congr 1
     simp only [row1, pow_zero, map_one, one_mul, zero_add, pow_one]
     have hpp : (1 - 3 * X + 3 * X ^ 2 : PowerSeries ℚ) * psi = 1 := phi_psi
     unfold phi
     linear_combination (9 * (1 - 3 * X)) * hpp
-  · rw [sub_mul, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, T1,
-      PowerSeries.coeff_mk, PowerSeries.coeff_mk, PowerSeries.coeff_C, if_neg (Nat.succ_ne_zero i),
+  · rw [sub_mul, map_sub, coeff_C_mul, coeff_succ_X_mul, T1,
+      coeff_mk, coeff_mk, coeff_C, if_neg (Nat.succ_ne_zero i),
       ← map_mul, ← map_sub]
     rw [show (0 : MvPowerSeries Unit ℚ) = iota 0 from (map_zero iota).symm]
     congr 1
@@ -299,7 +301,7 @@ lemma Q1_F1 : (Q1 : MvPowerSeries (Option Unit) ℚ) * F1 = P1 := by
   rw [map_mul, F1, AlgEquiv.apply_symm_apply, OE_Q1, OE_P1, hT1]
 
 lemma F1_diag (n : ℕ) : MvPowerSeries.coeff (diagO n) F1 = (1 / 9 : ℚ) ^ n * e n := by
-  rw [F1, coeff_diagO T1 (row1 n) n (by rw [T1, PowerSeries.coeff_mk]), row1, coeff_C_mul]
+  rw [F1, coeff_diagO T1 (row1 n) n (by rw [T1, coeff_mk]), row1, coeff_C_mul]
   rfl
 
 /-- Block 2: P3 / Q3, the 3-section. -/
@@ -320,17 +322,17 @@ def Q3 : MvPolynomial (Option Unit) ℚ :=
     + MvPolynomial.X none * ((3 - 243 * MvPolynomial.X (some ()) + 81 * MvPolynomial.X (some ()) ^ 2)
     + MvPolynomial.X none * (-1)))
 
-def T2 : PowerSeries (MvPowerSeries Unit ℚ) := PowerSeries.mk fun i => iota (sec (h2 i))
+def T2 : PowerSeries (MvPowerSeries Unit ℚ) := mk fun i => iota (sec (h2 i))
 
-lemma OE_Q3 : OE (Q3 : MvPowerSeries (Option Unit) ℚ) = PowerSeries.C (iota q0)
-    + PowerSeries.X * (PowerSeries.C (iota q1) + PowerSeries.X * (PowerSeries.C (iota q2)
-    + PowerSeries.X * PowerSeries.C (iota q3))) := by
+lemma OE_Q3 : OE (Q3 : MvPowerSeries (Option Unit) ℚ) = C (iota q0)
+    + X * (C (iota q1) + X * (C (iota q2)
+    + X * C (iota q3))) := by
   rw [cH_eq]
   simp only [Q3, q0, q1, q2, q3, map_sub, map_add, map_mul, map_pow, map_ofNat, map_neg, map_one, cH_X,
     MvPowerSeries.optionEquivLeft_X_some, MvPowerSeries.optionEquivLeft_X_none, iota_X]
 
-lemma OE_P3 : OE (P3 : MvPowerSeries (Option Unit) ℚ) = PowerSeries.C (iota p0)
-    + PowerSeries.X * (PowerSeries.C (iota p1) + PowerSeries.X * PowerSeries.C (iota p2)) := by
+lemma OE_P3 : OE (P3 : MvPowerSeries (Option Unit) ℚ) = C (iota p0)
+    + X * (C (iota p1) + X * C (iota p2)) := by
   rw [cH_eq]
   simp only [P3, p0, p1, p2, map_sub, map_add, map_mul, map_pow, map_ofNat, map_neg, map_one, cH_X,
     MvPowerSeries.optionEquivLeft_X_some, MvPowerSeries.optionEquivLeft_X_none, iota_X]
@@ -339,10 +341,10 @@ lemma sec_iota (q g : PowerSeries ℚ) : iota q * iota (sec g) = iota (sec (ex3 
   rw [← map_mul, sec_ex3_mul]
 
 lemma cX1 (f : PowerSeries (MvPowerSeries Unit ℚ)) :
-    PowerSeries.coeff 1 (PowerSeries.X * f) = PowerSeries.coeff 0 f := PowerSeries.coeff_succ_X_mul 0 f
+    coeff 1 (X * f) = coeff 0 f := coeff_succ_X_mul 0 f
 
 lemma cX2 (f : PowerSeries (MvPowerSeries Unit ℚ)) :
-    PowerSeries.coeff 2 (PowerSeries.X * f) = PowerSeries.coeff 1 f := PowerSeries.coeff_succ_X_mul 1 f
+    coeff 2 (X * f) = coeff 1 f := coeff_succ_X_mul 1 f
 
 lemma S2r : ex3 q0 * h2 (1 + 1) + (ex3 q1 * h2 1 + ex3 q2 * h2 0) = w2 := by
   rw [← add_assoc]; exact S2
@@ -351,30 +353,30 @@ lemma S3r (j : ℕ) : ex3 q0 * h2 (j + 1 + 1 + 1) + (ex3 q1 * h2 (j + 1 + 1)
     + (ex3 q2 * h2 (j + 1) + ex3 q3 * h2 j)) = 0 := by
   rw [← add_assoc, ← add_assoc]; exact S3 j
 
-lemma hT2 : (PowerSeries.C (iota q0) + PowerSeries.X * (PowerSeries.C (iota q1)
-    + PowerSeries.X * (PowerSeries.C (iota q2) + PowerSeries.X * PowerSeries.C (iota q3)))) * T2
-    = PowerSeries.C (iota p0)
-      + PowerSeries.X * (PowerSeries.C (iota p1) + PowerSeries.X * PowerSeries.C (iota p2)) := by
+lemma hT2 : (C (iota q0) + X * (C (iota q1)
+    + X * (C (iota q2) + X * C (iota q3)))) * T2
+    = C (iota p0)
+      + X * (C (iota p1) + X * C (iota p2)) := by
   ext i : 1
   rcases i with _ | _ | _ | j
-  · simp only [add_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul,
-      PowerSeries.coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, PowerSeries.coeff_mk,
-      PowerSeries.coeff_zero_C, PowerSeries.coeff_C, Nat.add_one_ne_zero, one_ne_zero,
+  · simp only [add_mul, mul_assoc, map_add, coeff_C_mul, coeff_zero_X_mul,
+      coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, coeff_mk,
+      coeff_zero_C, coeff_C, Nat.add_one_ne_zero, one_ne_zero,
       OfNat.ofNat_ne_zero, ↓reduceIte]
     rw [sec_iota, S0, secw0]
-  · simp only [add_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul,
-      PowerSeries.coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, PowerSeries.coeff_mk,
-      PowerSeries.coeff_zero_C, PowerSeries.coeff_C, Nat.add_one_ne_zero, one_ne_zero,
+  · simp only [add_mul, mul_assoc, map_add, coeff_C_mul, coeff_zero_X_mul,
+      coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, coeff_mk,
+      coeff_zero_C, coeff_C, Nat.add_one_ne_zero, one_ne_zero,
       OfNat.ofNat_ne_zero, ↓reduceIte]
     rw [sec_iota, sec_iota, ← map_add, ← sec_add, S1, secw1]
-  · simp only [add_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul,
-      PowerSeries.coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, PowerSeries.coeff_mk,
-      PowerSeries.coeff_zero_C, PowerSeries.coeff_C, Nat.add_one_ne_zero, one_ne_zero,
+  · simp only [add_mul, mul_assoc, map_add, coeff_C_mul, coeff_zero_X_mul,
+      coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, coeff_mk,
+      coeff_zero_C, coeff_C, Nat.add_one_ne_zero, one_ne_zero,
       OfNat.ofNat_ne_zero, ↓reduceIte]
     rw [sec_iota, sec_iota, sec_iota, ← map_add, ← map_add, ← sec_add, ← sec_add, S2r, secw2]
-  · simp only [add_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul,
-      PowerSeries.coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, PowerSeries.coeff_mk,
-      PowerSeries.coeff_zero_C, PowerSeries.coeff_C, Nat.add_one_ne_zero, one_ne_zero,
+  · simp only [add_mul, mul_assoc, map_add, coeff_C_mul, coeff_zero_X_mul,
+      coeff_succ_X_mul, cX1, cX2, add_zero, zero_add, T2, coeff_mk,
+      coeff_zero_C, coeff_C, Nat.add_one_ne_zero, one_ne_zero,
       OfNat.ofNat_ne_zero, ↓reduceIte]
     rw [sec_iota, sec_iota, sec_iota, sec_iota, ← map_add, ← map_add, ← map_add, ← sec_add,
       ← sec_add, ← sec_add, S3r, sec_zero, map_zero]
@@ -386,7 +388,7 @@ lemma Q3_B2 : (Q3 : MvPowerSeries (Option Unit) ℚ) * B2 = P3 := by
   rw [map_mul, B2, AlgEquiv.apply_symm_apply, OE_Q3, OE_P3, hT2]
 
 lemma B2_diag (n : ℕ) : MvPowerSeries.coeff (diagO n) B2 = e (3 * n) := by
-  rw [B2, coeff_diagO T2 (sec (h2 n)) n (by rw [T2, PowerSeries.coeff_mk]), sec, coeff_mk,
+  rw [B2, coeff_diagO T2 (sec (h2 n)) n (by rw [T2, coeff_mk]), sec, coeff_mk,
     h2_coeff]
 
 
