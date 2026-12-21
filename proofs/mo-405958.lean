@@ -17,70 +17,70 @@ Proof outline:
 
 namespace OMAProof_mo_405958
 
-open MeasureTheory ProbabilityTheory Finset
+open MeasureTheory ProbabilityTheory Finset Nat Measure Real
 open OMA.S_mo_405958
 
 private noncomputable def singleEnergy {k : ℕ} (x : Fin k → ℝ) (β : ℝ) : ℝ :=
-  (∑ s : Fin k, x s * Real.exp (β * x s)) / (∑ s : Fin k, Real.exp (β * x s))
+  (∑ s : Fin k, x s * exp (β * x s)) / (∑ s : Fin k, exp (β * x s))
 
 private noncomputable abbrev siteMeasure (k : ℕ) : Measure (Fin k → ℝ) :=
-  Measure.pi (fun _ : Fin k => gaussianReal 0 1)
+  pi (fun _ : Fin k => gaussianReal 0 1)
 
 private noncomputable abbrev fullMeasure (n k : ℕ) : Measure (Fin n → Fin k → ℝ) :=
-  Measure.pi (fun _ : Fin n => siteMeasure k)
+  pi (fun _ : Fin n => siteMeasure k)
 
 private lemma sum_exp_pos {k : ℕ} (hk : 0 < k) (x : Fin k → ℝ) (β : ℝ) :
-    0 < ∑ s : Fin k, Real.exp (β * x s) := by
+    0 < ∑ s : Fin k, exp (β * x s) := by
   have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
-  exact Finset.sum_pos (fun s _ => Real.exp_pos _) Finset.univ_nonempty
+  exact sum_pos (fun s _ => exp_pos _) univ_nonempty
 
 /-- The `n`-site Gibbs mean energy equals the sum of the single-site Gibbs mean energies. -/
 private lemma gibbs_factorization {n k : ℕ} (hk : 0 < k) (z : Fin n → Fin k → ℝ) (β : ℝ) :
-    (∑ j : Fin n → Fin k, energy z j * Real.exp (β * energy z j)) /
-      (∑ j : Fin n → Fin k, Real.exp (β * energy z j)) =
+    (∑ j : Fin n → Fin k, energy z j * exp (β * energy z j)) /
+      (∑ j : Fin n → Fin k, exp (β * energy z j)) =
       ∑ i : Fin n, singleEnergy (z i) β := by
   have hexp : ∀ j : Fin n → Fin k,
-      Real.exp (β * energy z j) = ∏ i : Fin n, Real.exp (β * z i (j i)) := by
+      exp (β * energy z j) = ∏ i : Fin n, exp (β * z i (j i)) := by
     intro j
-    rw [energy, Finset.mul_sum, Real.exp_sum]
+    rw [energy, mul_sum, exp_sum]
   have hden :
-      (∑ j : Fin n → Fin k, Real.exp (β * energy z j)) =
-        ∏ i : Fin n, ∑ s : Fin k, Real.exp (β * z i s) := by
+      (∑ j : Fin n → Fin k, exp (β * energy z j)) =
+        ∏ i : Fin n, ∑ s : Fin k, exp (β * z i s) := by
     simp_rw [hexp]
-    exact (Fintype.prod_sum (fun i s => Real.exp (β * z i s))).symm
+    exact (Fintype.prod_sum (fun i s => exp (β * z i s))).symm
   have hnum :
-      (∑ j : Fin n → Fin k, energy z j * Real.exp (β * energy z j)) =
+      (∑ j : Fin n → Fin k, energy z j * exp (β * energy z j)) =
         ∑ i : Fin n, ∏ l : Fin n,
-          ∑ s : Fin k, if l = i then z l s * Real.exp (β * z l s) else Real.exp (β * z l s) := by
-    simp_rw [hexp, energy, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
+          ∑ s : Fin k, if l = i then z l s * exp (β * z l s) else exp (β * z l s) := by
+    simp_rw [hexp, energy, sum_mul]
+    rw [sum_comm]
+    refine sum_congr rfl fun i _ => ?_
     have hterm : ∀ j : Fin n → Fin k,
-        z i (j i) * (∏ l : Fin n, Real.exp (β * z l (j l))) =
+        z i (j i) * (∏ l : Fin n, exp (β * z l (j l))) =
           ∏ l : Fin n,
-            (if l = i then z l (j l) * Real.exp (β * z l (j l)) else Real.exp (β * z l (j l))) := by
+            (if l = i then z l (j l) * exp (β * z l (j l)) else exp (β * z l (j l))) := by
       intro j
-      rw [← Finset.mul_prod_erase Finset.univ (fun l => Real.exp (β * z l (j l))) (Finset.mem_univ i)]
-      rw [← Finset.mul_prod_erase Finset.univ
-        (fun l => if l = i then z l (j l) * Real.exp (β * z l (j l)) else Real.exp (β * z l (j l)))
-        (Finset.mem_univ i)]
+      rw [← mul_prod_erase univ (fun l => exp (β * z l (j l))) (mem_univ i)]
+      rw [← mul_prod_erase univ
+        (fun l => if l = i then z l (j l) * exp (β * z l (j l)) else exp (β * z l (j l)))
+        (mem_univ i)]
       simp only [↓reduceIte, mul_assoc]
       congr 2
-      refine Finset.prod_congr rfl fun l hl => ?_
+      refine prod_congr rfl fun l hl => ?_
       have hli : l ≠ i := (Finset.mem_erase.mp hl).1
       simp [hli]
     simp_rw [hterm]
     exact (Fintype.prod_sum
-      (fun l s => if l = i then z l s * Real.exp (β * z l s) else Real.exp (β * z l s))).symm
-  rw [hnum, hden, Finset.sum_div]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Finset.prod_div_distrib]
-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+      (fun l s => if l = i then z l s * exp (β * z l s) else exp (β * z l s))).symm
+  rw [hnum, hden, sum_div]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← prod_div_distrib]
+  rw [← mul_prod_erase univ _ (mem_univ i)]
   have hrest :
       (∏ l ∈ Finset.univ.erase i,
-        (∑ s : Fin k, if l = i then z l s * Real.exp (β * z l s) else Real.exp (β * z l s)) /
-          (∑ s : Fin k, Real.exp (β * z l s))) = 1 := by
-    refine Finset.prod_eq_one fun l hl => ?_
+        (∑ s : Fin k, if l = i then z l s * exp (β * z l s) else exp (β * z l s)) /
+          (∑ s : Fin k, exp (β * z l s))) = 1 := by
+    refine prod_eq_one fun l hl => ?_
     have hli : l ≠ i := (Finset.mem_erase.mp hl).1
     simp only [hli, ↓reduceIte]
     exact div_self (sum_exp_pos hk (z l) β).ne'
@@ -93,11 +93,11 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
     (x : Fin (k + 1) → ℝ) :
     (∑ r : Fin (k + 1), singleEnergy (x ∘ r.succAbove) β) ≤
       ((k + 1 : ℕ) : ℝ) * singleEnergy x β := by
-  let w : Fin (k + 1) → ℝ := fun s => Real.exp (β * x s)
+  let w : Fin (k + 1) → ℝ := fun s => exp (β * x s)
   let W : ℝ := ∑ s : Fin (k + 1), w s
   let E : ℝ := singleEnergy x β
-  have hw_pos : ∀ s, 0 < w s := fun s => Real.exp_pos _
-  have hW_pos : 0 < W := sum_exp_pos (Nat.succ_pos k) x β
+  have hw_pos : ∀ s, 0 < w s := fun s => exp_pos _
+  have hW_pos : 0 < W := sum_exp_pos (succ_pos k) x β
   have hWr_eq : ∀ r : Fin (k + 1), (∑ j : Fin k, w (r.succAbove j)) = W - w r := by
     intro r
     have h := Fin.sum_univ_succAbove w r
@@ -129,8 +129,8 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
     have h1 :
         W * (∑ r : Fin (k + 1), (E - singleEnergy (x ∘ r.succAbove) β)) =
           ∑ r : Fin (k + 1), ∑ s : Fin (k + 1), w r * w s * (x r - x s) / (W - w r) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun r _ => ?_
       rw [hdiff r]
       have hWE : W * E = ∑ s : Fin (k + 1), x s * w s := by
         dsimp only [E, singleEnergy, W, w]
@@ -140,19 +140,19 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
           W * (x r - E) = W * x r - W * E := by ring
           _ = (∑ s : Fin (k + 1), w s) * x r - ∑ s : Fin (k + 1), x s * w s := by rw [hWE]
           _ = ∑ s : Fin (k + 1), (w s * x r - x s * w s) := by
-                rw [Finset.sum_mul, Finset.sum_sub_distrib]
+                rw [sum_mul, sum_sub_distrib]
           _ = ∑ s : Fin (k + 1), w s * (x r - x s) := by
-                refine Finset.sum_congr rfl fun s _ => by ring
+                refine sum_congr rfl fun s _ => by ring
       calc
         W * (w r * (x r - E) / (W - w r))
             = w r * (W * (x r - E)) / (W - w r) := by ring
         _ = w r * (∑ s : Fin (k + 1), w s * (x r - x s)) / (W - w r) := by rw [hsub]
         _ = (∑ s : Fin (k + 1), w r * w s * (x r - x s)) / (W - w r) := by
-              rw [Finset.mul_sum]
+              rw [mul_sum]
               congr 1
-              refine Finset.sum_congr rfl fun s _ => by ring
+              refine sum_congr rfl fun s _ => by ring
         _ = ∑ s : Fin (k + 1), w r * w s * (x r - x s) / (W - w r) := by
-              rw [Finset.sum_div]
+              rw [sum_div]
     have h2 :
         2 * W * (∑ r : Fin (k + 1), (E - singleEnergy (x ∘ r.succAbove) β)) =
           ∑ r : Fin (k + 1), ∑ s : Fin (k + 1),
@@ -160,7 +160,7 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
       have hswap :
           (∑ r : Fin (k + 1), ∑ s : Fin (k + 1), w r * w s * (x r - x s) / (W - w r)) =
             ∑ r : Fin (k + 1), ∑ s : Fin (k + 1), w s * w r * (x s - x r) / (W - w s) := by
-        rw [Finset.sum_comm]
+        rw [sum_comm]
       calc
         2 * W * (∑ r : Fin (k + 1), (E - singleEnergy (x ∘ r.succAbove) β))
             = W * (∑ r : Fin (k + 1), (E - singleEnergy (x ∘ r.succAbove) β)) +
@@ -170,16 +170,16 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
               rw [h1]; nth_rw 2 [hswap]
         _ = ∑ r : Fin (k + 1), ∑ s : Fin (k + 1),
               (w r * w s * (x r - x s) / (W - w r) + w s * w r * (x s - x r) / (W - w s)) := by
-              simp_rw [← Finset.sum_add_distrib]
+              simp_rw [← sum_add_distrib]
         _ = ∑ r : Fin (k + 1), ∑ s : Fin (k + 1),
               w r * w s * ((x r - x s) * (w r - w s)) / ((W - w r) * (W - w s)) := by
-              refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
+              refine sum_congr rfl fun r _ => sum_congr rfl fun s _ => ?_
               have hne1 : W - w r ≠ 0 := (hWr_pos r).ne'
               have hne2 : W - w s ≠ 0 := (hWr_pos s).ne'
               field_simp [hne1, hne2]
               ring
     rw [h2]
-    refine Finset.sum_nonneg fun r _ => Finset.sum_nonneg fun s _ => ?_
+    refine sum_nonneg fun r _ => sum_nonneg fun s _ => ?_
     have hmono : 0 ≤ (x r - x s) * (w r - w s) := by
       rcases le_total (x s) (x r) with hle | hle
       · have hwle : w s ≤ w r := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hle hβ)
@@ -190,7 +190,7 @@ private lemma pointwise_leave_one_out {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ :
       (mul_nonneg (hWr_pos r).le (hWr_pos s).le)
   have hsum_ge : 0 ≤ ∑ r : Fin (k + 1), (E - singleEnergy (x ∘ r.succAbove) β) :=
     nonneg_of_mul_nonneg_right hsum_nonneg (by positivity)
-  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum_ge
+  rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum_ge
   linarith
 
 private lemma singleEnergy_continuous {k : ℕ} (hk : 0 < k) (β : ℝ) :
@@ -204,21 +204,21 @@ private lemma singleEnergy_continuous {k : ℕ} (hk : 0 < k) (β : ℝ) :
 
 private lemma singleEnergy_norm_le {k : ℕ} (hk : 0 < k) (β : ℝ) (x : Fin k → ℝ) :
     ‖singleEnergy x β‖ ≤ ∑ s : Fin k, ‖x s‖ := by
-  have hW : 0 < ∑ s : Fin k, Real.exp (β * x s) := sum_exp_pos hk x β
-  rw [singleEnergy, Real.norm_eq_abs, abs_div, abs_of_pos hW, div_le_iff₀ hW]
+  have hW : 0 < ∑ s : Fin k, exp (β * x s) := sum_exp_pos hk x β
+  rw [singleEnergy, norm_eq_abs, abs_div, abs_of_pos hW, div_le_iff₀ hW]
   calc
-    |∑ s : Fin k, x s * Real.exp (β * x s)|
-        ≤ ∑ s : Fin k, |x s * Real.exp (β * x s)| := Finset.abs_sum_le_sum_abs _ _
-    _ = ∑ s : Fin k, ‖x s‖ * Real.exp (β * x s) := by
-          refine Finset.sum_congr rfl fun s _ => ?_
-          rw [abs_mul, abs_of_pos (Real.exp_pos _), Real.norm_eq_abs]
-    _ ≤ ∑ s : Fin k, (∑ t : Fin k, ‖x t‖) * Real.exp (β * x s) := by
-          refine Finset.sum_le_sum fun s _ => ?_
+    |∑ s : Fin k, x s * exp (β * x s)|
+        ≤ ∑ s : Fin k, |x s * exp (β * x s)| := abs_sum_le_sum_abs _ _
+    _ = ∑ s : Fin k, ‖x s‖ * exp (β * x s) := by
+          refine sum_congr rfl fun s _ => ?_
+          rw [abs_mul, abs_of_pos (exp_pos _), norm_eq_abs]
+    _ ≤ ∑ s : Fin k, (∑ t : Fin k, ‖x t‖) * exp (β * x s) := by
+          refine sum_le_sum fun s _ => ?_
           exact mul_le_mul_of_nonneg_right
-            (Finset.single_le_sum (fun t _ => norm_nonneg (x t)) (Finset.mem_univ s))
-            (Real.exp_pos _).le
-    _ = (∑ t : Fin k, ‖x t‖) * ∑ s : Fin k, Real.exp (β * x s) := by
-          rw [← Finset.mul_sum]
+            (single_le_sum (fun t _ => norm_nonneg (x t)) (mem_univ s))
+            (exp_pos _).le
+    _ = (∑ t : Fin k, ‖x t‖) * ∑ s : Fin k, exp (β * x s) := by
+          rw [← mul_sum]
 
 private lemma integrable_singleEnergy {k : ℕ} (hk : 0 < k) (β : ℝ) :
     Integrable (fun x : Fin k → ℝ => singleEnergy x β) (siteMeasure k) := by
@@ -236,8 +236,8 @@ private lemma expectedEnergy_eq_mul_single {n k : ℕ} (hk : 0 < k) (β : ℝ) :
     expectedEnergy n k β = (n : ℝ) * ∫ x : Fin k → ℝ, singleEnergy x β ∂(siteMeasure k) := by
   have hfun :
       (fun z : Fin n → Fin k → ℝ =>
-        (∑ j : Fin n → Fin k, energy z j * Real.exp (β * energy z j)) /
-          (∑ j : Fin n → Fin k, Real.exp (β * energy z j))) =
+        (∑ j : Fin n → Fin k, energy z j * exp (β * energy z j)) /
+          (∑ j : Fin n → Fin k, exp (β * energy z j))) =
         fun z => ∑ i : Fin n, singleEnergy (z i) β := by
     ext z
     exact gibbs_factorization hk z β
@@ -263,7 +263,7 @@ private lemma expectedEnergy_eq_mul_single {n k : ℕ} (hk : 0 < k) (β : ℝ) :
     rw [hmp.map_eq] at hmap
     exact hmap.symm
   simp_rw [heach]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 private lemma measurePreserving_drop {k : ℕ} (r : Fin (k + 1)) :
     MeasurePreserving (fun x : Fin (k + 1) → ℝ => x ∘ r.succAbove)
@@ -278,8 +278,8 @@ private lemma measurePreserving_drop {k : ℕ} (r : Fin (k + 1)) :
 private lemma single_integral_mono {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ : 0 ≤ β) :
     (∫ x : Fin k → ℝ, singleEnergy x β ∂(siteMeasure k)) ≤
       ∫ x : Fin (k + 1) → ℝ, singleEnergy x β ∂(siteMeasure (k + 1)) := by
-  have hk0 : 0 < k := Nat.pos_of_ne_zero (by omega)
-  have hk1 : 0 < k + 1 := Nat.succ_pos k
+  have hk0 : 0 < k := pos_of_ne_zero (by omega)
+  have hk1 : 0 < k + 1 := succ_pos k
   have hint_drop : ∀ r : Fin (k + 1),
       Integrable (fun x : Fin (k + 1) → ℝ => singleEnergy (x ∘ r.succAbove) β)
         (siteMeasure (k + 1)) := fun r =>
@@ -308,7 +308,7 @@ private lemma single_integral_mono {k : ℕ} (hk : 1 ≤ k) (β : ℝ) (hβ : 0 
     rw [hmp.map_eq] at hmap
     exact hmap.symm
   simp_rw [hterm] at hle
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hle
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hle
   have hkpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
   exact le_of_mul_le_mul_left hle hkpos
 
@@ -318,7 +318,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_405958.main := by
   intro n k _ hk β hβ
   have hk1 : 1 ≤ k := by omega
   have hk0 : 0 < k := by omega
-  have hk1_pos : 0 < k + 1 := Nat.succ_pos k
+  have hk1_pos : 0 < k + 1 := succ_pos k
   rw [OMAProof_mo_405958.expectedEnergy_eq_mul_single hk0 β,
       OMAProof_mo_405958.expectedEnergy_eq_mul_single hk1_pos β]
-  exact mul_le_mul_of_nonneg_left (OMAProof_mo_405958.single_integral_mono hk1 β hβ) (Nat.cast_nonneg n)
+  exact mul_le_mul_of_nonneg_left (OMAProof_mo_405958.single_integral_mono hk1 β hβ) (cast_nonneg n)
