@@ -204,7 +204,7 @@ private theorem scalar_abel {n : ℕ} (a : ℝ) :
 
 private theorem real_pow_integral (n : ℕ) (r : ℝ) :
     (∫ t in (0:ℝ)..r, term n 0 (t:ℂ)) = (r:ℂ)^(n+1)/((n+1:ℕ):ℂ) := by
-  simp only [term,zero_mul,exp_zero,mul_one,← ofReal_pow]
+  simp only [term,zero_mul,Complex.exp_zero,mul_one,← ofReal_pow]
   rw [intervalIntegral.integral_ofReal,integral_pow]
   simp [ofReal_div,ofReal_pow,zero_pow (succ_ne_zero n)]
 
@@ -235,12 +235,12 @@ private theorem cutoff_real {n : ℕ} (a : ℝ) :
 
 
 private theorem weight_identity {u : ℝ} (hu : 0 < u) :
-    1/(1-exp (-u)) - 1/(exp u-1) = 1 := by
+    1/(1-Real.exp (-u)) - 1/(Real.exp u-1) = 1 := by
   have hpos := exp_pos u
   have hbig := Real.one_lt_exp_iff.mpr hu
-  have h₁ : exp u - 1 ≠ 0 := sub_ne_zero.mpr hbig.ne'
-  have h₂ : 1 - (exp u)⁻¹ ≠ 0 := sub_ne_zero.mpr (inv_lt_one_of_one_lt₀ hbig).ne'
-  rw [exp_neg]
+  have h₁ : Real.exp u - 1 ≠ 0 := sub_ne_zero.mpr hbig.ne'
+  have h₂ : 1 - (Real.exp u)⁻¹ ≠ 0 := sub_ne_zero.mpr (inv_lt_one_of_one_lt₀ hbig).ne'
+  rw [Real.exp_neg]
   field_simp [hpos.ne',h₁,h₂]
 
 private theorem axis_linear {m : ℕ} (b : Fin m → ℂ) (d : Fin m → ℕ) (a : Fin m → ℝ) (ε t : ℝ) :
