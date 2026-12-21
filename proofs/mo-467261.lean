@@ -282,8 +282,8 @@ lemma H_rec {n t : ℕ} (ht : t ≤ n) (l : ℕ) (x : ℝ) :
       (((l : ℝ) + 1) * (1 + x) + n + (x - 1) * t) * H n (l + 1) t x -
         ((n : ℝ) + l) * x * H n l t x := by
   have := congrArg (eval x) (Q_rec (n - t) t l)
-  simp only [eval_mul, eval_C, eval_add, eval_sub,
-    eval_X] at this
+  simp only [eval_mul, eval_C, Polynomial.eval_add, Polynomial.eval_sub,
+    Polynomial.eval_X] at this
   simp only [H]
   rw [this, cast_sub ht]
   ring
@@ -293,10 +293,10 @@ lemma H_der {n t : ℕ} (ht : t ≤ n) (l : ℕ) (x : ℝ) :
       ((derivative (Q (n - t) t (l + 1))).eval x) x ∧
     (x - 1) * (derivative (Q (n - t) t (l + 1))).eval x =
       ((l : ℝ) + 1) * H n (l + 1) t x - ((n : ℝ) + l) * H n l t x := by
-  refine ⟨hasDerivAt _ x, ?_⟩
+  refine ⟨Polynomial.hasDerivAt _ x, ?_⟩
   have := congrArg (eval x) (Q_der (n - t) t l)
-  simp only [eval_mul, eval_C, eval_sub,
-    eval_X] at this
+  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub,
+    Polynomial.eval_X] at this
   simp only [H]
   rw [cast_sub ht] at this
   have e : (((n : ℝ) - t) + t + l) = (n : ℝ) + l := by ring
