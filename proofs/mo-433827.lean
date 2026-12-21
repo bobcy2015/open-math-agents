@@ -206,7 +206,7 @@ private lemma fourier_repr :
     congr 1
     have h2 : (∏ i : Fin n, exp (I * ∑ j : Fin m, (M j i : ℂ) * θ j) ^ x i) =
         exp (I * ∑ j : Fin m, ((M.mulVec x j : ℕ) : ℂ) * θ j) := by
-      simp_rw [← exp_nat_mul, ← exp_sum]
+      simp_rw [← Complex.exp_nat_mul, ← exp_sum]
       congr 1
       simp only [mulVec, dotProduct, cast_sum, cast_mul, mul_sum]
       rw [sum_comm]
@@ -214,7 +214,7 @@ private lemma fourier_repr :
       simp only [mul_sum, sum_mul]
       refine sum_congr rfl fun i _ => ?_
       ring
-    rw [h2, ← exp_add, ← exp_sum]
+    rw [h2, ← Complex.exp_add, ← exp_sum]
     congr 1
     simp only [mul_sum, ← sum_neg_distrib, ← sum_add_distrib]
     refine sum_congr rfl fun j _ => ?_
