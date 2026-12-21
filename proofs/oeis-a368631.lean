@@ -81,8 +81,7 @@ private lemma egf_mul_hinv (f : ℕ → ℤ) (hf0 : f 0 = 1) : egf f * egf (hinv
           (choose (m + 1) (k + 1) : ℤ) * f (k + 1) * hinv f (m - k) :=
         sum_congr rfl fun k hk => by rw [hsub k hk]
       rw [hsum]
-      simp only [hinv]
-      ring
+      simp [hmul, hinv]
     rw [h0]; simp
 
 private lemma hdivpow_zero_of_lt (g : ℕ → ℤ) : ∀ k n, n < k → hdivpow g k n = 0 := by
