@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_355252
 import Mathlib
 
-open MeasureTheory Set Nat Finset Real ENNReal
+open MeasureTheory
 open scoped ENNReal
 
 namespace OMA.P_mo_355252
@@ -10,9 +10,9 @@ lemma nat_ineq (N m : ℕ) : (N + 1) ^ (m + 1) ≤ N ^ (m + 1) + (m + 1) * (N + 
   induction m with
   | zero => simp
   | succ m ih =>
-    have h1 : N ^ (m + 1) ≤ (N + 1) ^ (m + 1) := pow_le_pow_left (le_succ N) _
+    have h1 : N ^ (m + 1) ≤ (N + 1) ^ (m + 1) := Nat.pow_le_pow_left (Nat.le_succ N) _
     calc (N + 1) ^ (m + 1 + 1) = (N + 1) * (N + 1) ^ (m + 1) := by ring
-      _ ≤ (N + 1) * (N ^ (m + 1) + (m + 1) * (N + 1) ^ m) := mul_le_mul_left _ ih
+      _ ≤ (N + 1) * (N ^ (m + 1) + (m + 1) * (N + 1) ^ m) := Nat.mul_le_mul_left _ ih
       _ = N ^ (m + 1 + 1) + N ^ (m + 1) + (m + 1) * (N + 1) ^ (m + 1) := by ring
       _ ≤ N ^ (m + 1 + 1) + (m + 1 + 1) * (N + 1) ^ (m + 1) := by
         have : (m + 1 + 1) * (N + 1) ^ (m + 1)
@@ -32,21 +32,21 @@ lemma comb {ι : Type} (w : ι → ℝ≥0∞) (m : ℕ) : ∀ (n : ℕ) (T : Fi
   | succ n ih =>
     intro T hT
     have hne : T.Nonempty := Finset.card_pos.mp (by omega)
-    obtain ⟨j0, hj0, hmax⟩ := exists_max_image T w hne
-    have hc : (T.erase j0).card = n := by rw [card_erase_of_mem hj0]; omega
+    obtain ⟨j0, hj0, hmax⟩ := Finset.exists_max_image T w hne
+    have hc : (T.erase j0).card = n := by rw [Finset.card_erase_of_mem hj0]; omega
     have ih' := ih (T.erase j0) hc
-    have hfull : T.filter (fun k => w k ≤ w j0) = T := filter_true_of_mem hmax
+    have hfull : T.filter (fun k => w k ≤ w j0) = T := Finset.filter_true_of_mem hmax
     have hsum : ∑ j ∈ T.erase j0, ((T.erase j0).filter (fun k => w k ≤ w j)).card ^ m
         ≤ ∑ j ∈ T.erase j0, (T.filter (fun k => w k ≤ w j)).card ^ m := by
-      apply sum_le_sum
+      apply Finset.sum_le_sum
       intro j _
-      apply pow_le_pow_left
-      apply card_le_card
-      exact filter_subset_filter _ (erase_subset _ _)
-    rw [← add_sum_erase T _ hj0, hfull, hT]
+      apply Nat.pow_le_pow_left
+      apply Finset.card_le_card
+      exact Finset.filter_subset_filter _ (Finset.erase_subset _ _)
+    rw [← Finset.add_sum_erase T _ hj0, hfull, hT]
     rw [hc] at ih'
     have h1 := nat_ineq n m
-    have h2 := mul_le_mul_left (m + 1) hsum
+    have h2 := Nat.mul_le_mul_left (m + 1) hsum
     rw [mul_add]
     linarith
 
@@ -86,14 +86,14 @@ lemma pl {ι : Type} (I : ι → Set ℝ) (L : ℝ≥0∞) (x : ℝ) (m : ℕ) :
         rw [tsum_subtype S (fun _ => (1 : ℝ≥0∞))]
         congr 1
         ext j
-        simp [indicator, hS]
+        simp [Set.indicator, hS]
       rw [h1]
       exact tsum_const_eq_top_of_ne_zero one_ne_zero
     set T := hfin.toFinset with hT
     have hcard : h I L x = (T.card : ℝ≥0∞) := by
       unfold h
       rw [tsum_eq_sum (s := T)]
-      · rw [sum_ite_of_true]
+      · rw [Finset.sum_ite_of_true]
         · simp
         · intro j hj
           exact hfin.mem_toFinset.mp hj
@@ -108,10 +108,10 @@ lemma pl {ι : Type} (I : ι → Set ℝ) (L : ℝ≥0∞) (x : ℝ) (m : ℕ) :
       calc ((T.filter (fun k => volume (I k) ≤ volume (I j))).card : ℝ≥0∞)
           = ∑ k ∈ T.filter (fun k => volume (I k) ≤ volume (I j)),
               (if (volume (I k) ≤ volume (I j) ∧ x ∈ I k) then (1 : ℝ≥0∞) else 0) := by
-            rw [sum_ite_of_true]
+            rw [Finset.sum_ite_of_true]
             · simp
             · intro k hk
-              rw [mem_filter] at hk
+              rw [Finset.mem_filter] at hk
               exact ⟨hk.2, (hfin.mem_toFinset.mp hk.1).2⟩
         _ ≤ _ := sum_le_tsum _
     rw [hcard]
@@ -129,7 +129,7 @@ lemma pl {ι : Type} (I : ι → Set ℝ) (L : ℝ≥0∞) (x : ℝ) (m : ℕ) :
       _ = (m + 1) * ∑ j ∈ T, (if (volume (I j) ≤ L ∧ x ∈ I j) then 1 else 0)
             * h I (volume (I j)) x ^ m := by
           congr 1
-          apply sum_congr rfl
+          apply Finset.sum_congr rfl
           intro j hj
           have hj' : volume (I j) ≤ L ∧ x ∈ I j := hfin.mem_toFinset.mp hj
           rw [if_pos hj', one_mul]
@@ -139,35 +139,35 @@ lemma pl {ι : Type} (I : ι → Set ℝ) (L : ℝ≥0∞) (x : ℝ) (m : ℕ) :
 
 /-- two points of an order connected set are no further apart than its length -/
 lemma geo {s : Set ℝ} (hs : s.OrdConnected) {y z : ℝ} (hy : y ∈ s) (hz : z ∈ s) :
-    ENNReal.ofReal |y - z| ≤ volume s := by
+    ofReal |y - z| ≤ volume s := by
   rcases le_total y z with hyz | hyz
-  · have : Icc y z ⊆ s := hs.out hy hz
-    calc ENNReal.ofReal |y - z| = volume (Icc y z) := by
-          rw [volume_Icc, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hyz)]
+  · have : Set.Icc y z ⊆ s := hs.out hy hz
+    calc ofReal |y - z| = volume (Set.Icc y z) := by
+          rw [Real.volume_Icc, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hyz)]
       _ ≤ volume s := measure_mono this
-  · have : Icc z y ⊆ s := hs.out hz hy
-    calc ENNReal.ofReal |y - z| = volume (Icc z y) := by
-          rw [volume_Icc, abs_of_nonneg (sub_nonneg.mpr hyz)]
+  · have : Set.Icc z y ⊆ s := hs.out hz hy
+    calc ofReal |y - z| = volume (Set.Icc z y) := by
+          rw [Real.volume_Icc, abs_of_nonneg (sub_nonneg.mpr hyz)]
       _ ≤ volume s := measure_mono this
 
 section
 variable {ι : Type} (I : ι → Set ℝ)
 
 open Classical in
-lemma cnt (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
+lemma cnt (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Set.Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
     (K : ℝ) (hp : ∀ a b : ℝ, a < b →
-      (∑' i, if I i ⊆ Icc a b then volume (I i) else 0) ≤ ENNReal.ofReal (K * (b - a))) :
+      (∑' i, if I i ⊆ Set.Icc a b then volume (I i) else 0) ≤ ofReal (K * (b - a))) :
     Countable ι := by
   have h1 := hp 0 1 one_pos
   have h2 : (∑' i, volume (I i)) ≠ ⊤ := by
-    have : (∑' i, volume (I i)) = ∑' i, if I i ⊆ Icc 0 1 then volume (I i) else 0 := by
+    have : (∑' i, volume (I i)) = ∑' i, if I i ⊆ Set.Icc 0 1 then volume (I i) else 0 := by
       congr 1
       ext i
       rw [if_pos (hI i).2.1]
     rw [this]
     exact ne_top_of_le_ne_top ofReal_ne_top h1
   have h3 := Summable.countable_support_ennreal h2
-  have h4 : Function.support (fun i => volume (I i)) = univ := by
+  have h4 : Function.support (fun i => volume (I i)) = Set.univ := by
     ext i
     simp [(hI i).2.2.ne']
   rw [h4] at h3
@@ -196,35 +196,35 @@ lemma term_le [Countable ι] (hm : ∀ i, MeasurableSet (I i)) (L : ℝ≥0∞) 
       ≤ ∫⁻ x, (I j).indicator (fun x => h I (volume (I j)) x ^ m) x := by
         refine le_trans (setLIntegral_le_lintegral _ _) (lintegral_mono fun x => ?_)
         by_cases hx : x ∈ I j
-        · rw [indicator_of_mem hx]
+        · rw [Set.indicator_of_mem hx]
           split_ifs <;> simp
         · simp [hx]
     _ = ∫⁻ x in I j, h I (volume (I j)) x ^ m := lintegral_indicator (hm j) _
 
 open Classical in
 lemma int_bound [Countable ι]
-    (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
+    (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Set.Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
     (K : ℝ) (hK : 0 < K) (hp : ∀ a b : ℝ, a < b →
-      (∑' i, if I i ⊆ Icc a b then volume (I i) else 0) ≤ ENNReal.ofReal (K * (b - a)))
+      (∑' i, if I i ⊆ Set.Icc a b then volume (I i) else 0) ≤ ofReal (K * (b - a)))
     (m : ℕ) : ∀ i, ∫⁻ x in I i, h I (volume (I i)) x ^ m
-      ≤ (m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m * volume (I i) := by
+      ≤ (m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m * volume (I i) := by
   have hm : ∀ i, MeasurableSet (I i) := fun i => (hI i).1.measurableSet
   induction m with
   | zero => intro i; simp
   | succ m ih =>
     intro i
     have hℓtop : volume (I i) ≠ ⊤ :=
-      ne_top_of_le_ne_top (by simp : volume (Icc (0 : ℝ) 1) ≠ ⊤) (measure_mono (hI i).2.1)
+      ne_top_of_le_ne_top (by simp : volume (Set.Icc (0 : ℝ) 1) ≠ ⊤) (measure_mono (hI i).2.1)
     obtain ⟨z0, hz0⟩ : (I i).Nonempty := nonempty_of_measure_ne_zero (hI i).2.2.ne'
     have hpos := toReal_pos (hI i).2.2.ne' hℓtop
     set l : ℝ := (volume (I i)).toReal with hl
     have hab : z0 - 2 * l < z0 + 2 * l := by linarith
     have hterm : ∀ j, ∫⁻ x in I i, (if (volume (I j) ≤ volume (I i) ∧ x ∈ I j) then 1 else 0)
           * h I (volume (I j)) x ^ m
-        ≤ (m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-          (if I j ⊆ Icc (z0 - 2 * l) (z0 + 2 * l) then volume (I j) else 0) := by
+        ≤ (m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+          (if I j ⊆ Set.Icc (z0 - 2 * l) (z0 + 2 * l) then volume (I j) else 0) := by
       intro j
-      by_cases hsub : I j ⊆ Icc (z0 - 2 * l) (z0 + 2 * l)
+      by_cases hsub : I j ⊆ Set.Icc (z0 - 2 * l) (z0 + 2 * l)
       · rw [if_pos hsub]
         exact le_trans (term_le I hm _ j m _) (ih j)
       · rw [if_neg hsub, mul_zero]
@@ -250,93 +250,93 @@ lemma int_bound [Countable ι]
           rw [lintegral_const_mul' _ _ (by simp), lintegral_tsum]
           intro j
           exact ((ind_meas I hm _ j).mul ((h_meas I hm _).pow_const m)).aemeasurable
-      _ ≤ (m + 1) * ∑' j, (m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-            (if I j ⊆ Icc (z0 - 2 * l) (z0 + 2 * l) then volume (I j) else 0) := by
+      _ ≤ (m + 1) * ∑' j, (m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+            (if I j ⊆ Set.Icc (z0 - 2 * l) (z0 + 2 * l) then volume (I j) else 0) := by
           gcongr with j
           exact hterm j
-      _ = (m + 1) * ((m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-            ∑' j, (if I j ⊆ Icc (z0 - 2 * l) (z0 + 2 * l) then volume (I j) else 0)) := by
+      _ = (m + 1) * ((m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+            ∑' j, (if I j ⊆ Set.Icc (z0 - 2 * l) (z0 + 2 * l) then volume (I j) else 0)) := by
           rw [tsum_mul_left]
-      _ ≤ (m + 1) * ((m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-            ENNReal.ofReal (K * ((z0 + 2 * l) - (z0 - 2 * l)))) := by
+      _ ≤ (m + 1) * ((m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+            ofReal (K * ((z0 + 2 * l) - (z0 - 2 * l)))) := by
           gcongr
           exact hp _ _ hab
-      _ = ((m + 1).factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ (m + 1) * volume (I i) := by
-          have e : ENNReal.ofReal (K * ((z0 + 2 * l) - (z0 - 2 * l)))
-              = ENNReal.ofReal (4 * K) * volume (I i) := by
+      _ = ((m + 1).factorial : ℝ≥0∞) * ofReal (4 * K) ^ (m + 1) * volume (I i) := by
+          have e : ofReal (K * ((z0 + 2 * l) - (z0 - 2 * l)))
+              = ofReal (4 * K) * volume (I i) := by
             have : K * ((z0 + 2 * l) - (z0 - 2 * l)) = 4 * K * l := by ring
             rw [this, ofReal_mul (by positivity), hl, ofReal_toReal hℓtop]
-          rw [e, factorial_succ]
+          rw [e, Nat.factorial_succ]
           push_cast
           ring
 
 open Classical in
 lemma tot [Countable ι]
-    (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
+    (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Set.Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
     (K : ℝ) (hK : 0 < K) (hp : ∀ a b : ℝ, a < b →
-      (∑' i, if I i ⊆ Icc a b then volume (I i) else 0) ≤ ENNReal.ofReal (K * (b - a)))
-    (m : ℕ) : ∫⁻ x in Icc (0 : ℝ) 1, h I ⊤ x ^ m
-      ≤ (m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m * (1 + ENNReal.ofReal K) := by
+      (∑' i, if I i ⊆ Set.Icc a b then volume (I i) else 0) ≤ ofReal (K * (b - a)))
+    (m : ℕ) : ∫⁻ x in Set.Icc (0 : ℝ) 1, h I ⊤ x ^ m
+      ≤ (m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m * (1 + ofReal K) := by
   have hm : ∀ i, MeasurableSet (I i) := fun i => (hI i).1.measurableSet
   rcases m with _ | m
   · simp
-  · have hterm : ∀ j, ∫⁻ x in Icc (0 : ℝ) 1, (if (volume (I j) ≤ ⊤ ∧ x ∈ I j) then 1 else 0)
+  · have hterm : ∀ j, ∫⁻ x in Set.Icc (0 : ℝ) 1, (if (volume (I j) ≤ ⊤ ∧ x ∈ I j) then 1 else 0)
           * h I (volume (I j)) x ^ m
-        ≤ (m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-          (if I j ⊆ Icc (0 : ℝ) 1 then volume (I j) else 0) := by
+        ≤ (m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+          (if I j ⊆ Set.Icc (0 : ℝ) 1 then volume (I j) else 0) := by
       intro j
       rw [if_pos (hI j).2.1]
       exact le_trans (term_le I hm _ j m _) (int_bound I hI K hK hp m j)
-    calc ∫⁻ x in Icc (0 : ℝ) 1, h I ⊤ x ^ (m + 1)
-        ≤ ∫⁻ x in Icc (0 : ℝ) 1, (m + 1) * ∑' j, (if (volume (I j) ≤ ⊤ ∧ x ∈ I j) then 1 else 0)
+    calc ∫⁻ x in Set.Icc (0 : ℝ) 1, h I ⊤ x ^ (m + 1)
+        ≤ ∫⁻ x in Set.Icc (0 : ℝ) 1, (m + 1) * ∑' j, (if (volume (I j) ≤ ⊤ ∧ x ∈ I j) then 1 else 0)
             * h I (volume (I j)) x ^ m := lintegral_mono fun x => pl I _ x m
-      _ = (m + 1) * ∑' j, ∫⁻ x in Icc (0 : ℝ) 1, (if (volume (I j) ≤ ⊤ ∧ x ∈ I j) then 1 else 0)
+      _ = (m + 1) * ∑' j, ∫⁻ x in Set.Icc (0 : ℝ) 1, (if (volume (I j) ≤ ⊤ ∧ x ∈ I j) then 1 else 0)
             * h I (volume (I j)) x ^ m := by
           rw [lintegral_const_mul' _ _ (by simp), lintegral_tsum]
           intro j
           exact ((ind_meas I hm _ j).mul ((h_meas I hm _).pow_const m)).aemeasurable
-      _ ≤ (m + 1) * ∑' j, (m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-            (if I j ⊆ Icc (0 : ℝ) 1 then volume (I j) else 0) := by
+      _ ≤ (m + 1) * ∑' j, (m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+            (if I j ⊆ Set.Icc (0 : ℝ) 1 then volume (I j) else 0) := by
           gcongr with j
           exact hterm j
-      _ = (m + 1) * ((m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-            ∑' j, (if I j ⊆ Icc (0 : ℝ) 1 then volume (I j) else 0)) := by
+      _ = (m + 1) * ((m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+            ∑' j, (if I j ⊆ Set.Icc (0 : ℝ) 1 then volume (I j) else 0)) := by
           rw [tsum_mul_left]
-      _ ≤ (m + 1) * ((m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-            ENNReal.ofReal K) := by
+      _ ≤ (m + 1) * ((m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+            ofReal (K * (1 - 0))) := by
           gcongr
           exact hp _ _ one_pos
-      _ ≤ ((m + 1).factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ (m + 1)
-            * (1 + ENNReal.ofReal K) := by
-          have e : ENNReal.ofReal K
-              ≤ ENNReal.ofReal (4 * K) * (1 + ENNReal.ofReal K) := by
-            calc ENNReal.ofReal K ≤ ENNReal.ofReal (4 * K) :=
+      _ ≤ ((m + 1).factorial : ℝ≥0∞) * ofReal (4 * K) ^ (m + 1)
+            * (1 + ofReal K) := by
+          have e : ofReal (K * (1 - 0))
+              ≤ ofReal (4 * K) * (1 + ofReal K) := by
+            calc ofReal (K * (1 - 0)) ≤ ofReal (4 * K) :=
                   ofReal_le_ofReal (by linarith)
-              _ ≤ ENNReal.ofReal (4 * K) * (1 + ENNReal.ofReal K) := by
-                  conv_lhs => rw [← mul_one (ENNReal.ofReal (4 * K))]
+              _ ≤ ofReal (4 * K) * (1 + ofReal K) := by
+                  conv_lhs => rw [← mul_one (ofReal (4 * K))]
                   gcongr
                   exact le_self_add
-          calc (m + 1) * ((m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-                ENNReal.ofReal K)
-              ≤ (m + 1) * ((m.factorial : ℝ≥0∞) * ENNReal.ofReal (4 * K) ^ m *
-                (ENNReal.ofReal (4 * K) * (1 + ENNReal.ofReal K))) := by gcongr
+          calc (m + 1) * ((m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+                ofReal (K * (1 - 0)))
+              ≤ (m + 1) * ((m.factorial : ℝ≥0∞) * ofReal (4 * K) ^ m *
+                (ofReal (4 * K) * (1 + ofReal K))) := by gcongr
             _ = _ := by
-              rw [factorial_succ]
+              rw [Nat.factorial_succ]
               push_cast
               ring
 
 open Classical in
-lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
+lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Set.Icc (0 : ℝ) 1 ∧ 0 < volume (I i))
     (K : ℝ) (hK : 0 < K) (hp : ∀ a b : ℝ, a < b →
-      (∑' i, if I i ⊆ Icc a b then volume (I i) else 0) ≤ ENNReal.ofReal (K * (b - a))) :
-    (∀ᵐ x ∂(volume.restrict (Icc (0 : ℝ) 1)),
+      (∑' i, if I i ⊆ Set.Icc a b then volume (I i) else 0) ≤ ofReal (K * (b - a))) :
+    (∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) 1)),
         (∑' i, if x ∈ I i then (1 : ℝ≥0∞) else 0) < ⊤) ∧
     (∀ p : ℝ≥0∞, 1 ≤ p → p < ⊤ →
       MemLp (fun x => (∑' i, if x ∈ I i then (1 : ℝ≥0∞) else 0).toReal) p
-        (volume.restrict (Icc (0 : ℝ) 1))) ∧
+        (volume.restrict (Set.Icc (0 : ℝ) 1))) ∧
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ,
-      volume {x ∈ Icc (0 : ℝ) 1 | (n : ℝ≥0∞) ≤ ∑' i, if x ∈ I i then (1 : ℝ≥0∞) else 0} ≤
-        ENNReal.ofReal (C * exp (-c * (n : ℝ))) := by
+      volume {x ∈ Set.Icc (0 : ℝ) 1 | (n : ℝ≥0∞) ≤ ∑' i, if x ∈ I i then (1 : ℝ≥0∞) else 0} ≤
+        ofReal (C * Real.exp (-c * (n : ℝ))) := by
   haveI := cnt I hI K hp
   have hm : ∀ i, MeasurableSet (I i) := fun i => (hI i).1.measurableSet
   have hf : (fun x => ∑' i, if x ∈ I i then (1 : ℝ≥0∞) else 0) = h I ⊤ := by
@@ -346,7 +346,7 @@ lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < 
   simp only [hf']
   have hmeas := h_meas I hm ⊤
   have M := tot I hI K hK hp
-  have Mtop : ∀ m, ∫⁻ x in Icc (0 : ℝ) 1, h I ⊤ x ^ m ≠ ⊤ := fun m =>
+  have Mtop : ∀ m, ∫⁻ x in Set.Icc (0 : ℝ) 1, h I ⊤ x ^ m ≠ ⊤ := fun m =>
     ne_top_of_le_ne_top (by
       apply mul_ne_top (mul_ne_top (by simp)
         (pow_ne_top ofReal_ne_top)) (by simp)) (M m)
@@ -358,7 +358,7 @@ lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < 
     set m : ℕ := ⌈p.toReal⌉₊ with hmdef
     have hpm : p ≤ (m : ℝ≥0∞) := by
       rw [← ofReal_toReal hptop.ne, ← ofReal_natCast m]
-      exact ofReal_le_ofReal (le_ceil _)
+      exact ofReal_le_ofReal (Nat.le_ceil _)
     have hm0 : m ≠ 0 := by
       intro h0
       rw [h0] at hpm
@@ -370,32 +370,32 @@ lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < 
     refine lt_of_le_of_lt (lintegral_mono fun x => ?_) (Mtop m).lt_top
     simp only [toReal_natCast, rpow_natCast]
     gcongr
-    rw [enorm_eq_ofReal toReal_nonneg]
+    rw [Real.enorm_eq_ofReal toReal_nonneg]
     exact ofReal_toReal_le
   · have hc8 : (0 : ℝ) < 1 / (8 * K) := by positivity
     refine ⟨1 / (8 * K), 2 * (1 + K), hc8, by positivity, fun n => ?_⟩
     set c : ℝ := 1 / (8 * K) with hc
     set E : ℝ → ℝ≥0∞ := fun x =>
-      ∑' m : ℕ, ENNReal.ofReal (c ^ m / m.factorial) * h I ⊤ x ^ m with hE
+      ∑' m : ℕ, ofReal (c ^ m / m.factorial) * h I ⊤ x ^ m with hE
     have hEmeas : Measurable E :=
       Measurable.ennreal_tsum fun m => (hmeas.pow_const m).const_mul _
-    have e1 : (1 + ENNReal.ofReal K) = ENNReal.ofReal (1 + K) := by
+    have e1 : (1 + ofReal K) = ofReal (1 + K) := by
       rw [ofReal_add zero_le_one hK.le, ofReal_one]
-    have hEint : ∫⁻ x in Icc (0 : ℝ) 1, E x ≤ ENNReal.ofReal (2 * (1 + K)) := by
+    have hEint : ∫⁻ x in Set.Icc (0 : ℝ) 1, E x ≤ ofReal (2 * (1 + K)) := by
       simp only [hE]
       rw [lintegral_tsum (fun m => ((hmeas.pow_const m).const_mul _).aemeasurable)]
-      calc ∑' m : ℕ, ∫⁻ x in Icc (0 : ℝ) 1,
-              ENNReal.ofReal (c ^ m / m.factorial) * h I ⊤ x ^ m
-          ≤ ∑' m : ℕ, ENNReal.ofReal ((1 / 2 : ℝ) ^ m * (1 + K)) := by
+      calc ∑' m : ℕ, ∫⁻ x in Set.Icc (0 : ℝ) 1,
+              ofReal (c ^ m / m.factorial) * h I ⊤ x ^ m
+          ≤ ∑' m : ℕ, ofReal ((1 / 2 : ℝ) ^ m * (1 + K)) := by
             apply tsum_le_tsum
             intro m
             rw [lintegral_const_mul' _ _ ofReal_ne_top]
-            calc ENNReal.ofReal (c ^ m / m.factorial) * ∫⁻ x in Icc (0 : ℝ) 1, h I ⊤ x ^ m
-                ≤ ENNReal.ofReal (c ^ m / m.factorial) * ((m.factorial : ℝ≥0∞)
-                    * ENNReal.ofReal (4 * K) ^ m * (1 + ENNReal.ofReal K)) := by
+            calc ofReal (c ^ m / m.factorial) * ∫⁻ x in Set.Icc (0 : ℝ) 1, h I ⊤ x ^ m
+                ≤ ofReal (c ^ m / m.factorial) * ((m.factorial : ℝ≥0∞)
+                    * ofReal (4 * K) ^ m * (1 + ofReal K)) := by
                   gcongr
                   exact M m
-              _ = ENNReal.ofReal ((1 / 2 : ℝ) ^ m * (1 + K)) := by
+              _ = ofReal ((1 / 2 : ℝ) ^ m * (1 + K)) := by
                 rw [e1, ← ofReal_natCast (m.factorial),
                   ← ofReal_pow (by positivity), ← ofReal_mul (by positivity),
                   ← ofReal_mul (by positivity), ← ofReal_mul (by positivity)]
@@ -410,23 +410,23 @@ lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < 
                       field_simp
                       ring
                   _ = _ := by rw [h12]
-        _ = ENNReal.ofReal (∑' m : ℕ, (1 / 2 : ℝ) ^ m * (1 + K)) := by
+        _ = ofReal (∑' m : ℕ, (1 / 2 : ℝ) ^ m * (1 + K)) := by
             rw [ofReal_tsum_of_nonneg (fun m => by positivity)
               (summable_geometric_two.mul_right _)]
-        _ = ENNReal.ofReal (2 * (1 + K)) := by rw [tsum_mul_right, tsum_geometric_two]
-    have hsub : {x ∈ Icc (0 : ℝ) 1 | (n : ℝ≥0∞) ≤ h I ⊤ x}
-        ⊆ {x | ENNReal.ofReal (exp (c * n)) ≤ E x} ∩ Icc 0 1 := by
+        _ = ofReal (2 * (1 + K)) := by rw [tsum_mul_right, tsum_geometric_two]
+    have hsub : {x ∈ Set.Icc (0 : ℝ) 1 | (n : ℝ≥0∞) ≤ h I ⊤ x}
+        ⊆ {x | ofReal (Real.exp (c * n)) ≤ E x} ∩ Set.Icc 0 1 := by
       intro x hx
       refine ⟨?_, hx.1⟩
-      show ENNReal.ofReal (exp (c * n)) ≤ E x
+      show ofReal (Real.exp (c * n)) ≤ E x
       have hsum : Summable (fun m : ℕ => c ^ m / m.factorial * (n : ℝ) ^ m) := by
-        have := summable_pow_div_factorial (c * n)
+        have := Real.summable_pow_div_factorial (c * n)
         convert this using 1
         ext m
         rw [mul_pow]
         ring
-      have hexp : exp (c * n) = ∑' m : ℕ, c ^ m / m.factorial * (n : ℝ) ^ m := by
-        rw [exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum ℝ]
+      have hexp : Real.exp (c * n) = ∑' m : ℕ, c ^ m / m.factorial * (n : ℝ) ^ m := by
+        rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum ℝ]
         simp only
         congr 1
         ext m
@@ -439,20 +439,20 @@ lemma final (hI : ∀ i, (I i).OrdConnected ∧ I i ⊆ Icc (0 : ℝ) 1 ∧ 0 < 
         ofReal_natCast]
       gcongr
       exact hx.2
-    calc volume {x ∈ Icc (0 : ℝ) 1 | (n : ℝ≥0∞) ≤ h I ⊤ x}
-        ≤ volume ({x | ENNReal.ofReal (exp (c * n)) ≤ E x} ∩ Icc 0 1) :=
+    calc volume {x ∈ Set.Icc (0 : ℝ) 1 | (n : ℝ≥0∞) ≤ h I ⊤ x}
+        ≤ volume ({x | ofReal (Real.exp (c * n)) ≤ E x} ∩ Set.Icc 0 1) :=
           measure_mono hsub
-      _ = (volume.restrict (Icc (0 : ℝ) 1)) {x | ENNReal.ofReal (exp (c * n)) ≤ E x} :=
+      _ = (volume.restrict (Set.Icc (0 : ℝ) 1)) {x | ofReal (Real.exp (c * n)) ≤ E x} :=
           (Measure.restrict_apply (measurableSet_le measurable_const hEmeas)).symm
-      _ ≤ (∫⁻ x in Icc (0 : ℝ) 1, E x) / ENNReal.ofReal (exp (c * n)) :=
+      _ ≤ (∫⁻ x in Set.Icc (0 : ℝ) 1, E x) / ofReal (Real.exp (c * n)) :=
           meas_ge_le_lintegral_div hEmeas.aemeasurable
-            (ENNReal.ofReal_pos.mpr (exp_pos _)).ne' ofReal_ne_top
-      _ ≤ ENNReal.ofReal (2 * (1 + K)) / ENNReal.ofReal (exp (c * n)) := by
+            (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne' ofReal_ne_top
+      _ ≤ ofReal (2 * (1 + K)) / ofReal (Real.exp (c * n)) := by
           gcongr
-      _ = ENNReal.ofReal (2 * (1 + K) * exp (-c * n)) := by
-          rw [← ofReal_div_of_pos (exp_pos _)]
+      _ = ofReal (2 * (1 + K) * Real.exp (-c * n)) := by
+          rw [← ofReal_div_of_pos (Real.exp_pos _)]
           congr 1
-          rw [neg_mul, exp_neg]
+          rw [neg_mul, Real.exp_neg]
           ring
 
 end
