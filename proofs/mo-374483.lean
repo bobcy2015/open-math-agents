@@ -381,7 +381,7 @@ private theorem radialTrace_uniform (n : ℕ) :
       rw [dist_eq_norm, ofReal_sub, ofReal_one, sub_mul, one_mul]
     _ = dist r 1 := by
       rw [norm_mul, circleExp_norm]
-      simp [← ofReal_one, ← ofReal_sub, norm_real, dist_eq, abs_sub_comm]
+      simp [← ofReal_one, ← ofReal_sub, norm_real, Real.dist_eq, abs_sub_comm]
     _ < ε := hr
 
 private theorem bottom_derivative (n : ℕ) (x : ℝ) :
@@ -435,13 +435,13 @@ private theorem no_continuous_real_seed {v : ℂ → ℝ} (hv : ContinuousOn v c
   let l : Filter ℝ := 𝓝[Ioo (0 : ℝ) 1] 1
   have hl : Tendsto Real.log l (𝓝 0) := by
     change Tendsto Real.log (𝓝[Ioo (0 : ℝ) 1] 1) (𝓝 0)
-    simpa only [log_one] using (continuousAt_log one_ne_zero).tendsto.mono_left
+    simpa only [Real.log_one] using (continuousAt_log one_ne_zero).tendsto.mono_left
       (nhdsWithin_le_nhds (a := (1 : ℝ)) (s := Ioo 0 1))
   have hm : ∀ᶠ r in l, r ∈ Ioo (0 : ℝ) 1 := self_mem_nhdsWithin
   have hs : ∀ᶠ r in l, radialLift r ∈ openStrip := by
     have hb := hl.eventually (lt_mem_nhds (by norm_num : (-1 : ℝ) < 0))
     filter_upwards [hm, hb] with r hr hb
-    have hi : (radialLift r).im = -log r := by simp [radialLift]
+    have hi : (radialLift r).im = -Real.log r := by simp [radialLift]
     change 0 < (radialLift r).im ∧ (radialLift r).im < 1
     rw [hi]
     exact ⟨neg_pos.mpr (log_neg hr.1 hr.2), by linarith⟩
