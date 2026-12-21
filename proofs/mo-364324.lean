@@ -433,7 +433,7 @@ lemma Q5 (m a b : ℕ) (n : ℤ)
   have hn : 0 < n := by
     have hz : 0 ≤ (m : ℝ) / sqrt 2 * a := by positivity
     exact_mod_cast (show (0 : ℝ) < n by linarith)
-  have hnat : (n.toNat : ℝ) = (n : ℝ) := by exact_mod_cast toNat_of_nonneg hn.le
+  have hnat : (n.toNat : ℝ) = (n : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hn.le
   have hd2 : (n : ℝ) * sqrt 2 - (m : ℝ) * a =
       ((n : ℝ) - (m : ℝ) / sqrt 2 * a) * sqrt 2 := by
     field_simp [h2.ne']
