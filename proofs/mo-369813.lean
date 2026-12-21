@@ -29,7 +29,7 @@ theorem pf_jensen (p : ℝ) (hp : 1 < p) (F w : ℝ → ENNReal) (hF : AEMeasura
       F y * w y := by
     rw [mul_rpow_of_nonneg _ _ ha, ← ENNReal.rpow_mul, hmul,
       ENNReal.rpow_one, mul_assoc, ← rpow_add_of_nonneg _ _ ha hb,
-      hab, rpow_one]
+      hab, ENNReal.rpow_one]
   have h := lintegral_mul_norm_pow_le ((hF.pow_const p).mul hw) hw ha hb hab
   have hbound : (∫⁻ y, F y * w y) ≤
       (∫⁻ y, F y ^ p * w y) ^ (1 / p) * (∫⁻ y, w y) ^ (1 - 1 / p) := by
