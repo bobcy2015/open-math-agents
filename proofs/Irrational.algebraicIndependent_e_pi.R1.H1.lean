@@ -10,7 +10,7 @@ the sum would equal `c 0 0 ≠ 0`. This contradicts the hypothesis. -/
 
 namespace EPiR1H1
 
-open MvPolynomial Finset
+open MvPolynomial Finset Real
 
 noncomputable def mono (u v : ℕ) : Fin 2 →₀ ℕ := Finsupp.single 0 u + Finsupp.single 1 v
 
@@ -52,60 +52,60 @@ theorem OMA.solution : OMA.R_Irrational_algebraicIndependent_e_pi_R1.H1 := by
   have hdvd : ∀ s, (p.coeff s).den ∣ N := by
     intro s
     by_cases hs : s ∈ p.support
-    · rw [hN]; exact Finset.dvd_prod_of_mem _ hs
+    · rw [hN]; exact dvd_prod_of_mem _ hs
     · have h0 : p.coeff s = 0 := not_not.mp ((mem_support_iff).not.mp hs)
       rw [h0]; simp
   have hcq : ∀ s, (((p.coeff s).num * ((N / (p.coeff s).den : ℕ) : ℤ) : ℤ) : ℝ) =
       (N : ℝ) * ((p.coeff s : ℚ) : ℝ) := fun s => scale N _ (hdvd s)
-  have hle_a : ∀ s ∈ p.support, a ≤ s 0 := fun s hs => ha ▸ Finset.inf'_le _ hs
-  have hle_b : ∀ s ∈ p.support, b ≤ s 1 := fun s hs => hb ▸ Finset.inf'_le _ hs
+  have hle_a : ∀ s ∈ p.support, a ≤ s 0 := fun s hs => ha ▸ inf'_le _ hs
+  have hle_b : ∀ s ∈ p.support, b ≤ s 1 := fun s hs => hb ▸ inf'_le _ hs
   have hle_D : ∀ s ∈ p.support, s 0 + s 1 ≤ D :=
-    fun s hs => hD ▸ Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s 0 + s 1) hs
+    fun s hs => hD ▸ le_sup (f := fun s : Fin 2 →₀ ℕ => s 0 + s 1) hs
   let c : Fin (D + 1) → Fin (D + 1) → ℤ := fun i j =>
     (p.coeff (mono (i + a) (j + b))).num *
       ((N / (p.coeff (mono (i + a) (j + b))).den : ℕ) : ℤ)
   have hc : ∀ i j, (c i j : ℝ) = (N : ℝ) * ((p.coeff (mono (i + a) (j + b)) : ℚ) : ℝ) :=
     fun i j => hcq _
   -- the value of `p` at `(e, π)`
-  have hev : (aeval ![Real.exp 1, Real.pi]) p =
-      ∑ s ∈ p.support, ((p.coeff s : ℚ) : ℝ) * (Real.exp 1 ^ s 0 * Real.pi ^ s 1) := by
+  have hev : (aeval ![exp 1, pi]) p =
+      ∑ s ∈ p.support, ((p.coeff s : ℚ) : ℝ) * (exp 1 ^ s 0 * pi ^ s 1) := by
     rw [aeval_def, eval₂_eq']
-    refine Finset.sum_congr rfl (fun s _ => ?_)
+    refine sum_congr rfl (fun s _ => ?_)
     simp [Fin.prod_univ_two, eq_ratCast]
-  have hexp : ∀ n : ℕ, Real.exp (n : ℝ) = Real.exp 1 ^ n := fun n => by
-    rw [← Real.exp_nat_mul, mul_one]
+  have hexp : ∀ n : ℕ, exp (n : ℝ) = exp 1 ^ n := fun n => by
+    rw [← exp_nat_mul, mul_one]
   set T := ∑ i : Fin (D + 1), ∑ j : Fin (D + 1),
-    (c i j : ℝ) * Real.exp (i : ℝ) * Real.pi ^ (j : ℕ) with hT
+    (c i j : ℝ) * exp (i : ℝ) * pi ^ (j : ℕ) with hT
   let F : (Fin 2 →₀ ℕ) → ℝ := fun s =>
-    (N : ℝ) * ((p.coeff s : ℚ) : ℝ) * (Real.exp 1 ^ s 0 * Real.pi ^ s 1)
-  have hprod : T * (Real.exp 1 ^ a * Real.pi ^ b) = (N : ℝ) * (aeval ![Real.exp 1, Real.pi]) p := by
-    have e1 : T * (Real.exp 1 ^ a * Real.pi ^ b) =
+    (N : ℝ) * ((p.coeff s : ℚ) : ℝ) * (exp 1 ^ s 0 * pi ^ s 1)
+  have hprod : T * (exp 1 ^ a * pi ^ b) = (N : ℝ) * (aeval ![exp 1, pi]) p := by
+    have e1 : T * (exp 1 ^ a * pi ^ b) =
         ∑ x : Fin (D + 1) × Fin (D + 1), F (mono (x.1 + a) (x.2 + b)) := by
-      rw [hT, Fintype.sum_prod_type, Finset.sum_mul]
-      refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
+      rw [hT, Fintype.sum_prod_type, sum_mul]
+      refine sum_congr rfl (fun i _ => ?_)
+      rw [sum_mul]
+      refine sum_congr rfl (fun j _ => ?_)
       simp only [F, hc, hexp, mono0, mono1, pow_add]
       ring
-    have hinj : ∀ x ∈ (Finset.univ : Finset (Fin (D + 1) × Fin (D + 1))),
-        ∀ y ∈ (Finset.univ : Finset (Fin (D + 1) × Fin (D + 1))),
+    have hinj : ∀ x ∈ (univ : Finset (Fin (D + 1) × Fin (D + 1))),
+        ∀ y ∈ (univ : Finset (Fin (D + 1) × Fin (D + 1))),
         mono (x.1 + a) (x.2 + b) = mono (y.1 + a) (y.2 + b) → x = y := by
       intro x _ y _ hxy
       have h0 := congrArg (fun s : Fin 2 →₀ ℕ => s 0) hxy
       have h1 := congrArg (fun s : Fin 2 →₀ ℕ => s 1) hxy
       simp only [mono0, mono1] at h0 h1
       exact Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
-    rw [e1, ← Finset.sum_image (f := F) hinj, hev, Finset.mul_sum]
+    rw [e1, ← sum_image (f := F) hinj, hev, mul_sum]
     symm
-    calc ∑ s ∈ p.support, (N : ℝ) * (((p.coeff s : ℚ) : ℝ) * (Real.exp 1 ^ s 0 * Real.pi ^ s 1))
-        = ∑ s ∈ p.support, F s := Finset.sum_congr rfl (fun s _ => by simp only [F]; ring)
-      _ = _ := Finset.sum_subset ?_ ?_
+    calc ∑ s ∈ p.support, (N : ℝ) * (((p.coeff s : ℚ) : ℝ) * (exp 1 ^ s 0 * pi ^ s 1))
+        = ∑ s ∈ p.support, F s := sum_congr rfl (fun s _ => by simp only [F]; ring)
+      _ = _ := sum_subset ?_ ?_
     · intro s hs
-      rw [Finset.mem_image]
+      rw [mem_image]
       have h0 := hle_a s hs
       have h1 := hle_b s hs
       have h2 := hle_D s hs
-      refine ⟨(⟨s 0 - a, by omega⟩, ⟨s 1 - b, by omega⟩), Finset.mem_univ _, ?_⟩
+      refine ⟨(⟨s 0 - a, by omega⟩, ⟨s 1 - b, by omega⟩), mem_univ _, ?_⟩
       simp only
       rw [Nat.sub_add_cancel h0, Nat.sub_add_cancel h1, mono_eta]
     · intro s _ hs
@@ -123,8 +123,8 @@ theorem OMA.solution : OMA.R_Irrational_algebraicIndependent_e_pi_R1.H1 := by
     have : ((p.coeff (mono (i + a) (j + b)) : ℚ) : ℝ) = 0 :=
       (mul_eq_zero.mp this.symm).resolve_left hN0
     exact h0 (by exact_mod_cast this)
-  obtain ⟨sa, hsa, hsa'⟩ := Finset.exists_mem_eq_inf' hS (fun s => s 0)
-  obtain ⟨sb, hsb, hsb'⟩ := Finset.exists_mem_eq_inf' hS (fun s => s 1)
+  obtain ⟨sa, hsa, hsa'⟩ := exists_mem_eq_inf' hS (fun s => s 0)
+  obtain ⟨sb, hsb, hsb'⟩ := exists_mem_eq_inf' hS (fun s => s 1)
   have hA : ∃ j : Fin (D + 1), c 0 j ≠ 0 := by
     have h1 := hle_b sa hsa
     have h2 := hle_D sa hsa
@@ -158,7 +158,7 @@ theorem OMA.solution : OMA.R_Irrational_algebraicIndependent_e_pi_R1.H1 := by
         simp
       · intro i hi
         have : (i : ℕ) ≠ 0 := fun e => hi (Fin.ext e)
-        refine Finset.sum_eq_zero (fun j _ => ?_)
+        refine sum_eq_zero (fun j _ => ?_)
         rw [hcon i j (by omega)]
         simp
     rw [hT0] at hT00
