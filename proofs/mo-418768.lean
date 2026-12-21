@@ -4,12 +4,12 @@ import Mathlib
 
 namespace OMA.X89W1C
 
-open MeasureTheory
+open MeasureTheory Set Nat Metric Real ENNReal Int
 
 lemma part1 (N : ℕ) (B : Set (EuclideanSpace ℝ (Fin N)))
     (u : EuclideanSpace ℝ (Fin N) → ℝ) (s k l : ℝ)
     (hB : MeasurableSet B) (hu : Measurable u) (hkl : k < l) :
-    2 * ENNReal.ofReal (l - k) * OMA.S_mo_418768.levelSetInteraction B u ((N : ℝ) + s) k l ≤
+    2 * ofReal (l - k) * OMA.S_mo_418768.levelSetInteraction B u ((N : ℝ) + s) k l ≤
       OMA.S_mo_418768.gagliardoSeminorm B u ((N : ℝ) + s) := by
   unfold OMA.S_mo_418768.gagliardoSeminorm OMA.S_mo_418768.levelSetInteraction
   set p : ℝ := (N : ℝ) + s
@@ -18,50 +18,50 @@ lemma part1 (N : ℕ) (B : Set (EuclideanSpace ℝ (Fin N)))
   have hE : MeasurableSet E := hB.inter (measurableSet_lt hu measurable_const)
   have hF : MeasurableSet F := hB.inter (measurableSet_lt measurable_const hu)
   have hdisj : Disjoint E F := by
-    rw [Set.disjoint_left]
+    rw [disjoint_left]
     rintro x ⟨_, h1⟩ ⟨_, h2⟩
     linarith
   have hpt : ∀ x y, (u x < k ∧ l < u y) ∨ (l < u x ∧ u y < k) →
-      ENNReal.ofReal (l - k) * ENNReal.ofReal (1 / ‖x - y‖ ^ p) ≤
-        ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
+      ofReal (l - k) * ofReal (1 / ‖x - y‖ ^ p) ≤
+        ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
     intro x y h
-    rw [← ENNReal.ofReal_mul (by linarith)]
-    apply ENNReal.ofReal_le_ofReal
+    rw [← ofReal_mul (by linarith)]
+    apply ofReal_le_ofReal
     rw [div_eq_mul_one_div |u x - u y|]
     apply mul_le_mul_of_nonneg_right _ (by positivity)
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [abs_sub_comm, abs_of_pos (by linarith)]; linarith
     · rw [abs_of_pos (by linarith)]; linarith
   have hK : Measurable (Function.uncurry fun x y : EuclideanSpace ℝ (Fin N) =>
-      ENNReal.ofReal (1 / ‖x - y‖ ^ p)) := by
+      ofReal (1 / ‖x - y‖ ^ p)) := by
     apply Measurable.ennreal_ofReal
     apply Measurable.div measurable_const
     exact ((measurable_fst.sub measurable_snd).norm).pow_const p
-  have step1 : ∫⁻ x in E, ∫⁻ y in F, ENNReal.ofReal (l - k) * ENNReal.ofReal (1 / ‖x - y‖ ^ p)
-      ≤ ∫⁻ x in E, ∫⁻ y in B, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
+  have step1 : ∫⁻ x in E, ∫⁻ y in F, ofReal (l - k) * ofReal (1 / ‖x - y‖ ^ p)
+      ≤ ∫⁻ x in E, ∫⁻ y in B, ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
     apply setLIntegral_mono' hE
     intro x hx
-    calc _ ≤ ∫⁻ y in F, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) :=
+    calc _ ≤ ∫⁻ y in F, ofReal (|u x - u y| / ‖x - y‖ ^ p) :=
           setLIntegral_mono' hF (fun y hy => hpt x y (Or.inl ⟨hx.2, hy.2⟩))
       _ ≤ _ := lintegral_mono_set (fun y hy => hy.1)
-  have step2 : ∫⁻ x in F, ∫⁻ y in E, ENNReal.ofReal (l - k) * ENNReal.ofReal (1 / ‖x - y‖ ^ p)
-      ≤ ∫⁻ x in F, ∫⁻ y in B, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
+  have step2 : ∫⁻ x in F, ∫⁻ y in E, ofReal (l - k) * ofReal (1 / ‖x - y‖ ^ p)
+      ≤ ∫⁻ x in F, ∫⁻ y in B, ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
     apply setLIntegral_mono' hF
     intro x hx
-    calc _ ≤ ∫⁻ y in E, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) :=
+    calc _ ≤ ∫⁻ y in E, ofReal (|u x - u y| / ‖x - y‖ ^ p) :=
           setLIntegral_mono' hE (fun y hy => hpt x y (Or.inr ⟨hx.2, hy.2⟩))
       _ ≤ _ := lintegral_mono_set (fun y hy => hy.1)
-  have swap : ∫⁻ x in F, ∫⁻ y in E, ENNReal.ofReal (1 / ‖x - y‖ ^ p) =
-      ∫⁻ x in E, ∫⁻ y in F, ENNReal.ofReal (1 / ‖x - y‖ ^ p) := by
+  have swap : ∫⁻ x in F, ∫⁻ y in E, ofReal (1 / ‖x - y‖ ^ p) =
+      ∫⁻ x in E, ∫⁻ y in F, ofReal (1 / ‖x - y‖ ^ p) := by
     rw [lintegral_lintegral_swap hK.aemeasurable]
     congr 1; ext x; congr 1; ext y
     rw [norm_sub_rev]
-  have hsplit : (∫⁻ x in E, ∫⁻ y in B, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p)) +
-      ∫⁻ x in F, ∫⁻ y in B, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) ≤
-      ∫⁻ x in B, ∫⁻ y in B, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
+  have hsplit : (∫⁻ x in E, ∫⁻ y in B, ofReal (|u x - u y| / ‖x - y‖ ^ p)) +
+      ∫⁻ x in F, ∫⁻ y in B, ofReal (|u x - u y| / ‖x - y‖ ^ p) ≤
+      ∫⁻ x in B, ∫⁻ y in B, ofReal (|u x - u y| / ‖x - y‖ ^ p) := by
     rw [← lintegral_union hF hdisj]
-    exact lintegral_mono_set (Set.union_subset (fun x hx => hx.1) (fun x hx => hx.1))
-  simp only [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top] at step1 step2
+    exact lintegral_mono_set (union_subset (fun x hx => hx.1) (fun x hx => hx.1))
+  simp only [lintegral_const_mul' _ _ ofReal_ne_top] at step1 step2
   rw [swap] at step2
   rw [two_mul, add_mul]
   exact le_trans (add_le_add step1 step2) hsplit
@@ -96,7 +96,7 @@ lemma psi_lip (a b : ℝ) : |psi a - psi b| ≤ |a - b| := by
 lemma psi_cont : Continuous psi := by
   apply (LipschitzWith.of_dist_le_mul (K := 1) (f := psi) _).continuous
   intro a b
-  simp only [Real.dist_eq, NNReal.coe_one, one_mul]
+  simp only [dist_eq, NNReal.coe_one, one_mul]
   exact psi_lip a b
 
 lemma psi_lo (r : ℝ) (h0 : 0 ≤ r) (h : r < 1 / 2) : psi r = r := by
@@ -123,14 +123,14 @@ lemma psi_mid (t : ℝ) (m : ℤ) (h1 : 3 / 8 < t - m) (h2 : t - m < 5 / 8) : 3 
 
 lemma vol_periodic (A : Set ℝ) (hA : MeasurableSet A)
     (hper : ∀ (t : ℝ) (m : ℤ), t + m ∈ A ↔ t ∈ A) (n : ℕ) :
-    volume (A ∩ Set.Ico 0 (n : ℝ)) = n * volume (A ∩ Set.Ico 0 1) := by
+    volume (A ∩ Ico 0 (n : ℝ)) = n * volume (A ∩ Ico 0 1) := by
   induction n with
   | zero => simp
   | succ n ih =>
-    have hsplit : A ∩ Set.Ico 0 ((n + 1 : ℕ) : ℝ) =
-        (A ∩ Set.Ico 0 (n : ℝ)) ∪ ((fun t => t + (-(n : ℝ))) ⁻¹' (A ∩ Set.Ico 0 1)) := by
+    have hsplit : A ∩ Ico 0 ((n + 1 : ℕ) : ℝ) =
+        (A ∩ Ico 0 (n : ℝ)) ∪ ((fun t => t + (-(n : ℝ))) ⁻¹' (A ∩ Ico 0 1)) := by
       ext t
-      simp only [Set.mem_inter_iff, Set.mem_Ico, Set.mem_union, Set.mem_preimage]
+      simp only [mem_inter_iff, mem_Ico, mem_union, mem_preimage]
       have := hper (t + -(n : ℝ)) n
       push_cast at this ⊢
       rw [show t + -(n : ℝ) + n = t by ring] at this
@@ -142,11 +142,11 @@ lemma vol_periodic (A : Set ℝ) (hA : MeasurableSet A)
       · rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
         · exact ⟨h1, h2, by linarith⟩
         · refine ⟨this.2 h1, ?_, by linarith⟩
-          have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+          have : (0 : ℝ) ≤ n := cast_nonneg n
           linarith
-    have hdisj : Disjoint (A ∩ Set.Ico 0 (n : ℝ))
-        ((fun t => t + (-(n : ℝ))) ⁻¹' (A ∩ Set.Ico 0 1)) := by
-      rw [Set.disjoint_left]
+    have hdisj : Disjoint (A ∩ Ico 0 (n : ℝ))
+        ((fun t => t + (-(n : ℝ))) ⁻¹' (A ∩ Ico 0 1)) := by
+      rw [disjoint_left]
       rintro t ⟨_, _, h1⟩ ⟨_, h2, _⟩
       linarith
     rw [hsplit, measure_union hdisj ((hA.inter measurableSet_Ico).preimage (measurable_add_const _)),
@@ -160,10 +160,10 @@ namespace OMA.X89W1C
 
 open MeasureTheory
 
-lemma volA : volume ({t | psi t < 1 / 8} ∩ Set.Ico 0 1) = ENNReal.ofReal (1 / 4) := by
-  have : {t | psi t < 1 / 8} ∩ Set.Ico 0 1 = Set.Ico 0 (1 / 8) ∪ Set.Ioo (7 / 8) 1 := by
+lemma volA : volume ({t | psi t < 1 / 8} ∩ Ico 0 1) = ofReal (1 / 4) := by
+  have : {t | psi t < 1 / 8} ∩ Ico 0 1 = Ico 0 (1 / 8) ∪ Ioo (7 / 8) 1 := by
     ext t
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_Ico, Set.mem_union, Set.mem_Ioo]
+    simp only [mem_inter_iff, mem_setOf_eq, mem_Ico, mem_union, mem_Ioo]
     constructor
     · rintro ⟨h1, h2, h3⟩
       by_cases h : t < 1 / 2
@@ -172,17 +172,17 @@ lemma volA : volume ({t | psi t < 1 / 8} ∩ Set.Ico 0 1) = ENNReal.ofReal (1 / 
     · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
       · exact ⟨by rw [psi_lo t h1 (by linarith)]; exact h2, h1, by linarith⟩
       · exact ⟨by rw [psi_hi t (by linarith) h2]; linarith, by linarith, h2⟩
-  rw [this, measure_union _ measurableSet_Ioo, Real.volume_Ico, Real.volume_Ioo,
-    ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+  rw [this, measure_union _ measurableSet_Ioo, volume_Ico, volume_Ioo,
+    ← ofReal_add (by norm_num) (by norm_num)]
   · norm_num
-  · rw [Set.disjoint_left]
+  · rw [disjoint_left]
     rintro t ⟨_, h1⟩ ⟨h2, _⟩
     linarith
 
-lemma volB : volume ({t | 3 / 8 < psi t} ∩ Set.Ico 0 1) = ENNReal.ofReal (1 / 4) := by
-  have : {t | 3 / 8 < psi t} ∩ Set.Ico 0 1 = Set.Ioo (3 / 8) (5 / 8) := by
+lemma volB : volume ({t | 3 / 8 < psi t} ∩ Ico 0 1) = ofReal (1 / 4) := by
+  have : {t | 3 / 8 < psi t} ∩ Ico 0 1 = Ioo (3 / 8) (5 / 8) := by
     ext t
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_Ico, Set.mem_Ioo]
+    simp only [mem_inter_iff, mem_setOf_eq, mem_Ico, mem_Ioo]
     constructor
     · rintro ⟨h1, h2, h3⟩
       by_cases h : t < 1 / 2
@@ -193,21 +193,21 @@ lemma volB : volume ({t | 3 / 8 < psi t} ∩ Set.Ico 0 1) = ENNReal.ofReal (1 / 
       by_cases h : t < 1 / 2
       · rw [psi_lo t (by linarith) h]; exact h1
       · rw [psi_hi t (by linarith) (by linarith)]; linarith
-  rw [this, Real.volume_Ioo]
+  rw [this, volume_Ioo]
   norm_num
 
 lemma vol_scaled (A : Set ℝ) (hA : MeasurableSet A)
     (hper : ∀ (t : ℝ) (m : ℤ), t + m ∈ A ↔ t ∈ A) (n : ℕ) (hn : 1 ≤ n)
-    (h4 : volume (A ∩ Set.Ico 0 1) = ENNReal.ofReal (1 / 4)) :
-    volume ((fun x : ℝ => (n : ℝ) / 2 * x + n / 2) ⁻¹' (A ∩ Set.Ioo 0 n)) =
-      ENNReal.ofReal (1 / 2) := by
+    (h4 : volume (A ∩ Ico 0 1) = ofReal (1 / 4)) :
+    volume ((fun x : ℝ => (n : ℝ) / 2 * x + n / 2) ⁻¹' (A ∩ Ioo 0 n)) =
+      ofReal (1 / 2) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have e : (fun x : ℝ => (n : ℝ) / 2 * x + n / 2) ⁻¹' (A ∩ Set.Ioo 0 n) =
-      (fun x : ℝ => (n : ℝ) / 2 * x) ⁻¹' ((fun t => t + (n : ℝ) / 2) ⁻¹' (A ∩ Set.Ioo 0 n)) := rfl
-  rw [e, Real.volume_preimage_mul_left (by positivity), measure_preimage_add_right,
+  have e : (fun x : ℝ => (n : ℝ) / 2 * x + n / 2) ⁻¹' (A ∩ Ioo 0 n) =
+      (fun x : ℝ => (n : ℝ) / 2 * x) ⁻¹' ((fun t => t + (n : ℝ) / 2) ⁻¹' (A ∩ Ioo 0 n)) := rfl
+  rw [e, volume_preimage_mul_left (by positivity), measure_preimage_add_right,
     measure_congr ((Filter.EventuallyEq.refl _ A).inter (Ioo_ae_eq_Ico (μ := volume))),
-    vol_periodic A hA hper n, h4, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_mul (by positivity)]
+    vol_periodic A hA hper n, h4, ← ofReal_natCast, ← ofReal_mul (by positivity),
+    ← ofReal_mul (by positivity)]
   congr 1
   rw [abs_of_pos (by positivity)]
   field_simp
@@ -215,11 +215,11 @@ lemma vol_scaled (A : Set ℝ) (hA : MeasurableSet A)
 
 lemma perA : ∀ (t : ℝ) (m : ℤ), t + m ∈ {t | psi t < 1 / 8} ↔ t ∈ {t | psi t < 1 / 8} := by
   intro t m
-  simp only [Set.mem_setOf_eq, psi_periodic]
+  simp only [mem_setOf_eq, psi_periodic]
 
 lemma perB : ∀ (t : ℝ) (m : ℤ), t + m ∈ {t | 3 / 8 < psi t} ↔ t ∈ {t | 3 / 8 < psi t} := by
   intro t m
-  simp only [Set.mem_setOf_eq, psi_periodic]
+  simp only [mem_setOf_eq, psi_periodic]
 
 end OMA.X89W1C
 
@@ -229,66 +229,66 @@ open MeasureTheory
 
 lemma gag_fin (u : ℝ → ℝ) (L s : ℝ) (hL : 0 ≤ L) (hs1 : s < 1)
     (hu : ∀ x y, |u x - u y| ≤ L * |x - y|) :
-    OMA.S_mo_418768.gagliardoSeminorm (Metric.ball (0 : ℝ) 1) u (1 + s) < ⊤ := by
+    OMA.S_mo_418768.gagliardoSeminorm (ball (0 : ℝ) 1) u (1 + s) < ⊤ := by
   unfold OMA.S_mo_418768.gagliardoSeminorm
-  set g : ℝ → ENNReal := fun z => ENNReal.ofReal (L * |z| ^ (-s))
-  have hint : IntegrableOn (fun z : ℝ => L * |z| ^ (-s)) (Metric.ball 0 2) volume := by
+  set g : ℝ → ENNReal := fun z => ofReal (L * |z| ^ (-s))
+  have hint : IntegrableOn (fun z : ℝ => L * |z| ^ (-s)) (ball 0 2) volume := by
     apply integrableOn_ball_of_norm_le_rpow (E := ℝ) (μ := volume) (by simp) (α := s)
       (by simpa using hs1)
     · exact Filter.Eventually.of_forall fun z => by
-        rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+        rw [norm_eq_abs, norm_eq_abs, abs_of_nonneg (by positivity)]
     · exact (measurable_const.mul (continuous_abs.measurable.pow_const _)).aestronglyMeasurable
-  have hC : ∫⁻ z in Metric.ball 0 2, g z < ⊤ := hint.setLIntegral_lt_top
-  have hpt : ∀ x y : ℝ, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ (1 + s)) ≤ g (x - y) := by
+  have hC : ∫⁻ z in ball 0 2, g z < ⊤ := hint.setLIntegral_lt_top
+  have hpt : ∀ x y : ℝ, ofReal (|u x - u y| / ‖x - y‖ ^ (1 + s)) ≤ g (x - y) := by
     intro x y
-    apply ENNReal.ofReal_le_ofReal
-    rw [Real.norm_eq_abs]
+    apply ofReal_le_ofReal
+    rw [norm_eq_abs]
     by_cases hxy : x = y
     · subst hxy; simp only [sub_self, abs_zero, zero_div]; positivity
     · have hd : 0 < |x - y| := abs_pos.2 (sub_ne_zero.2 hxy)
       calc |u x - u y| / |x - y| ^ (1 + s) ≤ L * |x - y| / |x - y| ^ (1 + s) :=
             div_le_div_of_nonneg_right (hu x y) (by positivity)
         _ = L * |x - y| ^ (-s) := by
-            rw [Real.rpow_add hd, Real.rpow_one, Real.rpow_neg hd.le]
+            rw [rpow_add hd, rpow_one, rpow_neg hd.le]
             field_simp
-  have hinner : ∀ x ∈ Metric.ball (0 : ℝ) 1,
-      ∫⁻ y in Metric.ball (0 : ℝ) 1, ENNReal.ofReal (|u x - u y| / ‖x - y‖ ^ (1 + s)) ≤
-        ∫⁻ z in Metric.ball 0 2, g z := by
+  have hinner : ∀ x ∈ ball (0 : ℝ) 1,
+      ∫⁻ y in ball (0 : ℝ) 1, ofReal (|u x - u y| / ‖x - y‖ ^ (1 + s)) ≤
+        ∫⁻ z in ball 0 2, g z := by
     intro x hx
-    calc _ ≤ ∫⁻ y in Metric.ball (0 : ℝ) 1, (Metric.ball (0 : ℝ) 2).indicator g (x - y) := by
+    calc _ ≤ ∫⁻ y in ball (0 : ℝ) 1, (ball (0 : ℝ) 2).indicator g (x - y) := by
           apply setLIntegral_mono' measurableSet_ball
           intro y hy
-          rw [Set.indicator_of_mem]
+          rw [indicator_of_mem]
           · exact hpt x y
           · rw [mem_ball_zero_iff] at hx hy ⊢
             calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le x y
               _ < 2 := by linarith
-      _ ≤ ∫⁻ y, (Metric.ball (0 : ℝ) 2).indicator g (x - y) := setLIntegral_le_lintegral _ _
-      _ = ∫⁻ z, (Metric.ball (0 : ℝ) 2).indicator g z :=
-          lintegral_sub_left_eq_self (fun z => (Metric.ball (0 : ℝ) 2).indicator g z) x
-      _ = ∫⁻ z in Metric.ball 0 2, g z := lintegral_indicator measurableSet_ball _
-  calc _ ≤ ∫⁻ x in Metric.ball (0 : ℝ) 1, ∫⁻ z in Metric.ball 0 2, g z :=
+      _ ≤ ∫⁻ y, (ball (0 : ℝ) 2).indicator g (x - y) := setLIntegral_le_lintegral _ _
+      _ = ∫⁻ z, (ball (0 : ℝ) 2).indicator g z :=
+          lintegral_sub_left_eq_self (fun z => (ball (0 : ℝ) 2).indicator g z) x
+      _ = ∫⁻ z in ball 0 2, g z := lintegral_indicator measurableSet_ball _
+  calc _ ≤ ∫⁻ x in ball (0 : ℝ) 1, ∫⁻ z in ball 0 2, g z :=
         setLIntegral_mono' measurableSet_ball hinner
-    _ = (∫⁻ z in Metric.ball 0 2, g z) * volume (Metric.ball (0 : ℝ) 1) := setLIntegral_const _ _
-    _ < ⊤ := ENNReal.mul_lt_top hC measure_ball_lt_top
+    _ = (∫⁻ z in ball 0 2, g z) * volume (ball (0 : ℝ) 1) := setLIntegral_const _ _
+    _ < ⊤ := mul_lt_top hC measure_ball_lt_top
 
 lemma inner_core (n s x a : ℝ) (hn : 0 < n) (hs : 0 < s) (Fset : Set ℝ)
-    (hsub : Set.Ioo a (a + 1 / (2 * n)) ⊆ Fset)
-    (hdist : ∀ y ∈ Set.Ioo a (a + 1 / (2 * n)), |x - y| ≤ 3 / (2 * n) ∧ 0 < |x - y|) :
-    ENNReal.ofReal (1 / (3 / (2 * n)) ^ (1 + s)) * ENNReal.ofReal (1 / (2 * n)) ≤
-      ∫⁻ y in Fset, ENNReal.ofReal (1 / ‖x - y‖ ^ (1 + s)) := by
-  calc _ = ∫⁻ y in Set.Ioo a (a + 1 / (2 * n)), ENNReal.ofReal (1 / (3 / (2 * n)) ^ (1 + s)) := by
-        rw [setLIntegral_const, Real.volume_Ioo]
+    (hsub : Ioo a (a + 1 / (2 * n)) ⊆ Fset)
+    (hdist : ∀ y ∈ Ioo a (a + 1 / (2 * n)), |x - y| ≤ 3 / (2 * n) ∧ 0 < |x - y|) :
+    ofReal (1 / (3 / (2 * n)) ^ (1 + s)) * ofReal (1 / (2 * n)) ≤
+      ∫⁻ y in Fset, ofReal (1 / ‖x - y‖ ^ (1 + s)) := by
+  calc _ = ∫⁻ y in Ioo a (a + 1 / (2 * n)), ofReal (1 / (3 / (2 * n)) ^ (1 + s)) := by
+        rw [setLIntegral_const, volume_Ioo]
         congr 2
         ring
-    _ ≤ ∫⁻ y in Set.Ioo a (a + 1 / (2 * n)), ENNReal.ofReal (1 / ‖x - y‖ ^ (1 + s)) := by
+    _ ≤ ∫⁻ y in Ioo a (a + 1 / (2 * n)), ofReal (1 / ‖x - y‖ ^ (1 + s)) := by
         apply setLIntegral_mono' measurableSet_Ioo
         intro y hy
         obtain ⟨h1, h2⟩ := hdist y hy
-        apply ENNReal.ofReal_le_ofReal
-        rw [Real.norm_eq_abs]
-        apply one_div_le_one_div_of_le (Real.rpow_pos_of_pos h2 _)
-        exact Real.rpow_le_rpow h2.le h1 (by linarith)
+        apply ofReal_le_ofReal
+        rw [norm_eq_abs]
+        apply one_div_le_one_div_of_le (rpow_pos_of_pos h2 _)
+        exact rpow_le_rpow h2.le h1 (by linarith)
     _ ≤ _ := lintegral_mono_set hsub
 
 lemma phi_bounds (n c y : ℝ) (hn : 0 < n) (h1 : 2 / n * c - 1 < y)
@@ -312,48 +312,48 @@ open MeasureTheory
 lemma part2 (s k l M : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hkl : k < l) :
     ∃ u : ℝ → ℝ,
       Measurable u ∧
-      OMA.S_mo_418768.gagliardoSeminorm (Metric.ball (0 : ℝ) 1) u (1 + s) < ⊤ ∧
-      volume {x ∈ Metric.ball (0 : ℝ) 1 | u x < k} = ENNReal.ofReal (1 / 2) ∧
-      volume {y ∈ Metric.ball (0 : ℝ) 1 | l < u y} = ENNReal.ofReal (1 / 2) ∧
-      ENNReal.ofReal M <
-        OMA.S_mo_418768.levelSetInteraction (Metric.ball (0 : ℝ) 1) u (1 + s) k l := by
+      OMA.S_mo_418768.gagliardoSeminorm (ball (0 : ℝ) 1) u (1 + s) < ⊤ ∧
+      volume {x ∈ ball (0 : ℝ) 1 | u x < k} = ofReal (1 / 2) ∧
+      volume {y ∈ ball (0 : ℝ) 1 | l < u y} = ofReal (1 / 2) ∧
+      ofReal M <
+        OMA.S_mo_418768.levelSetInteraction (ball (0 : ℝ) 1) u (1 + s) k l := by
   set Y : ℝ := 6 * |M| + 1 with hY
   have hY0 : 0 < Y := by positivity
   set n : ℕ := ⌈3 / 2 * Y ^ s⁻¹⌉₊ + 1 with hndef
   have hn1 : 1 ≤ n := by omega
   have hn : (0 : ℝ) < n := by exact_mod_cast hn1
   have hnY : 3 / 2 * Y ^ s⁻¹ ≤ n := by
-    have := Nat.le_ceil (3 / 2 * Y ^ s⁻¹)
+    have := le_ceil (3 / 2 * Y ^ s⁻¹)
     rw [hndef]; push_cast; linarith
   set φ : ℝ → ℝ := fun x => (n : ℝ) / 2 * x + n / 2 with hφ
   set u : ℝ → ℝ := fun x => k + (l - k) * (4 * psi (φ x) - 1 / 2) with hu
   have hlk : 0 < l - k := by linarith
-  have hball : ∀ x : ℝ, x ∈ Metric.ball (0 : ℝ) 1 ↔ φ x ∈ Set.Ioo 0 (n : ℝ) := by
+  have hball : ∀ x : ℝ, x ∈ ball (0 : ℝ) 1 ↔ φ x ∈ Ioo 0 (n : ℝ) := by
     intro x
-    rw [Real.ball_eq_Ioo]
-    simp only [Set.mem_Ioo, hφ]
+    rw [ball_eq_Ioo]
+    simp only [mem_Ioo, hφ]
     constructor
     · rintro ⟨h1, h2⟩; constructor <;> nlinarith
     · rintro ⟨h1, h2⟩; constructor <;> nlinarith
-  have hEset : {x ∈ Metric.ball (0 : ℝ) 1 | u x < k} =
-      φ ⁻¹' ({t | psi t < 1 / 8} ∩ Set.Ioo 0 (n : ℝ)) := by
+  have hEset : {x ∈ ball (0 : ℝ) 1 | u x < k} =
+      φ ⁻¹' ({t | psi t < 1 / 8} ∩ Ioo 0 (n : ℝ)) := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_inter_iff, hball, hu]
+    simp only [mem_setOf_eq, mem_preimage, mem_inter_iff, hball, hu]
     constructor
     · rintro ⟨h1, h2⟩; exact ⟨by nlinarith, h1⟩
     · rintro ⟨h1, h2⟩; exact ⟨h2, by nlinarith⟩
-  have hFset : {y ∈ Metric.ball (0 : ℝ) 1 | l < u y} =
-      φ ⁻¹' ({t | 3 / 8 < psi t} ∩ Set.Ioo 0 (n : ℝ)) := by
+  have hFset : {y ∈ ball (0 : ℝ) 1 | l < u y} =
+      φ ⁻¹' ({t | 3 / 8 < psi t} ∩ Ioo 0 (n : ℝ)) := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_inter_iff, hball, hu]
+    simp only [mem_setOf_eq, mem_preimage, mem_inter_iff, hball, hu]
     constructor
     · rintro ⟨h1, h2⟩; exact ⟨by nlinarith, h1⟩
     · rintro ⟨h1, h2⟩; exact ⟨h2, by nlinarith⟩
   have hmA : MeasurableSet {t : ℝ | psi t < 1 / 8} := measurableSet_lt psi_cont.measurable measurable_const
   have hmB : MeasurableSet {t : ℝ | 3 / 8 < psi t} := measurableSet_lt measurable_const psi_cont.measurable
-  have hvE : volume {x ∈ Metric.ball (0 : ℝ) 1 | u x < k} = ENNReal.ofReal (1 / 2) := by
+  have hvE : volume {x ∈ ball (0 : ℝ) 1 | u x < k} = ofReal (1 / 2) := by
     rw [hEset]; exact vol_scaled _ hmA perA n hn1 volA
-  have hvF : volume {y ∈ Metric.ball (0 : ℝ) 1 | l < u y} = ENNReal.ofReal (1 / 2) := by
+  have hvF : volume {y ∈ ball (0 : ℝ) 1 | l < u y} = ofReal (1 / 2) := by
     rw [hFset]; exact vol_scaled _ hmB perB n hn1 volB
   refine ⟨u, ?_, ?_, hvE, hvF, ?_⟩
   · exact (continuous_const.add (continuous_const.mul ((continuous_const.mul
@@ -371,14 +371,14 @@ lemma part2 (s k l M : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hkl : k < l) :
     have := mul_le_mul_of_nonneg_left this (by positivity : (0:ℝ) ≤ 4 * (l - k))
     linarith
   · unfold OMA.S_mo_418768.levelSetInteraction
-    set c0 : ENNReal := ENNReal.ofReal (1 / (3 / (2 * n)) ^ (1 + s)) *
-      ENNReal.ofReal (1 / (2 * n))
-    have hlow : ∀ x ∈ {x ∈ Metric.ball (0 : ℝ) 1 | u x < k},
-        c0 ≤ ∫⁻ y in {y ∈ Metric.ball (0 : ℝ) 1 | l < u y}, ENNReal.ofReal (1 / ‖x - y‖ ^ (1 + s)) := by
+    set c0 : ENNReal := ofReal (1 / (3 / (2 * n)) ^ (1 + s)) *
+      ofReal (1 / (2 * n))
+    have hlow : ∀ x ∈ {x ∈ ball (0 : ℝ) 1 | u x < k},
+        c0 ≤ ∫⁻ y in {y ∈ ball (0 : ℝ) 1 | l < u y}, ofReal (1 / ‖x - y‖ ^ (1 + s)) := by
       intro x hx
       rw [hEset] at hx
       obtain ⟨hx1, hx2, hx3⟩ := hx
-      simp only [Set.mem_setOf_eq] at hx1
+      simp only [mem_setOf_eq] at hx1
       set t := φ x with ht
       set j := round t with hj
       have hjt : |t - j| < 1 / 8 := hx1
@@ -431,26 +431,26 @@ lemma part2 (s k l M : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hkl : k < l) :
             _ = 3 / (2 * n) := by field_simp; ring
         · have : (0 : ℝ) < |t - φ y| := by linarith
           positivity
-    calc ENNReal.ofReal M < c0 * ENNReal.ofReal (1 / 2) := by
+    calc ofReal M < c0 * ofReal (1 / 2) := by
           simp only [c0]
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_lt_ofReal_iff (by positivity)]
+          rw [← ofReal_mul (by positivity), ← ofReal_mul (by positivity),
+            ofReal_lt_ofReal_iff (by positivity)]
           have hX : 0 < 2 * (n : ℝ) / 3 := by positivity
           have e : 1 / (3 / (2 * (n : ℝ))) ^ (1 + s) * (1 / (2 * n)) * (1 / 2) =
               (2 * (n : ℝ) / 3) ^ s / 6 := by
-            rw [one_div, ← Real.inv_rpow (by positivity), inv_div, Real.rpow_add hX,
-              Real.rpow_one]
+            rw [one_div, ← inv_rpow (by positivity), inv_div, rpow_add hX,
+              rpow_one]
             field_simp
             ring
           rw [e]
           have hb : Y ≤ (2 * (n : ℝ) / 3) ^ s := by
-            calc Y = (Y ^ s⁻¹) ^ s := (Real.rpow_inv_rpow hY0.le hs0.ne').symm
+            calc Y = (Y ^ s⁻¹) ^ s := (rpow_inv_rpow hY0.le hs0.ne').symm
               _ ≤ (2 * (n : ℝ) / 3) ^ s := by
-                apply Real.rpow_le_rpow (by positivity) _ hs0.le
+                apply rpow_le_rpow (by positivity) _ hs0.le
                 linarith
           have : M ≤ |M| := le_abs_self M
           linarith
-      _ = ∫⁻ x in {x ∈ Metric.ball (0 : ℝ) 1 | u x < k}, c0 := by
+      _ = ∫⁻ x in {x ∈ ball (0 : ℝ) 1 | u x < k}, c0 := by
           rw [setLIntegral_const, hvE]
       _ ≤ _ := by
           apply setLIntegral_mono' _ hlow
