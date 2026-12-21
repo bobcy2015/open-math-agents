@@ -329,7 +329,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_327967.main := by
     obtain ⟨hukB, huk_notm⟩ := huk
     have hk_pos : 0 < k := by
       by_contra hk0
-      have hkeq0 : k = 0 := eq_zero_of_not_pos hk0
+      have hkeq0 : k = 0 := Nat.eq_zero_of_not_pos hk0
       subst hkeq0
       have h0 := hu_eq 0 hkn
       simp only [pow_zero, mul_one, range_zero, sum_empty, add_zero] at h0
