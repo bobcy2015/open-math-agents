@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_437593
-open OMA.S_mo_437593
+open OMA.S_mo_437593 Set Function Real Polynomial Subtype Complex
 open Filter Topology
 open scoped TensorProduct
 noncomputable section
@@ -15,11 +15,11 @@ noncomputable def coord {n : ℕ} (i : Fin n) : ↥(holomorphicGerms n) :=
   germ (fun z => z i) (coord_analytic i 0)
 
 noncomputable def expg {n : ℕ} (i : Fin n) : ↥(holomorphicGerms n) :=
-  germ (fun z => Complex.exp (z i)) (coord_analytic i 0).cexp
+  germ (fun z => exp (z i)) (coord_analytic i 0).cexp
 
-lemma analytic_divided_exp : AnalyticAt ℂ (dslope Complex.exp 0) 0 := by
-  rw [Complex.analyticAt_iff_eventually_differentiableAt]
-  exact Eventually.of_forall fun z => ((Complex.differentiableOn_dslope (by simp : Set.univ ∈ 𝓝 (0 : ℂ))).2 Complex.differentiable_exp.differentiableOn).differentiableAt (by simp)
+lemma analytic_divided_exp : AnalyticAt ℂ (dslope exp 0) 0 := by
+  rw [analyticAt_iff_eventually_differentiableAt]
+  exact Eventually.of_forall fun z => ((differentiableOn_dslope (by simp : univ ∈ 𝓝 (0 : ℂ))).2 Complex.differentiable_exp.differentiableOn).differentiableAt (by simp)
 
 noncomputable def atOrigin (n : ℕ) : ↥(holomorphicGerms n) →+* ℂ where
   toFun g := g.val.liftOn (fun f => f 0) (fun _ _ h => h.self_of_nhds)
@@ -45,7 +45,7 @@ lemma map_delta (f : (Fin 1 → ℂ) → ℂ) (h : AnalyticAt ℂ f 0) :
   simp [delta, tensorToGerms, Algebra.TensorProduct.lift_tmul]
 
 noncomputable def expQuot : S :=
-  germ (fun z => dslope Complex.exp 0 (z 0 - z 1) * Complex.exp (z 1))
+  germ (fun z => dslope exp 0 (z 0 - z 1) * exp (z 1))
     ((analytic_divided_exp.comp_of_eq ((coord_analytic 0 0).sub (coord_analytic 1 0)) (by simp)).mul
       (coord_analytic 1 0).cexp)
 
@@ -55,7 +55,7 @@ lemma map_delta_coord : tensorToGerms 1 1 (delta (coord 0)) =
   rfl
 
 lemma map_delta_exp : tensorToGerms 1 1 (delta (expg 0)) =
-    germ (fun z => Complex.exp (z 0) - Complex.exp (z 1))
+    germ (fun z => exp (z 0) - exp (z 1))
       ((coord_analytic 0 0).cexp.sub (coord_analytic 1 0).cexp) := by
   rw [expg, map_delta]
   rfl
@@ -63,16 +63,16 @@ lemma map_delta_exp : tensorToGerms 1 1 (delta (expg 0)) =
 lemma exp_div : tensorToGerms 1 1 (delta (expg 0)) =
     tensorToGerms 1 1 (delta (coord 0)) * expQuot := by
   rw [map_delta_coord, map_delta_exp]
-  apply Subtype.ext
+  apply ext
   apply Germ.coe_eq.mpr
   filter_upwards [] with z
-  change Complex.exp (z 0) - Complex.exp (z 1) =
-    (z 0 - z 1) * (dslope Complex.exp 0 (z 0 - z 1) * Complex.exp (z 1))
+  change exp (z 0) - exp (z 1) =
+    (z 0 - z 1) * (dslope exp 0 (z 0 - z 1) * exp (z 1))
   by_cases h : z 0 = z 1
   · simp [h]
   rw [dslope_of_ne _ (sub_ne_zero.mpr h)]
-  simp [slope_def_field, Complex.exp_zero, Complex.exp_sub, div_eq_mul_inv]
-  field_simp [sub_ne_zero.mpr h, Complex.exp_ne_zero]
+  simp [slope_def_field, exp_zero, exp_sub, div_eq_mul_inv]
+  field_simp [sub_ne_zero.mpr h, exp_ne_zero]
   <;> ring
 open Polynomial
 
@@ -93,7 +93,7 @@ instance : IsDomain A := by
   constructor
   rintro ⟨_, f, hf, rfl⟩ ⟨_, g, hg, rfl⟩ h
   have hp : ∀ᶠ z : Fin 1 → ℂ in 𝓝 0, f z * g z = 0 :=
-    Germ.coe_eq.mp (congrArg Subtype.val h)
+    Germ.coe_eq.mp (congrArg val h)
   have fA : AnalyticAt ℂ (f ∘ line) 0 :=
     hf.comp_of_eq (line.analyticAt 0) line.map_zero
   have gA : AnalyticAt ℂ (g ∘ line) 0 :=
@@ -106,9 +106,9 @@ instance : IsDomain A := by
     filter_upwards [ht.eventually hk] with z hz
     simpa only [line_coord] using hz
   rcases fA.eventually_eq_zero_or_eventually_ne_zero with h | h
-  · exact Or.inl (Subtype.ext (Germ.coe_eq.mpr (liftZero f h)))
+  · exact Or.inl (ext (Germ.coe_eq.mpr (liftZero f h)))
   rcases gA.eventually_eq_zero_or_eventually_ne_zero with h' | h'
-  · exact Or.inr (Subtype.ext (Germ.coe_eq.mpr (liftZero g h')))
+  · exact Or.inr (ext (Germ.coe_eq.mpr (liftZero g h')))
   exfalso
   have hz := (line_tendsto.eventually hp).filter_mono
     (nhdsWithin_le_nhds : 𝓝[≠] (0 : ℂ) ≤ 𝓝 0)
@@ -119,62 +119,62 @@ instance : IsDomain A := by
   exact hh'
 
 lemma polynomial_exp_injective (p : Polynomial (Polynomial ℂ))
-    (h : ∀ z : ℂ, p.eval₂ (evalRingHom z) (Complex.exp z) = 0) : p = 0 := by
-  have hr (z : ℂ) : p.IsRoot (C (Complex.exp z)) := by
-    change p.eval (C (Complex.exp z)) = 0
+    (h : ∀ z : ℂ, p.eval₂ (evalRingHom z) (exp z) = 0) : p = 0 := by
+  have hr (z : ℂ) : p.IsRoot (C (exp z)) := by
+    change p.eval (C (exp z)) = 0
     by_contra hn
-    have hf := Polynomial.finite_setOfPred_isRoot hn
-    let a : ℂ := 2 * (Real.pi : ℂ) * Complex.I
+    have hf := finite_setOfPred_isRoot hn
+    let a : ℂ := 2 * (pi : ℂ) * I
     have ha : a ≠ 0 := by
-      exact mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero
-    have hi : Function.Injective (fun n : ℤ => z + (n : ℂ) * a) := by
+      exact mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast pi_ne_zero)) I_ne_zero
+    have hi : Injective (fun n : ℤ => z + (n : ℂ) * a) := by
       intro i j hij
       exact_mod_cast (mul_right_cancel₀ ha (add_left_cancel hij))
-    have hi' := Set.infinite_range_of_injective hi
+    have hi' := infinite_range_of_injective hi
     apply hi'.not_finite
     apply hf.subset
     rintro w ⟨n, rfl⟩
-    change (p.eval (C (Complex.exp z))).eval (z + (n : ℂ) * a) = 0
-    change evalRingHom (z + (n : ℂ) * a) (p.eval (C (Complex.exp z))) = 0
-    rw [← Polynomial.eval₂_at_apply (evalRingHom _)]
-    change p.eval₂ (evalRingHom _) (eval (z + (n : ℂ) * a) (C (Complex.exp z))) = 0
-    rw [eval_C, ← h (z + (n : ℂ) * a), Complex.exp_add]
-    simp [a, Complex.exp_int_mul_two_pi_mul_I]
+    change (p.eval (C (exp z))).eval (z + (n : ℂ) * a) = 0
+    change evalRingHom (z + (n : ℂ) * a) (p.eval (C (exp z))) = 0
+    rw [← eval₂_at_apply (evalRingHom _)]
+    change p.eval₂ (evalRingHom _) (eval (z + (n : ℂ) * a) (C (exp z))) = 0
+    rw [eval_C, ← h (z + (n : ℂ) * a), exp_add]
+    simp [a, exp_int_mul_two_pi_mul_I]
   by_contra hp
-  have hf := Polynomial.finite_setOfPred_isRoot hp
-  have hi : Function.Injective (fun x : ℝ => (C (Complex.exp (x : ℂ)) : Polynomial ℂ)) := by
+  have hf := finite_setOfPred_isRoot hp
+  have hi : Injective (fun x : ℝ => (C (exp (x : ℂ)) : Polynomial ℂ)) := by
     intro x y he
-    apply Real.exp_injective
-    have he' := Polynomial.C_injective he
-    rw [← Complex.ofReal_exp, ← Complex.ofReal_exp] at he'
-    exact Complex.ofReal_injective he'
-  apply (Set.infinite_range_of_injective hi).not_finite
+    apply exp_injective
+    have he' := C_injective he
+    rw [← ofReal_exp, ← ofReal_exp] at he'
+    exact ofReal_injective he'
+  apply (infinite_range_of_injective hi).not_finite
   exact hf.subset (by rintro _ ⟨x, rfl⟩; exact hr x)
 
 def evalCoord : Polynomial ℂ →+* A :=
-  Polynomial.eval₂RingHom (algebraMap ℂ A) (coord 0)
+  eval₂RingHom (algebraMap ℂ A) (coord 0)
 
 def polyExp : Polynomial (Polynomial ℂ) →+* A :=
-  Polynomial.eval₂RingHom evalCoord (expg 0)
+  eval₂RingHom evalCoord (expg 0)
 
 lemma polyExp_apply (p : Polynomial (Polynomial ℂ)) :
     (polyExp p).val = Germ.ofFun (fun w : Fin 1 → ℂ =>
-      p.eval₂ (evalRingHom (w 0)) (Complex.exp (w 0))) := by
-  induction p using Polynomial.induction_on' with
+      p.eval₂ (evalRingHom (w 0)) (exp (w 0))) := by
+  induction p using induction_on' with
   | add p q hp hq =>
     rw [map_add]
     change (polyExp p).val + (polyExp q).val = _
     rw [hp, hq]
     apply congrArg Germ.ofFun
     funext w
-    exact (Polynomial.eval₂_add _ _).symm
+    exact (eval₂_add _ _).symm
   | monomial n p =>
-    change (Polynomial.eval₂ evalCoord (expg 0) (monomial n p)).val = _
+    change (eval₂ evalCoord (expg 0) (monomial n p)).val = _
     rw [eval₂_monomial]
-    change ((evalCoord p).val * (Germ.ofFun (fun w : Fin 1 → ℂ => Complex.exp (w 0))) ^ n) = _
+    change ((evalCoord p).val * (Germ.ofFun (fun w : Fin 1 → ℂ => exp (w 0))) ^ n) = _
     have h (p : Polynomial ℂ) : (evalCoord p).val =
         Germ.ofFun (fun w : Fin 1 → ℂ => p.eval (w 0)) := by
-      induction p using Polynomial.induction_on' with
+      induction p using induction_on' with
       | add p q hp hq =>
         rw [map_add]
         change (evalCoord p).val + (evalCoord q).val = _
@@ -183,7 +183,7 @@ lemma polyExp_apply (p : Polynomial (Polynomial ℂ)) :
         funext w
         exact Polynomial.eval_add.symm
       | monomial j c =>
-        change (Polynomial.eval₂ (algebraMap ℂ A) (coord 0) (monomial j c)).val = _
+        change (eval₂ (algebraMap ℂ A) (coord 0) (monomial j c)).val = _
         rw [eval₂_monomial]
         change Germ.ofFun (fun _ : Fin 1 → ℂ => c) *
           (Germ.ofFun (fun w : Fin 1 → ℂ => w 0)) ^ j = _
@@ -195,29 +195,29 @@ lemma polyExp_apply (p : Polynomial (Polynomial ℂ)) :
         simp
     rw [h]
     change (Germ.coeRingHom _) (fun w : Fin 1 → ℂ => p.eval (w 0)) *
-      ((Germ.coeRingHom _) (fun w : Fin 1 → ℂ => Complex.exp (w 0))) ^ n = _
+      ((Germ.coeRingHom _) (fun w : Fin 1 → ℂ => exp (w 0))) ^ n = _
     rw [← map_pow (Germ.coeRingHom _), ← map_mul (Germ.coeRingHom _)]
     apply congrArg Germ.ofFun
     funext w
     simp
 
-lemma polyExp_injective : Function.Injective polyExp := by
+lemma polyExp_injective : Injective polyExp := by
   apply (injective_iff_map_eq_zero _).2
   intro p hp
   apply polynomial_exp_injective
-  have h := Germ.coe_eq.mp ((polyExp_apply p).symm.trans (congrArg Subtype.val hp))
-  have hz : (fun z : ℂ => p.eval₂ (evalRingHom z) (Complex.exp z)) =ᶠ[𝓝 0] 0 :=
+  have h := Germ.coe_eq.mp ((polyExp_apply p).symm.trans (congrArg val hp))
+  have hz : (fun z : ℂ => p.eval₂ (evalRingHom z) (exp z)) =ᶠ[𝓝 0] 0 :=
     line_tendsto.eventually h
-  have han (z : ℂ) : AnalyticAt ℂ (fun z : ℂ => p.eval₂ (evalRingHom z) (Complex.exp z)) z := by
+  have han (z : ℂ) : AnalyticAt ℂ (fun z : ℂ => p.eval₂ (evalRingHom z) (exp z)) z := by
     clear hp h hz
-    induction p using Polynomial.induction_on' with
+    induction p using induction_on' with
     | add p q hp hq =>
       convert hp.add hq using 1
       funext w
       exact eval₂_add _ _
     | monomial n p =>
       have hp : AnalyticAt ℂ (fun w : ℂ => p.eval w) z := by
-        induction p using Polynomial.induction_on' with
+        induction p using induction_on' with
         | add p q hp hq =>
           convert hp.add hq using 1
           funext w
@@ -228,11 +228,11 @@ lemma polyExp_injective : Function.Injective polyExp := by
           simp [Pi.mul_apply, Pi.pow_apply]
       convert hp.mul ((analyticAt_id (𝕜 := ℂ) (z := z)).cexp.pow n) using 1 <;> try rfl
       funext w
-      simp only [eval₂_monomial, Pi.mul_apply, Pi.pow_apply, Function.comp_apply, id_eq]
+      simp only [eval₂_monomial, Pi.mul_apply, Pi.pow_apply, comp_apply, id_eq]
       rfl
-  have he := (show AnalyticOnNhd ℂ _ Set.univ from fun z _ => han z).eqOn_of_preconnected_of_eventuallyEq
-    (analyticOnNhd_const (v := (0 : ℂ))) isPreconnected_univ (Set.mem_univ 0) hz
-  exact fun z => he (Set.mem_univ z)
+  have he := (show AnalyticOnNhd ℂ _ univ from fun z _ => han z).eqOn_of_preconnected_of_eventuallyEq
+    (analyticOnNhd_const (v := (0 : ℂ))) isPreconnected_univ (mem_univ 0) hz
+  exact fun z => he (mem_univ z)
 lemma regular_delta {F K : Type} [Field F] [Field K] [Algebra F K] (e : K)
     (he : Transcendental F e) (z : K ⊗[F] K)
     (hz : (e ⊗ₜ[F] 1 - 1 ⊗ₜ[F] e) * z = 0) : z = 0 := by
@@ -277,11 +277,11 @@ lemma regular_delta {F K : Type} [Field F] [Field K] [Algebra F K] (e : K)
     rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, hT]
     exact V.smul_mem _ (Submodule.subset_span ⟨j, hj, rfl⟩)
   have hli : LinearIndependent F (fun n : ℕ => e ^ n) := by
-    have hl := (Polynomial.basisMonomials F).linearIndependent.map'
-      (Polynomial.aeval e).toLinearMap (LinearMap.ker_eq_bot.mpr (transcendental_iff_injective.mp he))
+    have hl := (basisMonomials F).linearIndependent.map'
+      (aeval e).toLinearMap (LinearMap.ker_eq_bot.mpr (transcendental_iff_injective.mp he))
     convert hl using 1 <;> try rfl
     funext n
-    simp [Function.comp_def, Polynomial.aeval_def, Polynomial.eval₂_monomial]
+    simp [comp_def, aeval_def, eval₂_monomial]
   have hi' : T z ≠ 0 := hi
   have hli' : LinearIndependent F (fun n : ℕ => (⟨e ^ n * T z, hm n⟩ : V)) := by
     apply LinearIndependent.of_comp V.subtype
@@ -297,7 +297,7 @@ lemma flat_relation {B C : Type} [CommRing B] [CommRing C]
   let L : B × B →ₗ[B] B :=
     (LinearMap.mulRight B u).comp (LinearMap.fst B B B) +
       (LinearMap.mulRight B v).comp (LinearMap.snd B B B)
-  have he : Function.Exact L.ker.subtype L := LinearMap.exact_subtype_ker_map L
+  have he : Exact L.ker.subtype L := LinearMap.exact_subtype_ker_map L
   let z : C ⊗[B] (B × B) := q ⊗ₜ[B] (-1, 0) + 1 ⊗ₜ[B] (0, 1)
   have hz : L.lTensor C z = 0 := by
     apply (TensorProduct.rid B C).injective
@@ -316,18 +316,18 @@ lemma flat_relation {B C : Type} [CommRing B] [CommRing C]
     | add x y hx hy => simp [hx, hy]
   rw [hw] at hw0
   simpa [T, z] using hw0
-lemma evalCoord_injective : Function.Injective evalCoord := by
+lemma evalCoord_injective : Injective evalCoord := by
   intro p q hp
-  have hh : polyExp (Polynomial.C p) = polyExp (Polynomial.C q) := by
-    simpa [polyExp, Polynomial.eval₂RingHom] using hp
-  exact Polynomial.C_injective (polyExp_injective hh)
+  have hh : polyExp (C p) = polyExp (C q) := by
+    simpa [polyExp, eval₂RingHom] using hp
+  exact C_injective (polyExp_injective hh)
 
 abbrev K := FractionRing A
 abbrev F := FractionRing (Polynomial ℂ)
 
 def fromP : Polynomial ℂ →+* K := (algebraMap A K).comp evalCoord
 
-lemma fromP_injective : Function.Injective fromP :=
+lemma fromP_injective : Injective fromP :=
   (IsFractionRing.injective A K).comp evalCoord_injective
 
 instance : Algebra F K := (IsFractionRing.lift fromP_injective : F →+* K).toAlgebra
@@ -339,11 +339,11 @@ lemma fractionMap (p : Polynomial ℂ) :
 instance : IsScalarTower ℂ F K := by
   apply IsScalarTower.of_algebraMap_eq'
   ext c
-  change algebraMap ℂ K c = algebraMap F K (algebraMap (Polynomial ℂ) F (Polynomial.C c))
+  change algebraMap ℂ K c = algebraMap F K (algebraMap (Polynomial ℂ) F (C c))
   rw [fractionMap]
-  change algebraMap ℂ K c = algebraMap A K (evalCoord (Polynomial.C c))
-  rw [show evalCoord (Polynomial.C c) = algebraMap ℂ A c from
-    Polynomial.eval₂_C _ _, ← IsScalarTower.algebraMap_apply]
+  change algebraMap ℂ K c = algebraMap A K (evalCoord (C c))
+  rw [show evalCoord (C c) = algebraMap ℂ A c from
+    eval₂_C _ _, ← IsScalarTower.algebraMap_apply]
 
 def incl : A →ₐ[ℂ] K := IsScalarTower.toAlgHom ℂ A K
 
@@ -368,7 +368,7 @@ lemma transcendental_exp : Transcendental F (incl (expg 0)) := by
     · simp [q, finsetSum_coeff, coeff_monomial, hi, hc]
     · simp [q, finsetSum_coeff, coeff_monomial, hi, notMem_support_iff.mp hi]
   have hsmul : (d : Polynomial ℂ) • p =
-      Polynomial.C (algebraMap (Polynomial ℂ) F d.val) * p := by
+      C (algebraMap (Polynomial ℂ) F d.val) * p := by
     ext i
     rw [coeff_smul, coeff_C_mul, Algebra.smul_def]
   have hq : aeval (incl (expg 0)) (q.map (algebraMap (Polynomial ℂ) F)) = 0 := by
@@ -380,15 +380,15 @@ lemma transcendental_exp : Transcendental F (incl (expg 0)) := by
   rw [hcomp] at hq
   have hzero : (algebraMap A K) (polyExp q) = 0 := by
     change (algebraMap A K) (eval₂ evalCoord (expg 0) q) = 0
-    rw [Polynomial.hom_eval₂]
+    rw [hom_eval₂]
     exact hq
   have hq0 : q = 0 := polyExp_injective ((IsFractionRing.injective A K) (by simpa only [map_zero] using hzero))
-  rw [hq0, Polynomial.map_zero] at hmap
+  rw [hq0, map_zero] at hmap
   have hdn : algebraMap (Polynomial ℂ) F (d : Polynomial ℂ) ≠ 0 :=
     by simpa only [map_zero] using
       (IsFractionRing.injective (Polynomial ℂ) F).ne (nonZeroDivisors.ne_zero d.property)
-  have hm : (Polynomial.C (algebraMap (Polynomial ℂ) F (d : Polynomial ℂ))) * p = 0 := hsmul.symm.trans hmap.symm
-  exact (mul_eq_zero.mp hm).resolve_left (fun h => hdn (Polynomial.C_injective (h.trans Polynomial.C_0.symm)))
+  have hm : (C (algebraMap (Polynomial ℂ) F (d : Polynomial ℂ))) * p = 0 := hsmul.symm.trans hmap.symm
+  exact (mul_eq_zero.mp hm).resolve_left (fun h => hdn (C_injective (h.trans Polynomial.C_0.symm)))
 
 def toTensor : R →ₐ[ℂ] (K ⊗[F] K) :=
   Algebra.TensorProduct.lift
