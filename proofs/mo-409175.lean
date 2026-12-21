@@ -435,7 +435,7 @@ private theorem three : ThreeDimensionalFailure := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       norm_num [C, X, Y, mul_apply, Fin.sum_univ_three, diagonal,
-        sub_apply, vecHead, vecTail, cons_val_two, Fin.ext_iff]
+        Matrix.Matrix.Matrix.Matrix.Matrix.Matrix.Matrix.Matrix.Matrix.sub_apply, vecHead, vecTail, cons_val_two, Fin.ext_iff]
   rw [hC] at hc
   have hn := congrArg (fun A : M3 => (A 0 2).re) hc.eq
   norm_num [W, mul_apply, Fin.sum_univ_three, vecHead, vecTail,
