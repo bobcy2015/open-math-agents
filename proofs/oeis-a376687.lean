@@ -2,7 +2,11 @@ import OMAStatements.S_oeis_a376687
 
 open Nat Finset
 
-lemma OMA.swap_card (n : ℕ) (hn : n ≠ 0) (R : ℕ → ℕ → Prop) [∀ a b, Decidable (R a b)] :
+namespace OMA
+
+abbrev c (n : ℕ) := OMA.S_oeis_a376687.c n
+
+lemma sc (n : ℕ) (hn : n ≠ 0) (R : ℕ → ℕ → Prop) [∀ a b, Decidable (R a b)] :
     (n.divisors.filter (fun d => R d (n / d))).card
       = (n.divisors.filter (fun d => R (n / d) d)).card := by
   apply card_nbij' (fun d => n / d) (fun d => n / d)
@@ -23,75 +27,75 @@ lemma OMA.swap_card (n : ℕ) (hn : n ≠ 0) (R : ℕ → ℕ → Prop) [∀ a b
     simp only [coe_filter, Set.mem_setOf_eq, mem_divisors] at hd
     exact div_div_self hd.1.1 hn
 
-lemma OMA.two_c (n : ℕ) (hn : n ≠ 0) :
-    (n.divisors.filter (fun d => gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card = 2 * OMA.S_oeis_a376687.c n := by
-  have h : (n.divisors.filter (fun d => n / d < d ∧ gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card
-      = (n.divisors.filter (fun d => d < n / d ∧ gcd (n / d) d ≠ 1 ∧ gcd (n / d) d ≠ n / d ∧
-        gcd (n / d) d ≠ d)).card :=
-    OMA.swap_card n hn (fun d e => e < d ∧ gcd d e ≠ 1 ∧ gcd d e ≠ d ∧ gcd d e ≠ e)
-  have hc : OMA.S_oeis_a376687.c n
-      = (n.divisors.filter (fun d => d < n / d ∧ gcd (n / d) d ≠ 1 ∧ gcd (n / d) d ≠ n / d ∧
-        gcd (n / d) d ≠ d)).card := by
-    unfold OMA.S_oeis_a376687.c
+lemma tc (n : ℕ) (hn : n ≠ 0) :
+    (n.divisors.filter (fun d => Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card = 2 * c n := by
+  have h : (n.divisors.filter (fun d => n / d < d ∧ Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card
+      = (n.divisors.filter (fun d => d < n / d ∧ Nat.gcd (n / d) d ≠ 1 ∧ Nat.gcd (n / d) d ≠ n / d ∧
+        Nat.gcd (n / d) d ≠ d)).card :=
+    sc n hn (fun d e => e < d ∧ Nat.gcd d e ≠ 1 ∧ Nat.gcd d e ≠ d ∧ Nat.gcd d e ≠ e)
+  have hc : c n
+      = (n.divisors.filter (fun d => d < n / d ∧ Nat.gcd (n / d) d ≠ 1 ∧ Nat.gcd (n / d) d ≠ n / d ∧
+        Nat.gcd (n / d) d ≠ d)).card := by
+    unfold c
     congr 1
     apply filter_congr
     intro d _
     rw [gcd_comm (n / d) d]
     tauto
-  have hA : (n.divisors.filter (fun d => d < n / d ∧ gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card = OMA.S_oeis_a376687.c n := rfl
-  have e1 : (n.divisors.filter (fun d => gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card
-      = (n.divisors.filter (fun d => d < n / d ∧ gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card
-      + (n.divisors.filter (fun d => n / d < d ∧ gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card := by
+  have hA : (n.divisors.filter (fun d => d < n / d ∧ Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card = c n := rfl
+  have e1 : (n.divisors.filter (fun d => Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card
+      = (n.divisors.filter (fun d => d < n / d ∧ Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card
+      + (n.divisors.filter (fun d => n / d < d ∧ Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card := by
     simp only [card_filter]
     rw [← sum_add_distrib]
     apply sum_congr rfl
     intro d _
-    have f3 : d = n / d → gcd d (n / d) = d := by
+    have f3 : d = n / d → Nat.gcd d (n / d) = d := by
       intro h; rw [← h]; exact gcd_self d
     split_ifs <;> omega
   rw [e1, hA, h, ← hc]
   omega
 
-lemma OMA.gcnt (n : ℕ) (hn : n ≠ 0) :
-    (n.divisors.filter (fun d => gcd d (n / d) = n / d)).card
-      = (n.divisors.filter (fun d => gcd d (n / d) = d)).card := by
-  have h : (n.divisors.filter (fun d => gcd d (n / d) = n / d)).card
-      = (n.divisors.filter (fun d => gcd (n / d) d = d)).card :=
-    OMA.swap_card n hn (fun d e => gcd d e = e)
+lemma gc (n : ℕ) (hn : n ≠ 0) :
+    (n.divisors.filter (fun d => Nat.gcd d (n / d) = n / d)).card
+      = (n.divisors.filter (fun d => Nat.gcd d (n / d) = d)).card := by
+  have h : (n.divisors.filter (fun d => Nat.gcd d (n / d) = n / d)).card
+      = (n.divisors.filter (fun d => Nat.gcd (n / d) d = d)).card :=
+    sc n hn (fun d e => Nat.gcd d e = e)
   rw [h]
   congr 1
   apply filter_congr
   intro d _
   rw [gcd_comm]
 
-lemma OMA.bounds (n : ℕ) (hn : 1 < n) :
-    n.divisors.card + 2 ≤ 2 * OMA.S_oeis_a376687.c n
-        + (n.divisors.filter (fun d => gcd d (n / d) = 1)).card
-        + 2 * (n.divisors.filter (fun d => gcd d (n / d) = d)).card ∧
-    2 * OMA.S_oeis_a376687.c n
-        + (n.divisors.filter (fun d => gcd d (n / d) = 1)).card
-        + 2 * (n.divisors.filter (fun d => gcd d (n / d) = d)).card ≤ n.divisors.card + 3 := by
+lemma bd (n : ℕ) (hn : 1 < n) :
+    n.divisors.card + 2 ≤ 2 * c n
+        + (n.divisors.filter (fun d => Nat.gcd d (n / d) = 1)).card
+        + 2 * (n.divisors.filter (fun d => Nat.gcd d (n / d) = d)).card ∧
+    2 * c n
+        + (n.divisors.filter (fun d => Nat.gcd d (n / d) = 1)).card
+        + 2 * (n.divisors.filter (fun d => Nat.gcd d (n / d) = d)).card ≤ n.divisors.card + 3 := by
   have hn0 : n ≠ 0 := by omega
   have hq : (n.divisors.filter (fun d => d = n / d)).card ≤ 1 := by
     rw [card_le_one]
     intro a ha b hb
     simp only [mem_filter, mem_divisors] at ha hb
-    have h1 : a * (n / a) = n := mul_div_cancel' ha.1.1
-    have h2 : b * (n / b) = n := mul_div_cancel' hb.1.1
+    have h1 : a * (n / a) = n := Nat.mul_div_cancel' ha.1.1
+    have h2 : b * (n / b) = n := Nat.mul_div_cancel' hb.1.1
     rw [← ha.2] at h1
     rw [← hb.2] at h2
     exact Nat.mul_self_inj.mp (h1.trans h2.symm)
-  have key : (n.divisors.filter (fun d => gcd d (n / d) ≠ 1 ∧ gcd d (n / d) ≠ d ∧
-        gcd d (n / d) ≠ n / d)).card
-      + (n.divisors.filter (fun d => gcd d (n / d) = 1)).card
-      + (n.divisors.filter (fun d => gcd d (n / d) = d)).card
-      + (n.divisors.filter (fun d => gcd d (n / d) = n / d)).card
+  have key : (n.divisors.filter (fun d => Nat.gcd d (n / d) ≠ 1 ∧ Nat.gcd d (n / d) ≠ d ∧
+        Nat.gcd d (n / d) ≠ n / d)).card
+      + (n.divisors.filter (fun d => Nat.gcd d (n / d) = 1)).card
+      + (n.divisors.filter (fun d => Nat.gcd d (n / d) = d)).card
+      + (n.divisors.filter (fun d => Nat.gcd d (n / d) = n / d)).card
       = n.divisors.card + (n.divisors.filter (fun d => d = 1)).card
         + (n.divisors.filter (fun d => d = n)).card
         + (n.divisors.filter (fun d => d = n / d)).card := by
@@ -101,12 +105,12 @@ lemma OMA.bounds (n : ℕ) (hn : 1 < n) :
     apply sum_congr rfl
     intro d hd
     have hdn : d ∣ n := dvd_of_mem_divisors hd
-    have hde : d * (n / d) = n := mul_div_cancel' hdn
-    have f1 : d = 1 → gcd d (n / d) = 1 := by
+    have hde : d * (n / d) = n := Nat.mul_div_cancel' hdn
+    have f1 : d = 1 → Nat.gcd d (n / d) = 1 := by
       intro h; rw [h]; exact gcd_one_left _
-    have f2 : n / d = 1 → gcd d (n / d) = 1 := by
+    have f2 : n / d = 1 → Nat.gcd d (n / d) = 1 := by
       intro h; rw [h]; exact gcd_one_right _
-    have f3 : d = n / d → gcd d (n / d) = d := by
+    have f3 : d = n / d → Nat.gcd d (n / d) = d := by
       intro h; rw [← h]; exact gcd_self d
     have f4 : d = n ↔ n / d = 1 := by
       constructor
@@ -119,10 +123,10 @@ lemma OMA.bounds (n : ℕ) (hn : 1 < n) :
     rw [filter_eq']; simp [hn0]
   have h2 : (n.divisors.filter (fun d => d = n)).card = 1 := by
     rw [filter_eq']; simp [hn0]
-  rw [OMA.two_c n hn0, OMA.gcnt n hn0, h1, h2] at key
+  rw [tc n hn0, gc n hn0, h1, h2] at key
   constructor <;> omega
 
-lemma OMA.cnt_mul (R : ℕ → ℕ → Prop) [∀ a b, Decidable (R a b)] (a b : ℕ) (ha : a ≠ 0)
+lemma cm (R : ℕ → ℕ → Prop) [∀ a b, Decidable (R a b)] (a b : ℕ) (ha : a ≠ 0)
     (hb : b ≠ 0) (hab : Coprime a b)
     (hR : ∀ d1 d2, d1 ∣ a → d2 ∣ b →
       (R (d1 * d2) (a / d1 * (b / d2)) ↔ R d1 (a / d1) ∧ R d2 (b / d2))) :
@@ -138,7 +142,7 @@ lemma OMA.cnt_mul (R : ℕ → ℕ → Prop) [∀ a b, Decidable (R a b)] (a b :
     show d1 * d2 ∈ _
     simp only [mem_filter, mem_divisors]
     refine ⟨⟨mul_dvd_mul h1 h2, mul_ne_zero ha hb⟩, ?_⟩
-    rw [mul_div_mul_comm h1 h2]
+    rw [Nat.mul_div_mul_comm h1 h2]
     exact (hR d1 d2 h1 h2).mpr ⟨r1, r2⟩
   · rintro ⟨d1, d2⟩ hx ⟨d3, d4⟩ hy heq
     simp only [mem_product, mem_filter, mem_divisors] at hx hy
@@ -158,22 +162,22 @@ lemma OMA.cnt_mul (R : ℕ → ℕ → Prop) [∀ a b, Decidable (R a b)] (a b :
   · intro d hd
     simp only [mem_filter, mem_divisors] at hd
     obtain ⟨⟨hdvd, _⟩, r⟩ := hd
-    have hg : gcd d a * gcd d b = d := by
+    have hg : Nat.gcd d a * Nat.gcd d b = d := by
       rw [← Nat.Coprime.gcd_mul d hab]; exact gcd_eq_left hdvd
-    have h1 : gcd d a ∣ a := gcd_dvd_right d a
-    have h2 : gcd d b ∣ b := gcd_dvd_right d b
+    have h1 : Nat.gcd d a ∣ a := gcd_dvd_right d a
+    have h2 : Nat.gcd d b ∣ b := gcd_dvd_right d b
     have r2 : R (Nat.gcd d a * Nat.gcd d b) (a / Nat.gcd d a * (b / Nat.gcd d b)) := by
-      rw [← mul_div_mul_comm h1 h2, hg]; exact r
+      rw [← Nat.mul_div_mul_comm h1 h2, hg]; exact r
     have h3 := (hR _ _ h1 h2).mp r2
-    refine ⟨(gcd d a, gcd d b), ?_, hg⟩
+    refine ⟨(Nat.gcd d a, Nat.gcd d b), ?_, hg⟩
     simp only [mem_product, mem_filter, mem_divisors]
     exact ⟨⟨⟨h1, ha⟩, h3.1⟩, ⟨⟨h2, hb⟩, h3.2⟩⟩
 
-lemma OMA.u_mul (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : Coprime a b) :
+lemma um (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : Coprime a b) :
     ((a * b).divisors.filter (fun d => Nat.gcd d (a * b / d) = 1)).card
       = (a.divisors.filter (fun d => Nat.gcd d (a / d) = 1)).card
         * (b.divisors.filter (fun d => Nat.gcd d (b / d) = 1)).card := by
-  refine OMA.cnt_mul (fun d e => Nat.gcd d e = 1) a b ha hb hab ?_
+  refine cm (fun d e => Nat.gcd d e = 1) a b ha hb hab ?_
   intro d1 d2 h1 h2
   have c12 : Coprime d1 (b / d2) :=
     Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.coprime_dvd_right (div_dvd_of_dvd h2) hab)
@@ -183,18 +187,18 @@ lemma OMA.u_mul (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : Coprime a b) :
   rw [coprime_mul_iff_left, coprime_mul_iff_right, coprime_mul_iff_right]
   tauto
 
-lemma OMA.l_mul (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : Coprime a b) :
+lemma lm (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : Coprime a b) :
     ((a * b).divisors.filter (fun d => Nat.gcd d (a * b / d) = d)).card
       = (a.divisors.filter (fun d => Nat.gcd d (a / d) = d)).card
         * (b.divisors.filter (fun d => Nat.gcd d (b / d) = d)).card := by
-  refine OMA.cnt_mul (fun d e => Nat.gcd d e = d) a b ha hb hab ?_
+  refine cm (fun d e => Nat.gcd d e = d) a b ha hb hab ?_
   intro d1 d2 h1 h2
   have c12 : Coprime d1 (b / d2) :=
     Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.coprime_dvd_right (div_dvd_of_dvd h2) hab)
   have c21 : Coprime d2 (a / d1) :=
     Nat.Coprime.coprime_dvd_left h2 (Nat.Coprime.coprime_dvd_right (div_dvd_of_dvd h1) hab.symm)
-  show Nat.Nat.gcd (d1 * d2) (a / d1 * (b / d2)) = d1 * d2
-    ↔ Nat.Nat.gcd d1 (a / d1) = d1 ∧ Nat.Nat.gcd d2 (b / d2) = d2
+  show Nat.gcd (d1 * d2) (a / d1 * (b / d2)) = d1 * d2
+    ↔ Nat.gcd d1 (a / d1) = d1 ∧ Nat.gcd d2 (b / d2) = d2
   simp only [gcd_eq_left_iff_dvd]
   constructor
   · intro h
@@ -203,17 +207,17 @@ lemma OMA.l_mul (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : Coprime a b) :
   · rintro ⟨h3, h4⟩
     exact mul_dvd_mul h3 h4
 
-lemma OMA.tau_pp (p f : ℕ) (hp : p.Prime) : (p ^ f).divisors.card = f + 1 := by
+lemma tp (p f : ℕ) (hp : p.Prime) : (p ^ f).divisors.card = f + 1 := by
   rw [divisors_prime_pow hp, card_map, card_range]
 
-lemma OMA.u_pp (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f) :
-    ((p ^ f).divisors.filter (fun d => Nat.Nat.gcd d (p ^ f / d) = 1)).card = 2 := by
+lemma up (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f) :
+    ((p ^ f).divisors.filter (fun d => Nat.gcd d (p ^ f / d) = 1)).card = 2 := by
   rw [divisors_prime_pow hp, filter_map, card_map]
   refine (congrArg card (filter_congr (q := fun x => x = 0 ∨ x = f)
     (fun x hx => ?_))).trans ?_
   · have hx2 : x ≤ f := by have := Finset.mem_range.mp hx; omega
-    show Nat.Nat.gcd (p ^ x) (p ^ f / p ^ x) = 1 ↔ x = 0 ∨ x = f
-    rw [Nat.Nat.pow_div hx2 hp.pos]
+    show Nat.gcd (p ^ x) (p ^ f / p ^ x) = 1 ↔ x = 0 ∨ x = f
+    rw [Nat.pow_div hx2 hp.pos]
     constructor
     · intro hg
       by_contra hcon
@@ -229,14 +233,14 @@ lemma OMA.u_pp (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f) :
       omega
     rw [h4, card_pair (by omega)]
 
-lemma OMA.l_pp (p f : ℕ) (hp : p.Prime) :
-    ((p ^ f).divisors.filter (fun d => Nat.Nat.gcd d (p ^ f / d) = d)).card = f / 2 + 1 := by
+lemma lp (p f : ℕ) (hp : p.Prime) :
+    ((p ^ f).divisors.filter (fun d => Nat.gcd d (p ^ f / d) = d)).card = f / 2 + 1 := by
   rw [divisors_prime_pow hp, filter_map, card_map]
   refine (congrArg card (filter_congr (q := fun x => 2 * x ≤ f)
     (fun x hx => ?_))).trans ?_
   · have hx2 : x ≤ f := by have := Finset.mem_range.mp hx; omega
-    show Nat.Nat.gcd (p ^ x) (p ^ f / p ^ x) = p ^ x ↔ 2 * x ≤ f
-    rw [Nat.Nat.pow_div hx2 hp.pos, gcd_eq_left_iff_dvd, pow_dvd_pow_iff_le_right hp.one_lt]
+    show Nat.gcd (p ^ x) (p ^ f / p ^ x) = p ^ x ↔ 2 * x ≤ f
+    rw [Nat.pow_div hx2 hp.pos, gcd_eq_left_iff_dvd, pow_dvd_pow_iff_le_right hp.one_lt]
     omega
   · have h4 : (range (f + 1)).filter (fun x => 2 * x ≤ f) = range (f / 2 + 1) := by
       ext x
@@ -244,24 +248,24 @@ lemma OMA.l_pp (p f : ℕ) (hp : p.Prime) :
       omega
     rw [h4, card_range]
 
-lemma OMA.u_le_l (m : ℕ) (hm : ∀ p : ℕ, p.Prime → p ∣ m → p ^ 2 ∣ m) :
-    (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = 1)).card
-      ≤ (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = d)).card := by
+lemma ul (m : ℕ) (hm : ∀ p : ℕ, p.Prime → p ∣ m → p ^ 2 ∣ m) :
+    (m.divisors.filter (fun d => Nat.gcd d (m / d) = 1)).card
+      ≤ (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card := by
   revert hm
   refine recOnPosPrimePosCoprime (motive := fun m => (∀ p : ℕ, p.Prime → p ∣ m → p ^ 2 ∣ m) →
-    (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = 1)).card
-      ≤ (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = d)).card) ?_ ?_ ?_ ?_ m
+    (m.divisors.filter (fun d => Nat.gcd d (m / d) = 1)).card
+      ≤ (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card) ?_ ?_ ?_ ?_ m
   · intro p n hp hn hm
     have h2 : 2 ≤ n :=
       (pow_dvd_pow_iff_le_right hp.one_lt).mp (hm p hp (dvd_pow_self p (by omega)))
-    rw [OMA.u_pp p n hp (by omega), OMA.l_pp p n hp]
+    rw [up p n hp (by omega), lp p n hp]
     omega
   · intro _; simp
   · intro _; decide
   · intro a b ha hb hab iha ihb hm
     have ha0 : a ≠ 0 := by omega
     have hb0 : b ≠ 0 := by omega
-    rw [OMA.u_mul a b ha0 hb0 hab, OMA.l_mul a b ha0 hb0 hab]
+    rw [um a b ha0 hb0 hab, lm a b ha0 hb0 hab]
     apply mul_le_mul
     · apply iha
       intro p hp hpa
@@ -276,29 +280,31 @@ lemma OMA.u_le_l (m : ℕ) (hm : ∀ p : ℕ, p.Prime → p ∣ m → p ^ 2 ∣ 
         Nat.Coprime.pow_left 2 (Nat.Coprime.coprime_dvd_left hpb hab.symm)
       exact hc.dvd_of_dvd_mul_left h1
 
-lemma OMA.repl (a b m : ℕ) (ha : 1 < a) (hb : 1 < b) (hm : m ≠ 0) (cam : Coprime a m)
+lemma rp (a b m : ℕ) (ha : 1 < a) (hb : 1 < b) (hm : m ≠ 0) (cam : Coprime a m)
     (cbm : Coprime b m)
     (H : a.divisors.card * m.divisors.card
-          + (b.divisors.filter (fun d => Nat.Nat.gcd d (b / d) = 1)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = 1)).card
-          + 2 * ((b.divisors.filter (fun d => Nat.Nat.gcd d (b / d) = d)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = d)).card)
+          + (b.divisors.filter (fun d => Nat.gcd d (b / d) = 1)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = 1)).card
+          + 2 * ((b.divisors.filter (fun d => Nat.gcd d (b / d) = d)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card)
         ≤ b.divisors.card * m.divisors.card
-          + (a.divisors.filter (fun d => Nat.Nat.gcd d (a / d) = 1)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = 1)).card
-          + 2 * ((a.divisors.filter (fun d => Nat.Nat.gcd d (a / d) = d)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = d)).card)) :
-    OMA.S_oeis_a376687.c (a * m) ≤ OMA.S_oeis_a376687.c (b * m) := by
+          + (a.divisors.filter (fun d => Nat.gcd d (a / d) = 1)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = 1)).card
+          + 2 * ((a.divisors.filter (fun d => Nat.gcd d (a / d) = d)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card)) :
+    c (a * m) ≤ c (b * m) := by
   have ha0 : a ≠ 0 := by omega
   have hb0 : b ≠ 0 := by omega
   have hmpos : 0 < m := pos_of_ne_zero hm
   have ham : 1 < a * m := by nlinarith
   have hbm : 1 < b * m := by nlinarith
-  have h1 := (OMA.bounds (a * m) ham).2
-  have h2 := (OMA.bounds (b * m) hbm).1
-  rw [OMA.u_mul a m ha0 hm cam, OMA.l_mul a m ha0 hm cam, Nat.Coprime.card_divisors_mul cam] at h1
-  rw [OMA.u_mul b m hb0 hm cbm, OMA.l_mul b m hb0 hm cbm, Nat.Coprime.card_divisors_mul cbm] at h2
+  have h1 := (bd (a * m) ham).2
+  have h2 := (bd (b * m) hbm).1
+  rw [um a m ha0 hm cam, lm a m ha0 hm cam, Nat.Coprime.card_divisors_mul cam] at h1
+  rw [um b m hb0 hm cbm, lm b m hb0 hm cbm, Nat.Coprime.card_divisors_mul cbm] at h2
   omega
+
+end OMA
 
 set_option maxHeartbeats 2000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
@@ -307,7 +313,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
   obtain ⟨d, hd, hpf, hnd1, hnd2⟩ := hC
   have hk0 : k ≠ 0 := by omega
   have hdk : d ∣ k := dvd_of_mem_divisors hd
-  have hdd : d * (k / d) = k := Nat.Nat.mul_div_cancel' hdk
+  have hdd : d * (k / d) = k := Nat.mul_div_cancel' hdk
   generalize k / d = d2 at hpf hnd1 hnd2 hdd
   have hd0 : d ≠ 0 := by rintro rfl; rw [zero_mul] at hdd; exact hk0 hdd.symm
   have hd20 : d2 ≠ 0 := by rintro rfl; rw [mul_zero] at hdd; exact hk0 hdd.symm
@@ -333,7 +339,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
     push_neg at hnd
     obtain ⟨p, hp⟩ := hnd
     have hpx : p ∈ x.primeFactors := by
-      rw [← Nat.Nat.support_factorization, Finsupp.mem_support_iff]; omega
+      rw [← Nat.support_factorization, Finsupp.mem_support_iff]; omega
     have hpp : p.Prime := (Nat.mem_primeFactors.mp hpx).1
     have hpy : p ∣ y := by rw [hxy] at hpx; exact (Nat.mem_primeFactors.mp hpx).2.1
     have h1 : 0 < y.factorization p := hpp.factorization_pos_of_dvd hy hpy
@@ -374,18 +380,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
   have fin : ∀ a b m : ℕ, k = a * m → 1 < a → 1 < b → b < a → Coprime a m →
       Coprime b m →
       (a.divisors.card * m.divisors.card
-          + (b.divisors.filter (fun d => Nat.Nat.gcd d (b / d) = 1)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = 1)).card
-          + 2 * ((b.divisors.filter (fun d => Nat.Nat.gcd d (b / d) = d)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = d)).card)
+          + (b.divisors.filter (fun d => Nat.gcd d (b / d) = 1)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = 1)).card
+          + 2 * ((b.divisors.filter (fun d => Nat.gcd d (b / d) = d)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card)
         ≤ b.divisors.card * m.divisors.card
-          + (a.divisors.filter (fun d => Nat.Nat.gcd d (a / d) = 1)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = 1)).card
-          + 2 * ((a.divisors.filter (fun d => Nat.Nat.gcd d (a / d) = d)).card
-            * (m.divisors.filter (fun d => Nat.Nat.gcd d (m / d) = d)).card)) → False := by
+          + (a.divisors.filter (fun d => Nat.gcd d (a / d) = 1)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = 1)).card
+          + 2 * ((a.divisors.filter (fun d => Nat.gcd d (a / d) = d)).card
+            * (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card)) → False := by
     intro a b m hk ha hb hba cam cbm H
     have hm0 : m ≠ 0 := by rintro rfl; rw [mul_zero] at hk; exact hk0 hk
-    have hle := OMA.repl a b m ha hb hm0 cam cbm H
+    have hle := rp a b m ha hb hm0 cam cbm H
     have hmpos : 0 < m := pos_of_ne_zero hm0
     have hlt : b * m < k := by rw [hk]; exact mul_lt_mul_of_pos_right hba hmpos
     have hpos : 1 ≤ b * m := mul_pos (by omega) hmpos
@@ -404,12 +410,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
       (fun h => hqk (by rw [hkm]; exact Dvd.dvd.mul_left h _))
     have cPq : Coprime (P ^ (e - 2)) (q ^ 1) :=
       Nat.Coprime.pow _ _ ((coprime_primes hP hq).mpr (by omega))
-    have hUL := OMA.u_le_l m (hpm (P ^ e) m hkm (Nat.Coprime.pow_left e cPm))
+    have hUL := ul m (hpm (P ^ e) m hkm (Nat.Coprime.pow_left e cPm))
     refine fin (P ^ e) (P ^ (e - 2) * q ^ 1) m hkm ?_ ?_ ?_ (Nat.Coprime.pow_left e cPm)
       (Nat.Coprime.mul_left (Nat.Coprime.pow_left (e - 2) cPm) (Nat.Coprime.pow_left 1 cqm)) ?_
     · exact one_lt_pow (by omega) hP.one_lt
     · have h7 : 0 < P ^ (e - 2) := pow_pos hP.pos _
-      rw [pow_one]; exact lt_of_lt_of_le hq.one_lt (Nat.Nat.le_mul_of_pos_left _ h7)
+      rw [pow_one]; exact lt_of_lt_of_le hq.one_lt (Nat.le_mul_of_pos_left _ h7)
     · have h7 : 0 < P ^ (e - 2) := pow_pos hP.pos _
       have h8 : q < P ^ 2 := by
         have h9 : q ≠ P * P := by
@@ -420,12 +426,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
       have h12 : P ^ e = P ^ (e - 2) * P ^ 2 := by rw [← pow_add]; congr 1; omega
       rw [h12, pow_one]
       exact mul_lt_mul_of_pos_left h8 h7
-    · rw [OMA.tau_pp P e hP, OMA.u_pp P e hP (by omega), OMA.l_pp P e hP,
+    · rw [tp P e hP, up P e hP (by omega), lp P e hP,
         Nat.Coprime.card_divisors_mul cPq,
-        OMA.u_mul _ _ (pow_ne_zero _ hP.ne_zero) (pow_ne_zero _ hq.ne_zero) cPq,
-        OMA.l_mul _ _ (pow_ne_zero _ hP.ne_zero) (pow_ne_zero _ hq.ne_zero) cPq,
-        OMA.tau_pp P (e - 2) hP, OMA.tau_pp q 1 hq, OMA.u_pp P (e - 2) hP (by omega),
-        OMA.u_pp q 1 hq (by omega), OMA.l_pp P (e - 2) hP, OMA.l_pp q 1 hq]
+        um _ _ (pow_ne_zero _ hP.ne_zero) (pow_ne_zero _ hq.ne_zero) cPq,
+        lm _ _ (pow_ne_zero _ hP.ne_zero) (pow_ne_zero _ hq.ne_zero) cPq,
+        tp P (e - 2) hP, tp q 1 hq, up P (e - 2) hP (by omega),
+        up q 1 hq (by omega), lp P (e - 2) hP, lp q 1 hq]
       have hE : (e - 2) / 2 + 1 = e / 2 := by omega
       have h1 : (1 / 2 + 1 : ℕ) = 1 := by norm_num
       have hT : (e + 1) * m.divisors.card ≤ (e - 2 + 1) * (1 + 1) * m.divisors.card :=
@@ -476,7 +482,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
     have cB1 : Coprime (P ^ 1) (p1 ^ (f - 1) * q ^ 1) :=
       Nat.Coprime.mul_right (Nat.Coprime.pow 1 (f - 1) cp1P.symm) (Nat.Coprime.pow 1 1 cPq0)
     have cB2 : Coprime (p1 ^ (f - 1)) (q ^ 1) := Nat.Coprime.pow (f - 1) 1 cp1q
-    have hUL := OMA.u_le_l m (hpm (P ^ 2 * p1 ^ f) m hkm cam)
+    have hUL := ul m (hpm (P ^ 2 * p1 ^ f) m hkm cam)
     have hX : 0 < P ^ 1 * p1 ^ (f - 1) := mul_pos (pow_pos hP.pos _) (pow_pos hp1.pos _)
     refine fin (P ^ 2 * p1 ^ f) (P ^ 1 * (p1 ^ (f - 1) * q ^ 1)) m hkm ?_ ?_ ?_ cam cbm ?_
     · have h7 : 1 < P ^ 2 := one_lt_pow (by norm_num) hP.one_lt
@@ -504,14 +510,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
       have n4 : p1 ^ (f - 1) ≠ 0 := pow_ne_zero _ hp1.ne_zero
       have n5 : q ^ 1 ≠ 0 := pow_ne_zero _ hq.ne_zero
       have n6 : p1 ^ (f - 1) * q ^ 1 ≠ 0 := mul_ne_zero n4 n5
-      rw [Nat.Coprime.card_divisors_mul cA, OMA.u_mul _ _ n1 n2 cA, OMA.l_mul _ _ n1 n2 cA,
-        Nat.Coprime.card_divisors_mul cB1, OMA.u_mul _ _ n3 n6 cB1, OMA.l_mul _ _ n3 n6 cB1,
-        Nat.Coprime.card_divisors_mul cB2, OMA.u_mul _ _ n4 n5 cB2, OMA.l_mul _ _ n4 n5 cB2,
-        OMA.tau_pp P 2 hP, OMA.tau_pp p1 f hp1, OMA.tau_pp P 1 hP, OMA.tau_pp p1 (f - 1) hp1,
-        OMA.tau_pp q 1 hq, OMA.u_pp P 2 hP (by norm_num), OMA.u_pp p1 f hp1 (by omega),
-        OMA.u_pp P 1 hP (by norm_num), OMA.u_pp p1 (f - 1) hp1 (by omega),
-        OMA.u_pp q 1 hq (by norm_num), OMA.l_pp P 2 hP, OMA.l_pp p1 f hp1, OMA.l_pp P 1 hP,
-        OMA.l_pp p1 (f - 1) hp1, OMA.l_pp q 1 hq]
+      rw [Nat.Coprime.card_divisors_mul cA, um _ _ n1 n2 cA, lm _ _ n1 n2 cA,
+        Nat.Coprime.card_divisors_mul cB1, um _ _ n3 n6 cB1, lm _ _ n3 n6 cB1,
+        Nat.Coprime.card_divisors_mul cB2, um _ _ n4 n5 cB2, lm _ _ n4 n5 cB2,
+        tp P 2 hP, tp p1 f hp1, tp P 1 hP, tp p1 (f - 1) hp1,
+        tp q 1 hq, up P 2 hP (by norm_num), up p1 f hp1 (by omega),
+        up P 1 hP (by norm_num), up p1 (f - 1) hp1 (by omega),
+        up q 1 hq (by norm_num), lp P 2 hP, lp p1 f hp1, lp P 1 hP,
+        lp p1 (f - 1) hp1, lp q 1 hq]
       have h1 : (1 / 2 + 1 : ℕ) = 1 := by norm_num
       have h2 : (2 / 2 + 1 : ℕ) = 2 := by norm_num
       have hT : (2 + 1) * (f + 1) * m.divisors.card
@@ -519,6 +525,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376687.main := by
         mul_le_mul_right _ (by omega)
       have hAB : 2 * ((f - 1) / 2 + 1) + 4 ≤ 4 * (f / 2 + 1) := by omega
       have hL := mul_le_mul_right
-        (m.divisors.filter (fun d => gcd d (m / d) = d)).card hAB
+        (m.divisors.filter (fun d => Nat.gcd d (m / d) = d)).card hAB
       rw [h1, h2]
       first | linarith [hT, hUL, hL] | nlinarith [hT, hUL, hL]
