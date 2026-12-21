@@ -138,7 +138,7 @@ private lemma norm_cexp_I_sub_le (a b : ℝ) :
     ‖exp ((a : ℂ) * I) - exp ((b : ℂ) * I)‖ ≤ |a - b| := by
   have hfac : exp ((a : ℂ) * I) - exp ((b : ℂ) * I) =
       exp ((b : ℂ) * I) * (exp (I * ((a - b : ℝ) : ℂ)) - 1) := by
-    rw [mul_sub, mul_one, ← exp_add]
+    rw [mul_sub, mul_one, ← Complex.exp_add]
     congr 1
     push_cast
     ring
@@ -152,7 +152,7 @@ private lemma tendsto_charFun_of_tendsto_L2 {Ω : Type*} [MeasurableSpace Ω]
     (hSL2 : ∀ N, MemLp (S N) 2 P) (hYL2 : MemLp Y 2 P)
     (hconv : Tendsto (fun N => ∫ ω, (S N ω - Y ω) ^ 2 ∂P) atTop (nhds 0)) (t : ℝ) :
     Tendsto (fun N => charFun (P.map (S N)) t) atTop (nhds (charFun (P.map Y) t)) := by
-  rw [tendsto_atTop]
+  rw [Metric.tendsto_atTop]
   intro ε hε
   let δ : ℝ := ε / (2 * (|t| + 1))
   have hδ : 0 < δ := by positivity
@@ -294,7 +294,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
         filter_upwards [Lp.coeFn_smul ⟪ψ k, f⟫ (e k), (hL2 k).coeFn_toLp] with ω hsmul hcoe
         simp [e, hsmul, hcoe]
       filter_upwards [h1, (eventually_all (range N)).mpr h2] with ω hω1 hω2
-      rw [hω1, sum_apply]
+      rw [hω1, Finset.sum_apply]
       exact sum_congr rfl fun k hk => hω2 k hk
     have hae : (fun ω => ⟪((∑ k ∈ range N, ⟪ψ k, f⟫ • e k) - W f) ω,
         ((∑ k ∈ range N, ⟪ψ k, f⟫ • e k) - W f) ω⟫) =ᵐ[P]
@@ -319,7 +319,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
       have h2 : Tendsto (fun N => charFun (P.map (S N)) t) atTop
           (nhds (charFun (gaussianReal 0 v) t)) := by
         have hS_cf (N : ℕ) : charFun (P.map (S N)) t =
-            exp (-(((∑ k ∈ range N, ⟪ψ k, f⟫ ^ 2) : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
+            Complex.exp (-(((∑ k ∈ range N, ⟪ψ k, f⟫ ^ 2) : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
           have hind_s : iIndepFun ((range N).restrict (fun k ω => ⟪ψ k, f⟫ * ξ k ω)) P := by
             have hc : iIndepFun (fun k ω => ⟪ψ k, f⟫ * ξ k ω) P :=
               hindep.comp (fun k x => ⟪ψ k, f⟫ * x) (fun k => measurable_const.mul measurable_id)
@@ -328,7 +328,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
             (X := fun k ω => ⟪ψ k, f⟫ * ξ k ω)
             (fun k _ => (measurable_const.mul (hmeas k)).aemeasurable)
           have hpt := congrFun hprod t
-          simp only [prod_apply] at hpt
+          simp only [Finset.prod_apply] at hpt
           rw [show S N = fun ω => ∑ k ∈ range N, ⟪ψ k, f⟫ * ξ k ω from rfl, hpt]
           have hterm (k : ℕ) : charFun (P.map (fun ω => ⟪ψ k, f⟫ * ξ k ω)) t =
               exp (-((⟪ψ k, f⟫ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) := by
@@ -355,12 +355,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_350640.main := by
           refine hs.tendsto_sum_nat.congr fun N => sum_congr rfl fun k _ => ?_
           rw [real_inner_comm f (ψ k), sq]
         have hcont : Continuous (fun r : ℝ =>
-            exp (-((r : ℂ) * (t : ℂ) ^ 2 / 2))) :=
+            Complex.exp (-((r : ℂ) * (t : ℂ) ^ 2 / 2))) :=
           Complex.continuous_exp.comp
             (((Complex.continuous_ofReal.mul continuous_const).div_const 2).neg)
         have hlim := (hcont.tendsto (‖f‖ ^ 2)).comp hparseval
-        have hgoal : exp ((t : ℂ) * ((0 : ℝ) : ℂ) * I - ((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) =
-            exp (-(((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)) := by
+        have hgoal : Complex.exp ((t : ℂ) * ((0 : ℝ) : ℂ) * I - ((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2) =
+            Complex.exp (-(((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)) := by
           congr 1
           push_cast
           ring
