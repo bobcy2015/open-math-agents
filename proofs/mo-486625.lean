@@ -378,19 +378,19 @@ theorem main_n (n : ℕ) :
         cos 1 := by
       show (cos 1 • (1 : Matrix (Fin (n + 3) → Fin 2) (Fin (n + 3) → Fin 2) ℝ) +
         sin 1 • W n) 0 0 = _
-      rw [Matrix.add_apply, smul_apply, smul_apply, W_00, one_apply_eq]
+      rw [Matrix.add_apply, Matrix.smul_apply, smul_apply, W_00, one_apply_eq]
       simp
     have q2 : (γ 1 : Matrix (Fin (n + 3) → Fin 2) (Fin (n + 3) → Fin 2) ℝ) 0 (e012 n) =
         -sin 1 := by
       show (cos 1 • (1 : Matrix (Fin (n + 3) → Fin 2) (Fin (n + 3) → Fin 2) ℝ) +
         sin 1 • W n) 0 (e012 n) = _
-      rw [Matrix.add_apply, smul_apply, smul_apply, W_0e012,
+      rw [Matrix.add_apply, Matrix.smul_apply, smul_apply, W_0e012,
         one_apply_ne (e012_ne_zero n).symm]
       simp
     have q3 : (γ 1 : Matrix (Fin (n + 3) → Fin 2) (Fin (n + 3) → Fin 2) ℝ) 0 (e0 n) = 0 := by
       show (cos 1 • (1 : Matrix (Fin (n + 3) → Fin 2) (Fin (n + 3) → Fin 2) ℝ) +
         sin 1 • W n) 0 (e0 n) = _
-      rw [Matrix.add_apply, smul_apply, smul_apply, W_0e0,
+      rw [Matrix.add_apply, Matrix.smul_apply, smul_apply, W_0e0,
         one_apply_ne (e0_ne_zero n).symm]
       simp
     rw [q1, q2, q3] at h2
