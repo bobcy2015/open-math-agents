@@ -35,7 +35,7 @@ private lemma cauchy_eval {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {x : ℕ → X} (hx : IsWeaklyTwoCauchy x) (f : StrongDual ℝ X) :
     CauchySeq (fun n => f (x n)) := by
   by_contra hnot
-  rw [cauchySeq_iff] at hnot
+  rw [Metric.cauchySeq_iff] at hnot
   push Not at hnot
   rcases hnot with ⟨ε, hε, hbad⟩
   have hbad' : ∀ N : ℕ, ∃ p : ℕ × ℕ, N ≤ p.1 ∧ N ≤ p.2 ∧ ε ≤ |f (x p.1) - f (x p.2)| := by
@@ -82,7 +82,7 @@ private lemma summable_sub_limit {X : Type*} [NormedAddCommGroup X] [NormedSpace
     have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ n := by positivity
     rcases Metric.tendsto_atTop.mp hl ((1 / 2 : ℝ) ^ n) hpos with ⟨N, hN⟩
     refine ⟨N, fun m hm => ?_⟩
-    simpa [dist_eq] using hN m hm
+    simpa [Real.dist_eq] using hN m hm
   let Nfn : ℕ → ℕ := fun n => choose (hN_ex n)
   let j : ℕ → ℕ := rec (Nfn 0) (fun n prev => max (prev + 1) (Nfn (n + 1)))
   have hj : StrictMono j := strictMono_nat_of_lt_succ fun n => by
@@ -130,8 +130,8 @@ private lemma bdd_of_tendsto_norm {a : ℕ → ℝ} {l : ℝ} (ha : Tendsto a at
   · have hle : |a n| ≤ ∑ k ∈ range N, |a k| :=
       single_le_sum (f := fun k => |a k|) (fun _ _ => abs_nonneg _) (Finset.mem_range.mpr hn)
     linarith [abs_nonneg l]
-  · have hge : N ≤ n := le_of_not_lt hn
-    have h1 : |a n - l| < 1 := by simpa [dist_eq] using hN n hge
+  · have hge : N ≤ n := Nat.le_of_not_lt hn
+    have h1 : |a n - l| < 1 := by simpa [Real.dist_eq] using hN n hge
     have htri : |a n| ≤ |l| + |a n - l| := by
       have := abs_add_le l (a n - l)
       simpa [add_sub_cancel] using this
@@ -141,7 +141,7 @@ private lemma bdd_of_tendsto_norm {a : ℕ → ℝ} {l : ℝ} (ha : Tendsto a at
 
 private lemma tendsto_div_sqrt_zero (C : ℝ) :
     Tendsto (fun N : ℕ => C / sqrt ((N : ℝ) + 1)) atTop (nhds 0) := by
-  rw [tendsto_atTop]
+  rw [Metric.tendsto_atTop]
   intro ε hε
   let M : ℕ := ceil (((|C| + 1) / ε) ^ 2) + 1
   refine ⟨M, fun n hn => ?_⟩
@@ -275,7 +275,7 @@ private theorem banach_weaklyTwoSequentiallyComplete
     refine ⟨sqrt (∑' n, |f (x n) - L f| ^ (2 : ℕ)), fun N => ?_⟩
     change ‖(⟨trunc N f, htrunc_mem N f⟩ : lp (fun _ : ℕ => ℝ) 2)‖ ≤ _
     rw [htrunc_norm N f]
-    apply sqrt_le_sqrt
+    apply Real.sqrt_le_sqrt
     simpa [hL_clm] using hsumm.sum_le_tsum (range N) (fun _ _ => sq_nonneg _)
   rcases banach_steinhaus hT_bdd with ⟨C, hC⟩
   let C' : ℝ := max C 0
@@ -349,7 +349,7 @@ private theorem banach_weaklyTwoSequentiallyComplete
           rw [sq_sqrt hNpos.le]
   -- Step 5: (w N) is norm-Cauchy via Hahn-Banach
   have hw_cauchy : CauchySeq w := by
-    rw [cauchySeq_iff]
+    rw [Metric.cauchySeq_iff]
     intro ε hε
     have htend0 := tendsto_div_sqrt_zero C'
     rcases Metric.tendsto_atTop.mp htend0 (ε / 2) (half_pos hε) with ⟨N₀, hN₀⟩
@@ -380,7 +380,7 @@ private theorem banach_weaklyTwoSequentiallyComplete
     have ht1 : Tendsto (fun N => f (w N)) atTop (nhds (f a)) :=
       (f.continuous.tendsto a).comp ha
     have ht2 : Tendsto (fun N => f (w N)) atTop (nhds (L_clm f)) := by
-      rw [tendsto_atTop]
+      rw [Metric.tendsto_atTop]
       intro ε hε
       have ht0 : Tendsto (fun N : ℕ => (C' * ‖f‖) / sqrt ((N : ℝ) + 1)) atTop (nhds 0) :=
         tendsto_div_sqrt_zero (C' * ‖f‖)
