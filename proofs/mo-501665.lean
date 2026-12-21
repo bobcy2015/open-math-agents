@@ -604,7 +604,7 @@ private lemma expand_poly (p n : ℕ) :
     doubleX (poly p n) =
       (↑((OMA.S_mo_501665.F p n).comp (Polynomial.X ^ 2)) : PowerSeries ℚ) := by
   ext k
-  rw [← expand_eq_comp_X_pow, coeff_coe,
+  rw [← expand_eq_comp_X_pow, Polynomial.coeff_coe,
     coeff_expand (by decide : 0 < 2), coeff_expand]
   simp only [poly, coeff_coe]
 
@@ -614,5 +614,5 @@ open OMA.MO501665 in
 theorem OMA.solution : type_of% @OMA.S_mo_501665.main := by
   intro p hp n k _ _
   rw [← expand_poly, ← subgroupSeries_eq_inv hp, ← intersectionSeries_eq hp]
-  simp only [series, coeff_mk, AddSubgroup.relIndex_top_right]
+  simp only [series, PowerSeries.coeff_mk, AddSubgroup.relIndex_top_right]
 
