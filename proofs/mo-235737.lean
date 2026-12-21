@@ -62,10 +62,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_235737.main := by
     rw [← hz] at hab
     have hre := congrArg re hab; simp at hre
     have hk := hi k (mem_univ _); simp only [Pi.zero_apply]; linarith
-  have hlow : ofReal lam ≤ spectralRadius ℂ (A + B) := by
+  have hlow : ENNReal.ofReal lam ≤ spectralRadius ℂ (A + B) := by
     have hm : (lam : ℂ) ∈ spectrum ℂ (A + B) := by rw [hSpd.1.spectrum_eq_image_range]; exact ⟨_, ⟨i, rfl⟩, rfl⟩
     have hnrm : ‖(lam : ℂ)‖₊ = toNNReal lam := NNReal.eq (by simp [abs_of_nonneg hlam.le, coe_toNNReal _ hlam.le])
-    exact (by rw [hnrm]; exact le_rfl : ofReal lam ≤ ((‖(lam : ℂ)‖₊ : NNReal) : ENNReal)).trans
+    exact (by rw [hnrm]; exact le_rfl : ENNReal.ofReal lam ≤ ((‖(lam : ℂ)‖₊ : NNReal) : ENNReal)).trans
       (le_iSup₂ (f := fun (k : ℂ) (_ : k ∈ spectrum ℂ (A + B)) => ((‖k‖₊ : NNReal) : ENNReal)) _ hm)
   let S : M n := A + B; let Ai : M n := A⁻¹; let Si : M n := S⁻¹
   have hAh : Aᴴ = A := hA.isHermitian.eq
@@ -83,7 +83,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_235737.main := by
     apply psd_of_smul hlam
     have e : (lam : ℂ) • ((lam : ℂ) • S - S * S) =
         S * ((lam : ℂ) • (1 : M n) - S) * S + ((lam : ℂ) • (1 : M n) - S) * S * ((lam : ℂ) • (1 : M n) - S) := by
-      simp only [mul_sub, sub_mul, mul_smul, smul_mul, mul_one,
+      simp only [mul_sub, sub_mul, smul_mul, mul_one,
         one_mul, mul_assoc, smul_sub]; module
     rw [e]
     have t1 := hS.conjTranspose_mul_mul_same S; rw [hSh] at t1
@@ -141,7 +141,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_235737.main := by
     have hQQ : ((lam : ℂ) • F) * ((lam : ℂ) • F) - Y * Y =
         F * (((lam : ℂ) * (lam : ℂ)) • (1 : M n) - S * S) * Fᴴ := by
       rw [hFh, hYY, ← hFS, mul_sub, sub_mul]
-      congr 1; simp only [mul_smul, smul_mul, mul_one, smul_smul]
+      congr 1; simp only [smul_mul, mul_smul_comm, mul_one, smul_smul]
     rw [hQQ]; exact hN.mul_mul_conjTranspose_same F
   have hAFA : A * F * A = A * Si * B := by
     rw [hW]; calc A * (Ai * B * Si) * A = (A * Ai) * (B * Si * A) := by simp only [mul_assoc]
