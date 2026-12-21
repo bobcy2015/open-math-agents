@@ -151,20 +151,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_235737.main := by
       _ = A * U * B := by rw [hAi1, hAi2, one_mul, mul_one]
   have hm : ((lam : ℂ) • (A * Si * B) - A * U * B).PosSemidef := by
     have c := (lemmaS hYh (hFp.smul hlam0) hQQp).mul_mul_conjTranspose_same A
-    rwa [hAh, mul_sub, sub_mul, mul_smul, smul_mul, hAFA, hAYA] at c
+    rwa [hAh, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, hAFA, hAYA] at c
   have hp : ((lam : ℂ) • (A * Si * B) + A * U * B).PosSemidef := by
     have c := (lemmaS hYh.neg (hFp.smul hlam0) (by rwa [neg_mul_neg])).mul_mul_conjTranspose_same A
-    rwa [hAh, sub_neg_eq_add, mul_add, add_mul, mul_smul, smul_mul, hAFA, hAYA] at c
+    rwa [hAh, sub_neg_eq_add, mul_add, add_mul, mul_smul_comm, smul_mul_assoc, hAFA, hAYA] at c
   have ra (X : M n) : X * Si * ((lam : ℂ) • S - S * S) * (Si * X) =
       (lam : ℂ) • X - X * X - (lam : ℂ) • (X * Si * (S - X)) := by
     have e1 : Si * ((lam : ℂ) • S - S * S) * Si = (lam : ℂ) • Si - 1 := by
-      rw [mul_sub, mul_smul, ← mul_assoc, hS2, one_mul, sub_mul,
-        smul_mul, one_mul, hS1]
+      rw [mul_sub, mul_smul_comm, ← mul_assoc, hS2, one_mul, sub_mul,
+        smul_mul_assoc, one_mul, hS1]
     have e2 : X * Si * (S - X) = X - X * Si * X := by
       rw [mul_sub, mul_assoc X Si S, hS2, mul_one]
     rw [show X * Si * ((lam : ℂ) • S - S * S) * (Si * X) = X * (Si * ((lam : ℂ) • S - S * S) * Si) * X by
       simp only [mul_assoc], e1, e2]
-    simp only [mul_sub, sub_mul, mul_smul, smul_mul, mul_one, smul_sub]; abel
+    simp only [mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_one, smul_sub]; abel
   have hRa : ((lam : ℂ) • A - A * A - (lam : ℂ) • (A * Si * B)).PosSemidef := by
     have t := hT.conjTranspose_mul_mul_same (Si * A)
     rwa [conjTranspose_mul, hSih, hAh, ra A, show S - A = B by dsimp [S]; abel] at t
