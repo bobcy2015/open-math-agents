@@ -2,7 +2,7 @@ import OMAStatements.S_mo_38076
 
 namespace OMA.P38076
 
-open Polynomial
+open Polynomial Function Subtype
 open scoped Polynomial
 
 /-- Pull back normality of a field extension across a ring isomorphism of base fields. -/
@@ -12,7 +12,7 @@ private lemma normal_of_ringEquiv {K K' E : Type*} [Field K] [Field K'] [Field E
     Normal K E := by
   have hmap : ∀ (q : K'[X]), (q.map e.symm.toRingHom).map (algebraMap K E) =
       q.map (algebraMap K' E) := fun q => by
-    rw [Polynomial.map_map, he, RingHom.comp_assoc]
+    rw [map_map, he, RingHom.comp_assoc]
     have hcomp : e.toRingHom.comp e.symm.toRingHom = RingHom.id K' := by
       ext x; exact e.apply_symm_apply x
     rw [hcomp, RingHom.comp_id]
@@ -28,10 +28,10 @@ private lemma normal_of_ringEquiv {K K' E : Type*} [Field K] [Field K'] [Field E
     rw [aeval_def, ← eval_map, hmap, eval_map, ← aeval_def, minpoly.aeval]
   have hne : ((minpoly K' x).map e.symm.toRingHom).map (algebraMap K E) ≠ 0 := by
     rw [hmap]
-    exact Polynomial.map_ne_zero (minpoly.ne_zero (Algebra.IsIntegral.isIntegral x))
+    exact map_ne_zero (minpoly.ne_zero (Algebra.IsIntegral.isIntegral x))
   have hsp : (((minpoly K' x).map e.symm.toRingHom).map (algebraMap K E)).Splits := by
     rw [hmap]; exact Normal.splits (inferInstance : Normal K' E) x
-  exact hsp.of_dvd hne (Polynomial.map_dvd (algebraMap K E) hdvd)
+  exact hsp.of_dvd hne (map_dvd (algebraMap K E) hdvd)
 
 /-- Transfer `K'`-algebra automorphisms of `E` to `K`-algebra automorphisms across `e : K ≃+* K'`. -/
 private def algEquivOfRingEquiv {K K' E : Type*} [Field K] [Field K'] [Field E]
@@ -63,30 +63,30 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
   -- Basic nonvanishing and leading coefficient facts
   have hf₀_ne : f₀ ≠ 0 := hsep₀.ne_zero
   have hf_ne : f ≠ 0 := fun h => hf₀_ne (by simp [f₀, h])
-  let ev : K[X] →+* K := Polynomial.evalRingHom s₀
+  let ev : K[X] →+* K := evalRingHom s₀
   have hlc₀ : ev f.leadingCoeff ≠ 0 := by
     have hcoeff : f₀.coeff f.natDegree = ev f.leadingCoeff := by
-      rw [Polynomial.coeff_map]; rfl
+      rw [coeff_map]; rfl
     rw [← hcoeff, ← hdeg]
     exact Polynomial.leadingCoeff_ne_zero.mpr hf₀_ne
-  have hinjAF : Function.Injective (algebraMap K[X] (RatFunc K)) :=
+  have hinjAF : Injective (algebraMap K[X] (RatFunc K)) :=
     IsFractionRing.injective K[X] (RatFunc K)
   have hlc_ne : f.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hf_ne
   have hlcF_ne : algebraMap K[X] (RatFunc K) f.leadingCoeff ≠ 0 :=
     fun h => hlc_ne (hinjAF (by simpa using h))
-  have hfK_ne : fK ≠ 0 := fun h => hf_ne (Polynomial.map_injective _ hinjAF (by simpa [fK] using h))
+  have hfK_ne : fK ≠ 0 := fun h => hf_ne (map_injective _ hinjAF (by simpa [fK] using h))
   -- Tower A = K[X] → F = RatFunc K → L = fK.SplittingField, with B = integralClosure A L
   let L := fK.SplittingField
   let B := integralClosure K[X] L
   have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension (RatFunc K) L
-  have hinjAL : Function.Injective (algebraMap K[X] L) := by
+  have hinjAL : Injective (algebraMap K[X] L) := by
     rw [IsScalarTower.algebraMap_eq K[X] (RatFunc K) L]
     exact (algebraMap (RatFunc K) L).injective.comp hinjAF
-  have hinjAB : Function.Injective (algebraMap K[X] B) := fun x y h =>
-    hinjAL (by simpa [← IsScalarTower.algebraMap_apply K[X] B L] using congrArg Subtype.val h)
+  have hinjAB : Injective (algebraMap K[X] B) := fun x y h =>
+    hinjAL (by simpa [← IsScalarTower.algebraMap_apply K[X] B L] using congrArg val h)
   have : FaithfulSMul K[X] B := (faithfulSMul_iff_algebraMap_injective K[X] B).mpr hinjAB
   -- Maximal ideal p = ker(ev) of K[X] and a maximal ideal P of B lying over p
-  have hev_surj : Function.Surjective ev := fun k => ⟨Polynomial.C k, Polynomial.eval_C⟩
+  have hev_surj : Surjective ev := fun k => ⟨C k, eval_C⟩
   let p : Ideal K[X] := RingHom.ker ev
   have : p.IsMaximal := RingHom.ker_isMaximal_of_surjective ev hev_surj
   obtain ⟨P, hP_max, hP_over⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := B) p
@@ -115,20 +115,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     rfl
   -- Integral normalization g of f in K[X][X]
   let g : K[X][X] := f.integralNormalization
-  have hg_monic : g.Monic := Polynomial.monic_integralNormalization hf_ne
+  have hg_monic : g.Monic := monic_integralNormalization hf_ne
   let c : K[X] := f.leadingCoeff
   let cL : L := algebraMap K[X] L c
   have hcL_ne : cL ≠ 0 := fun h => hlc_ne (hinjAL (by simpa [cL] using h))
   let fL : L[X] := fK.map (algebraMap (RatFunc K) L)
   have hfL_eq : fL = f.map (algebraMap K[X] L) := by
-    simp only [fL, fK, Polynomial.map_map]; rfl
+    simp only [fL, fK, map_map]; rfl
   have hfL_lc : fL.leadingCoeff = cL := by
-    rw [hfL_eq]; exact Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero _ hcL_ne
+    rw [hfL_eq]; exact leadingCoeff_map_of_leadingCoeff_ne_zero _ hcL_ne
   let gL : L[X] := g.map (algebraMap K[X] L)
   have hgL_eq : gL = fL.integralNormalization := by
-    rw [hfL_eq]; exact (Polynomial.integralNormalization_map _ f hcL_ne).symm
-  have hgL_mul : gL * Polynomial.C cL = fL.scaleRoots cL := by
-    rw [hgL_eq, ← hfL_lc]; exact Polynomial.integralNormalization_mul_C_leadingCoeff fL
+    rw [hfL_eq]; exact (integralNormalization_map _ f hcL_ne).symm
+  have hgL_mul : gL * C cL = fL.scaleRoots cL := by
+    rw [hgL_eq, ← hfL_lc]; exact integralNormalization_mul_C_leadingCoeff fL
   have hfL_splits : fL.Splits := Polynomial.SplittingField.splits fK
   have hgL_splits : gL.Splits := by
     have hsc : (fL.scaleRoots cL).Splits := hfL_splits.scaleRoots cL
@@ -136,28 +136,28 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     exact hsc.of_dvd (mul_ne_zero (hg_monic.map _).ne_zero (Polynomial.C_ne_zero.mpr hcL_ne))
       (dvd_mul_right _ _)
   have hgL_roots : gL.roots = fL.roots.map (cL * ·) := by
-    have hmul := congrArg Polynomial.roots hgL_mul
-    rw [Polynomial.roots_mul (mul_ne_zero (hg_monic.map _).ne_zero (Polynomial.C_ne_zero.mpr hcL_ne)),
-      Polynomial.roots_C, add_zero, Polynomial.roots_scaleRoots fL (IsUnit.mk0 cL hcL_ne)] at hmul
+    have hmul := congrArg roots hgL_mul
+    rw [roots_mul (mul_ne_zero (hg_monic.map _).ne_zero (Polynomial.C_ne_zero.mpr hcL_ne)),
+      roots_C, add_zero, roots_scaleRoots fL (IsUnit.mk0 cL hcL_ne)] at hmul
     exact hmul
   -- Lift roots of gL to B = integralClosure K[X] L
   have hroot_mem : ∀ y ∈ gL.roots, y ∈ B := fun y hy => by
     refine ⟨g, hg_monic, ?_⟩
-    rw [← Polynomial.eval_map]
-    exact Polynomial.isRoot_of_mem_roots hy
+    rw [← eval_map]
+    exact isRoot_of_mem_roots hy
   let rb : Multiset B := gL.roots.pmap (fun y hy => (⟨y, hroot_mem y hy⟩ : B)) (fun _ hy => hy)
   have hrb_map : rb.map (algebraMap B L) = gL.roots := by
-    change rb.map Subtype.val = gL.roots
+    change rb.map val = gL.roots
     simp [rb, Multiset.map_pmap, Multiset.pmap_eq_map]
   -- Factor g in B[X], then reduce mod P to (B/P)[X]
-  have hgB_eq : g.map (algebraMap K[X] B) = (rb.map fun b => X - Polynomial.C b).prod := by
-    apply Polynomial.map_injective (algebraMap B L) Subtype.val_injective
-    rw [Polynomial.map_map]
+  have hgB_eq : g.map (algebraMap K[X] B) = (rb.map fun b => X - C b).prod := by
+    apply map_injective (algebraMap B L) val_injective
+    rw [map_map]
     have hcomp : (algebraMap B L).comp (algebraMap K[X] B) = algebraMap K[X] L :=
       IsScalarTower.algebraMap_eq K[X] B L
-    rw [hcomp, Polynomial.map_multiset_prod, Multiset.map_map]
-    have hprod : (rb.map (Polynomial.map (algebraMap B L) ∘ fun b => X - Polynomial.C b)).prod =
-        (gL.roots.map fun y => X - Polynomial.C y).prod := by
+    rw [hcomp, map_multiset_prod, Multiset.map_map]
+    have hprod : (rb.map (map (algebraMap B L) ∘ fun b => X - C b)).prod =
+        (gL.roots.map fun y => X - C y).prod := by
       rw [← hrb_map, Multiset.map_map]
       congr 1
       refine Multiset.map_congr rfl fun b _ => ?_
@@ -170,19 +170,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
   let c₀E : B ⧸ P := algebraMap K (B ⧸ P) c₀
   have hc₀E_ne : c₀E ≠ 0 := (map_ne_zero (algebraMap K (B ⧸ P))).mpr hlc₀
   let g₀E : (B ⧸ P)[X] := f₀E.integralNormalization
-  have hg₀E_eq : g₀E = (rb.map fun b => X - Polynomial.C (qB b)).prod := by
-    have hmap := congrArg (Polynomial.map qB) hgB_eq
-    rw [Polynomial.map_map, hcomp_AB, ← Polynomial.map_map,
-      Polynomial.map_multiset_prod, Multiset.map_map] at hmap
+  have hg₀E_eq : g₀E = (rb.map fun b => X - C (qB b)).prod := by
+    have hmap := congrArg (map qB) hgB_eq
+    rw [map_map, hcomp_AB, ← map_map,
+      map_multiset_prod, Multiset.map_map] at hmap
     have hg0 : g.map ev = f₀.integralNormalization :=
-      (Polynomial.integralNormalization_map ev f hlc₀).symm
+      (integralNormalization_map ev f hlc₀).symm
     have hg0' : (g.map ev).map (algebraMap K (B ⧸ P)) = g₀E := by
       rw [hg0]
       have hf₀_lc : f₀.leadingCoeff = c₀ :=
-        Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero ev hlc₀
+        leadingCoeff_map_of_leadingCoeff_ne_zero ev hlc₀
       have hlcE : algebraMap K (B ⧸ P) f₀.leadingCoeff ≠ 0 := by
         rw [hf₀_lc]; exact hc₀E_ne
-      exact (Polynomial.integralNormalization_map (algebraMap K (B ⧸ P)) f₀ hlcE).symm
+      exact (integralNormalization_map (algebraMap K (B ⧸ P)) f₀ hlcE).symm
     rw [hg0'] at hmap
     rw [hmap]
     congr 1
@@ -190,18 +190,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     simp
   have hf₀E_lc : f₀E.leadingCoeff = c₀E := by
     have hf₀_lc : f₀.leadingCoeff = c₀ :=
-      Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero ev hlc₀
+      leadingCoeff_map_of_leadingCoeff_ne_zero ev hlc₀
     change f₀E.leadingCoeff = algebraMap K (B ⧸ P) c₀
     rw [← hf₀_lc]
-    exact Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero _
+    exact leadingCoeff_map_of_leadingCoeff_ne_zero _
       (by rw [hf₀_lc]; exact hc₀E_ne)
-  have hg₀E_mul : g₀E * Polynomial.C c₀E = f₀E.scaleRoots c₀E := by
-    rw [← hf₀E_lc]; exact Polynomial.integralNormalization_mul_C_leadingCoeff f₀E
+  have hg₀E_mul : g₀E * C c₀E = f₀E.scaleRoots c₀E := by
+    rw [← hf₀E_lc]; exact integralNormalization_mul_C_leadingCoeff f₀E
   have hg₀E_roots : g₀E.roots = rb.map qB := by
     rw [hg₀E_eq]
-    have : (rb.map fun b => X - Polynomial.C (qB b)) = (rb.map qB).map fun u => X - Polynomial.C u := by
+    have : (rb.map fun b => X - C (qB b)) = (rb.map qB).map fun u => X - C u := by
       rw [Multiset.map_map]; rfl
-    rw [this, Polynomial.roots_multiset_prod_X_sub_C]
+    rw [this, roots_multiset_prod_X_sub_C]
   have hf₀E_splits : f₀E.Splits := by
     have hg₀_sp : g₀E.Splits := by
       rw [hg₀E_eq]
@@ -211,28 +211,28 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     have hsc_sp : (f₀E.scaleRoots c₀E).Splits := by
       rw [← hg₀E_mul]; exact hg₀_sp.mul (Polynomial.Splits.C _)
     have hback := hsc_sp.scaleRoots c₀E⁻¹
-    rwa [← Polynomial.scaleRoots_mul, mul_inv_cancel₀ hc₀E_ne, Polynomial.scaleRoots_one] at hback
+    rwa [← scaleRoots_mul, mul_inv_cancel₀ hc₀E_ne, scaleRoots_one] at hback
   have hg₀E_roots_scale : g₀E.roots = f₀E.roots.map (c₀E * ·) := by
     have hg₀E_ne : g₀E ≠ 0 := by
       rw [hg₀E_eq]
-      exact (Polynomial.monic_multiset_prod_of_monic _ _ fun b _ => Polynomial.monic_X_sub_C _).ne_zero
-    have hmul := congrArg Polynomial.roots hg₀E_mul
-    rw [Polynomial.roots_mul (mul_ne_zero hg₀E_ne (Polynomial.C_ne_zero.mpr hc₀E_ne)),
-      Polynomial.roots_C, add_zero, Polynomial.roots_scaleRoots f₀E (IsUnit.mk0 c₀E hc₀E_ne)] at hmul
+      exact (monic_multiset_prod_of_monic _ _ fun b _ => monic_X_sub_C _).ne_zero
+    have hmul := congrArg roots hg₀E_mul
+    rw [roots_mul (mul_ne_zero hg₀E_ne (Polynomial.C_ne_zero.mpr hc₀E_ne)),
+      roots_C, add_zero, roots_scaleRoots f₀E (IsUnit.mk0 c₀E hc₀E_ne)] at hmul
     exact hmul
   -- Separability of f₀ implies (rb.map qB).Nodup, hence fK.Separable and IsGalois (RatFunc K) L
   have hnodup_qB : (rb.map qB).Nodup := by
     rw [← hg₀E_roots, hg₀E_roots_scale]
-    exact (Polynomial.nodup_roots hsep₀.map).map (mul_right_injective₀ hc₀E_ne)
+    exact (nodup_roots hsep₀.map).map (mul_right_injective₀ hc₀E_ne)
   have hfK_sep : fK.Separable := by
     have hnodup_rb : rb.Nodup := Multiset.Nodup.of_map qB hnodup_qB
     have hnodup_gL : gL.roots.Nodup := by
-      rw [← hrb_map]; exact hnodup_rb.map Subtype.val_injective
+      rw [← hrb_map]; exact hnodup_rb.map val_injective
     have hnodup_fL : fL.roots.Nodup := by
       rw [hgL_roots] at hnodup_gL; exact Multiset.Nodup.of_map (cL * ·) hnodup_gL
     have hfL_sep : fL.Separable :=
-      (Polynomial.nodup_roots_iff_of_splits (Polynomial.map_ne_zero hfK_ne) hfL_splits).mp hnodup_fL
-    exact (Polynomial.separable_map (algebraMap (RatFunc K) L)).mp hfL_sep
+      (nodup_roots_iff_of_splits (map_ne_zero hfK_ne) hfL_splits).mp hnodup_fL
+    exact (separable_map (algebraMap (RatFunc K) L)).mp hfL_sep
   have : IsGalois (RatFunc K) L := IsGalois.of_separable_splitting_field hfK_sep
   -- Galois action of G = fK.Gal on B and surjectivity onto Gal((B/P)/(A/p)) ≃ Gal((B/P)/K) → f₀.Gal
   let _ : MulSemiringAction fK.Gal B := IsIntegralClosure.MulSemiringAction K[X] (RatFunc K) L B
@@ -250,19 +250,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     algEquivOfRingEquiv eK rfl
   let ρ : ((B ⧸ P) ≃ₐ[K] (B ⧸ P)) →* f₀.Gal := Polynomial.Gal.restrict f₀ (B ⧸ P)
   let Φ : MulAction.stabilizer fK.Gal P →* f₀.Gal := ρ.comp (toK.toMonoidHom.comp ψ)
-  have hΦ_surj : Function.Surjective Φ :=
+  have hΦ_surj : Surjective Φ :=
     (Polynomial.Gal.restrict_surjective f₀ (B ⧸ P)).comp
       (toK.surjective.comp (Ideal.Quotient.stabilizerHom_surjective fK.Gal p P))
-  have hΦ_inj : Function.Injective Φ := by
+  have hΦ_inj : Injective Φ := by
     rw [injective_iff_map_eq_one]
     intro σ hσ
-    apply Subtype.ext
+    apply ext
     apply Polynomial.Gal.ext
     intro r hr
     have hr_roots : r ∈ fL.roots := by
-      rw [Polynomial.mem_rootSet] at hr
-      exact (Polynomial.mem_roots (Polynomial.map_ne_zero hfK_ne)).mpr
-        (by simpa [fL, Polynomial.aeval_def, Polynomial.eval_map] using hr.2)
+      rw [mem_rootSet] at hr
+      exact (mem_roots (map_ne_zero hfK_ne)).mpr
+        (by simpa [fL, aeval_def, eval_map] using hr.2)
     have hcr_roots : cL * r ∈ gL.roots := by
       rw [hgL_roots]; exact Multiset.mem_map_of_mem _ hr_roots
     rw [← hrb_map] at hcr_roots
@@ -275,20 +275,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
       rw [hcL_fix]
     have hσb_mem : σ.1 • b ∈ rb := by
       have hσr_roots : σ.1 r ∈ fL.roots := by
-        refine (Polynomial.mem_roots (Polynomial.map_ne_zero hfK_ne)).mpr ?_
-        change Polynomial.eval (σG r) fL = 0
-        rw [Polynomial.eval_map, ← Polynomial.aeval_def, Polynomial.aeval_algEquiv,
+        refine (mem_roots (map_ne_zero hfK_ne)).mpr ?_
+        change eval (σG r) fL = 0
+        rw [eval_map, ← aeval_def, aeval_algEquiv,
           AlgHom.comp_apply, (Polynomial.mem_rootSet.mp hr).2, map_zero]
       have hmemL : ((σ.1 • b : B) : L) ∈ gL.roots := by
         rw [hσb_val, hgL_roots]; exact Multiset.mem_map_of_mem _ hσr_roots
       rw [← hrb_map] at hmemL
       rcases Multiset.mem_map.mp hmemL with ⟨b', hb'_mem, hb'_val⟩
-      exact Subtype.ext hb'_val ▸ hb'_mem
+      exact ext hb'_val ▸ hb'_mem
     have hq_mem : qB b ∈ f₀E.roots.map (c₀E * ·) := by
       rw [← hg₀E_roots_scale, hg₀E_roots]; exact Multiset.mem_map_of_mem qB hb_mem
     rcases Multiset.mem_map.mp hq_mem with ⟨u, hu_roots, hu_eq⟩
     have hu_rootSet : u ∈ f₀.rootSet (B ⧸ P) := by
-      simpa [Polynomial.rootSet, f₀E] using hu_roots
+      simpa [rootSet, f₀E] using hu_roots
     have hfix_u : (toK (ψ σ)) u = u := by
       have hsmul := Polynomial.Gal.restrict_smul (p := f₀) (E := B ⧸ P) (toK (ψ σ)) ⟨u, hu_rootSet⟩
       change ↑(Φ σ • (⟨u, hu_rootSet⟩ : f₀.rootSet (B ⧸ P))) = (toK (ψ σ)) u at hsmul
