@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a355585
 import Mathlib
 
+open Complex
+
 /-!
 # Resistances along an axis of the infinite triangular lattice (OEIS A355585)
 
@@ -21,9 +23,9 @@ namespace Tri
 def w (y : ℝ) : ℝ := √(4 - cos y ^ 2)
 def T (y : ℝ) : ℝ := 1 + sin y ^ 2 + sin y * w y
 /-- `z = e^(-x + i y)` in rational form. -/
-def z (y : ℝ) : ℂ := cos y * (cos y + sin y * Complex.I) / T y
-def eta (y : ℝ) : ℂ := w y - sin y - Complex.I * cos y / T y
-def M (y : ℝ) : ℂ := 2 * (cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y) / (T y * eta y)
+def z (y : ℝ) : ℂ := cos y * (cos y + sin y * I) / T y
+def eta (y : ℝ) : ℂ := w y - sin y - I * cos y / T y
+def M (y : ℝ) : ℂ := 2 * (cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y) / (T y * eta y)
 
 lemma wsq (y : ℝ) : w y ^ 2 = 4 - cos y ^ 2 := sq_sqrt (by nlinarith [cos_sq_le_one y])
 lemma w_pos (y : ℝ) : 0 < w y := sqrt_pos.2 (by nlinarith [cos_sq_le_one y])
@@ -47,20 +49,20 @@ lemma hw (y : ℝ) : (w y : ℂ) ^ 2 = 4 - (cos y : ℂ) ^ 2 := by exact_mod_cas
 lemma hT (y : ℝ) : (T y : ℂ) = 1 + (sin y : ℂ) ^ 2 + sin y * w y := by rw [T]; push_cast; ring
 
 lemma eta_re (y : ℝ) : (eta y).re = w y - sin y := by
-  have : eta y = ((w y - sin y : ℝ) : ℂ) - ((cos y / T y : ℝ) : ℂ) * Complex.I := by
+  have : eta y = ((w y - sin y : ℝ) : ℂ) - ((cos y / T y : ℝ) : ℂ) * I := by
     rw [eta]; push_cast; ring
-  rw [this, Complex.sub_re, Complex.ofReal_re, Complex.re_ofReal_mul, Complex.I_re, mul_zero, sub_zero]
+  rw [this, sub_re, ofReal_re, re_ofReal_mul, I_re, mul_zero, sub_zero]
 
 lemma eta_ne {y : ℝ} : eta y ≠ 0 := by
   intro e
-  have := congrArg Complex.re e
-  rw [eta_re, Complex.zero_re] at this
+  have := congrArg re e
+  rw [eta_re, zero_re] at this
   linarith [w_gt y, sin_le_one y]
 
 lemma one_sub {y : ℝ} (h : y ∈ D) : 1 - z y = sin y * eta y := by
   have t := Tne h
   have a := hs y; have b := hw y; have c := hT y
-  have i := Complex.I_sq
+  have i := I_sq
   rw [z, eta]
   field_simp
   rw [c]
@@ -70,28 +72,28 @@ lemma M_sq {y : ℝ} (h : y ∈ D) : M y ^ 2 = -(z y ^ 2 - 14 * z y + 1) := by
   have t := Tne h
   have e := eta_ne (y := y)
   have a := hs y; have b := hw y; have c := hT y
-  have i := Complex.I_sq
-  have key : 4 * (cos y + sin y * Complex.I : ℂ) ^ 2 * (2 + cos y ^ 2 - Complex.I * w y * cos y) ^ 2 * T y ^ 2 =
-      -((cos y * (cos y + sin y * Complex.I)) ^ 2 - 14 * (cos y * (cos y + sin y * Complex.I)) * T y + T y ^ 2) *
-        (T y * (w y - sin y) - Complex.I * cos y) ^ 2 := by
+  have i := I_sq
+  have key : 4 * (cos y + sin y * I : ℂ) ^ 2 * (2 + cos y ^ 2 - I * w y * cos y) ^ 2 * T y ^ 2 =
+      -((cos y * (cos y + sin y * I)) ^ 2 - 14 * (cos y * (cos y + sin y * I)) * T y + T y ^ 2) *
+        (T y * (w y - sin y) - I * cos y) ^ 2 := by
     rw [c]
     generalize (cos y : ℂ) = C at *
     generalize (sin y : ℂ) = S at *
     generalize (w y : ℂ) = W at *
-    generalize Complex.I = J at *
+    generalize I = J at *
     clear c e t
     grind
-  have e2 : (T y : ℂ) * eta y = T y * (w y - sin y) - Complex.I * cos y := by
+  have e2 : (T y : ℂ) * eta y = T y * (w y - sin y) - I * cos y := by
     rw [eta]; field_simp
   have e3 : (T y : ℂ) * eta y ≠ 0 := mul_ne_zero t e
-  have hz : z y * T y = cos y * (cos y + sin y * Complex.I) := by rw [z]; field_simp
-  have hM : M y * (T y * eta y) = 2 * (cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y) := by
+  have hz : z y * T y = cos y * (cos y + sin y * I) := by rw [z]; field_simp
+  have hM : M y * (T y * eta y) = 2 * (cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y) := by
     rw [M, div_mul_cancel₀ _ e3]
   rw [← e2] at key
   refine mul_right_cancel₀ (mul_ne_zero (pow_ne_zero 2 t) (pow_ne_zero 2 e3)) ?_
   generalize (T y : ℂ) * eta y = X at *
-  linear_combination (M y * X + 2 * (cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y)) * T y ^ 2 * hM + key
-    + X ^ 2 * (z y * T y + cos y * (cos y + sin y * Complex.I) - 14 * T y) * hz
+  linear_combination (M y * X + 2 * (cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y)) * T y ^ 2 * hM + key
+    + X ^ 2 * (z y * T y + cos y * (cos y + sin y * I) - 14 * T y) * hz
 
 lemma w_deriv (y : ℝ) : HasDerivAt w (cos y * sin y / w y) y := by
   have h : HasDerivAt (fun y => 4 - cos y ^ 2) (2 * cos y * sin y) y := by
@@ -112,30 +114,30 @@ lemma z_deriv {y : ℝ} (h : y ∈ D) : HasDerivAt z (-(M y * eta y / (2 * w y))
   have dc := (hasDerivAt_cos y).ofReal_comp
   have ds := (hasDerivAt_sin y).ofReal_comp
   have dT := (T_deriv y).ofReal_comp
-  refine ((dc.fun_mul (dc.fun_add (ds.mul_const Complex.I))).fun_div dT t).congr_deriv ?_
+  refine ((dc.fun_mul (dc.fun_add (ds.mul_const I))).fun_div dT t).congr_deriv ?_
   have a := hs y; have b := hw y; have c := hT y
-  have i := Complex.I_sq
-  have key : ((-sin y * (cos y + sin y * Complex.I) + cos y * (-sin y + cos y * Complex.I)) * T y * w y -
-      cos y * (cos y + sin y * Complex.I) * (2 * sin y * cos y * w y + (cos y * w y * w y + sin y * (cos y * sin y))) : ℂ) =
-      -((cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y)) * T y := by
+  have i := I_sq
+  have key : ((-sin y * (cos y + sin y * I) + cos y * (-sin y + cos y * I)) * T y * w y -
+      cos y * (cos y + sin y * I) * (2 * sin y * cos y * w y + (cos y * w y * w y + sin y * (cos y * sin y))) : ℂ) =
+      -((cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y)) * T y := by
     rw [c]
     generalize (cos y : ℂ) = C at *
     generalize (sin y : ℂ) = S at *
     generalize (w y : ℂ) = W at *
-    generalize Complex.I = J at *
+    generalize I = J at *
     clear c e t
     grind
-  have hM : M y * eta y = 2 * (cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y) / T y := by
+  have hM : M y * eta y = 2 * (cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y) / T y := by
     rw [M]; field_simp
   rw [hM]
-  simp only [Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_ofNat]
+  simp only [ofReal_mul, ofReal_add, ofReal_neg, ofReal_div, ofReal_ofNat]
   rw [div_eq_iff (pow_ne_zero 2 t)]
   refine mul_right_cancel₀ wn ?_
   have hr : (cos y * sin y / w y : ℂ) * w y = cos y * sin y := div_mul_cancel₀ _ wn
-  have hq : 2 * (cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y) / T y / (2 * w y) * (T y ^ 2 * w y) =
-      (cos y + sin y * Complex.I) * (2 + cos y ^ 2 - Complex.I * w y * cos y) * T y := by
+  have hq : 2 * (cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y) / T y / (2 * w y) * (T y ^ 2 * w y) =
+      (cos y + sin y * I) * (2 + cos y ^ 2 - I * w y * cos y) * T y := by
     field_simp
-  linear_combination key - (cos y * (cos y + sin y * Complex.I)) * sin y * hr + hq
+  linear_combination key - (cos y * (cos y + sin y * I)) * sin y * hr + hq
 
 end Tri
 end
@@ -148,21 +150,21 @@ namespace Tri
 lemma M_ne {y : ℝ} (h : y ∈ D) : M y ≠ 0 := by
   have t := Tne h
   have e := eta_ne (y := y)
-  have n1 : (cos y + sin y * Complex.I : ℂ) ≠ 0 := by
+  have n1 : (cos y + sin y * I : ℂ) ≠ 0 := by
     intro h0
-    have r := congrArg Complex.re h0
-    have i := congrArg Complex.im h0
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.re_ofReal_mul, Complex.I_re, mul_zero, add_zero, Complex.zero_re,
-      Complex.add_im, Complex.ofReal_im, Complex.im_ofReal_mul, Complex.I_im, mul_one, zero_add, Complex.zero_im] at r i
+    have r := congrArg re h0
+    have i := congrArg im h0
+    simp only [add_re, ofReal_re, re_ofReal_mul, I_re, mul_zero, add_zero, zero_re,
+      add_im, ofReal_im, im_ofReal_mul, I_im, mul_one, zero_add, zero_im] at r i
     have := sin_sq_add_cos_sq y
     rw [r, i] at this
     norm_num at this
-  have n2 : (2 + cos y ^ 2 - Complex.I * w y * cos y : ℂ) ≠ 0 := by
+  have n2 : (2 + cos y ^ 2 - I * w y * cos y : ℂ) ≠ 0 := by
     intro h0
-    have e : (2 + cos y ^ 2 - Complex.I * w y * cos y : ℂ) = ((2 + cos y ^ 2 : ℝ) : ℂ) - ((w y * cos y : ℝ) : ℂ) * Complex.I := by
-      rw [Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_ofNat]; ring
-    have r := congrArg Complex.re h0
-    rw [e, Complex.sub_re, Complex.ofReal_re, Complex.re_ofReal_mul, Complex.I_re, mul_zero, sub_zero, Complex.zero_re] at r
+    have e : (2 + cos y ^ 2 - I * w y * cos y : ℂ) = ((2 + cos y ^ 2 : ℝ) : ℂ) - ((w y * cos y : ℝ) : ℂ) * I := by
+      rw [ofReal_add, ofReal_mul, ofReal_pow, ofReal_ofNat]; ring
+    have r := congrArg re h0
+    rw [e, sub_re, ofReal_re, re_ofReal_mul, I_re, mul_zero, sub_zero, zero_re] at r
     nlinarith [sq_nonneg (cos y)]
   rw [M]
   exact div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero n1) n2) (mul_ne_zero t e)
@@ -189,9 +191,9 @@ lemma M_diff {y : ℝ} (h : y ∈ D) : DifferentiableAt ℝ M y := by
   have ds := (hasDerivAt_sin y).ofReal_comp.differentiableAt
   have dT := (T_deriv y).ofReal_comp.differentiableAt
   have dw := (w_deriv y).ofReal_comp.differentiableAt
-  have de : DifferentiableAt ℝ eta y := (dw.fun_sub ds).fun_sub ((dc.const_mul Complex.I).fun_div dT t)
-  exact (((dc.fun_add (ds.mul_const Complex.I)).const_mul 2).fun_mul
-    (((dc.fun_pow 2).const_add 2).fun_sub ((dw.const_mul Complex.I).fun_mul dc))).fun_div (dT.fun_mul de) (mul_ne_zero t eta_ne)
+  have de : DifferentiableAt ℝ eta y := (dw.fun_sub ds).fun_sub ((dc.const_mul I).fun_div dT t)
+  exact (((dc.fun_add (ds.mul_const I)).const_mul 2).fun_mul
+    (((dc.fun_pow 2).const_add 2).fun_sub ((dw.const_mul I).fun_mul dc))).fun_div (dT.fun_mul de) (mul_ne_zero t eta_ne)
 
 lemma Ioo_D {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) : y ∈ D := ⟨h.1.le, h.2.le⟩
 
@@ -235,11 +237,11 @@ lemma at0 : z 0 = 1 ∧ M 0 = 2 * (√3 : ℝ) := by
   constructor
   · rw [z, t0, cos_zero, sin_zero]; simp
   · rw [M, eta, w0, t0, cos_zero, sin_zero]
-    simp only [Complex.ofReal_one, Complex.ofReal_zero, zero_mul, add_zero, sub_zero, mul_one, div_one, one_mul, one_pow] at en ⊢
+    simp only [ofReal_one, ofReal_zero, zero_mul, add_zero, sub_zero, mul_one, div_one, one_mul, one_pow] at en ⊢
     rw [div_eq_iff en]
     linear_combination (-2) * sq
 
-lemma atpi : z (π / 2) = 0 ∧ M (π / 2) = Complex.I := by
+lemma atpi : z (π / 2) = 0 ∧ M (π / 2) = I := by
   have w0 : w (π / 2) = 2 := by
     rw [w, cos_pi_div_two, show (4:ℝ) - 0 ^ 2 = 2 ^ 2 by norm_num]; exact sqrt_sq (by norm_num)
   have t0 : T (π / 2) = 4 := by rw [T, w0, sin_pi_div_two]; norm_num
@@ -265,7 +267,7 @@ lemma F_deriv (n : ℕ) {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) :
       show (z y - 7) * eta y / (2 * w y) = (z y - 7) * (eta y / w y) / 2 by field_simp, mul_div_assoc, mul_div_assoc, mul_div_assoc]
     push_cast
     linear_combination (-((n:ℂ) + 1)) * z y ^ n * (eta y / w y) * q
-  rw [Complex.reCLM_apply, e, Complex.add_re, Complex.sub_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, Complex.re_ofReal_mul]
+  rw [reCLM_apply, e, add_re, sub_re, re_ofReal_mul, re_ofReal_mul, re_ofReal_mul]
   rfl
 
 lemma rec' (n : ℕ) : (n + 2) * kap (n + 2) - 7 * (2 * n + 3) * kap (n + 1) + (n + 1) * kap n = -4 * √3 := by
@@ -290,7 +292,7 @@ lemma F0_deriv {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) :
   refine HasDerivAt.congr_deriv r ?_
   have e : (2 * ((z y - 7) * eta y / (2 * w y)) : ℂ) = z y ^ 1 * eta y / w y - ((7 : ℝ) : ℂ) * (z y ^ 0 * eta y / w y) := by
     push_cast; field_simp
-  rw [Complex.reCLM_apply, e, Complex.sub_re, Complex.re_ofReal_mul]
+  rw [reCLM_apply, e, sub_re, re_ofReal_mul]
   rfl
 
 lemma rec0 : kap 1 - 7 * kap 0 = -4 * √3 := by
@@ -306,13 +308,13 @@ lemma rec0 : kap 1 - 7 * kap 0 = -4 * √3 := by
   simp
   ring
 
-def V (y : ℝ) : ℂ := 7 - z y - Complex.I * M y
+def V (y : ℝ) : ℂ := 7 - z y - I * M y
 
 lemma z_norm {y : ℝ} (h : y ∈ D) : ‖z y‖ ≤ 1 := by
   have t := T1 h
-  have n1 : ‖(cos y + sin y * Complex.I : ℂ)‖ = 1 := by
-    rw [Complex.ofReal_cos, Complex.ofReal_sin, ← Complex.exp_mul_I]; exact Complex.norm_exp_ofReal_mul_I y
-  rw [z, norm_div, norm_mul, n1, mul_one, Complex.norm_real, Complex.norm_real, norm_eq_abs, norm_eq_abs,
+  have n1 : ‖(cos y + sin y * I : ℂ)‖ = 1 := by
+    rw [ofReal_cos, ofReal_sin, ← exp_mul_I]; exact norm_exp_ofReal_mul_I y
+  rw [z, norm_div, norm_mul, n1, mul_one, norm_real, norm_real, norm_eq_abs, norm_eq_abs,
     abs_of_nonneg (c0 h), abs_of_pos (by linarith), div_le_one (by linarith)]
   exact (cos_le_one y).trans t
 
@@ -330,49 +332,49 @@ lemma M_norm {y : ℝ} (h : y ∈ D) : ‖M y‖ ≤ 4 := by
   exact le_of_sq_le_sq this (by norm_num)
 
 lemma V_re {y : ℝ} (h : y ∈ D) : 0 < (V y).re := by
-  have a := Complex.abs_re_le_norm (z y)
-  have b := Complex.abs_re_le_norm (Complex.I * M y)
-  rw [norm_mul, Complex.norm_I, one_mul] at b
+  have a := abs_re_le_norm (z y)
+  have b := abs_re_le_norm (I * M y)
+  rw [norm_mul, norm_I, one_mul] at b
   have z1 := z_norm h
   have m1 := M_norm h
-  have : (V y).re = 7 - (z y).re - (Complex.I * M y).re := by simp [V]
+  have : (V y).re = 7 - (z y).re - (I * M y).re := by simp [V]
   rw [this]
-  linarith [le_abs_self (z y).re, le_abs_self (Complex.I * M y).re]
+  linarith [le_abs_self (z y).re, le_abs_self (I * M y).re]
 
-lemma V_slit {y : ℝ} (h : y ∈ D) : V y ∈ Complex.slitPlane := Or.inl (V_re h)
+lemma V_slit {y : ℝ} (h : y ∈ D) : V y ∈ slitPlane := Or.inl (V_re h)
 
-lemma V_deriv {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) : HasDerivAt V (Complex.I * eta y / (2 * w y) * V y) y := by
-  refine (((z_deriv (Ioo_D h)).const_sub 7).fun_sub ((M_deriv h).const_mul Complex.I)).congr_deriv ?_
+lemma V_deriv {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) : HasDerivAt V (I * eta y / (2 * w y) * V y) y := by
+  refine (((z_deriv (Ioo_D h)).const_sub 7).fun_sub ((M_deriv h).const_mul I)).congr_deriv ?_
   have wn := wne y
-  have i := Complex.I_sq
+  have i := I_sq
   rw [V]
   field_simp
   linear_combination (M y * eta y) * i
 
-lemma log_deriv {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) : HasDerivAt (fun y => 2 * (Complex.log (V y)).im) (K 0 y) y := by
+lemma log_deriv {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) : HasDerivAt (fun y => 2 * (log (V y)).im) (K 0 y) y := by
   have s := V_slit (Ioo_D h)
   have r := (Complex.imCLM.hasFDerivAt.comp_hasDerivAt y ((V_deriv h).clog_real s)).const_mul 2
   refine HasDerivAt.congr_deriv r ?_
-  have vn := Complex.slitPlane_ne_zero s
-  rw [mul_div_cancel_right₀ _ vn, Complex.imCLM_apply, K, pow_zero, one_mul,
-    show (Complex.I * eta y / (2 * w y) : ℂ) = ((1 / 2 : ℝ) : ℂ) * (Complex.I * (eta y / w y)) by push_cast; ring,
-    Complex.im_ofReal_mul, Complex.I_mul_im]
+  have vn := slitPlane_ne_zero s
+  rw [mul_div_cancel_right₀ _ vn, imCLM_apply, K, pow_zero, one_mul,
+    show (I * eta y / (2 * w y) : ℂ) = ((1 / 2 : ℝ) : ℂ) * (I * (eta y / w y)) by push_cast; ring,
+    im_ofReal_mul, I_mul_im]
   ring
 
 lemma kap0 : kap 0 = π / 3 := by
   have hV : ContinuousOn V D := (continuousOn_const.sub z_cont).sub (continuousOn_const.mul M_cont)
-  have hc : ContinuousOn (fun y => 2 * (Complex.log (V y)).im) D :=
+  have hc : ContinuousOn (fun y => 2 * (log (V y)).im) D :=
     continuousOn_const.mul (Complex.continuous_im.comp_continuousOn (hV.clog fun y h => V_slit h))
   rw [kap, intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by positivity) hc (fun y h => log_deriv h) (K_int 0)]
   have v1 : V (π / 2) = ((8 : ℝ) : ℂ) := by
-    rw [V, atpi.1, atpi.2, Complex.I_mul_I]; push_cast; norm_num
-  have v0 : V 0 = ((4 * √3 : ℝ) : ℂ) * (((cos (-(π / 6)) : ℝ) : ℂ) + ((sin (-(π / 6)) : ℝ) : ℂ) * Complex.I) := by
+    rw [V, atpi.1, atpi.2, I_mul_I]; push_cast; norm_num
+  have v0 : V 0 = ((4 * √3 : ℝ) : ℂ) * (((cos (-(π / 6)) : ℝ) : ℂ) + ((sin (-(π / 6)) : ℝ) : ℂ) * I) := by
     have sq : ((√3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast sq_sqrt (show (0:ℝ) ≤ 3 by norm_num)
     rw [V, at0.1, at0.2, cos_neg, sin_neg, cos_pi_div_six, sin_pi_div_six]
     push_cast
     linear_combination (-2) * sq
-  rw [v1, v0, Complex.log_im, Complex.log_im, Complex.arg_ofReal_of_nonneg (by norm_num), Complex.ofReal_cos, Complex.ofReal_sin,
-    Complex.arg_mul_cos_add_sin_mul_I (by positivity) ⟨by linarith [pi_pos], by linarith [pi_pos]⟩]
+  rw [v1, v0, log_im, log_im, arg_ofReal_of_nonneg (by norm_num), ofReal_cos, ofReal_sin,
+    arg_mul_cos_add_sin_mul_I (by positivity) ⟨by linarith [pi_pos], by linarith [pi_pos]⟩]
   ring
 
 end Tri
@@ -536,12 +538,12 @@ lemma exp_xv {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) : exp (-xv y) = cos y / T y :=
   grind
 
 lemma z_pow {y : ℝ} (h : y ∈ Ioo 0 (π / 2)) (n : ℕ) : (z y ^ n).re = exp (-(n:ℝ) * xv y) * cos (n * y) := by
-  have e : z y = ((exp (-xv y) : ℝ) : ℂ) * Complex.exp (y * Complex.I) := by
-    rw [exp_xv h, z, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Complex.ofReal_div]
+  have e : z y = ((exp (-xv y) : ℝ) : ℂ) * exp (y * I) := by
+    rw [exp_xv h, z, exp_mul_I, ← ofReal_cos, ← ofReal_sin, ofReal_div]
     ring
-  rw [e, mul_pow, ← Complex.ofReal_pow, Complex.re_ofReal_mul, ← exp_nat_mul, ← Complex.exp_nat_mul]
-  rw [show (n : ℝ) * -xv y = -(n : ℝ) * xv y by ring, show (n : ℂ) * (y * Complex.I) = ((n * y : ℝ) : ℂ) * Complex.I by push_cast; ring,
-    Complex.exp_ofReal_mul_I_re]
+  rw [e, mul_pow, ← ofReal_pow, re_ofReal_mul, ← exp_nat_mul, ← exp_nat_mul]
+  rw [show (n : ℝ) * -xv y = -(n : ℝ) * xv y by ring, show (n : ℂ) * (y * I) = ((n * y : ℝ) : ℂ) * I by push_cast; ring,
+    exp_ofReal_mul_I_re]
 
 lemma R_eq (n : ℕ) : R n 0 = 1 / π * ∑ m ∈ Finset.range n, kap m := by
   rw [R]
@@ -564,10 +566,10 @@ lemma R_eq (n : ℕ) : R n 0 = 1 / π * ∑ m ∈ Finset.range n, kap m := by
     rw [one_sub (Ioo_D h)] at q
     rw [← q, ← Finset.sum_div, ← Finset.sum_mul]
     push_cast
-    rw [Complex.ofReal_sin] at sn
+    rw [ofReal_sin] at sn
     field_simp
-  have r := congrArg Complex.re g
-  rw [Complex.re_sum, Complex.div_ofReal_re, Complex.sub_re, Complex.one_re] at r
+  have r := congrArg re g
+  rw [re_sum, div_ofReal_re, sub_re, one_re] at r
   exact r.symm
 
 theorem sol : ∃ s u : ℕ → ℚ, (∀ n : ℕ, R n 0 = (s n : ℝ) + 2 * Real.sqrt 3 / Real.pi * (u n : ℝ)) ∧ s 0 = 0 ∧
