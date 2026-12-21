@@ -303,45 +303,45 @@ lemma mo361304_ftc {f : ℝ × ℝ → ℂ} (hf : ContDiff ℝ 1 f) (hc : HasCom
     have hb := (mo361304_sq_bounds (r * cos θ, r * sin θ)).2
     simp only at hb
     rw [h2] at hb
-    have hn : ‖(r * cos θ, r * sin θ)‖ ^ 2 ≤ R0 ^ 2 :=
+    have hn : ‖(r * Real.cos θ, r * Real.sin θ)‖ ^ 2 ≤ R0 ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) h1 2
     have h3 : r ^ 2 = |r| ^ 2 := (sq_abs r).symm
     have h4 : R0 ^ 2 = |R0| ^ 2 := (sq_abs R0).symm
     nlinarith [abs_nonneg r, abs_nonneg R0]
   have hder0 : ∀ r : ℝ, 2 * |R0| + 1 < |r| →
-      fderiv ℝ f (r * cos θ, r * sin θ) (cos θ, sin θ) = 0 := by
+      fderiv ℝ f (r * Real.cos θ, r * Real.sin θ) (cos θ, sin θ) = 0 := by
     intro r hr
-    have hev : (fun r : ℝ => f (r * cos θ, r * sin θ)) =ᶠ[nhds r] fun _ => (0 : ℂ) := by
+    have hev : (fun r : ℝ => f (r * Real.cos θ, r * Real.sin θ)) =ᶠ[nhds r] fun _ => (0 : ℂ) := by
       filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds hr] with t ht
       exact hzero t ht
     exact (hder r).unique ((hasDerivAt_const r (0 : ℂ)).congr_of_eventuallyEq hev)
   have hcs : HasCompactSupport (fun r : ℝ =>
-      fderiv ℝ f (r * cos θ, r * sin θ) (cos θ, sin θ)) := by
+      fderiv ℝ f (r * Real.cos θ, r * Real.sin θ) (cos θ, sin θ)) := by
     refine HasCompactSupport.intro (isCompact_Icc (a := -(2 * |R0| + 1)) (b := 2 * |R0| + 1))
       (fun r hr => hder0 r ?_)
     rw [mem_Icc, not_and_or, not_le, not_le] at hr
     rcases hr with h | h
     · exact lt_abs.2 (Or.inr (by linarith))
     · exact lt_abs.2 (Or.inl h)
-  have htend : Filter.Tendsto (fun r : ℝ => f (r * cos θ, r * sin θ))
+  have htend : Filter.Tendsto (fun r : ℝ => f (r * Real.cos θ, r * Real.sin θ))
       Filter.atTop (nhds 0) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [Filter.eventually_gt_atTop (2 * |R0| + 1)] with r hr
     exact (hzero r (by rwa [abs_of_pos (lt_of_le_of_lt (by positivity) hr)])).symm
   have := integral_Ioi_of_hasDerivAt_of_tendsto (a := 0)
-    (f := fun r : ℝ => f (r * cos θ, r * sin θ))
-    (f' := fun r : ℝ => fderiv ℝ f (r * cos θ, r * sin θ) (cos θ, sin θ))
+    (f := fun r : ℝ => f (r * Real.cos θ, r * Real.sin θ))
+    (f' := fun r : ℝ => fderiv ℝ f (r * Real.cos θ, r * Real.sin θ) (cos θ, sin θ))
     hcont.continuousWithinAt (fun r _ => hder r)
     (hder_cont.integrable_of_hasCompactSupport hcs).integrableOn htend
   simpa using this
 
 lemma mo361304_pointwise (r θ : ℝ) (hr : 0 < r) (A B : ℂ) :
-    r • (((2 * (r * cos θ) / ((r * cos θ) ^ 2 + (r * sin θ) ^ 2) : ℝ) : ℂ) * A +
-      ((2 * (r * sin θ) / ((r * cos θ) ^ 2 + (r * sin θ) ^ 2) : ℝ) : ℂ) * B) =
-    2 * ((cos θ : ℂ) * A + (sin θ : ℂ) * B) := by
-  have h2 : (r * cos θ) ^ 2 + (r * sin θ) ^ 2 = r ^ 2 := by
-    have := sin_sq_add_cos_sq θ
-    calc _ = r ^ 2 * (sin θ ^ 2 + cos θ ^ 2) := by ring
+    r • (((2 * (r * Real.cos θ) / ((r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2) : ℝ) : ℂ) * A +
+      ((2 * (r * Real.sin θ) / ((r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2) : ℝ) : ℂ) * B) =
+    2 * ((Real.cos θ : ℂ) * A + (Real.sin θ : ℂ) * B) := by
+  have h2 : (r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2 = r ^ 2 := by
+    have := Real.sin_sq_add_cos_sq θ
+    calc _ = r ^ 2 * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
       _ = r ^ 2 := by rw [this, mul_one]
   rw [h2, real_smul]
   have hr' : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
@@ -350,30 +350,30 @@ lemma mo361304_pointwise (r θ : ℝ) (hr : 0 < r) (A B : ℂ) :
 
 lemma mo361304_lin (f : ℝ × ℝ → ℂ) (q : ℝ × ℝ) (θ : ℝ) :
     fderiv ℝ f q (cos θ, sin θ) =
-      (cos θ : ℂ) * fderiv ℝ f q (1, 0) + (sin θ : ℂ) * fderiv ℝ f q (0, 1) := by
-  have : ((cos θ, sin θ) : ℝ × ℝ) = cos θ • ((1 : ℝ), (0 : ℝ)) +
-      sin θ • ((0 : ℝ), (1 : ℝ)) := by
+      (Real.cos θ : ℂ) * fderiv ℝ f q (1, 0) + (Real.sin θ : ℂ) * fderiv ℝ f q (0, 1) := by
+  have : ((cos θ, sin θ) : ℝ × ℝ) = Real.cos θ • ((1 : ℝ), (0 : ℝ)) +
+      Real.sin θ • ((0 : ℝ), (1 : ℝ)) := by
     ext <;> simp
   rw [this, map_add, map_smul, map_smul, real_smul, real_smul]
 
 lemma mo361304_phi_zero {f : ℝ × ℝ → ℂ} (hf : ContDiff ℝ 1 f) (hc : HasCompactSupport f) :
     ∃ T : ℝ, ∀ r θ : ℝ, T < |r| →
-      fderiv ℝ f (r * cos θ, r * sin θ) (cos θ, sin θ) = 0 := by
+      fderiv ℝ f (r * Real.cos θ, r * Real.sin θ) (cos θ, sin θ) = 0 := by
   have hdiff : Differentiable ℝ f := hf.differentiable one_ne_zero
   obtain ⟨R0, hR0⟩ := hc.isCompact.isBounded.exists_norm_le
   refine ⟨2 * |R0| + 1, fun r θ hr => ?_⟩
-  have hpath : ∀ r : ℝ, HasDerivAt (fun r : ℝ => (r * cos θ, r * sin θ))
+  have hpath : ∀ r : ℝ, HasDerivAt (fun r : ℝ => (r * Real.cos θ, r * Real.sin θ))
       (cos θ, sin θ) r := by
     intro r
-    have h1 : HasDerivAt (fun r : ℝ => r * cos θ) (1 * cos θ) r :=
+    have h1 : HasDerivAt (fun r : ℝ => r * Real.cos θ) (1 * Real.cos θ) r :=
       (hasDerivAt_id r).mul_const _
     have h2 : HasDerivAt (fun r : ℝ => r * sin θ) (1 * sin θ) r :=
       (hasDerivAt_id r).mul_const _
     simpa using h1.prodMk h2
-  have hder : ∀ r : ℝ, HasDerivAt (fun r : ℝ => f (r * cos θ, r * sin θ))
-      (fderiv ℝ f (r * cos θ, r * sin θ) (cos θ, sin θ)) r :=
+  have hder : ∀ r : ℝ, HasDerivAt (fun r : ℝ => f (r * Real.cos θ, r * Real.sin θ))
+      (fderiv ℝ f (r * Real.cos θ, r * Real.sin θ) (cos θ, sin θ)) r :=
     fun r => (hdiff _).hasFDerivAt.comp_hasDerivAt r (hpath r)
-  have hzero : ∀ r : ℝ, 2 * |R0| + 1 < |r| → f (r * cos θ, r * sin θ) = 0 := by
+  have hzero : ∀ r : ℝ, 2 * |R0| + 1 < |r| → f (r * Real.cos θ, r * sin θ) = 0 := by
     intro r hr
     apply image_eq_zero_of_notMem_tsupport
     intro hmem
