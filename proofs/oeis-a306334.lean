@@ -9,13 +9,13 @@ reversal is (f + q) / 2.
 -/
 
 namespace A306334
-open OMA.S_oeis_a306334
+open OMA.S_oeis_a306334 PowerSeries Finset
 
 /-- The allowed bonds next to a bond of order c. -/
-def allowed (c : ℕ) : Finset ℕ := (Finset.range 4).filter (fun x => 1 ≤ x ∧ c + x ≤ 4)
+def allowed (c : ℕ) : Finset ℕ := (range 4).filter (fun x => 1 ≤ x ∧ c + x ≤ 4)
 
 theorem mem_allowed (c x : ℕ) : x ∈ allowed c ↔ (x = 1 ∨ x = 2 ∨ x = 3) ∧ c + x ≤ 4 := by
-  simp only [allowed, Finset.mem_filter, Finset.mem_range]
+  simp only [allowed, mem_filter, mem_range]
   omega
 
 theorem allowed1 : allowed 1 = {1, 2, 3} := by decide
@@ -34,7 +34,7 @@ theorem mem_W (m : ℕ) : ∀ (c : ℕ) (l : List ℕ),
   induction m with
   | zero =>
     intro c l
-    simp only [W, Finset.mem_singleton]
+    simp only [W, mem_singleton]
     constructor
     · rintro rfl
       simp [Ent]
@@ -42,7 +42,7 @@ theorem mem_W (m : ℕ) : ∀ (c : ℕ) (l : List ℕ),
       exact List.length_eq_zero_iff.mp h
   | succ m ih =>
     intro c l
-    simp only [W, Finset.mem_biUnion, Finset.mem_image, ih, mem_allowed]
+    simp only [W, mem_biUnion, mem_image, ih, mem_allowed]
     constructor
     · rintro ⟨x, hx, l', ⟨hl, he, hc⟩, rfl⟩
       refine ⟨by simp [hl], ?_, List.isChain_cons_cons.2 ⟨hx.2, hc⟩⟩
@@ -67,13 +67,13 @@ theorem card_W (m : ℕ) : ∀ c : ℕ, (W m c).card = f m c := by
   | zero => intro c; simp [W, f]
   | succ m ih =>
     intro c
-    rw [W, f, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun x _ => ?_
-      rw [Finset.card_image_of_injective _ (List.cons_injective), ih]
+    rw [W, f, card_biUnion]
+    · refine sum_congr rfl fun x _ => ?_
+      rw [card_image_of_injective _ (List.cons_injective), ih]
     · intro x _ y _ hxy
-      rw [Function.onFun, Finset.disjoint_left]
+      rw [Function.onFun, disjoint_left]
       intro l h1 h2
-      simp only [Finset.mem_image] at h1 h2
+      simp only [mem_image] at h1 h2
       obtain ⟨l1, -, rfl⟩ := h1
       obtain ⟨l2, -, h⟩ := h2
       exact hxy (List.cons.inj h).1.symm
@@ -93,7 +93,7 @@ theorem mem_Q (m : ℕ) : ∀ (c : ℕ) (l : List ℕ),
     constructor
     · intro h
       by_cases hc : c + c ≤ 4
-      · simp only [Q, hc, if_true, Finset.mem_singleton] at h
+      · simp only [Q, hc, if_true, mem_singleton] at h
         subst h
         simp [Ent, hc]
       · simp [Q, hc] at h
@@ -103,7 +103,7 @@ theorem mem_Q (m : ℕ) : ∀ (c : ℕ) (l : List ℕ),
       simp [Q, hc']
   | one =>
     intro c l
-    simp only [Q, Finset.mem_image, mem_allowed]
+    simp only [Q, mem_image, mem_allowed]
     constructor
     · rintro ⟨x, hx, rfl⟩
       refine ⟨rfl, ?_, rfl, ?_⟩
@@ -119,7 +119,7 @@ theorem mem_Q (m : ℕ) : ∀ (c : ℕ) (l : List ℕ),
       exact ⟨x, ⟨he x List.mem_cons_self, hc.1⟩, rfl⟩
   | more m ih _ =>
     intro c l
-    simp only [Q, Finset.mem_biUnion, Finset.mem_image, ih, mem_allowed]
+    simp only [Q, mem_biUnion, mem_image, ih, mem_allowed]
     constructor
     · rintro ⟨x, hx, l', ⟨hl, he, hr, hc⟩, rfl⟩
       refine ⟨by simp [hl], ?_, by simp [hr], ?_⟩
@@ -162,20 +162,20 @@ theorem card_Q (m : ℕ) : ∀ c : ℕ, (Q m c).card = q m c := by
     by_cases hc : c + c ≤ 4 <;> simp [Q, q, hc]
   | one =>
     intro c
-    rw [Q, q, Finset.card_image_of_injective]
+    rw [Q, q, card_image_of_injective]
     intro x y h
     simpa using h
   | more m ih _ =>
     intro c
-    rw [Q, q, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun x _ => ?_
-      rw [Finset.card_image_of_injective, ih]
+    rw [Q, q, card_biUnion]
+    · refine sum_congr rfl fun x _ => ?_
+      rw [card_image_of_injective, ih]
       intro l1 l2 h
       simpa using h
     · intro x _ y _ hxy
-      rw [Function.onFun, Finset.disjoint_left]
+      rw [Function.onFun, disjoint_left]
       intro l h1 h2
-      simp only [Finset.mem_image] at h1 h2
+      simp only [mem_image] at h1 h2
       obtain ⟨l1, -, rfl⟩ := h1
       obtain ⟨l2, -, h⟩ := h2
       exact hxy (List.cons.inj h).1.symm
@@ -281,20 +281,20 @@ theorem two_mul_card (m : ℕ) :
   set L := (W m 1).filter (fun l => l ≤ l.reverse) with hL
   set L' := (W m 1).filter (fun l => l.reverse ≤ l) with hL'
   have h1 : L.card = L'.card := by
-    refine Finset.card_nbij' List.reverse List.reverse ?_ ?_ ?_ ?_
+    refine card_nbij' List.reverse List.reverse ?_ ?_ ?_ ?_
     · intro l hl
-      rw [Finset.mem_coe, hL, Finset.mem_filter] at hl
-      rw [Finset.mem_coe, hL', Finset.mem_filter, List.reverse_reverse]
+      rw [mem_coe, hL, mem_filter] at hl
+      rw [mem_coe, hL', mem_filter, List.reverse_reverse]
       exact ⟨mem_V_reverse _ _ hl.1, hl.2⟩
     · intro l hl
-      rw [Finset.mem_coe, hL', Finset.mem_filter] at hl
-      rw [Finset.mem_coe, hL, Finset.mem_filter, List.reverse_reverse]
+      rw [mem_coe, hL', mem_filter] at hl
+      rw [mem_coe, hL, mem_filter, List.reverse_reverse]
       exact ⟨mem_V_reverse _ _ hl.1, hl.2⟩
     · intro l _; exact List.reverse_reverse l
     · intro l _; exact List.reverse_reverse l
   have h2 : L ∪ L' = W m 1 := by
     ext l
-    simp only [hL, hL', Finset.mem_union, Finset.mem_filter]
+    simp only [hL, hL', mem_union, mem_filter]
     constructor
     · rintro (h | h) <;> exact h.1
     · intro h
@@ -303,13 +303,13 @@ theorem two_mul_card (m : ℕ) :
       · exact Or.inr ⟨h, h'⟩
   have h3 : L ∩ L' = Q m 1 := by
     ext l
-    simp only [hL, hL', Finset.mem_inter, Finset.mem_filter, mem_P]
+    simp only [hL, hL', mem_inter, mem_filter, mem_P]
     constructor
     · rintro ⟨⟨h, h'⟩, -, h''⟩
       exact ⟨h, le_antisymm h'' h'⟩
     · rintro ⟨h, h'⟩
       exact ⟨⟨h, h'.symm.le⟩, h, h'.le⟩
-  have h4 := Finset.card_union_add_card_inter L L'
+  have h4 := card_union_add_card_inter L L'
   rw [h2, h3] at h4
   omega
 
@@ -317,15 +317,15 @@ theorem two_a (k : ℕ) : 2 * a (k + 1) = f k 1 + q k 1 := by
   rw [card_quot, Nat.add_sub_cancel, two_mul_card, card_W, card_Q]
 
 theorem f1 (m : ℕ) : f (m + 1) 1 = f m 1 + f m 2 + f m 3 := by
-  rw [f, allowed1]; simp [Finset.sum_insert]; ring
+  rw [f, allowed1]; simp [sum_insert]; ring
 theorem f2 (m : ℕ) : f (m + 1) 2 = f m 1 + f m 2 := by
-  rw [f, allowed2]; simp [Finset.sum_insert]
+  rw [f, allowed2]; simp [sum_insert]
 theorem f3 (m : ℕ) : f (m + 1) 3 = f m 1 := by
   rw [f, allowed3]; simp
 theorem q1 (m : ℕ) : q (m + 2) 1 = q m 1 + q m 2 + q m 3 := by
-  rw [q, allowed1]; simp [Finset.sum_insert]; ring
+  rw [q, allowed1]; simp [sum_insert]; ring
 theorem q2 (m : ℕ) : q (m + 2) 2 = q m 1 + q m 2 := by
-  rw [q, allowed2]; simp [Finset.sum_insert]
+  rw [q, allowed2]; simp [sum_insert]
 theorem q3 (m : ℕ) : q (m + 2) 3 = q m 1 := by
   rw [q, allowed3]; simp
 
@@ -405,34 +405,34 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306334.main := by
       show k + 10 - 8 = k + 2 from rfl, show k + 10 - 9 = k + 1 from rfl]
     omega
   · obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9⟩ := A306334.vals
-    have hA : (PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) + 1) =
-        PowerSeries.mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) := by
+    have hA : (mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) + 1) =
+        mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) := by
       ext n
       rcases n with _ | n <;> simp
     rw [hA]
-    set A : PowerSeries ℚ := PowerSeries.mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) with hAdef
-    have c2 : (PowerSeries.C (2 : ℚ) : PowerSeries ℚ) = 2 := map_ofNat PowerSeries.C 2
-    have c3 : (PowerSeries.C (3 : ℚ) : PowerSeries ℚ) = 3 := map_ofNat PowerSeries.C 3
-    have c5 : (PowerSeries.C (5 : ℚ) : PowerSeries ℚ) = 5 := map_ofNat PowerSeries.C 5
-    have hD : A * ((1 - 2 * PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3) *
-          (1 - 2 * PowerSeries.X ^ 2 - PowerSeries.X ^ 4 + PowerSeries.X ^ 6)) =
-        A - PowerSeries.C (2 : ℚ) * (A * PowerSeries.X ^ 1)
-          - PowerSeries.C (3 : ℚ) * (A * PowerSeries.X ^ 2)
-          + PowerSeries.C (5 : ℚ) * (A * PowerSeries.X ^ 3) + A * PowerSeries.X ^ 4
-          + PowerSeries.C (2 : ℚ) * (A * PowerSeries.X ^ 6)
-          - PowerSeries.C (3 : ℚ) * (A * PowerSeries.X ^ 7) - A * PowerSeries.X ^ 8
-          + A * PowerSeries.X ^ 9 := by
+    set A : PowerSeries ℚ := mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) with hAdef
+    have c2 : (C (2 : ℚ) : PowerSeries ℚ) = 2 := map_ofNat C 2
+    have c3 : (C (3 : ℚ) : PowerSeries ℚ) = 3 := map_ofNat C 3
+    have c5 : (C (5 : ℚ) : PowerSeries ℚ) = 5 := map_ofNat C 5
+    have hD : A * ((1 - 2 * X - X ^ 2 + X ^ 3) *
+          (1 - 2 * X ^ 2 - X ^ 4 + X ^ 6)) =
+        A - C (2 : ℚ) * (A * X ^ 1)
+          - C (3 : ℚ) * (A * X ^ 2)
+          + C (5 : ℚ) * (A * X ^ 3) + A * X ^ 4
+          + C (2 : ℚ) * (A * X ^ 6)
+          - C (3 : ℚ) * (A * X ^ 7) - A * X ^ 8
+          + A * X ^ 9 := by
       rw [c2, c3, c5]; ring
-    have hN : (1 - PowerSeries.X - 2 * PowerSeries.X ^ 2 - PowerSeries.X ^ 4
-          + 2 * PowerSeries.X ^ 5 + PowerSeries.X ^ 6 - PowerSeries.X ^ 7 : PowerSeries ℚ) =
-        PowerSeries.X ^ 0 - PowerSeries.X ^ 1 - (PowerSeries.X ^ 2 + PowerSeries.X ^ 2)
-          - PowerSeries.X ^ 4 + (PowerSeries.X ^ 5 + PowerSeries.X ^ 5) + PowerSeries.X ^ 6
-          - PowerSeries.X ^ 7 := by
+    have hN : (1 - X - 2 * X ^ 2 - X ^ 4
+          + 2 * X ^ 5 + X ^ 6 - X ^ 7 : PowerSeries ℚ) =
+        X ^ 0 - X ^ 1 - (X ^ 2 + X ^ 2)
+          - X ^ 4 + (X ^ 5 + X ^ 5) + X ^ 6
+          - X ^ 7 := by
       ring
     rw [hD, hN]
     ext n
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_X_pow, hAdef, PowerSeries.coeff_mk]
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_X_pow, hAdef, coeff_mk]
     rcases lt_or_ge n 10 with hn | hn
     · interval_cases n <;> simp [v1, v2, v3, v4, v5, v6, v7, v8, v9] <;> norm_num
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
