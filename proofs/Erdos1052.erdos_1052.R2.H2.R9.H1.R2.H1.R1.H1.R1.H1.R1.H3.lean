@@ -59,7 +59,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R9_H1_R2_H1_R1_H1_R1_H1_
     have diff : p ≠ f p := by
       intro eq
       have hd := dvd_of_mem_primeFactors hv.1
-      have hd' : p ∣ 1 + p := eq.symm ▸ hd
+      have hd' : p ∣ 1 + p := by rw [← eq] at hd; exact hd
       have hd1 : p ∣ 1 := (Nat.dvd_add_iff_left (dvd_refl p)).2 hd'
       exact (primes p hp).1.not_dvd_one hd1
     have more : insert p A ∈ M := by
