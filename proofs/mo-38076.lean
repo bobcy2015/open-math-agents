@@ -147,11 +147,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     exact isRoot_of_mem_roots hy
   let rb : Multiset B := gL.roots.pmap (fun y hy => (⟨y, hroot_mem y hy⟩ : B)) (fun _ hy => hy)
   have hrb_map : rb.map (algebraMap B L) = gL.roots := by
-    change rb.map val = gL.roots
+    change rb.map Subtype.val = gL.roots
     simp [rb, Multiset.map_pmap, Multiset.pmap_eq_map]
   -- Factor g in B[X], then reduce mod P to (B/P)[X]
   have hgB_eq : g.map (algebraMap K[X] B) = (rb.map fun b => X - C b).prod := by
-    apply map_injective (algebraMap B L) val_injective
+    apply map_injective (algebraMap B L) Subtype.val_injective
     rw [map_map]
     have hcomp : (algebraMap B L).comp (algebraMap K[X] B) = algebraMap K[X] L :=
       IsScalarTower.algebraMap_eq K[X] B L
@@ -227,7 +227,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
   have hfK_sep : fK.Separable := by
     have hnodup_rb : rb.Nodup := Multiset.Nodup.of_map qB hnodup_qB
     have hnodup_gL : gL.roots.Nodup := by
-      rw [← hrb_map]; exact hnodup_rb.map val_injective
+      rw [← hrb_map]; exact hnodup_rb.map Subtype.val_injective
     have hnodup_fL : fL.roots.Nodup := by
       rw [hgL_roots] at hnodup_gL; exact Multiset.Nodup.of_map (cL * ·) hnodup_gL
     have hfL_sep : fL.Separable :=
@@ -250,10 +250,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_38076.main := by
     algEquivOfRingEquiv eK rfl
   let ρ : ((B ⧸ P) ≃ₐ[K] (B ⧸ P)) →* f₀.Gal := Polynomial.Gal.restrict f₀ (B ⧸ P)
   let Φ : MulAction.stabilizer fK.Gal P →* f₀.Gal := ρ.comp (toK.toMonoidHom.comp ψ)
-  have hΦ_surj : Surjective Φ :=
+  have hΦ_surj : Function.Surjective Φ :=
     (Polynomial.Gal.restrict_surjective f₀ (B ⧸ P)).comp
       (toK.surjective.comp (Ideal.Quotient.stabilizerHom_surjective fK.Gal p P))
-  have hΦ_inj : Injective Φ := by
+  have hΦ_inj : Function.Injective Φ := by
     rw [injective_iff_map_eq_one]
     intro σ hσ
     apply ext
