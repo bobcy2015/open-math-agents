@@ -4,7 +4,7 @@ import OMAStatements.S_mo_235570
 -- sum_{n<N} P(S_n = x) <= 2 sum_{n<N} P(S_n = 0) for every x; counting sites contradicts a finite Green sum.
 namespace OMA.P_mo_235570
 
-open MeasureTheory ProbabilityTheory Filter Finset Set Function Nat Measure ENNReal
+open MeasureTheory ProbabilityTheory Filter Finset
 open scoped Topology
 
 variable {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {σ : ℕ → Ω → ℤ}
@@ -63,12 +63,12 @@ lemma indep_B (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P) (m k : ℕ) 
   have e1 : B σ 0 m = (fun v : (Ico 0 (0 + m)) → ℤ => ∑ i, v i) ∘
       (fun a (i : (Ico 0 (0 + m))) => σ i a) := by
     ext ω
-    simp only [B, comp]
+    simp only [B, Function.comp]
     exact (sum_coe_sort (Ico 0 (0 + m)) (fun i => σ i ω)).symm
   have e2 : B σ m k = (fun v : (Ico m (m + k)) → ℤ => ∑ i, v i) ∘
       (fun a (i : (Ico m (m + k))) => σ i a) := by
     ext ω
-    simp only [B, comp]
+    simp only [B, Function.comp]
     exact (sum_coe_sort (Ico m (m + k)) (fun i => σ i ω)).symm
   rw [e1, e2]
   exact h2
@@ -76,15 +76,15 @@ lemma indep_B (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P) (m k : ℕ) 
 lemma key (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
     (hd : ∀ i, IdentDistrib (σ i) (σ 0) P P) (x : ℤ) (m n : ℕ) (hmn : m ≤ n) :
     P.real {ω | B σ 0 m ω = x ∧ B σ 0 n ω = x} = a P σ x m * a P σ 0 (n - m) := by
-  obtain ⟨k, rfl⟩ := exists_eq_add_of_le hmn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
   have hsplit : ∀ ω, B σ 0 (m + k) ω = B σ 0 m ω + B σ m k ω := by
     intro ω
     simp only [B, zero_add]
-    exact (sum_Ico_consecutive (fun i => σ i ω) (zero_le m) (le_add_right m k)).symm
+    exact (sum_Ico_consecutive (fun i => σ i ω) (Nat.zero_le m) (Nat.le_add_right m k)).symm
   have hset : {ω | B σ 0 m ω = x ∧ B σ 0 (m + k) ω = x} =
       (B σ 0 m) ⁻¹' {x} ∩ (B σ m k) ⁻¹' {0} := by
     ext ω
-    simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_singleton_iff,
+    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
       hsplit]
     constructor
     · rintro ⟨h1, h2⟩
@@ -92,13 +92,13 @@ lemma key (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
     · rintro ⟨h1, h2⟩
       exact ⟨h1, by omega⟩
   have hlaw : P ((B σ m k) ⁻¹' {0}) = P ((B σ 0 k) ⁻¹' {0}) := by
-    rw [← map_apply (meas_B hm m k) (measurableSet_singleton 0), law_B hm hi hd,
-      map_apply (meas_B hm 0 k) (measurableSet_singleton 0)]
+    rw [← Measure.map_apply (meas_B hm m k) (measurableSet_singleton 0), law_B hm hi hd,
+      Measure.map_apply (meas_B hm 0 k) (measurableSet_singleton 0)]
   have hk : m + k - m = k := by omega
   rw [hset, hk]
-  unfold a real
+  unfold a Measure.real
   rw [(indep_B hm hi m k).measure_inter_preimage_eq_mul _ _ (measurableSet_singleton _)
-    (measurableSet_singleton _), hlaw, toReal_mul]
+    (measurableSet_singleton _), hlaw, ENNReal.toReal_mul]
   rfl
 
 lemma a_nonneg (x : ℤ) (n : ℕ) : 0 ≤ a P σ x n := measureReal_nonneg
@@ -112,10 +112,10 @@ lemma sum_shift (g : ℕ → ℝ) (hg : ∀ n, 0 ≤ g n) (N m : ℕ) :
     omega
   rw [hf, sum_Ico_eq_sum_range]
   have : ∑ k ∈ range (N - m), g (m + k - m) = ∑ k ∈ range (N - m), g k :=
-    sum_congr rfl (fun k _ => by rw [add_sub_cancel_left])
+    sum_congr rfl (fun k _ => by rw [Nat.add_sub_cancel_left])
   rw [this]
   exact sum_le_sum_of_subset_of_nonneg
-    (Finset.range_subset_range.2 (sub_le N m)) (fun n _ _ => hg n)
+    (Finset.range_subset_range.2 (Nat.sub_le N m)) (fun n _ _ => hg n)
 
 /-- Second moment bound: the expected number of visits to `x` before time `N` is at most twice
 the expected number of visits to `0`. -/
@@ -144,7 +144,7 @@ lemma visits_le (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
     simp only [V]
     rw [sum_mul_sum]
     refine sum_congr rfl (fun m _ => sum_congr rfl (fun n _ => ?_))
-    simp only [indicator_apply, mem_inter_iff]
+    simp only [Set.indicator_apply, Set.mem_inter_iff]
     split_ifs <;> simp_all
   have hWint : Integrable (fun ω => V ω * V ω) P := by
     have : (fun ω => V ω * V ω) = fun ω => ∑ m ∈ range N, ∑ n ∈ range N,
@@ -195,7 +195,7 @@ lemma visits_le (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
       linarith
     · have h1 : P.real (E m ∩ E n) = a P σ x n * b n m := by
         simp only [b, if_pos h]
-        rw [inter_comm]
+        rw [Set.inter_comm]
         exact key hm hi hd x n m h
       have h2 : 0 ≤ a P σ x m * b m n := mul_nonneg (a_nonneg x m) (hb0 m n)
       linarith
@@ -228,7 +228,7 @@ lemma wlln (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
   have hcast : Measurable (fun z : ℤ => (z : ℝ)) := measurable_from_top
   have hXm : ∀ i, Measurable (X i) := fun i => hcast.comp (hm i)
   have hXi : iIndepFun X P := hi.comp (fun _ z => (z : ℝ)) (fun _ => hcast)
-  have hpair : Pairwise (onFun (fun x y => IndepFun x y P) X) := fun i j hij => hXi.indepFun hij
+  have hpair : Pairwise (Function.onFun (fun x y => IndepFun x y P) X) := fun i j hij => hXi.indepFun hij
   have hXd : ∀ i, IdentDistrib (X i) (X 0) P P := fun i => (hd i).comp hcast
   have hslln := strong_law_ae_real X hint hpair hXd
   have hX0 : (∫ ω, X 0 ω ∂P) = 0 := h0
@@ -238,8 +238,8 @@ lemma wlln (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
     ((measurable_sum _ (fun i _ => hXm i)).div_const _).aestronglyMeasurable
   have htim : TendstoInMeasure P f atTop (fun _ => (0 : ℝ)) :=
     tendstoInMeasure_of_tendsto_ae hfm hslln
-  have ht := htim (ofReal ε) (ENNReal.ofReal_pos.2 hε)
-  have hev : ∀ᶠ n in atTop, P {ω | ofReal ε ≤ edist (f n ω) 0} < 1 / 2 :=
+  have ht := htim (ENNReal.ofReal ε) (ENNReal.ofReal_pos.2 hε)
+  have hev : ∀ᶠ n in atTop, P {ω | ENNReal.ofReal ε ≤ edist (f n ω) 0} < 1 / 2 :=
     (tendsto_order.1 ht).2 (1 / 2) (by norm_num)
   obtain ⟨n1, hn1⟩ := eventually_atTop.1 hev
   refine ⟨max n1 1, fun n hn => ?_⟩
@@ -248,25 +248,25 @@ lemma wlln (hm : ∀ i, Measurable (σ i)) (hi : iIndepFun σ P)
     have : 1 ≤ n := le_trans (le_max_right _ _) hn
     exact_mod_cast this
   set T : Set Ω := {ω | |(B σ 0 n ω : ℝ)| < ε * n} with hT
-  have hsub : Tᶜ ⊆ {ω | ofReal ε ≤ edist (f n ω) 0} := by
+  have hsub : Tᶜ ⊆ {ω | ENNReal.ofReal ε ≤ edist (f n ω) 0} := by
     intro ω hω
-    simp only [hT, mem_compl_iff, mem_ofPred_eq, not_lt] at hω
-    simp only [mem_ofPred_eq]
+    simp only [hT, Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω
+    simp only [Set.mem_ofPred_eq]
     rw [edist_dist, Real.dist_eq, sub_zero]
-    apply ofReal_le_ofReal
+    apply ENNReal.ofReal_le_ofReal
     have hfe : f n ω = (B σ 0 n ω : ℝ) / n := by
       simp [f, X, B]
     rw [hfe, abs_div, abs_of_pos hnpos, le_div_iff₀ hnpos]
     exact hω
   have hbad : P.real Tᶜ ≤ 1 / 2 := by
-    have h1 : P.real Tᶜ ≤ P.real {ω | ofReal ε ≤ edist (f n ω) 0} := measureReal_mono hsub
-    have h2 : P.real {ω | ofReal ε ≤ edist (f n ω) 0} ≤ 1 / 2 := by
-      have := toReal_mono (by norm_num) (hn1 n hn1').le
-      simpa [real] using this
+    have h1 : P.real Tᶜ ≤ P.real {ω | ENNReal.ofReal ε ≤ edist (f n ω) 0} := measureReal_mono hsub
+    have h2 : P.real {ω | ENNReal.ofReal ε ≤ edist (f n ω) 0} ≤ 1 / 2 := by
+      have := ENNReal.toReal_mono (by norm_num) (hn1 n hn1').le
+      simpa [Measure.real] using this
     linarith
   have huniv : (1 : ℝ) ≤ P.real T + P.real Tᶜ := by
     have := measureReal_union_le (μ := P) T Tᶜ
-    rw [union_compl_self] at this
+    rw [Set.union_compl_self] at this
     simpa using this
   linarith
 
@@ -279,23 +279,23 @@ theorem OMA.solution : type_of% @OMA.S_mo_235570.main := by
   set T := ∑' n : ℕ, P {ω | (∑ i ∈ range (n + 1), σ i ω) = 0} with hTdef
   set G : ℝ := 1 + T.toReal with hGdef
   have hG1 : 1 ≤ G := by
-    have : 0 ≤ T.toReal := toReal_nonneg
+    have : 0 ≤ T.toReal := ENNReal.toReal_nonneg
     linarith
   have hG : ∀ N, ∑ n ∈ range N, a P σ 0 n ≤ G := by
     intro N
     have h1 : ∑ n ∈ range N, a P σ 0 n ≤ ∑ n ∈ range (N + 1), a P σ 0 n :=
-      sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (le_succ N))
+      sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (Nat.le_succ N))
         (fun n _ _ => a_nonneg 0 n)
     rw [sum_range_succ'] at h1
     have h2 : a P σ 0 0 ≤ 1 := measureReal_le_one
     have h3 : ∑ n ∈ range N, a P σ 0 (n + 1) ≤ T.toReal := by
       have e : ∑ n ∈ range N, a P σ 0 (n + 1) =
           (∑ n ∈ range N, P {ω | (∑ i ∈ range (n + 1), σ i ω) = 0}).toReal := by
-        rw [toReal_sum (fun n _ => measure_ne_top P _)]
+        rw [ENNReal.toReal_sum (fun n _ => measure_ne_top P _)]
         refine sum_congr rfl (fun n _ => ?_)
-        simp [a, B, real]
+        simp [a, B, Measure.real]
       rw [e]
-      exact toReal_mono hne (sum_le_tsum _)
+      exact ENNReal.toReal_mono hne (ENNReal.sum_le_tsum _)
     linarith
   have hGpos : 0 < G := by linarith
   set ε : ℝ := 1 / (16 * G) with hεdef
@@ -303,8 +303,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_235570.main := by
   obtain ⟨n0, hn0⟩ := wlln hm hi hd hint h0 ε hε
   set N : ℕ := 2 * n0 + ⌈24 * G⌉₊ + 1 with hNdef
   set M : ℕ := ⌈ε * N⌉₊ with hMdef
-  have hMle : (M : ℝ) ≤ ε * N + 1 := (ceil_lt_add_one (by positivity)).le
-  have hMge : ε * N ≤ M := le_ceil _
+  have hMle : (M : ℝ) ≤ ε * N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
+  have hMge : ε * N ≤ M := Nat.le_ceil _
   let q : ℕ → ℝ := fun n => P.real {ω | |(B σ 0 n ω : ℝ)| < ε * n}
   have hq0 : ∀ n, 0 ≤ q n := fun n => measureReal_nonneg
   have h1 : ∀ n ∈ range N, q n ≤ ∑ x ∈ Icc (-(M : ℤ)) M, a P σ x n := by
@@ -313,8 +313,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_235570.main := by
     have hsub : {ω | |(B σ 0 n ω : ℝ)| < ε * n} ⊆
         ⋃ x ∈ Icc (-(M : ℤ)) M, {ω | B σ 0 n ω = x} := by
       intro ω hω
-      simp only [mem_ofPred_eq] at hω
-      simp only [mem_iUnion, mem_ofPred_eq, exists_prop, exists_eq_right', mem_Icc]
+      simp only [Set.mem_ofPred_eq] at hω
+      simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop, exists_eq_right', mem_Icc]
       have hlt : |(B σ 0 n ω : ℝ)| < (M : ℝ) + 1 := by
         have : ε * n ≤ ε * N := mul_le_mul_of_nonneg_left hnN hε.le
         linarith
@@ -346,10 +346,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_235570.main := by
     have hle : ∑ n ∈ Ico n0 N, (1 / 2 : ℝ) ≤ ∑ n ∈ Ico n0 N, q n :=
       sum_le_sum (fun n hn => hn0 n (Finset.mem_Ico.1 hn).1)
     refine le_trans (le_of_eq ?_) hle
-    rw [sum_const, card_Ico, nsmul_eq_mul, cast_sub hn0N]
+    rw [sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hn0N]
     ring
   have hNbig : 2 * (n0 : ℝ) + 24 * G + 1 ≤ N := by
-    have : 24 * G ≤ (⌈24 * G⌉₊ : ℝ) := le_ceil _
+    have : 24 * G ≤ (⌈24 * G⌉₊ : ℝ) := Nat.le_ceil _
     rw [hNdef]
     push_cast
     linarith
