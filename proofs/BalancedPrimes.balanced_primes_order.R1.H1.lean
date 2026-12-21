@@ -1,5 +1,7 @@
 import OMAReductions.R_BalancedPrimes_balanced_primes_order_R1
 
+open Nat Finset
+
 namespace A5Bal
 
 lemma big_factor (N p c : ℕ) (hp : p.Prime) (hpN : p ≤ N) (hdiv : p ∣ c * N.factorial + 1) :
@@ -11,7 +13,7 @@ lemma big_factor (N p c : ℕ) (hp : p.Prime) (hpN : p ≤ N) (hdiv : p ∣ c * 
 
 end A5Bal
 
-open A5Bal in Nat Finset
+open A5Bal in
 theorem OMA.solution : OMA.R_BalancedPrimes_balanced_primes_order_R1.H1 := by
   intro s
   obtain ⟨D, hD⟩ : ∃ D, D = s + 1 := ⟨_, rfl⟩
