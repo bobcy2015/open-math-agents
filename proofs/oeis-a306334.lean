@@ -405,8 +405,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306334.main := by
       show k + 10 - 8 = k + 2 from rfl, show k + 10 - 9 = k + 1 from rfl]
     omega
   · obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9⟩ := A306334.vals
-    have hA : (mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) + 1) =
-        mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) := by
+    have hA : (PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) + 1) =
+        PowerSeries.mk (fun n => if n = 0 then (1 : ℚ) else (a n : ℚ)) := by
       ext n
       rcases n with _ | n <;> simp
     rw [hA]
