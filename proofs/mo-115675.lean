@@ -148,19 +148,19 @@ private lemma antipodal_bound {n : ℕ} (r a b : Fin n → ℝ)
     simpa [hneg] using hh
 
 private lemma direction_add (x y : ℝ) : direction (x + y) = direction x * direction y := by
-  simp [direction, add_mul, exp_add]
+  simp [direction, add_mul, Complex.Complex.exp_add]
 
 private lemma direction_pi (x : ℝ) : direction (x + Real.pi) = -direction x := by
   rw [direction_add]
   simp [direction, exp_pi_mul_I]
 
 private lemma norm_direction_sub {x y : ℝ} (h₀ : x ≤ y) (hπ : y - x ≤ Real.pi) :
-    ‖direction (-x) - direction (-y)‖ = 2 * sin ((y - x) / 2) := by
+    ‖direction (-x) - direction (-y)‖ = 2 * Real.Real.sin ((y - x) / 2) := by
   have he : direction (-x) = direction (-y) * direction (y - x) := by
     rw [← direction_add]
     congr 1
     ring
-  rw [he, ← mul_sub_one, norm_mul]
+  rw [he, ← _root_._root_.mul_sub_one, norm_mul]
   simp only [direction, norm_exp_ofReal_mul_I, one_mul]
   rw [mul_comm _ I, norm_exp_I_mul_ofReal_sub_one, norm_eq_abs]
   exact abs_of_nonneg (mul_nonneg zero_le_two
@@ -188,7 +188,7 @@ private lemma edge_sum {n : ℕ} (p u : ℕ → ℂ) (h : p n * u n = p 0 * u 0)
 private lemma sine_sum {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ)
     (hd : ∀ j ∈ range n, d j ∈ Set.Icc 0 Real.pi)
     (hs : ∑ j ∈ range n, d j = Real.pi / 2) :
-    ∑ j ∈ range n, sin (d j) ≤ (n : ℝ) * sin (Real.pi / (2 * n)) := by
+    ∑ j ∈ range n, Real.Real.sin (d j) ≤ (n : ℝ) * Real.Real.sin (Real.pi / (2 * n)) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hweights : ∑ _j ∈ range n, (n : ℝ)⁻¹ = 1 := by
     simp [ne_of_gt hn']
@@ -270,7 +270,7 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
   have sumR : ∑ j ∈ range n, R j = ∑ i, r i := by
     rw [← Fin.sum_univ_eq_sum_range]
     exact sum_congr rfl (fun i _ => hR i)
-  have hmain : 2 * (∑ i, r i) ≤ 2 * ∑ j ∈ range n, sin (d j) := calc
+  have hmain : 2 * (∑ i, r i) ≤ 2 * ∑ j ∈ range n, Real.Real.sin (d j) := calc
     _ = (∑ j ∈ range n, (p (j + 1) - p j) * u j).re := by
       rw [re_sum, ← sumR, mul_sum]
       exact sum_congr rfl (fun j hj => (hedge j (Finset.mem_range.mp hj)).symm)
@@ -281,11 +281,11 @@ private lemma sorted_bound {n : ℕ} (hn : 0 < n) (r t : Fin n → ℝ)
       apply sum_le_sum
       intro j hj
       obtain ⟨h₀, hπ⟩ := hangle j (Finset.mem_range.mp hj)
-      have hchord : ‖u j - u (j + 1)‖ = 2 * sin (d j) :=
+      have hchord : ‖u j - u (j + 1)‖ = 2 * Real.Real.sin (d j) :=
         norm_direction_sub (sub_nonneg.mp h₀) hπ
       calc
         _ ≤ ‖p (j + 1) * (u j - u (j + 1))‖ := re_le_norm _
-        _ ≤ 2 * sin (d j) := by
+        _ ≤ 2 * Real.Real.sin (d j) := by
           rw [norm_mul, ← hchord]
           exact mul_le_of_le_one_left (norm_nonneg _) (hp _)
   have hs := sine_sum hn d (fun j hj => by
