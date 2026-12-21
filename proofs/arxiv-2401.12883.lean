@@ -353,23 +353,23 @@ end ext2
 
 theorem chrom_zero (G : SimpleGraph (Fin 0)) (k : ℕ) : chromCount G k = 1 := by
   unfold chromCount
-  rw [card_eq_one_iff_exists]
+  rw [Nat.card_eq_one_iff_exists]
   exact ⟨⟨Fin.elim0, fun i => i.elim0⟩, fun c => ext (funext fun i => i.elim0)⟩
 
 /-- Graph on `Fin i` in which vertex `y` is joined to each earlier vertex listed in `Ns y`. -/
 def Gr (Ns : ℕ → Finset ℕ) (i : ℕ) : SimpleGraph (Fin i) :=
-  fromRel fun x y => x.val ∈ Ns y.val
+  SimpleGraph.fromRel fun x y => x.val ∈ Ns y.val
 
 /-- The earlier neighbours of the new vertex `i`, as vertices of `Fin i`. -/
 def Nf (Ns : ℕ → Finset ℕ) (i : ℕ) : Finset (Fin i) := Finset.univ.filter fun x => x.val ∈ Ns i
 
 theorem gr_res (Ns : ℕ → Finset ℕ) (i : ℕ) (x y : Fin i) :
     (Gr Ns (i + 1)).Adj x.castSucc y.castSucc ↔ (Gr Ns i).Adj x y := by
-  simp [Gr, fromRel_adj, Fin.castSucc_inj]
+  simp [Gr, SimpleGraph.fromRel_adj, Fin.castSucc_inj]
 
 theorem gr_last (Ns : ℕ → Finset ℕ) (i : ℕ) (hwf : ∀ j < i, ∀ m ∈ Ns j, m < j) (x : Fin i) :
     (Gr Ns (i + 1)).Adj (Fin.last i) x.castSucc ↔ x ∈ Nf Ns i := by
-  simp only [Gr, fromRel_adj, Nf, mem_filter, mem_univ, true_and,
+  simp only [Gr, SimpleGraph.fromRel_adj, Nf, Finset.mem_filter, Finset.mem_univ, true_and,
     Fin.val_last, Fin.coe_castSucc]
   constructor
   · rintro ⟨-, h | h⟩
@@ -383,8 +383,8 @@ theorem gr_clq (Ns : ℕ → Finset ℕ) (i : ℕ)
     (hcl : ∀ a ∈ Ns i, ∀ b ∈ Ns i, a < b → a ∈ Ns b) :
     ∀ x ∈ Nf Ns i, ∀ y ∈ Nf Ns i, x ≠ y → (Gr Ns i).Adj x y := by
   intro x hx y hy hxy
-  simp only [Nf, mem_filter, mem_univ, true_and] at hx hy
-  simp only [Gr, fromRel_adj]
+  simp only [Nf, Finset.mem_filter, Finset.mem_univ, true_and] at hx hy
+  simp only [Gr, SimpleGraph.fromRel_adj]
   refine ⟨hxy, ?_⟩
   rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hxy) with h | h
   · exact Or.inl (hcl _ hx _ hy h)
@@ -394,7 +394,7 @@ theorem card_Nf (Ns : ℕ → Finset ℕ) (i : ℕ) (h : ∀ m ∈ Ns i, m < i) 
     (Nf Ns i).card = (Ns i).card := by
   have : (Nf Ns i).map Fin.valEmbedding = Ns i := by
     ext m
-    simp only [mem_map, Nf, mem_filter, mem_univ, true_and,
+    simp only [Finset.mem_map, Nf, Finset.mem_filter, Finset.mem_univ, true_and,
       Fin.valEmbedding_apply]
     constructor
     · rintro ⟨x, hx, rfl⟩; exact hx
