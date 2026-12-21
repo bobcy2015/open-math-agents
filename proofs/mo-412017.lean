@@ -437,8 +437,8 @@ private theorem continuous_inner (a : ℝ) (p : FrequencyPair) :
   let n := frequency p.2
   let c := pairCoefficient a p.1 * pairCoefficient a p.2
   have h (x : ℝ) : (∫ y in (0 : ℝ)..(pi-x), integrandTerm a p x y) =
-      (c * cos ((m : ℝ)*x)) *
-        ∫ y in (0 : ℝ)..(pi-x), (pi-x-y) * cos ((n : ℝ)*y) := by
+      (c * Real.cos ((m : ℝ)*x)) *
+        ∫ y in (0 : ℝ)..(pi-x), (pi-x-y) * Real.cos ((n : ℝ)*y) := by
     rw [← intervalIntegral.integral_const_mul]
     congr 1
     ext y
@@ -446,7 +446,7 @@ private theorem continuous_inner (a : ℝ) (p : FrequencyPair) :
     ring
   simp_rw [h]
   by_cases hn : n = 0
-  · simp only [hn, cast_zero, zero_mul, cos_zero, mul_one, integral_ramp]
+  · simp only [hn, cast_zero, zero_mul, Real.cos_zero, mul_one, integral_ramp]
     fun_prop
   · have hnc : (n : ℝ) ≠ 0 := by exact_mod_cast hn
     simp_rw [integral_ramp_cos _ _ hnc]
