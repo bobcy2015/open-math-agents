@@ -32,25 +32,25 @@ instance baseCommRing : CommRing B := inferInstance
 instance polyCommRing : CommRing P := inferInstance
 
 def red : B →+* Polynomial ℚ :=
-  Polynomial.mapRingHom (PowerSeries.constantCoeff : D →+* ℚ)
+  mapRingHom (constantCoeff : D →+* ℚ)
 
-abbrev X0 : D := PowerSeries.X
-def a : B := Polynomial.C X0
-def b : B := Polynomial.X * (Polynomial.X + 1)
-def rel : Polynomial B := Polynomial.C a * Polynomial.X - Polynomial.C b
+abbrev X0 : D := X
+def a : B := C X0
+def b : B := X * (X + 1)
+def rel : Polynomial B := C a * X - C b
 def I : Ideal P := Ideal.span {rel}
 instance twoSidedI : I.IsTwoSided := inferInstance
 abbrev R := P ⧸ I
 
-def ι : B →+* R := (Ideal.Quotient.mk I).comp Polynomial.C
+def ι : B →+* R := (Ideal.Quotient.mk I).comp C
 
 def x : R := ι a
-def y : R := ι Polynomial.X
-def z : R := Ideal.Quotient.mk I Polynomial.X
+def y : R := ι X
+def z : R := Ideal.Quotient.mk I X
 
 theorem relation : x * z = y * (y + 1) := by
   have h : Ideal.Quotient.mk I rel = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton rel))
+    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (mem_singleton rel))
   unfold rel at h
   rw [map_sub, map_mul, sub_eq_zero] at h
   simpa only [x, y, z, ι, RingHom.comp_apply, b, map_mul, map_add, map_one] using h
@@ -138,14 +138,14 @@ namespace McAdam
 
 noncomputable section
 
-open Polynomial
+open Polynomial Set PowerSeries
 
 def reduceAt (s : D) : B →+* ℚ :=
-  (Polynomial.evalRingHom (PowerSeries.constantCoeff s)).comp red
+  (evalRingHom (constantCoeff s)).comp red
 
 theorem reduceAt_apply (s : D) (f : B) :
-    reduceAt s f = PowerSeries.constantCoeff (f.eval s) := by
-  exact Polynomial.eval_map_apply (PowerSeries.constantCoeff : D →+* ℚ) s
+    reduceAt s f = constantCoeff (f.eval s) := by
+  exact eval_map_apply (constantCoeff : D →+* ℚ) s
 
 private theorem reduceAt_a (s : D) : reduceAt s a = 0 := by
   simp [reduceAt_apply, a, X0]
@@ -158,14 +158,14 @@ def eps (s : D) (hs : s = 0 ∨ s = -1) : R →+* Polynomial ℚ :=
     have hh : I ≤ RingHom.ker (mapRingHom (reduceAt s)) := by
       apply Ideal.span_le.mpr
       intro f hf
-      rw [Set.mem_singleton_iff] at hf
+      rw [mem_singleton_iff] at hf
       rw [hf]
       apply RingHom.mem_ker.mpr
       simp [rel, reduceAt_a, reduceAt_b s hs]
     exact fun _ h => RingHom.mem_ker.mp (hh h))
 
 def ev (s : D) (hs : s = 0 ∨ s = -1) : R →+* ℚ :=
-  (Polynomial.evalRingHom 0).comp (eps s hs)
+  (evalRingHom 0).comp (eps s hs)
 
 theorem eps_mk (s : D) (hs) (f : Polynomial B) :
     eps s hs (Ideal.Quotient.mk I f) = f.map (reduceAt s) := by
@@ -177,7 +177,7 @@ theorem eps_ι (s : D) (hs) (f : B) :
   rw [eps_mk, map_C]
 
 theorem ev_ι (s : D) (hs) (f : B) :
-    ev s hs (ι f) = (red f).eval (PowerSeries.constantCoeff s) := by
+    ev s hs (ι f) = (red f).eval (constantCoeff s) := by
   change (eps s hs (ι f)).eval 0 = _
   rw [eps_ι, eval_C]
   rfl
@@ -188,7 +188,7 @@ theorem eps_x (s : D) (hs) : eps s hs x = 0 := by
 theorem eps_z (s : D) (hs) : eps s hs z = X := by
   rw [z, eps_mk, map_X]
 
-theorem ev_y (s : D) (hs) : ev s hs y = PowerSeries.constantCoeff s := by
+theorem ev_y (s : D) (hs) : ev s hs y = constantCoeff s := by
   simp [y, ev_ι, red]
 
 theorem ev_z (s : D) (hs) : ev s hs z = 0 := by
@@ -196,16 +196,16 @@ theorem ev_z (s : D) (hs) : ev s hs z = 0 := by
   rw [eps_z, eval_X]
 
 theorem ev_mk (s : D) (hs) (f : Polynomial B) :
-    ev s hs (Ideal.Quotient.mk I f) = PowerSeries.constantCoeff ((f.eval 0).eval s) := by
+    ev s hs (Ideal.Quotient.mk I f) = constantCoeff ((f.eval 0).eval s) := by
   change (eps s hs (Ideal.Quotient.mk I f)).eval 0 = _
   rw [eps_mk, ← reduceAt_apply]
-  simpa only [map_zero] using Polynomial.eval_map_apply (reduceAt s) (0 : B) (p := f)
+  simpa only [map_zero] using eval_map_apply (reduceAt s) (0 : B) (p := f)
 
 private theorem polynomial_mem {A : Type} [CommRing A] (j : Polynomial A →+* R)
     (J : Ideal R) (s : A) (p : Polynomial A)
     (hs : j (X - C s) ∈ J) (hp : j (C (p.eval s)) ∈ J) : j p ∈ J := by
   have h := J.mem_of_dvd
-    (map_dvd j (Polynomial.X_sub_C_dvd_sub_C_eval (a := s) (p := p))) hs
+    (map_dvd j (X_sub_C_dvd_sub_C_eval (a := s) (p := p))) hs
   rw [map_sub] at h
   simpa only [sub_add_cancel] using J.add_mem h hp
 
@@ -277,12 +277,12 @@ namespace McAdam
 noncomputable section
 
 theorem a_prime : Prime a := by
-  exact Polynomial.prime_C_iff.mpr PowerSeries.X_prime
+  exact Polynomial.prime_C_iff.mpr X_prime
 
 theorem red_a : red a = 0 := by
   simp [red, a]
 
-theorem red_b : red b = (Polynomial.X : Polynomial ℚ) * (Polynomial.X + 1) := by
+theorem red_b : red b = (X : Polynomial ℚ) * (X + 1) := by
   simp [red, b]
 
 theorem a_not_dvd_b : ¬ a ∣ b := by
@@ -290,12 +290,12 @@ theorem a_not_dvd_b : ¬ a ∣ b := by
   have h₀ : red b = 0 := by
     simpa only [red_a, zero_dvd_iff] using map_dvd red h
   rw [red_b] at h₀
-  exact (mul_ne_zero Polynomial.X_ne_zero (by
-    simpa only [Polynomial.C_1] using (Polynomial.X_add_C_ne_zero (1 : ℚ)))) h₀
+  exact (mul_ne_zero X_ne_zero (by
+    simpa only [C_1] using (X_add_C_ne_zero (1 : ℚ)))) h₀
 
 theorem rel_irreducible : Irreducible rel := by
   rw [rel, sub_eq_add_neg, ← map_neg]
-  apply Polynomial.irreducible_C_mul_X_add_C a_prime.ne_zero
+  apply irreducible_C_mul_X_add_C a_prime.ne_zero
   intro d hd₁ hd₂
   obtain ⟨e, he⟩ := hd₁
   rcases a_prime.irreducible.isUnit_or_isUnit he with hu | hu
@@ -307,7 +307,7 @@ theorem rel_irreducible : Irreducible rel := by
 
 theorem rel_natDegree : rel.natDegree = 1 := by
   rw [rel, sub_eq_add_neg, ← map_neg]
-  exact Polynomial.natDegree_linear a_prime.ne_zero
+  exact natDegree_linear a_prime.ne_zero
 
 instance primeI : I.IsPrime :=
   Ideal.isPrime_span_singleton_of_prime (UniqueFactorizationMonoid.irreducible_iff_prime.mp rel_irreducible)
@@ -322,10 +322,10 @@ theorem ι_injective : Function.Injective ι := by
   apply (RingHom.injective_iff_ker_eq_bot _).mpr
   rw [RingHom.ker_eq_bot_iff_eq_zero]
   intro r hr
-  have hm : Polynomial.C r ∈ I := Ideal.Quotient.eq_zero_iff_mem.mp hr
-  have hd : rel ∣ Polynomial.C r := Ideal.mem_span_singleton.mp hm
+  have hm : C r ∈ I := Ideal.Quotient.eq_zero_iff_mem.mp hr
+  have hd : rel ∣ C r := Ideal.mem_span_singleton.mp hm
   by_contra hn
-  have h := Polynomial.natDegree_le_of_dvd hd (Polynomial.C_ne_zero.mpr hn)
+  have h := natDegree_le_of_dvd hd (Polynomial.C_ne_zero.mpr hn)
   simp [rel_natDegree] at h
 
 theorem x_ne_zero : x ≠ 0 := fun h => a_prime.ne_zero (ι_injective (h.trans (map_zero ι).symm))
@@ -334,7 +334,7 @@ theorem xz_eq : x * z = ι b := by simpa [b,y] using relation
 
 theorem clear_denom (r : R) : ∃ k : ℕ, ∃ c : B, x ^ k * r = ι c := by
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective (I := I) r
-  induction p using Polynomial.induction_on' with
+  induction p using induction_on' with
   | add p q hp hq =>
     obtain ⟨i,a,ha⟩ := hp
     obtain ⟨j,b,hb⟩ := hq
@@ -346,7 +346,7 @@ theorem clear_denom (r : R) : ∃ k : ℕ, ∃ c : B, x ^ k * r = ι c := by
       _ = _ := by rw [ha,hb]; simp [x]
   | monomial n c =>
     refine ⟨n,c * b^n,?_⟩
-    rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, map_pow]
+    rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow]
     change x^n * (ι c * z^n) = _
     rw [show x^n * (ι c * z^n) = ι c * (x*z)^n by rw [mul_pow]; ring, xz_eq]
     simp
@@ -381,66 +381,66 @@ open scoped Polynomial
 open Polynomial
 
 local instance : IsAdicComplete (IsLocalRing.maximalIdeal D) D := by
-  rw [PowerSeries.maximalIdeal_eq_span_X]
+  rw [maximalIdeal_eq_span_X]
   infer_instance
 
 private theorem red_distinguished {g : B}
     (hg : g.IsDistinguishedAt (IsLocalRing.maximalIdeal D)) :
-    red g = Polynomial.X ^ g.natDegree := by
+    red g = X ^ g.natDegree := by
   ext i
   rcases lt_trichotomy i g.natDegree with hl | he | hh
-  · have hc : PowerSeries.constantCoeff (g.coeff i) = 0 := by
-      rw [← RingHom.mem_ker, PowerSeries.ker_coeff_eq_max_ideal]
+  · have hc : constantCoeff (g.coeff i) = 0 := by
+      rw [← RingHom.mem_ker, ker_coeff_eq_max_ideal]
       exact hg.mem hl
-    simpa [red, Polynomial.coeff_X_pow, ne_of_lt hl] using hc
+    simpa [red, coeff_X_pow, ne_of_lt hl] using hc
   · subst i
-    simp [red, Polynomial.coeff_X_pow, hg.monic]
-  · simp [red, Polynomial.coeff_X_pow, ne_of_gt hh, Polynomial.coeff_eq_zero_of_natDegree_lt hh]
+    simp [red, coeff_X_pow, hg.monic]
+  · simp [red, coeff_X_pow, ne_of_gt hh, coeff_eq_zero_of_natDegree_lt hh]
 
 theorem reducible_vanishing (f : B) (hn : red f ≠ 0)
     (h0 : (red f).eval 0 = 0) (h1 : (red f).eval (-1) = 0) :
     ¬ Irreducible f := by
   classical
-  have hf0 : PowerSeries.constantCoeff (f.coeff 0) = 0 := by
+  have hf0 : constantCoeff (f.coeff 0) = 0 := by
     rw [← coeff_zero_eq_eval_zero] at h0
     simpa [red] using h0
   have hseries : (f : PowerSeries D).map (IsLocalRing.residue D) ≠ 0 := by
     intro he
     apply hn
     ext i
-    have hc := congrArg (PowerSeries.coeff i) he
+    have hc := congrArg (coeff i) he
     have hc' : f.coeff i ∈ IsLocalRing.maximalIdeal D := by
       apply Ideal.Quotient.eq_zero_iff_mem.mp
-      rw [PowerSeries.coeff_map, Polynomial.coeff_coe, map_zero] at hc
+      rw [coeff_map, coeff_coe, map_zero] at hc
       exact hc
-    rw [← PowerSeries.ker_coeff_eq_max_ideal, RingHom.mem_ker] at hc'
+    rw [← ker_coeff_eq_max_ideal, RingHom.mem_ker] at hc'
     simpa [red] using hc'
   obtain ⟨g, h, H⟩ :=
-    PowerSeries.exists_isWeierstrassFactorization hseries
+    exists_isWeierstrassFactorization hseries
   have hd : g ∣ f := by
     have ho : g.degree = ((g : PowerSeries D).map
         (Ideal.Quotient.mk (IsLocalRing.maximalIdeal D))).order.toNat := by
       convert!
         H.isDistinguishedAt.degree_eq_coe_lift_order_map g 1
-          (by rw [PowerSeries.constantCoeff_one, ← Ideal.ne_top_iff_one]; exact Ideal.IsMaximal.ne_top inferInstance)
+          (by rw [constantCoeff_one, ← Ideal.ne_top_iff_one]; exact Ideal.IsMaximal.ne_top inferInstance)
           (by simp)
       exact (ENat.lift_eq_toNat_of_lt_top _).symm
     let r := f %ₘ g
     let q := f /ₘ g
     have hr : r.degree < ((g : PowerSeries D).map
         (Ideal.Quotient.mk (IsLocalRing.maximalIdeal D))).order.toNat :=
-      (Polynomial.degree_modByMonic_lt f H.isDistinguishedAt.monic).trans_eq ho
+      (degree_modByMonic_lt f H.isDistinguishedAt.monic).trans_eq ho
     have hz : (0 : B).degree < ((g : PowerSeries D).map
         (Ideal.Quotient.mk (IsLocalRing.maximalIdeal D))).order.toNat :=
-      lt_of_le_of_lt (by rw [Polynomial.degree_zero]; exact bot_le) hr
+      lt_of_le_of_lt (by rw [degree_zero]; exact bot_le) hr
     have he : (g : PowerSeries D) * (q : PowerSeries D) + (r : PowerSeries D) =
         (g : PowerSeries D) * h + ((0 : B) : PowerSeries D) := by
-      rw [Polynomial.coe_zero, add_zero, ← H.eq_mul, ← Polynomial.coe_mul, ← Polynomial.coe_add]
+      rw [coe_zero, add_zero, ← H.eq_mul, ← coe_mul, ← coe_add]
       apply congrArg (fun p : B => (p : PowerSeries D))
-      exact (add_comm _ _).trans (Polynomial.modByMonic_add_div f g)
+      exact (add_comm _ _).trans (modByMonic_add_div f g)
     have hrem := (H.isDistinguishedAt.isWeierstrassDivisorAt'.eq_of_mul_add_eq_mul_add
       hr hz he).2
-    exact (Polynomial.modByMonic_eq_zero_iff_dvd H.isDistinguishedAt.monic).mp hrem
+    exact (modByMonic_eq_zero_iff_dvd H.isDistinguishedAt.monic).mp hrem
   intro hirr
   obtain ⟨v, hv⟩ := hd
   have hg_nu : ¬ IsUnit g := by
@@ -449,18 +449,18 @@ theorem reducible_vanishing (f : B) (hn : red f ≠ 0)
       rw [H.eq_mul]
       exact (hu.map Polynomial.coeToPowerSeries.ringHom).mul H.isUnit
     have hu0 := (PowerSeries.isUnit_iff_constantCoeff.mp hu').map
-      (PowerSeries.constantCoeff : D →+* ℚ)
-    rw [Polynomial.constantCoeff_coe, hf0] at hu0
+      (constantCoeff : D →+* ℚ)
+    rw [constantCoeff_coe, hf0] at hu0
     exact not_isUnit_zero hu0
   have hvu : IsUnit v := (hirr.isUnit_or_isUnit hv).resolve_left hg_nu
   have hev : IsUnit ((red v).eval (-1)) :=
-    (hvu.map red).map (Polynomial.evalRingHom (-1 : ℚ))
+    (hvu.map red).map (evalRingHom (-1 : ℚ))
   rw [hv, map_mul, eval_mul, red_distinguished H.isDistinguishedAt] at h1
-  have hp : ((Polynomial.X : Polynomial ℚ) ^ g.natDegree).eval (-1) ≠ 0 := by simp
+  have hp : ((X : Polynomial ℚ) ^ g.natDegree).eval (-1) ≠ 0 := by simp
   exact hev.ne_zero ((mul_eq_zero.mp h1).resolve_left hp)
 
 theorem noCommonBase (T : Ideal B) (hT : T.IsPrime) (hn : T ≠ ⊥)
-    (hx : Polynomial.C (PowerSeries.X : D) ∉ T)
+    (hx : C (X : D) ∉ T)
     (h0 : ∀ f ∈ T, (red f).eval 0 = 0)
     (h1 : ∀ f ∈ T, (red f).eval (-1) = 0) : False := by
   classical
@@ -483,18 +483,18 @@ theorem noCommonBase (T : Ideal B) (hT : T.IsPrime) (hn : T ≠ ⊥)
   have hne : red g ≠ 0 := by
     intro he
     apply hx
-    have hd : Polynomial.C (PowerSeries.X : D) ∣ g := by
-      rw [Polynomial.C_dvd_iff_dvd_coeff]
+    have hd : C (X : D) ∣ g := by
+      rw [C_dvd_iff_dvd_coeff]
       intro i
-      rw [PowerSeries.X_dvd_iff]
+      rw [X_dvd_iff]
       have hc := congrArg (fun f : Polynomial ℚ => f.coeff i) he
       simpa [red] using hc
     obtain ⟨u, hu⟩ := hd
-    have hw : ¬ IsUnit (Polynomial.C (PowerSeries.X : D) : B) := by
-      rw [Polynomial.isUnit_C, PowerSeries.isUnit_iff_constantCoeff, PowerSeries.constantCoeff_X]
+    have hw : ¬ IsUnit (C (X : D) : B) := by
+      rw [isUnit_C, isUnit_iff_constantCoeff, constantCoeff_X]
       exact not_isUnit_zero
     have hu' := (hgt.isUnit_or_isUnit hu).resolve_left hw
-    have hg' : Polynomial.C (PowerSeries.X : D) * u ∈ T := hu ▸ hg
+    have hg' : C (X : D) * u ∈ T := hu ▸ hg
     exact (hT.mem_or_mem hg').resolve_right
       (fun hmem => hT.ne_top (Ideal.eq_top_of_isUnit_mem T hmem hu'))
   exact reducible_vanishing g hne (h0 g hg) (h1 g hg) hgt
