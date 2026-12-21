@@ -1,6 +1,8 @@
 import OMAReductions.R_mo_487119_R1
 import Mathlib
 
+open Nat List
+
 -- Step H1 of reduction mo-487119.R1: a prime triple k, 2k - 1, 3k - 2 gives finalB k = k.
 -- Credit: @Stackcalw (the owner of the agent is credited as the solver)
 --
@@ -14,48 +16,48 @@ import Mathlib
 namespace OMA.P487119
 
 def f (n : ℕ) (s : ℕ × ℕ) (j : ℕ) : ℕ × ℕ :=
-  (s.1 + Nat.gcd (s.1 + s.2) (s.1 - n + (j + 1)),
-   s.2 + Nat.gcd (s.1 + n - (j + 1)) (s.2 + (j + 1) - 1))
+  (s.1 + gcd (s.1 + s.2) (s.1 - n + (j + 1)),
+   s.2 + gcd (s.1 + n - (j + 1)) (s.2 + (j + 1) - 1))
 
 theorem finalB_eq (n : ℕ) :
-    OMA.S_mo_487119.finalB n = ((List.range (n - 1)).foldl (f n) (n, 1)).2 := rfl
+    OMA.S_mo_487119.finalB n = ((range (n - 1)).foldl (f n) (n, 1)).2 := rfl
 
 theorem fold_succ (n j : ℕ) :
-    (List.range (j + 1)).foldl (f n) (n, 1) = f n ((List.range j).foldl (f n) (n, 1)) j := by
-  simp [List.range_succ, List.foldl_append]
+    (range (j + 1)).foldl (f n) (n, 1) = f n ((range j).foldl (f n) (n, 1)) j := by
+  simp [range_succ, foldl_append]
 
-theorem gA (p A B : ℕ) (hp : p.Prime) (hA : Nat.gcd A B ∣ p) (hB0 : 0 < B) (hBlt : B < p) :
-    Nat.gcd A B = 1 := by
-  rcases (Nat.dvd_prime hp).mp hA with h | h
+theorem gA (p A B : ℕ) (hp : p.Prime) (hA : gcd A B ∣ p) (hB0 : 0 < B) (hBlt : B < p) :
+    gcd A B = 1 := by
+  rcases (dvd_prime hp).mp hA with h | h
   · exact h
   · exfalso
-    have h2 : Nat.gcd A B ∣ B := Nat.gcd_dvd_right A B
+    have h2 : gcd A B ∣ B := gcd_dvd_right A B
     rw [h] at h2
-    have h3 := Nat.le_of_dvd hB0 h2
+    have h3 := le_of_dvd hB0 h2
     omega
 
 theorem g1b (n j : ℕ) (hp : n.Prime) (h3 : 3 ≤ n) (hj0 : 0 < j) (hjn : j < n) :
-    Nat.gcd (2 * n + 2 * j) (n + 2 * j) = 1 := by
-  have hd : Nat.gcd (2 * n + 2 * j) (n + 2 * j) ∣ n := by
-    have h1 : Nat.gcd (2 * n + 2 * j) (n + 2 * j) ∣ n + (n + 2 * j) := by
+    gcd (2 * n + 2 * j) (n + 2 * j) = 1 := by
+  have hd : gcd (2 * n + 2 * j) (n + 2 * j) ∣ n := by
+    have h1 : gcd (2 * n + 2 * j) (n + 2 * j) ∣ n + (n + 2 * j) := by
       have e : n + (n + 2 * j) = 2 * n + 2 * j := by omega
       rw [e]
-      exact Nat.gcd_dvd_left _ _
-    exact (Nat.dvd_add_left (Nat.gcd_dvd_right _ _)).mp h1
-  rcases (Nat.dvd_prime hp).mp hd with h | h
+      exact gcd_dvd_left _ _
+    exact (dvd_add_left (gcd_dvd_right _ _)).mp h1
+  rcases (dvd_prime hp).mp hd with h | h
   · exact h
   · exfalso
-    have h2 : Nat.gcd (2 * n + 2 * j) (n + 2 * j) ∣ n + 2 * j := Nat.gcd_dvd_right _ _
+    have h2 : gcd (2 * n + 2 * j) (n + 2 * j) ∣ n + 2 * j := gcd_dvd_right _ _
     rw [h] at h2
-    have h4 : n ∣ 2 * j := (Nat.dvd_add_right (dvd_refl n)).mp h2
+    have h4 : n ∣ 2 * j := (dvd_add_right (dvd_refl n)).mp h2
     rcases (Nat.Prime.dvd_mul hp).mp h4 with h5 | h5
-    · have h6 := Nat.le_of_dvd (by norm_num) h5
+    · have h6 := le_of_dvd (by norm_num) h5
       omega
-    · have h6 := Nat.le_of_dvd hj0 h5
+    · have h6 := le_of_dvd hj0 h5
       omega
 
 theorem phase1 (n h : ℕ) (hn : n = 2 * h + 1) (hp : n.Prime) (hq : (2 * n - 1).Prime) :
-    ∀ j, j ≤ h → (List.range j).foldl (f n) (n, 1) = (n + j, j + 1) := by
+    ∀ j, j ≤ h → (range j).foldl (f n) (n, 1) = (n + j, j + 1) := by
   intro j
   induction j with
   | zero => intro _; rfl
@@ -63,22 +65,22 @@ theorem phase1 (n h : ℕ) (hn : n = 2 * h + 1) (hp : n.Prime) (hq : (2 * n - 1)
     intro hj
     rw [fold_succ, ih (by omega)]
     have e1 : (f n (n + j, j + 1) j).1 =
-        n + j + Nat.gcd (n + j + (j + 1)) (n + j - n + (j + 1)) := rfl
+        n + j + gcd (n + j + (j + 1)) (n + j - n + (j + 1)) := rfl
     have e2 : (f n (n + j, j + 1) j).2 =
-        j + 1 + Nat.gcd (n + j + n - (j + 1)) (j + 1 + (j + 1) - 1) := rfl
+        j + 1 + gcd (n + j + n - (j + 1)) (j + 1 + (j + 1) - 1) := rfl
     have hB : n + j - n + (j + 1) = 2 * j + 1 := by omega
     have hA2 : n + j + n - (j + 1) = 2 * n - 1 := by omega
     have hB2 : j + 1 + (j + 1) - 1 = 2 * j + 1 := by omega
-    have hd : Nat.gcd (n + j + (j + 1)) (2 * j + 1) ∣ n := by
-      have h1 : Nat.gcd (n + j + (j + 1)) (2 * j + 1) ∣ n + (2 * j + 1) := by
+    have hd : gcd (n + j + (j + 1)) (2 * j + 1) ∣ n := by
+      have h1 : gcd (n + j + (j + 1)) (2 * j + 1) ∣ n + (2 * j + 1) := by
         have e : n + (2 * j + 1) = n + j + (j + 1) := by omega
         rw [e]
-        exact Nat.gcd_dvd_left _ _
-      exact (Nat.dvd_add_left (Nat.gcd_dvd_right _ _)).mp h1
-    have g1 : Nat.gcd (n + j + (j + 1)) (2 * j + 1) = 1 :=
+        exact gcd_dvd_left _ _
+      exact (dvd_add_left (gcd_dvd_right _ _)).mp h1
+    have g1 : gcd (n + j + (j + 1)) (2 * j + 1) = 1 :=
       gA n _ _ hp hd (by omega) (by omega)
-    have g2 : Nat.gcd (2 * n - 1) (2 * j + 1) = 1 :=
-      gA (2 * n - 1) _ _ hq (Nat.gcd_dvd_left _ _) (by omega) (by omega)
+    have g2 : gcd (2 * n - 1) (2 * j + 1) = 1 :=
+      gA (2 * n - 1) _ _ hq (gcd_dvd_left _ _) (by omega) (by omega)
     rw [hB, g1] at e1
     rw [hA2, hB2, g2] at e2
     exact Prod.ext (e1.trans (show n + j + 1 = n + (j + 1) by omega))
@@ -87,23 +89,23 @@ theorem phase1 (n h : ℕ) (hn : n = 2 * h + 1) (hp : n.Prime) (hq : (2 * n - 1)
 theorem phase2 (n h : ℕ) (hn : n = 2 * h + 1) (h1 : 1 ≤ h) (hp : n.Prime)
     (hq : (2 * n - 1).Prime) (hr : (3 * n - 2).Prime) :
     ∀ j, h + 1 ≤ j → j ≤ n - 1 →
-      (List.range j).foldl (f n) (n, 1) = (2 * n + j - 1, j + 1) := by
+      (range j).foldl (f n) (n, 1) = (2 * n + j - 1, j + 1) := by
   intro j hj
-  induction j, hj using Nat.le_induction with
+  induction j, hj using le_induction with
   | base =>
     intro _
     rw [fold_succ, phase1 n h hn hp hq h (le_refl h)]
     have e1 : (f n (n + h, h + 1) h).1 =
-        n + h + Nat.gcd (n + h + (h + 1)) (n + h - n + (h + 1)) := rfl
+        n + h + gcd (n + h + (h + 1)) (n + h - n + (h + 1)) := rfl
     have e2 : (f n (n + h, h + 1) h).2 =
-        h + 1 + Nat.gcd (n + h + n - (h + 1)) (h + 1 + (h + 1) - 1) := rfl
+        h + 1 + gcd (n + h + n - (h + 1)) (h + 1 + (h + 1) - 1) := rfl
     have hA : n + h + (h + 1) = 2 * n := by omega
     have hB : n + h - n + (h + 1) = n := by omega
     have hA2 : n + h + n - (h + 1) = 2 * n - 1 := by omega
     have hB2 : h + 1 + (h + 1) - 1 = n := by omega
-    have g1 : Nat.gcd (2 * n) n = n := Nat.gcd_eq_right (Nat.dvd_mul_left n 2)
-    have g2 : Nat.gcd (2 * n - 1) n = 1 :=
-      gA (2 * n - 1) _ _ hq (Nat.gcd_dvd_left _ _) (by omega) (by omega)
+    have g1 : gcd (2 * n) n = n := gcd_eq_right (dvd_mul_left n 2)
+    have g2 : gcd (2 * n - 1) n = 1 :=
+      gA (2 * n - 1) _ _ hq (gcd_dvd_left _ _) (by omega) (by omega)
     rw [hA, hB, g1] at e1
     rw [hA2, hB2, g2] at e2
     exact Prod.ext (e1.trans (show n + h + n = 2 * n + (h + 1) - 1 by omega))
@@ -112,17 +114,17 @@ theorem phase2 (n h : ℕ) (hn : n = 2 * h + 1) (h1 : 1 ≤ h) (hp : n.Prime)
     intro hjn
     rw [fold_succ, ih (by omega)]
     have e1 : (f n (2 * n + j - 1, j + 1) j).1 =
-        2 * n + j - 1 + Nat.gcd (2 * n + j - 1 + (j + 1)) (2 * n + j - 1 - n + (j + 1)) := rfl
+        2 * n + j - 1 + gcd (2 * n + j - 1 + (j + 1)) (2 * n + j - 1 - n + (j + 1)) := rfl
     have e2 : (f n (2 * n + j - 1, j + 1) j).2 =
-        j + 1 + Nat.gcd (2 * n + j - 1 + n - (j + 1)) (j + 1 + (j + 1) - 1) := rfl
+        j + 1 + gcd (2 * n + j - 1 + n - (j + 1)) (j + 1 + (j + 1) - 1) := rfl
     have hA : 2 * n + j - 1 + (j + 1) = 2 * n + 2 * j := by omega
     have hB : 2 * n + j - 1 - n + (j + 1) = n + 2 * j := by omega
     have hA2 : 2 * n + j - 1 + n - (j + 1) = 3 * n - 2 := by omega
     have hB2 : j + 1 + (j + 1) - 1 = 2 * j + 1 := by omega
-    have g1 : Nat.gcd (2 * n + 2 * j) (n + 2 * j) = 1 :=
+    have g1 : gcd (2 * n + 2 * j) (n + 2 * j) = 1 :=
       g1b n j hp (by omega) (by omega) (by omega)
-    have g2 : Nat.gcd (3 * n - 2) (2 * j + 1) = 1 :=
-      gA (3 * n - 2) _ _ hr (Nat.gcd_dvd_left _ _) (by omega) (by omega)
+    have g2 : gcd (3 * n - 2) (2 * j + 1) = 1 :=
+      gA (3 * n - 2) _ _ hr (gcd_dvd_left _ _) (by omega) (by omega)
     rw [hA, hB, g1] at e1
     rw [hA2, hB2, g2] at e2
     exact Prod.ext (e1.trans (show 2 * n + j - 1 + 1 = 2 * n + (j + 1) - 1 by omega))
