@@ -12,7 +12,7 @@ with `𝔼[S(X)] = 0` and finite Fisher information `I_p = ∫ S(x)^2 p(x) dx < 
 
 namespace OMA.P_mo_260082
 
-open MeasureTheory Filter Real Set Measure ENNReal
+open MeasureTheory Filter Real
 
 private noncomputable def cFn (x : ℝ) : ℝ :=
   exp (-x ^ 2 / 2 - cos (exp (x ^ 2 / 8)))
@@ -59,7 +59,7 @@ private lemma cFn_exp_integral_pos (η : ℝ) :
     0 < ∫ x : ℝ, cFn x * exp (x * η) := by
   rw [integral_pos_iff_support_of_nonneg
     (fun x => mul_nonneg (cFn_pos x).le (exp_pos _).le) (cFn_exp_integrable η)]
-  have hsupp : Function.support (fun x : ℝ => cFn x * exp (x * η)) = univ := by
+  have hsupp : Function.support (fun x : ℝ => cFn x * exp (x * η)) = Set.univ := by
     ext x
     simp [(cFn_pos x).ne']
   rw [hsupp]
@@ -347,13 +347,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260082.main) := by
     simpa only [hp_eq, mul_zero, exp_zero, mul_one] using
       (OMA.P_mo_260082.cFn_exp_integrable 0).div_const Z
   have hp_one : ∫ x : ℝ, p x = 1 := OMA.P_mo_260082.cFn_normalized 0
-  have hμ₀_univ : μ₀ univ = 1 := by
+  have hμ₀_univ : μ₀ Set.univ = 1 := by
     simp only [μ₀, OMA.S_mo_260082.densityMeasure]
     rw [withDensity_apply _ MeasurableSet.univ,
-      MeasureTheory.restrict_univ,
+      MeasureTheory.Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal hp_int
         (Filter.Eventually.of_forall fun x => (hp_pos x).le),
-      hp_one, ofReal_one]
+      hp_one, ENNReal.ofReal_one]
   let c₀ : ℝ := exp (-1) / (Z * 32 * 8 ^ 4)
   have hc₀_pos : 0 < c₀ := by positivity
   have htail : ∀ k : ℕ, 16 ≤ k →
@@ -361,44 +361,44 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260082.main) := by
     intro k hk
     have hkR : (16 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
     have hk_pos : (0 : ℝ) < (k : ℝ) := by linarith
-    let y₁ : ℝ := 2 * Real.pi * (k : ℝ) + Real.pi / 6
-    let y₂ : ℝ := 2 * Real.pi * (k : ℝ) + 5 * Real.pi / 6
+    let y₁ : ℝ := 2 * pi * (k : ℝ) + pi / 6
+    let y₂ : ℝ := 2 * pi * (k : ℝ) + 5 * pi / 6
     have hy₁_gt : exp 2 < y₁ := by
-      have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+      have hpi3 : (3 : ℝ) < pi := pi_gt_three
       have he2 : exp 2 < 9 := by
         have h1 : exp 1 < 3 := Real.exp_one_lt_d9.trans (by norm_num)
         rw [show (2 : ℝ) = (2 : ℕ) * 1 by norm_num, exp_nat_mul]
         nlinarith [exp_pos 1]
       simp only [y₁]
-      nlinarith [Real.pi_pos]
+      nlinarith [pi_pos]
     have hy₂_le : y₂ ≤ 8 * (k : ℝ) := by
-      have hpi4 : Real.pi < 3.15 := Real.pi_lt_d2
+      have hpi4 : pi < 3.15 := pi_lt_d2
       simp only [y₂]
-      nlinarith [Real.pi_pos]
-    have hy₁_lt : y₁ < y₂ := by simp only [y₁, y₂]; linarith [Real.pi_pos]
-    let a : ℝ := Real.sqrt (8 * log y₁)
-    let b : ℝ := Real.sqrt (8 * log y₂)
-    have hlog1 : 2 < Real.log y₁ := by
-      rw [← Real.log_exp 2]
+      nlinarith [pi_pos]
+    have hy₁_lt : y₁ < y₂ := by simp only [y₁, y₂]; linarith [pi_pos]
+    let a : ℝ := sqrt (8 * log y₁)
+    let b : ℝ := sqrt (8 * log y₂)
+    have hlog1 : 2 < log y₁ := by
+      rw [← log_exp 2]
       exact log_lt_log (exp_pos 2) hy₁_gt
     have ha_ge4 : 4 ≤ a := by
-      have : (4 : ℝ) ^ 2 ≤ 8 * Real.log y₁ := by linarith
-      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
+      have : (4 : ℝ) ^ 2 ≤ 8 * log y₁ := by linarith
+      rw [← sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
       exact sqrt_le_sqrt this
     have ha_lt_b : a < b := by
-      apply Real.sqrt_lt_sqrt (by linarith)
+      apply sqrt_lt_sqrt (by linarith)
       exact mul_lt_mul_of_pos_left (log_lt_log (by linarith [exp_pos 2]) hy₁_lt)
         (by norm_num)
-    have hexp_a : Real.exp (a ^ 2 / 8) = y₁ := by
-      rw [Real.sq_sqrt (by linarith), show 8 * log y₁ / 8 = log y₁ by ring,
+    have hexp_a : exp (a ^ 2 / 8) = y₁ := by
+      rw [sq_sqrt (by linarith), show 8 * log y₁ / 8 = log y₁ by ring,
         exp_log (by linarith [exp_pos 2])]
-    have hexp_b : Real.exp (b ^ 2 / 8) = y₂ := by
-      have hlog2 : 0 ≤ 8 * Real.log y₂ := by
-        linarith [Real.log_lt_log (by linarith [exp_pos 2]) hy₁_lt]
-      rw [Real.sq_sqrt hlog2, show 8 * log y₂ / 8 = log y₂ by ring,
+    have hexp_b : exp (b ^ 2 / 8) = y₂ := by
+      have hlog2 : 0 ≤ 8 * log y₂ := by
+        linarith [log_lt_log (by linarith [exp_pos 2]) hy₁_lt]
+      rw [sq_sqrt hlog2, show 8 * log y₂ / 8 = log y₂ by ring,
         exp_log (by linarith [exp_pos 2])]
     have hIcc_bound : ∀ x ∈ Set.Icc a b,
-        (k : ℝ) < S x ∧ (Real.exp (-1) / Z) * (8 * (k : ℝ)) ^ (-4 : ℤ) ≤ p x := by
+        (k : ℝ) < S x ∧ (exp (-1) / Z) * (8 * (k : ℝ)) ^ (-4 : ℤ) ≤ p x := by
       intro x hx
       have hx_nonneg : 0 ≤ x := by linarith [hx.1]
       have hx_a : a ≤ x := hx.1
@@ -483,7 +483,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260082.main) := by
         field_simp [(sub_pos.2 ha_lt_b).ne']
       rw [div_le_iff₀ (by positivity : (0 : ℝ) < 32 * (k : ℝ) ^ 2)]
       nlinarith [sub_pos.2 ha_lt_b]
-    have hμ₀_Icc : ofReal (c₀ * (k : ℝ) ^ (-6 : ℤ)) ≤ μ₀ (Icc a b) := by
+    have hμ₀_Icc : ENNReal.ofReal (c₀ * (k : ℝ) ^ (-6 : ℤ)) ≤ μ₀ (Set.Icc a b) := by
       let L : ℝ := (exp (-1) / Z) * (8 * (k : ℝ)) ^ (-4 : ℤ)
       have hL_nn : 0 ≤ L := by positivity
       have hc₀_eq : c₀ * (k : ℝ) ^ (-6 : ℤ) = L * (1 / (32 * (k : ℝ) ^ 2)) := by
@@ -491,36 +491,36 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260082.main) := by
         rw [show (-6 : ℤ) = -((6 : ℕ) : ℤ) by rfl, show (-4 : ℤ) = -((4 : ℕ) : ℤ) by rfl,
           zpow_neg, zpow_neg, zpow_natCast, zpow_natCast]
         field_simp [hk_pos.ne']
-      have hle_meas : ofReal (c₀ * (k : ℝ) ^ (-6 : ℤ)) ≤
-          ofReal L * volume (Icc a b) := by
-        rw [volume_Icc, ← ofReal_mul hL_nn, hc₀_eq]
-        exact ofReal_le_ofReal (mul_le_mul_of_nonneg_left hba_len hL_nn)
+      have hle_meas : ENNReal.ofReal (c₀ * (k : ℝ) ^ (-6 : ℤ)) ≤
+          ENNReal.ofReal L * volume (Set.Icc a b) := by
+        rw [volume_Icc, ← ENNReal.ofReal_mul hL_nn, hc₀_eq]
+        exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hba_len hL_nn)
       refine hle_meas.trans ?_
-      rw [show μ₀ (Icc a b) = ∫⁻ x in Icc a b, ofReal (p x) from
+      rw [show μ₀ (Set.Icc a b) = ∫⁻ x in Set.Icc a b, ENNReal.ofReal (p x) from
         withDensity_apply _ measurableSet_Icc]
       calc
-        ofReal L * volume (Icc a b)
-        _ = ∫⁻ _ in Icc a b, ofReal L := by
+        ENNReal.ofReal L * volume (Set.Icc a b)
+        _ = ∫⁻ _ in Set.Icc a b, ENNReal.ofReal L := by
               rw [setLIntegral_const]
-        _ ≤ ∫⁻ x in Icc a b, ofReal (p x) := by
+        _ ≤ ∫⁻ x in Set.Icc a b, ENNReal.ofReal (p x) := by
               refine setLIntegral_mono' measurableSet_Icc fun x hx => ?_
-              exact ofReal_le_ofReal (hIcc_bound x hx).2
+              exact ENNReal.ofReal_le_ofReal (hIcc_bound x hx).2
     have : IsProbabilityMeasure μ₀ := ⟨hμ₀_univ⟩
-    let μn := MeasureTheory.pi (fun _ : Fin 1 => μ₀)
-    have hsub : Set.univ.pi (fun _ : Fin 1 => Icc a b) ⊆
+    let μn := MeasureTheory.Measure.pi (fun _ : Fin 1 => μ₀)
+    have hsub : Set.univ.pi (fun _ : Fin 1 => Set.Icc a b) ⊆
         {ω : Fin 1 → ℝ | (k : ℝ) < ((1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin 1, S (ω i)} := by
       intro ω hω
-      have h0 : ω 0 ∈ Icc a b := hω 0 (mem_univ 0)
+      have h0 : ω 0 ∈ Set.Icc a b := hω 0 (Set.mem_univ 0)
       simpa using (hIcc_bound (ω 0) h0).1
-    have hμn_lb : ofReal (c₀ * (k : ℝ) ^ (-6 : ℤ)) ≤
+    have hμn_lb : ENNReal.ofReal (c₀ * (k : ℝ) ^ (-6 : ℤ)) ≤
         μn {ω : Fin 1 → ℝ | (k : ℝ) < ((1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin 1, S (ω i)} := by
       refine hμ₀_Icc.trans (le_trans ?_ (measure_mono hsub))
-      simp only [μn, MeasureTheory.pi_pi, Fin.prod_univ_one]
+      simp only [μn, MeasureTheory.Measure.pi_pi, Fin.prod_univ_one]
       exact le_rfl
     have hreal_lb : c₀ * (k : ℝ) ^ (-6 : ℤ) ≤
         μn.real {ω : Fin 1 → ℝ | (k : ℝ) < ((1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin 1, S (ω i)} := by
-      rw [← toReal_ofReal (by positivity : 0 ≤ c₀ * (k : ℝ) ^ (-6 : ℤ))]
-      exact toReal_mono (measure_ne_top μn _) hμn_lb
+      rw [← ENNReal.toReal_ofReal (by positivity : 0 ≤ c₀ * (k : ℝ) ^ (-6 : ℤ))]
+      exact ENNReal.toReal_mono (measure_ne_top μn _) hμn_lb
     have hub := hbound 1 le_rfl (k : ℝ) hk_pos
     have hfin : c₀ * (k : ℝ) ^ (-6 : ℤ) ≤ exp (-((1 : ℕ) : ℝ) * C * (k : ℝ) ^ α) :=
       hreal_lb.trans hub
