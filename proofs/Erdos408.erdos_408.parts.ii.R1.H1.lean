@@ -24,7 +24,7 @@ Only the upstream definition `Erdos408.f`, Mathlib, and the helper lemmas below 
 
 namespace OMA.Helpers
 
-open Erdos408
+open Erdos408 Nat Finset
 
 /-- The weight of a prime `p` in the additive height: `1` for `p = 2`, else `f p - 1`. -/
 noncomputable def wt408 (p : ℕ) : ℕ := if p = 2 then 1 else f p - 1
@@ -35,7 +35,7 @@ noncomputable def ht408 (n : ℕ) : ℕ := ∑ p ∈ n.primeFactors, n.factoriza
 theorem ht408_eq_sum (n : ℕ) : ht408 n = n.factorization.sum (fun p k => k * wt408 p) := rfl
 
 theorem ht408_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) : ht408 (a * b) = ht408 a + ht408 b := by
-  rw [ht408_eq_sum, ht408_eq_sum, ht408_eq_sum, Nat.factorization_mul ha hb]
+  rw [ht408_eq_sum, ht408_eq_sum, ht408_eq_sum, factorization_mul ha hb]
   exact Finsupp.sum_add_index' (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)
 
 theorem ht408_one : ht408 1 = 0 := by simp [ht408]
@@ -46,56 +46,56 @@ theorem ht408_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ) : ht408 (p ^ k) = k *
 theorem ht408_prod {ι : Type*} (s : Finset ι) (g : ι → ℕ) (hg : ∀ i ∈ s, g i ≠ 0) :
     ht408 (∏ i ∈ s, g i) = ∑ i ∈ s, ht408 (g i) := by
   classical
-  induction s using Finset.induction_on with
+  induction s using induction_on with
   | empty => simp [ht408_one]
   | insert a s ha ih =>
-    have hs : ∀ i ∈ s, g i ≠ 0 := fun i hi => hg i (Finset.mem_insert_of_mem hi)
-    rw [Finset.prod_insert ha, Finset.sum_insert ha,
-      ht408_mul (hg a (Finset.mem_insert_self a s)) (Finset.prod_ne_zero_iff.mpr hs), ih hs]
+    have hs : ∀ i ∈ s, g i ≠ 0 := fun i hi => hg i (mem_insert_of_mem hi)
+    rw [prod_insert ha, sum_insert ha,
+      ht408_mul (hg a (mem_insert_self a s)) (Finset.prod_ne_zero_iff.mpr hs), ih hs]
 
 theorem ht408_totient {n : ℕ} (hn : n ≠ 0)
     (hw : ∀ p, p.Prime → p ∣ n → p ≠ 2 → ht408 (p - 1) = wt408 p) :
-    ht408 (Nat.totient n) + (if 2 ∣ n then 1 else 0) = ht408 n := by
+    ht408 (totient n) + (if 2 ∣ n then 1 else 0) = ht408 n := by
   have hne : ∀ p ∈ n.primeFactors, p ^ (n.factorization p - 1) * (p - 1) ≠ 0 := by
     intro p hp
-    have hpp := Nat.prime_of_mem_primeFactors hp
+    have hpp := prime_of_mem_primeFactors hp
     exact mul_ne_zero (pow_ne_zero _ hpp.ne_zero) (by have := hpp.two_le; omega)
-  rw [Nat.totient_eq_prod_factorization hn, Finsupp.prod, Nat.support_factorization,
+  rw [totient_eq_prod_factorization hn, Finsupp.prod, support_factorization,
     ht408_prod _ _ hne]
   have h2 : (if 2 ∣ n then 1 else 0) = ∑ p ∈ n.primeFactors, (if p = 2 then 1 else 0) := by
-    rw [Finset.sum_ite_eq']
-    simp [Nat.mem_primeFactors, Nat.prime_two, hn]
-  rw [h2, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+    rw [sum_ite_eq']
+    simp [mem_primeFactors, prime_two, hn]
+  rw [h2, ← sum_add_distrib]
+  apply sum_congr rfl
   intro p hp
-  have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
-  have hpn : p ∣ n := Nat.dvd_of_mem_primeFactors hp
+  have hpp : p.Prime := prime_of_mem_primeFactors hp
+  have hpn : p ∣ n := dvd_of_mem_primeFactors hp
   have ha : 1 ≤ n.factorization p := hpp.factorization_pos_of_dvd hn hpn
   have hp1 : p - 1 ≠ 0 := by have := hpp.two_le; omega
   rw [ht408_mul (pow_ne_zero _ hpp.ne_zero) hp1, ht408_prime_pow hpp]
   obtain ⟨b, hb⟩ : ∃ b, n.factorization p = b + 1 := ⟨n.factorization p - 1, by omega⟩
-  rw [hb, Nat.add_sub_cancel]
+  rw [hb, add_sub_cancel]
   by_cases hp2 : p = 2
   · subst hp2
     simp [wt408, ht408_one]
   · rw [hw p hpp hpn hp2, if_neg hp2]
     ring
 
-theorem totient_iterate_exists (n : ℕ) (hn : 1 ≤ n) : ∃ k, 1 ≤ k ∧ Nat.totient^[k] n = 1 := by
-  induction n using Nat.strong_induction_on with
+theorem totient_iterate_exists (n : ℕ) (hn : 1 ≤ n) : ∃ k, 1 ≤ k ∧ totient^[k] n = 1 := by
+  induction n using strong_induction_on with
   | _ n ih =>
-    rcases Nat.lt_or_ge n 2 with h | h
+    rcases lt_or_ge n 2 with h | h
     · obtain rfl : n = 1 := by omega
       exact ⟨1, le_rfl, by simp⟩
-    · obtain ⟨k, hk1, hk⟩ := ih (Nat.totient n) (Nat.totient_lt n (by omega))
+    · obtain ⟨k, hk1, hk⟩ := ih (totient n) (totient_lt n (by omega))
         (Nat.totient_pos.mpr (by omega))
       exact ⟨k + 1, by omega, by rw [Function.iterate_succ_apply]; exact hk⟩
 
-theorem f_spec (n : ℕ) (hn : 1 ≤ n) : 1 ≤ f n ∧ Nat.totient^[f n] n = 1 :=
-  Nat.sInf_mem (s := {k : ℕ | 1 ≤ k ∧ Nat.totient^[k] n = 1}) (totient_iterate_exists n hn)
+theorem f_spec (n : ℕ) (hn : 1 ≤ n) : 1 ≤ f n ∧ totient^[f n] n = 1 :=
+  sInf_mem (s := {k : ℕ | 1 ≤ k ∧ totient^[k] n = 1}) (totient_iterate_exists n hn)
 
-theorem f_le_of {n k : ℕ} (hk : 1 ≤ k) (h : Nat.totient^[k] n = 1) : f n ≤ k :=
-  Nat.sInf_le ⟨hk, h⟩
+theorem f_le_of {n k : ℕ} (hk : 1 ≤ k) (h : totient^[k] n = 1) : f n ≤ k :=
+  sInf_le ⟨hk, h⟩
 
 theorem f_one_eq : f 1 = 1 :=
   le_antisymm (f_le_of le_rfl (by simp)) (f_spec 1 le_rfl).1
@@ -103,9 +103,9 @@ theorem f_one_eq : f 1 = 1 :=
 theorem f_two_eq : f 2 = 1 :=
   le_antisymm (f_le_of le_rfl (by simp)) (f_spec 2 (by norm_num)).1
 
-theorem f_rec {n : ℕ} (hn : 3 ≤ n) : f n = f (Nat.totient n) + 1 := by
-  have hφ : 1 ≤ Nat.totient n := Nat.totient_pos.mpr (by omega)
-  obtain ⟨h1, h2⟩ := f_spec (Nat.totient n) hφ
+theorem f_rec {n : ℕ} (hn : 3 ≤ n) : f n = f (totient n) + 1 := by
+  have hφ : 1 ≤ totient n := Nat.totient_pos.mpr (by omega)
+  obtain ⟨h1, h2⟩ := f_spec (totient n) hφ
   obtain ⟨h3, h4⟩ := f_spec n (by omega)
   apply le_antisymm
   · apply f_le_of (by omega)
@@ -113,37 +113,37 @@ theorem f_rec {n : ℕ} (hn : 3 ≤ n) : f n = f (Nat.totient n) + 1 := by
     exact h2
   · have hne : f n ≠ 1 := by
       intro h
-      rw [h, Function.iterate_one, Nat.totient_eq_one_iff] at h4
+      rw [h, Function.iterate_one, totient_eq_one_iff] at h4
       omega
-    have h5 : Nat.totient^[f n - 1] (Nat.totient n) = 1 := by
-      rw [← Function.iterate_succ_apply, Nat.succ_eq_add_one, Nat.sub_add_cancel h3]
+    have h5 : totient^[f n - 1] (totient n) = 1 := by
+      rw [← Function.iterate_succ_apply, succ_eq_add_one, sub_add_cancel h3]
       exact h4
-    have := f_le_of (n := Nat.totient n) (by omega) h5
+    have := f_le_of (n := totient n) (by omega) h5
     omega
 
 theorem ht408_two : ht408 2 = 1 := by
-  have h := ht408_prime_pow Nat.prime_two 1
+  have h := ht408_prime_pow prime_two 1
   simpa [wt408] using h
 
 theorem f_eq_ht408 (n : ℕ) (hn : 1 ≤ n) : f n = ht408 n + n % 2 := by
-  induction n using Nat.strong_induction_on with
+  induction n using strong_induction_on with
   | _ n ih =>
     rcases (show n = 1 ∨ n = 2 ∨ 3 ≤ n by omega) with rfl | rfl | h3
     · rw [f_one_eq, ht408_one]
     · rw [f_two_eq, ht408_two]
-    · have hlt : Nat.totient n < n := Nat.totient_lt n (by omega)
-      have hev : Even (Nat.totient n) := Nat.totient_even (by omega)
-      have hpos : 1 ≤ Nat.totient n := Nat.totient_pos.mpr (by omega)
+    · have hlt : totient n < n := totient_lt n (by omega)
+      have hev : Even (totient n) := totient_even (by omega)
+      have hpos : 1 ≤ totient n := Nat.totient_pos.mpr (by omega)
       have ihφ := ih _ hlt hpos
-      have hmod : Nat.totient n % 2 = 0 := Nat.even_iff.mp hev
+      have hmod : totient n % 2 = 0 := Nat.even_iff.mp hev
       have hw : ∀ p, p.Prime → p ∣ n → p ≠ 2 → ht408 (p - 1) = wt408 p := by
         intro p hp hpn hp2
         have hp3 : 3 ≤ p := by have := hp.two_le; omega
-        have hple : p ≤ n := Nat.le_of_dvd (by omega) hpn
+        have hple : p ≤ n := le_of_dvd (by omega) hpn
         have hodd : p % 2 = 1 := hp.mod_two_eq_one_iff_ne_two.mpr hp2
         have ihp := ih (p - 1) (by omega) (by omega)
         have hfp := f_rec hp3
-        rw [Nat.totient_prime hp] at hfp
+        rw [totient_prime hp] at hfp
         simp only [wt408, if_neg hp2]
         omega
       have key := ht408_totient (by omega : n ≠ 0) hw
@@ -156,7 +156,7 @@ open OMA.Helpers in
 theorem OMA.solution : OMA.R_Erdos408_erdos_408_parts_ii_R1.H1 := by
   show ∀ n : ℕ, 1 ≤ n → |(Erdos408.f n : ℝ) - (ht408 n : ℝ)| ≤ 1
   intro n hn
-  rw [f_eq_ht408 n hn, Nat.cast_add, add_sub_cancel_left,
-    abs_of_nonneg (Nat.cast_nonneg _)]
+  rw [f_eq_ht408 n hn, cast_add, add_sub_cancel_left,
+    abs_of_nonneg (cast_nonneg _)]
   have h : n % 2 ≤ 1 := by omega
   exact_mod_cast h
