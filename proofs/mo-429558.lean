@@ -444,15 +444,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_429558.main) := by
     calc
       MeasureTheory.volume (convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin d))))
         ≤ MeasureTheory.volume
-            (⋃ p ∈ S, closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2)) :=
+            (⋃ p ∈ S, Metric.closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2)) :=
           MeasureTheory.measure_mono hcov
       _ ≤ ∑ p ∈ S, MeasureTheory.volume
-            (closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2)) :=
+            (Metric.closedBall ((2 : ℝ)⁻¹ • (OMA.MO429558.cVec d + p)) (R / 2)) :=
           MeasureTheory.measure_biUnion_finset_le S _
-      _ ≤ ∑ _p ∈ S, ofReal ((3 / 4 : ℝ) ^ m) :=
-          sum_le_sum fun p _ => OMA.MO429558.ball_even_dim_le m hm1 _ R hR_nn hR_sq
-      _ = (S.card : ENNReal) * ofReal ((3 / 4 : ℝ) ^ m) := by
-          rw [sum_const, nsmul_eq_mul]
+      _ ≤ ∑ _p ∈ S, ENNReal.ofReal ((3 / 4 : ℝ) ^ m) :=
+          Finset.sum_le_sum fun p _ => OMA.MO429558.ball_even_dim_le m hm1 _ R hR_nn hR_sq
+      _ = (S.card : ENNReal) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
   have hcard_le : (S.card : ENNReal) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) ≤
       ENNReal.ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) := by
     have hsc : (S.card : ENNReal) ≤ ((A * d ^ k + A : ℕ) : ENNReal) := by exact_mod_cast hS_card
@@ -462,7 +462,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_429558.main) := by
       _ = ENNReal.ofReal ((A * d ^ k + A : ℕ) : ℝ) * ENNReal.ofReal ((3 / 4 : ℝ) ^ m) := by
           rw [ENNReal.ofReal_natCast]
       _ = ENNReal.ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) :=
-          (ENNReal.ofReal_mul (cast_nonneg _)).symm
+          (ENNReal.ofReal_mul (Nat.cast_nonneg _)).symm
   have hlt : ENNReal.ofReal (((A * d ^ k + A : ℕ) : ℝ) * (3 / 4 : ℝ) ^ m) < ENNReal.ofReal δ :=
     (ENNReal.ofReal_lt_ofReal_iff hδ).mpr hm_lt
   exact not_lt_of_ge hS_vol (lt_of_le_of_lt (hvol_le.trans hcard_le) hlt)
