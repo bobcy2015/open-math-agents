@@ -277,9 +277,9 @@ lemma measurable_Gk (k : ℕ) : Measurable (fun q : ℝ × ℝ => Gk k q.1 q.2) 
   unfold Gk
   exact (by fun_prop : Continuous fun q : ℝ × ℝ =>
       (cos (k * q.1) - cos (k * q.2)) ^ 2).measurable.div
-    (by fun_prop : Continuous fun q : ℝ × ℝ => 4 * sin ((q.1 - q.2) / 2) ^ 2).measurable
+    (by fun_prop : Continuous fun q : ℝ × ℝ => 4 * Real.sin ((q.1 - q.2) / 2) ^ 2).measurable
 
-lemma cos_ge_half {t : ℝ} (ht : |t| ≤ Real.pi / 3) : 1 / 2 ≤ cos t := by
+lemma cos_ge_half {t : ℝ} (ht : |t| ≤ Real.pi / 3) : 1 / 2 ≤ Real.cos t := by
   rw [← cos_abs, ← cos_pi_div_three]
   exact cos_le_cos_of_nonneg_of_le_pi (abs_nonneg t) (by linarith [pi_pos]) ht
 
@@ -291,14 +291,14 @@ lemma Gk_window (k : ℕ) (hk : 1 ≤ k) (j : ℕ) {θ α : ℝ}
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hpi := pi_pos
   -- cos (k θ) ≤ -1/2
-  have hc1 : cos (k * θ) ≤ -(1 / 2) := by
+  have hc1 : Real.cos (k * θ) ≤ -(1 / 2) := by
     set t := k * θ - (2 * j + 1) * Real.pi with ht
     have he : k * θ = (t + Real.pi) + j * (2 * Real.pi) := by rw [ht]; ring
     rw [he, cos_add_nat_mul_two_pi, cos_add_pi]
     have : |t| ≤ Real.pi / 3 := by rw [abs_le]; constructor <;> nlinarith
     linarith [cos_ge_half this]
   -- cos (k α) ≥ 1/2
-  have hc2 : 1 / 2 ≤ cos (k * α) := by
+  have hc2 : 1 / 2 ≤ Real.cos (k * α) := by
     set s := k * α - 2 * j * Real.pi with hs
     have he : k * α = s + j * (2 * Real.pi) := by rw [hs]; ring
     rw [he, cos_add_nat_mul_two_pi]
@@ -342,7 +342,7 @@ lemma hHalf_lower (k : ℕ) (hk : 1 ≤ k) :
   set I := Icc (0 : ℝ) (2 * Real.pi) with hI
   have hfinI : volume I ≠ ⊤ := by rw [hI, volume_Icc]; exact ofReal_ne_top
   have : IsFiniteMeasure (volume.restrict I) := isFiniteMeasure_restrict.2 hfinI
-  have hL2 : 0 ≤ ∫ θ in I, cos (k * θ) ^ 2 :=
+  have hL2 : 0 ≤ ∫ θ in I, Real.cos (k * θ) ^ 2 :=
     setIntegral_nonneg measurableSet_Icc (fun _ _ => sq_nonneg _)
   have hGint : Integrable (fun q : ℝ × ℝ => Gk k q.1 q.2)
       ((volume.restrict I).prod (volume.restrict I)) :=
@@ -438,12 +438,12 @@ lemma lr_le (k : ℕ) {r : ℝ} (hr : 1 ≤ r) :
   have hcont : Continuous fun θ : ℝ => |Real.cos (k * θ)| ^ r :=
     (by fun_prop : Continuous fun θ : ℝ => |Real.cos (k * θ)|).rpow_const
       (fun _ => Or.inr hr0.le)
-  have hint : IntegrableOn (fun θ : ℝ => |cos (k * θ)| ^ r) (Icc 0 (2 * Real.pi)) :=
+  have hint : IntegrableOn (fun θ : ℝ => |Real.cos (k * θ)| ^ r) (Icc 0 (2 * Real.pi)) :=
     hcont.continuousOn.integrableOn_compact isCompact_Icc
-  have hnn : 0 ≤ ∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r :=
+  have hnn : 0 ≤ ∫ θ in Icc 0 (2 * Real.pi), |Real.cos (k * θ)| ^ r :=
     setIntegral_nonneg measurableSet_Icc (fun _ _ => rpow_nonneg (abs_nonneg _) _)
-  have hle : ∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r ≤ 2 * Real.pi := by
-    have h1 : ∫ θ in Icc 0 (2 * Real.pi), |cos (k * θ)| ^ r ≤
+  have hle : ∫ θ in Icc 0 (2 * Real.pi), |Real.cos (k * θ)| ^ r ≤ 2 * Real.pi := by
+    have h1 : ∫ θ in Icc 0 (2 * Real.pi), |Real.cos (k * θ)| ^ r ≤
         ∫ θ in Icc 0 (2 * Real.pi), (1 : ℝ) :=
       setIntegral_mono_on hint (integrableOn_const (by
         rw [volume_Icc]; exact ofReal_ne_top) (by simp)) measurableSet_Icc
@@ -460,10 +460,10 @@ lemma lr_le (k : ℕ) {r : ℝ} (hr : 1 ≤ r) :
     _ = 2 * Real.pi := rpow_one _
 
 lemma l2_lower (k : ℕ) (hk : 4 ≤ k) :
-    1 / 2 * (sqrt k / 2 - 1) ≤ (∫ p in unitDisk, uk k p ^ 2) ^ (1 / 2 : ℝ) := by
+    1 / 2 * (k.sqrt k / 2 - 1) ≤ (∫ p in unitDisk, uk k p ^ 2) ^ (1 / 2 : ℝ) := by
   have hk4 : (4 : ℝ) ≤ k := by exact_mod_cast hk
-  have hsk : 2 ≤ sqrt k := by
-    rw [show (2 : ℝ) = sqrt 4 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq]; norm_num]
+  have hsk : 2 ≤ k.sqrt k := by
+    rw [show (2 : ℝ) = k.sqrt 4 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq]; norm_num]
     exact sqrt_le_sqrt hk4
   set Q : Set (ℝ × ℝ) := Icc (-(1 / 4 : ℝ)) (1 / 4) ×ˢ Icc (-(1 / 4 : ℝ)) (1 / 4) with hQ
   have hQsub : Q ⊆ unitDisk := by
