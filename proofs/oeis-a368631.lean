@@ -81,7 +81,7 @@ private lemma egf_mul_hinv (f : ℕ → ℤ) (hf0 : f 0 = 1) : egf f * egf (hinv
           (choose (m + 1) (k + 1) : ℤ) * f (k + 1) * hinv f (m - k) :=
         sum_congr rfl fun k hk => by rw [hsub k hk]
       rw [hsum]
-      simp [hmul, hinv]
+      simp only [hinv]
       ring
     rw [h0]; simp
 
@@ -374,7 +374,7 @@ private theorem main_proved :
         intro m hm; simp [ih m (by omega)]
       have hg_mod3 : ∀ m ≤ n, g1 m % 3 = g2 m % 3 := by
         intro m hm
-        rcases eq_zero_or_pos m with rfl | hmpos
+        rcases Nat.eq_zero_or_pos m with rfl | hmpos
         · simp [g1, g2]
         · simp only [g1, g2, show m ≠ 0 by omega, ↓reduceIte]
           have hinv_m : hinv a (m - 1) % 3 = (-1 : ℤ) ^ (m - 1) % 3 := by
