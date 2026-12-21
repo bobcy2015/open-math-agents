@@ -49,10 +49,10 @@ lemma sumL {q : ℕ} (hq : q.Prime) (hodd : Odd q) (a : ℕ) (f : ℕ → ℕ) :
     exact absurd hodd (by decide)
   have hi1 : Set.InjOn (fun i => 2 ^ i) (range (a + 1) : Set ℕ) := by
     intro i _ j _ h
-    exact pow_right_injective le_rfl h
+    exact Nat.pow_right_injective le_rfl h
   have hi2 : Set.InjOn (fun i => 2 ^ i * q) (range (a + 1) : Set ℕ) := by
     intro i _ j _ h
-    exact pow_right_injective le_rfl (eq_of_mul_eq_mul_right hq.pos h)
+    exact Nat.pow_right_injective le_rfl (Nat.eq_of_mul_eq_mul_right hq.pos h)
   rw [divs hq hodd a, sum_union hdisj, sum_image hi1, sum_image hi2]
 
 lemma cop {q : ℕ} (hq : q.Prime) (hodd : Odd q) (i j : ℕ) :
@@ -67,7 +67,7 @@ lemma cop {q : ℕ} (hq : q.Prime) (hodd : Odd q) (i j : ℕ) :
     by_contra hne
     push_neg at hne
     obtain ⟨hi, hj⟩ := hne
-    have : 2 ∣ gcd (2 ^ i) (2 ^ j) := dvd_gcd (dvd_pow_self 2 hi) (dvd_pow_self 2 hj)
+    have : 2 ∣ Nat.gcd (2 ^ i) (2 ^ j) := Nat.dvd_gcd (dvd_pow_self 2 hi) (dvd_pow_self 2 hj)
     rw [Nat.Coprime.gcd_eq_one h] at this
     exact absurd (le_of_dvd one_pos this) (by norm_num)
   · rintro (rfl | rfl) <;> simp
@@ -83,7 +83,7 @@ lemma key {q : ℕ} (hq : q.Prime) (hodd : Odd q) (a : ℕ) :
     rw [mem_range] at hi
     have e : 2 ^ a * q / 2 ^ i = 2 ^ (a - i) * q := by
       rw [show 2 ^ a = 2 ^ i * 2 ^ (a - i) by rw [← pow_add]; congr 1; omega, mul_assoc,
-        mul_div_cancel_left _ (by positivity)]
+        Nat.mul_div_cancel_left _ (by positivity)]
     rw [e]
     by_cases hc : Coprime (2 ^ i) (2 ^ (a - i) * q)
     · rw [if_neg (not_not.2 hc)]
@@ -96,7 +96,7 @@ lemma key {q : ℕ} (hq : q.Prime) (hodd : Odd q) (a : ℕ) :
     intro i hi
     rw [mem_range] at hi
     have e : 2 ^ a * q / (2 ^ i * q) = 2 ^ (a - i) := by
-      rw [mul_div_mul_right _ _ hq.pos, pow_div (by omega) (by norm_num)]
+      rw [Nat.mul_div_mul_right _ _ hq.pos, Nat.pow_div (by omega) (by norm_num)]
     rw [e]
     by_cases hc : Coprime (2 ^ i * q) (2 ^ (a - i))
     · rw [if_neg (not_not.2 hc)]
@@ -144,7 +144,7 @@ theorem OMA.solution : OMA.R_mo_306760_R2.H1 := by
   · simp at hs
     omega
   · have hg := gsum b
-    generalize hSdef : (∑ i ∈ range (b + 1 + 1),
+    generalize hSdef : (∑ i ∈ Finset.range (b + 1 + 1),
       (if i = 0 ∨ i = b + 1 then 0 else 2 ^ i)) = S at hs hg
     have hS2 : S = 2 * q := by
       rw [← hg] at hs
@@ -157,7 +157,7 @@ theorem OMA.solution : OMA.R_mo_306760_R2.H1 := by
         rw [pow_succ 2 (m + 2)] at hg
         omega
       refine ⟨2 ^ (m + 1) * q, by ring, ?_, ⟨2 ^ m * q, by ring⟩⟩
-      rw [perfect_iff_sum_divisors_eq_two_mul (mul_pos (by positivity) hq.pos)]
+      rw [Nat.perfect_iff_sum_divisors_eq_two_mul (Nat.mul_pos (by positivity) hq.pos)]
       have hL := sumL hq hodd (m + 1) id
       simp only [id] at hL
       rw [hL, ← sum_mul]
