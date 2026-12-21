@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a270919
 import Mathlib
-open PowerSeries
+open PowerSeries Finset Polynomial
 
 /-!
 # Proof of OEIS A270919 Supercongruence
@@ -34,7 +34,7 @@ private lemma coeff_pow_prime_zmod {p : ℕ} (hp : p.Prime) (F : PowerSeries (ZM
     coeff m (F ^ p) = 0 := by
   have : Fact p.Prime := ⟨hp⟩
   -- Prove by induction on m? Better: reduce to F truncated to Polynomial (ZMod p) of degree <= m!
-  let P : Polynomial (ZMod p) := ∑ i ∈ Finset.range (m + 1), Polynomial.monomial i (coeff i F)
+  let P : Polynomial (ZMod p) := ∑ i ∈ range (m + 1), monomial i (coeff i F)
   have htrunc : coeff m (F ^ p) = coeff m ((P : PowerSeries (ZMod p)) ^ p) := by
     have hdiff : ∀ k : ℕ, (G1 G2 : PowerSeries (ZMod p)) →
         (∀ j ≤ m, coeff j G1 = coeff j G2) →
@@ -45,33 +45,33 @@ private lemma coeff_pow_prime_zmod {p : ℕ} (hp : p.Prime) (F : PowerSeries (ZM
       | succ k ih =>
         intro G1 G2 h j hj
         rw [pow_succ, pow_succ, coeff_mul, coeff_mul]
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro x hx
         have hx' : x.1 + x.2 = j := by simpa using hx
         rw [ih G1 G2 h x.1 (by omega), h x.2 (by omega)]
     apply hdiff p F (P : PowerSeries (ZMod p)) _ m (le_refl m)
     intro j hj
-    rw [Polynomial.coeff_coe, Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_monomial]
-    rw [Finset.sum_ite_eq' (Finset.range (m + 1)) j]
+    rw [coeff_coe, finsetSum_coeff]
+    simp only [coeff_monomial]
+    rw [sum_ite_eq' (range (m + 1)) j]
     simp [Finset.mem_range.mpr (by omega : j < m + 1)]
-  rw [htrunc, ← Polynomial.coe_pow, Polynomial.coeff_coe]
+  rw [htrunc, ← coe_pow, coeff_coe]
   -- Over CharP (ZMod p) p, (∑ i, c_i X^i)^p = ∑ i, c_i^p X^(p*i)
-  have hpoly : P ^ p = ∑ i ∈ Finset.range (m + 1), (Polynomial.monomial i (coeff i F)) ^ p := by
+  have hpoly : P ^ p = ∑ i ∈ range (m + 1), (monomial i (coeff i F)) ^ p := by
     simp only [P]
     have hsum_pow : ∀ (s : Finset ℕ) (f : ℕ → Polynomial (ZMod p)),
         (∑ i ∈ s, f i) ^ p = ∑ i ∈ s, (f i) ^ p := by
       intro s f
       classical
-      induction s using Finset.induction_on with
+      induction s using induction_on with
       | empty => simp [zero_pow hp.ne_zero]
       | @insert a s ha ih =>
-        rw [Finset.sum_insert ha, Finset.sum_insert ha, add_pow_char, ih]
+        rw [sum_insert ha, sum_insert ha, add_pow_char, ih]
     exact hsum_pow _ _
-  rw [hpoly, Polynomial.finsetSum_coeff]
-  apply Finset.sum_eq_zero
+  rw [hpoly, finsetSum_coeff]
+  apply sum_eq_zero
   intro i _
-  rw [Polynomial.monomial_pow, Polynomial.coeff_monomial]
+  rw [monomial_pow, coeff_monomial]
   have hne : i * p ≠ m := fun h => hm ⟨i, by linarith⟩
   simp [hne]
 
@@ -108,7 +108,7 @@ private lemma coeff_pow_factorSeries_of_not_dvd {k : ℕ} (hk : 1 ≤ k) :
   | succ e ih =>
     intro m hnd
     rw [pow_succ, coeff_mul]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro x hx
     have hx' : x.1 + x.2 = m := by simpa using hx
     by_cases h1 : k ∣ x.1
@@ -124,23 +124,23 @@ private lemma coeff_mul_mod_sq {p : ℕ} (F G : PowerSeries ℤ)
     coeff m (F * G) ≡ coeff m F + coeff m G [ZMOD ((p ^ 2 : ℕ) : ℤ)] := by
   rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   have hm_eq : m = (m - 1) + 1 := by omega
-  rw [Finset.sum_range_succ]
-  conv_lhs => rw [hm_eq, Finset.sum_range_succ']
+  rw [sum_range_succ]
+  conv_lhs => rw [hm_eq, sum_range_succ']
   simp only [Nat.sub_self, Nat.sub_zero, hF0, hG0, mul_one, one_mul, ← hm_eq]
   rw [Int.modEq_iff_dvd]
   have hmid : ((p ^ 2 : ℕ) : ℤ) ∣
-      ∑ k ∈ Finset.range (m - 1), coeff (k + 1) F * coeff (m - (k + 1)) G := by
-    apply Finset.dvd_sum
+      ∑ k ∈ range (m - 1), coeff (k + 1) F * coeff (m - (k + 1)) G := by
+    apply dvd_sum
     intro k hk
-    rw [Finset.mem_range] at hk
+    rw [mem_range] at hk
     obtain ⟨q1, hq1⟩ := hF (k + 1) (by omega) (by omega)
     obtain ⟨q2, hq2⟩ := hG (m - (k + 1)) (by omega) (by omega)
     refine ⟨q1 * q2, ?_⟩
     rw [hq1, hq2]; push_cast; ring
   have heq : coeff m F + coeff m G -
-      ((∑ k ∈ Finset.range (m - 1), coeff (k + 1) F * coeff (m - (k + 1)) G) +
+      ((∑ k ∈ range (m - 1), coeff (k + 1) F * coeff (m - (k + 1)) G) +
         coeff m G + coeff m F) =
-      -(∑ k ∈ Finset.range (m - 1), coeff (k + 1) F * coeff (m - (k + 1)) G) := by
+      -(∑ k ∈ range (m - 1), coeff (k + 1) F * coeff (m - (k + 1)) G) := by
     ring
   rw [heq]
   exact dvd_neg.mpr hmid
@@ -153,19 +153,19 @@ private lemma coeff_prod_mod_sq {p : ℕ} (hp : p.Prime) (S : Finset ℕ)
     (∀ m : ℕ, 1 ≤ m → m < p → (p : ℤ) ∣ coeff m (∏ k ∈ S, F k)) ∧
     coeff p (∏ k ∈ S, F k) ≡ ∑ k ∈ S, coeff p (F k) [ZMOD ((p ^ 2 : ℕ) : ℤ)] := by
   classical
-  induction S using Finset.induction_on with
+  induction S using induction_on with
   | empty =>
     refine ⟨by simp, ?_, ?_⟩
     · intro m hm _; simp [coeff_one, show m ≠ 0 by omega]
     · simp [coeff_one, hp.ne_zero]
   | @insert a S ha ih =>
-    have h0S : ∀ k ∈ S, coeff 0 (F k) = 1 := fun k hk => h0 k (Finset.mem_insert_of_mem hk)
+    have h0S : ∀ k ∈ S, coeff 0 (F k) = 1 := fun k hk => h0 k (mem_insert_of_mem hk)
     have hdvdS : ∀ k ∈ S, ∀ m : ℕ, 1 ≤ m → m < p → (p : ℤ) ∣ coeff m (F k) :=
-      fun k hk => hdvd k (Finset.mem_insert_of_mem hk)
+      fun k hk => hdvd k (mem_insert_of_mem hk)
     obtain ⟨ih0, ihd, ihp⟩ := ih h0S hdvdS
-    have h0a := h0 a (Finset.mem_insert_self a S)
-    have hdva := hdvd a (Finset.mem_insert_self a S)
-    rw [Finset.prod_insert ha, Finset.sum_insert ha]
+    have h0a := h0 a (mem_insert_self a S)
+    have hdva := hdvd a (mem_insert_self a S)
+    rw [prod_insert ha, sum_insert ha]
     refine ⟨?_, ?_, ?_⟩
     · rw [coeff_zero_eq_constantCoeff, map_mul, ← coeff_zero_eq_constantCoeff,
         h0a, ih0, mul_one]
@@ -190,7 +190,7 @@ private lemma factorSeries_one_mul :
     have hmulX : coeff (m + 1) (factorSeries 1 * X) =
         coeff m (factorSeries 1) := by
       rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      rw [Finset.sum_eq_single m]
+      rw [sum_eq_single m]
       · simp [coeff_X]
       · intro i _ hne
         have hne1 : m + 1 - i ≠ 1 := by omega
@@ -208,34 +208,34 @@ private lemma coeff_p_factorSeries_one_pow {p : ℕ} (hp : p.Prime) :
   have hcoeff := congrArg (coeff p) heq
   have hRHS : coeff p ((1 + X : PowerSeries ℤ) ^ p) = 1 := by
     have hpoly : (1 + X : PowerSeries ℤ) ^ p =
-        (((Polynomial.X + 1 : Polynomial ℤ) ^ p : Polynomial ℤ) : PowerSeries ℤ) := by
-      rw [Polynomial.coe_pow, Polynomial.coe_add, Polynomial.coe_X, Polynomial.coe_one, add_comm]
-    rw [hpoly, Polynomial.coeff_coe, add_pow, Polynomial.finsetSum_coeff]
-    rw [Finset.sum_eq_single p]
-    · simp [Polynomial.coeff_X_pow]
-    · intro i _ hne; simp [Polynomial.coeff_X_pow, Ne.symm hne]
+        (((X + 1 : Polynomial ℤ) ^ p : Polynomial ℤ) : PowerSeries ℤ) := by
+      rw [coe_pow, coe_add, coe_X, coe_one, add_comm]
+    rw [hpoly, coeff_coe, add_pow, finsetSum_coeff]
+    rw [sum_eq_single p]
+    · simp [coeff_X_pow]
+    · intro i _ hne; simp [coeff_X_pow, Ne.symm hne]
     · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
   have h1sub : ∀ j : ℕ, j ≤ p →
       coeff j ((1 - X : PowerSeries ℤ) ^ p) =
         (-1 : ℤ) ^ j * (Nat.choose p j : ℤ) := by
     intro j hj
     have hpoly : (1 - X : PowerSeries ℤ) ^ p =
-        ((((-Polynomial.X + 1 : Polynomial ℤ) ^ p : Polynomial ℤ) : PowerSeries ℤ)) := by
-      rw [Polynomial.coe_pow, Polynomial.coe_add, Polynomial.coe_neg, Polynomial.coe_X,
-        Polynomial.coe_one, sub_eq_add_neg, add_comm]
-    rw [hpoly, Polynomial.coeff_coe, add_pow, Polynomial.finsetSum_coeff]
-    rw [Finset.sum_eq_single j]
+        ((((-X + 1 : Polynomial ℤ) ^ p : Polynomial ℤ) : PowerSeries ℤ)) := by
+      rw [coe_pow, coe_add, coe_neg, coe_X,
+        coe_one, sub_eq_add_neg, add_comm]
+    rw [hpoly, coeff_coe, add_pow, finsetSum_coeff]
+    rw [sum_eq_single j]
     · rw [neg_eq_neg_one_mul, mul_pow, one_pow, mul_one]
-      have hC : ((-1 : Polynomial ℤ) ^ j * Polynomial.X ^ j * (Nat.choose p j : Polynomial ℤ)) =
-          Polynomial.C ((-1 : ℤ) ^ j * (Nat.choose p j : ℤ)) * Polynomial.X ^ j := by
+      have hC : ((-1 : Polynomial ℤ) ^ j * X ^ j * (Nat.choose p j : Polynomial ℤ)) =
+          C ((-1 : ℤ) ^ j * (Nat.choose p j : ℤ)) * X ^ j := by
         simp only [map_mul, map_pow, map_neg, map_one, map_natCast]; ring
-      rw [hC, Polynomial.coeff_C_mul_X_pow, if_pos rfl]
+      rw [hC, coeff_C_mul_X_pow, if_pos rfl]
     · intro i _ hne
       rw [neg_eq_neg_one_mul, mul_pow, one_pow, mul_one]
-      have hC : ((-1 : Polynomial ℤ) ^ i * Polynomial.X ^ i * (Nat.choose p i : Polynomial ℤ)) =
-          Polynomial.C ((-1 : ℤ) ^ i * (Nat.choose p i : ℤ)) * Polynomial.X ^ i := by
+      have hC : ((-1 : Polynomial ℤ) ^ i * X ^ i * (Nat.choose p i : Polynomial ℤ)) =
+          C ((-1 : ℤ) ^ i * (Nat.choose p i : ℤ)) * X ^ i := by
         simp only [map_mul, map_pow, map_neg, map_one, map_natCast]; ring
-      rw [hC, Polynomial.coeff_C_mul_X_pow, if_neg (Ne.symm hne)]
+      rw [hC, coeff_C_mul_X_pow, if_neg (Ne.symm hne)]
     · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
   have hF0 : coeff 0 ((factorSeries 1) ^ p) = 1 := by
     rw [coeff_zero_eq_constantCoeff, map_pow, ← coeff_zero_eq_constantCoeff,
@@ -266,15 +266,15 @@ private lemma coeff_p_factorSeries_p_pow {p : ℕ} (hp : p.Prime) :
     | succ e ih =>
       rw [pow_succ, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
       have hp_eq : p = (p - 1) + 1 := by have := hp.two_le; omega
-      rw [Finset.sum_range_succ]
-      conv_lhs => rw [hp_eq, Finset.sum_range_succ']
+      rw [sum_range_succ]
+      conv_lhs => rw [hp_eq, sum_range_succ']
       simp only [Nat.sub_self, Nat.sub_zero, ← hp_eq]
-      have hmid : ∑ k ∈ Finset.range (p - 1),
+      have hmid : ∑ k ∈ range (p - 1),
           coeff (k + 1) ((factorSeries p) ^ e) *
             coeff (p - (k + 1)) (factorSeries p) = 0 := by
-        apply Finset.sum_eq_zero
+        apply sum_eq_zero
         intro k hk
-        rw [Finset.mem_range] at hk
+        rw [mem_range] at hk
         have hnd : ¬ p ∣ p - (k + 1) := by
           intro hd; have := Nat.le_of_dvd (by omega) hd; omega
         rw [coeff_factorSeries_of_not_dvd hp.one_le hnd, mul_zero]
@@ -294,35 +294,35 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270919.main := by
       OMA.S_oeis_a270919.a p ≡ 2 * (p : ℤ) + (1 - (-1 : ℤ) ^ p) [ZMOD ((p ^ 2 : ℕ) : ℤ)] := by
     intro p hp
     unfold OMA.S_oeis_a270919.a
-    have hprod := OeisA270919Proof.coeff_prod_mod_sq hp (Finset.Icc 1 p)
+    have hprod := OeisA270919Proof.coeff_prod_mod_sq hp (Icc 1 p)
       (fun k => (OMA.S_oeis_a270919.factorSeries k) ^ p)
       (fun k _ => by
         rw [coeff_zero_eq_constantCoeff, map_pow,
           ← coeff_zero_eq_constantCoeff, OeisA270919Proof.coeff_zero_factorSeries, one_pow])
       (fun k _ m hm1 hmp => OeisA270919Proof.dvd_coeff_pow_prime hp _ m (fun hd => by
         have := Nat.le_of_dvd (by omega) hd; omega))
-    have hsum : ∑ k ∈ Finset.Icc 1 p, coeff p ((OMA.S_oeis_a270919.factorSeries k) ^ p) =
+    have hsum : ∑ k ∈ Icc 1 p, coeff p ((OMA.S_oeis_a270919.factorSeries k) ^ p) =
         coeff p ((OMA.S_oeis_a270919.factorSeries 1) ^ p) +
         coeff p ((OMA.S_oeis_a270919.factorSeries p) ^ p) := by
       have h1p : (1 : ℕ) ≠ p := hp.ne_one.symm
-      have hsub : ({1, p} : Finset ℕ) ⊆ Finset.Icc 1 p := by
-        intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      have hsub : ({1, p} : Finset ℕ) ⊆ Icc 1 p := by
+        intro x hx; simp only [mem_insert, mem_singleton] at hx
         rcases hx with rfl | rfl <;> simp [hp.one_le]
-      have hsplit : Finset.Icc 1 p = {1, p} ∪ (Finset.Icc 1 p \ {1, p}) := by
-        ext x; simp only [Finset.mem_union, Finset.mem_sdiff]; tauto
-      rw [hsplit, Finset.sum_union disjoint_sdiff_self_right]
-      have hrest : ∑ k ∈ Finset.Icc 1 p \ {1, p},
+      have hsplit : Icc 1 p = {1, p} ∪ (Icc 1 p \ {1, p}) := by
+        ext x; simp only [mem_union, mem_sdiff]; tauto
+      rw [hsplit, sum_union disjoint_sdiff_self_right]
+      have hrest : ∑ k ∈ Icc 1 p \ {1, p},
           coeff p ((OMA.S_oeis_a270919.factorSeries k) ^ p) = 0 := by
-        apply Finset.sum_eq_zero
+        apply sum_eq_zero
         intro k hk
-        simp only [Finset.mem_sdiff, Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton,
+        simp only [mem_sdiff, mem_Icc, mem_insert, mem_singleton,
           not_or] at hk
         apply OeisA270919Proof.coeff_pow_factorSeries_of_not_dvd hk.1.1 p p
         intro hd
         rcases (Nat.dvd_prime hp).mp hd with h1 | hp'
         · exact hk.2.1 h1
         · exact hk.2.2 hp'
-      rw [hrest, add_zero, Finset.sum_pair h1p]
+      rw [hrest, add_zero, sum_pair h1p]
     have h1 := OeisA270919Proof.coeff_p_factorSeries_one_pow hp
     have h1' : coeff p ((OMA.S_oeis_a270919.factorSeries 1) ^ p) ≡
         1 - (-1 : ℤ) ^ p [ZMOD ((p ^ 2 : ℕ) : ℤ)] := by
