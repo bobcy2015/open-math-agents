@@ -268,18 +268,18 @@ theorem exists_cosh_odd (c : ℂ) :
     calc c.im = c.im / pi * pi := by field_simp
       _ < ((⌊c.im / pi⌋ : ℝ) + 1) * pi := by gcongr
   set m : ℤ := ⌊c.im / pi⌋ with hm
-  refine ⟨(x : ℂ) + ((m * pi : ℝ) : ℂ) * I, ?_, ?_⟩
+  refine ⟨(x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I, ?_, ?_⟩
   · rw [mem_closedBall, dist_eq_norm]
-    have hre : ((x : ℂ) + ((m * pi : ℝ) : ℂ) * I - c).re = x - c.re := by simp
-    have him : ((x : ℂ) + ((m * pi : ℝ) : ℂ) * I - c).im = m * pi - c.im := by
+    have hre : ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I - c).re = x - c.re := by simp
+    have him : ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I - c).im = m * Real.pi - c.im := by
       simp
-    have h1 := norm_le_abs_re_add_abs_im ((x : ℂ) + ((m * pi : ℝ) : ℂ) * I - c)
+    have h1 := norm_le_abs_re_add_abs_im ((x : ℂ) + ((m * Real.pi : ℝ) : ℂ) * I - c)
     rw [hre, him] at h1
-    have h2 : |(m : ℝ) * pi - c.im| ≤ pi := by
+    have h2 : |(m : ℝ) * Real.pi - c.im| ≤ Real.pi := by
       rw [abs_le]; constructor <;> linarith
     have h3 := pi_lt_d2
     linarith
-  · rw [cosh_add, cosh_mul_I, sinh_mul_I, ← ofReal_cos,
+  · rw [Complex.cosh_add, cosh_mul_I, sinh_mul_I, ← ofReal_cos,
       ← ofReal_sin, sin_int_mul_pi, cos_int_mul_pi, ← ofReal_cosh, hj]
     rcases even_or_odd m with hev | hodd
     · refine ⟨j, ?_⟩
@@ -300,7 +300,7 @@ theorem const_of_omits_odd (k : ℂ → ℂ) (hk : Differentiable ℂ k)
   have hr : Differentiable ℂ (fun z => exp (L z / 2)) := by fun_prop
   have hr2 : ∀ z, exp (L z / 2) ^ 2 = k z ^ 2 - 1 := by
     intro z
-    rw [← hLe z, ← exp_nat_mul]
+    rw [← hLe z, ← Complex.exp_nat_mul]
     congr 1
     push_cast; ring
   have h2 : ∀ z, k z + exp (L z / 2) ≠ 0 := by
@@ -313,9 +313,9 @@ theorem const_of_omits_odd (k : ℂ → ℂ) (hk : Differentiable ℂ k)
   have hcosh : ∀ z, cosh (G z) = k z := by
     intro z
     have hinv : exp (-G z) = k z - exp (L z / 2) := by
-      rw [exp_neg, hGe z]
+      rw [Complex.exp_neg, hGe z]
       exact inv_eq_of_mul_eq_one_right (by linear_combination -(hr2 z))
-    rw [cosh, hGe z, hinv]
+    rw [Complex.cosh, hGe z, hinv]
     ring
   have hGc : ∀ z, deriv G z = 0 := by
     by_contra hcon
@@ -335,16 +335,16 @@ theorem const_of_omits_odd (k : ℂ → ℂ) (hk : Differentiable ℂ k)
 /-- If `F` is entire and `e^{F(z)} + e^{F(-z)} = 1` for all `z`, then `F` is constant. -/
 theorem const_of_exp_add (F : ℂ → ℂ) (hF : Differentiable ℂ F)
     (h : ∀ z, exp (F z) + exp (F (-z)) = 1) : ∀ z, F z = F 0 := by
-  have hpi : (pi * I : ℂ) ≠ 0 :=
+  have hpi : (Real.pi * I : ℂ) ≠ 0 :=
     mul_ne_zero (Complex.ofReal_ne_zero.2 pi_ne_zero) I_ne_zero
-  have hk := const_of_omits_odd (fun z => F z / (pi * I) - 1) (by fun_prop) ?_
+  have hk := const_of_omits_odd (fun z => F z / (Real.pi * I) - 1) (by fun_prop) ?_
   · intro z
-    have h1 : F z / (pi * I) = F 0 / (pi * I) := by
+    have h1 : F z / (Real.pi * I) = F 0 / (Real.pi * I) := by
       linear_combination hk z
     exact (div_left_inj' hpi).1 h1
   · intro z n hn
-    have hFz : F z = ((n + 1 : ℤ) : ℂ) * (2 * pi * I) := by
-      have h1 : F z / (pi * I) = 2 * n + 2 := by linear_combination hn
+    have hFz : F z = ((n + 1 : ℤ) : ℂ) * (2 * Real.pi * I) := by
+      have h1 : F z / (Real.pi * I) = 2 * n + 2 := by linear_combination hn
       rw [div_eq_iff hpi] at h1
       rw [h1]; push_cast; ring
     have h1 : exp (F z) = 1 := by
@@ -358,7 +358,7 @@ theorem exists_entire (f : ℝ → ℝ) (hf : InP f) :
     ∃ F : ℂ → ℂ, Differentiable ℂ F ∧ ∀ x : ℝ, F x = f x := by
   induction hf with
   | poly p =>
-    refine ⟨fun z => aeval z p, differentiable_aeval p, ?_⟩
+    refine ⟨fun z => aeval z p, Polynomial.differentiable_aeval p, ?_⟩
     intro x
     exact aeval_algebraMap_apply_eq_algebraMap_eval x p
   | exp f _ ih =>
@@ -375,12 +375,12 @@ open OMA.S_mo_261554 OMA.P_mo_261554 Filter Topology in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_261554.main) := by
   rintro ⟨f, hP, hbot, -, -, hodd, -⟩
   obtain ⟨F, hF, hFx⟩ := exists_entire f hP
-  have hreal : ∀ x : ℝ, exp (f x) + exp (f (-x)) = 1 := by
+  have hreal : ∀ x : ℝ, Real.exp (f x) + Real.exp (f (-x)) = 1 := by
     intro x
     have := hodd x
     simp only at this
     linarith
-  have hΨ : Differentiable ℂ (fun z => exp (F z) + exp (F (-z))) := by
+  have hΨ : Differentiable ℂ (fun z => Complex.exp (F z) + Complex.exp (F (-z))) := by
     have : Differentiable ℂ (fun z : ℂ => F (-z)) := hF.comp differentiable_neg
     exact hF.cexp.add this.cexp
   have hΨreal : ∀ x : ℝ, exp (F x) + exp (F (-(x : ℂ))) = 1 := by
