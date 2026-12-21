@@ -230,11 +230,11 @@ lemma perimeters_card_le_program {n : ℕ} (T : Tiles ℝ n) (hT : Positive T) :
       exact mem_image_of_mem _ (mem_univ i)))
   have hx_W : ∀ g ∈ C, ∀ j : Gap n, x_of g j ∈ W := fun g hg j =>
     Submodule.subset_span (Finset.mem_coe.mpr (by
-      apply mem_union_left; apply mem_union_right
+      apply Finset.mem_union_left; apply mem_union_right
       exact Finset.mem_biUnion.mpr ⟨g, hg, mem_image_of_mem _ (mem_univ j)⟩))
   have hy_W : ∀ g ∈ C, ∀ j : Gap n, y_of g j ∈ W := fun g hg j =>
     Submodule.subset_span (Finset.mem_coe.mpr (by
-      apply mem_union_right
+      apply Finset.mem_union_right
       exact Finset.mem_biUnion.mpr ⟨g, hg, mem_image_of_mem _ (mem_univ j)⟩))
   have htileW_W : ∀ (g : Diagram n) (i : Fin n), tileW T g i ∈ W := by
     intro g i
@@ -274,7 +274,7 @@ lemma perimeters_card_le_program {n : ℕ} (T : Tiles ℝ n) (hT : Positive T) :
      ((C ×ˢ C).filter (fun p => p.1 ≠ p.2)).image (fun p => wdiff p.1 p.2))
   have hP_pos : ∀ w ∈ P, (0 : ℝ) < (w : ℝ) := by
     intro w hw
-    simp only [P, mem_union, mem_image, mem_biUnion, mem_univ,
+    simp only [P, Finset.mem_union, Finset.mem_image, Finset.mem_biUnion, Finset.mem_univ,
       true_and, mem_attach, mem_filter, mem_product] at hw
     rcases hw with (⟨i, rfl⟩ | ⟨i, rfl⟩) | ((⟨⟨g, hg⟩, j, rfl⟩ | ⟨⟨g, hg⟩, j, rfl⟩) | ⟨⟨g1, g2⟩, ⟨⟨hg1, hg2⟩, hne⟩, rfl⟩)
     · exact (hT i).1
@@ -413,7 +413,7 @@ lemma exists_int_maximizer (n : ℕ) :
       (integerTiles I i).2 = (D : ℝ) * ((Tq i).2 : ℝ) := by
     intro i
     constructor
-    · simp only [integerTiles, I, cast_mul]
+    · simp only [integerTiles, I, Nat.cast_mul]
       have hnum : ((Tq i).1.num.toNat : ℤ) = (Tq i).1.num :=
         toNat_of_nonneg (Rat.num_pos.mpr (hTq_pos i).1).le
       have hnumR : ((Tq i).1.num.toNat : ℝ) = ((Tq i).1.num : ℝ) := by exact_mod_cast hnum
@@ -423,7 +423,7 @@ lemma exists_int_maximizer (n : ℕ) :
       rw [hnumR, Rat.cast_def]
       field_simp [hden_ne]
       rw [mul_assoc, hdiv, mul_comm]
-    · simp only [integerTiles, I, cast_mul]
+    · simp only [integerTiles, I, Nat.cast_mul]
       have hnum : ((Tq i).2.num.toNat : ℤ) = (Tq i).2.num :=
         toNat_of_nonneg (Rat.num_pos.mpr (hTq_pos i).2).le
       have hnumR : ((Tq i).2.num.toNat : ℝ) = ((Tq i).2.num : ℝ) := by exact_mod_cast hnum
@@ -454,7 +454,7 @@ lemma exists_int_maximizer (n : ℕ) :
     intro g
     unfold rim
     rw [nsmul_eq_mul, nsmul_eq_mul]
-    simp only [cast_ofNat, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_add, Rat.cast_sum]
+    simp only [Nat.cast_ofNat, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_add, Rat.cast_sum]
     have hs1 : (∑ i : Fin n, if (0 : Gap n) ∈ rows g i then tileW (integerTiles I) g i else 0) =
         (D : ℝ) * ∑ i : Fin n, ((if (0 : Gap n) ∈ rows g i then tileW Tq g i else 0 : ℚ) : ℝ) := by
       rw [mul_sum]
@@ -493,7 +493,7 @@ lemma exists_int_maximizer (n : ℕ) :
     have hrat : ((rim Tq g1 : ℚ) : ℝ) = ((rim Tq g2 : ℚ) : ℝ) := mul_left_cancel₀ hD_ne heq
     exact hC_inj hg1 hg2 (Rat.cast_injective hrat)
   have hcard_ge : program n ≤ (perimeters (integerTiles I)).card := by
-    rw [← hC_card, ← card_image_of_injOn hC_inj_I]
+    rw [← hC_card, ← Finset.card_image_of_injOn hC_inj_I]
     refine card_le_card (fun p hp => ?_)
     rw [mem_image] at hp
     rcases hp with ⟨g, hg, rfl⟩
