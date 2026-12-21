@@ -1,21 +1,23 @@
 import OMAStatements.S_oeis_a357291
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Powerset
+import Mathlib.Order.Interval.Nat
+import Mathlib.Algebra.BigOperators.Group.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+
+open Finset
 
 namespace A357291Proof
 
 open OMA.S_oeis_a357291
 
 def triples (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.range (n + 1) ×ˢ (Finset.range (n + 1) ×ˢ Finset.range (n + 1))).filter
+  (range (n + 1) ×ˢ (range (n + 1) ×ˢ range (n + 1))).filter
     fun p => 0 < p.2.1 ∧ p.2.1 < p.2.2 ∧ p.2.1 + 2 * p.2.2 < p.1
 
 def fiber (z u v : ℕ) : Finset (Finset ℕ) :=
-  (Finset.Ioo v (z - u - v)).powerset.image fun t => insert u (insert v (insert z t))
+  (Ioo v (z - u - v)).powerset.image fun t => insert u (insert v (insert z t))
 
 def goodFinset (n : ℕ) : Finset (Finset ℕ) :=
   (triples n).biUnion fun p => fiber p.1 p.2.1 p.2.2
@@ -23,31 +25,31 @@ def goodFinset (n : ℕ) : Finset (Finset ℕ) :=
 lemma mem_fiber_iff {z u v : ℕ} (hu : 0 < u) (huv : u < v) (huz : u + 2 * v < z)
     (s : Finset ℕ) : s ∈ fiber z u v ↔ Frame s u v z := by
   unfold fiber Frame
-  simp only [Finset.mem_image, Finset.mem_powerset]
+  simp only [mem_image, mem_powerset]
   constructor
   · rintro ⟨t, ht, rfl⟩
     refine ⟨hu, huv, huz, by simp, by simp, by simp, ?_⟩
     intro w hw
-    simp only [Finset.mem_insert] at hw
+    simp only [mem_insert] at hw
     rcases hw with rfl | rfl | rfl | hwt
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr (Or.inl rfl))
     · have hioo := ht hwt
-      simp only [Finset.mem_Ioo] at hioo
+      simp only [mem_Ioo] at hioo
       exact Or.inr (Or.inr (Or.inr ⟨hioo.1, by omega⟩))
   · rintro ⟨_, _, _, hus, hvs, hzs, hall⟩
     refine ⟨s.filter (fun w => v < w ∧ w < z), ?_, ?_⟩
     · intro w hw
-      simp only [Finset.mem_filter] at hw
-      simp only [Finset.mem_Ioo]
+      simp only [mem_filter] at hw
+      simp only [mem_Ioo]
       rcases hall w hw.1 with rfl | rfl | rfl | ⟨hvw, hwz⟩
       · omega
       · omega
       · omega
       · exact ⟨hvw, by omega⟩
     · ext w
-      simp only [Finset.mem_insert, Finset.mem_filter]
+      simp only [mem_insert, mem_filter]
       constructor
       · rintro (rfl | rfl | rfl | ⟨hws, _⟩)
         · exact hus
@@ -90,20 +92,20 @@ lemma frame_unique {s : Finset ℕ} {u1 v1 z1 u2 v2 z2 : ℕ}
 lemma card_fiber {z u v : ℕ} (hu : 0 < u) (huv : u < v) (huz : u + 2 * v < z) :
     (fiber z u v).card = 2 ^ (z - u - 2 * v - 1) := by
   unfold fiber
-  rw [Finset.card_image_of_injOn]
-  · rw [Finset.card_powerset, Nat.card_Ioo]
+  rw [card_image_of_injOn]
+  · rw [card_powerset, Nat.card_Ioo]
     congr 1
     omega
   · intro t1 ht1 t2 ht2 heq
     dsimp only at heq
-    simp only [Finset.coe_powerset, Set.mem_preimage, Set.mem_powerset_iff, Finset.coe_subset] at ht1 ht2
+    simp only [coe_powerset, Set.mem_preimage, Set.mem_powerset_iff, coe_subset] at ht1 ht2
     ext w
     constructor
     · intro hw1
       have hioo := Finset.mem_Ioo.mp (ht1 hw1)
       have hmem : w ∈ insert u (insert v (insert z t1)) := by simp [hw1]
       rw [heq] at hmem
-      simp only [Finset.mem_insert] at hmem
+      simp only [mem_insert] at hmem
       rcases hmem with rfl | rfl | rfl | hw2
       · omega
       · omega
@@ -113,7 +115,7 @@ lemma card_fiber {z u v : ℕ} (hu : 0 < u) (huv : u < v) (huz : u + 2 * v < z) 
       have hioo := Finset.mem_Ioo.mp (ht2 hw2)
       have hmem : w ∈ insert u (insert v (insert z t2)) := by simp [hw2]
       rw [← heq] at hmem
-      simp only [Finset.mem_insert] at hmem
+      simp only [mem_insert] at hmem
       rcases hmem with rfl | rfl | rfl | hw1
       · omega
       · omega
@@ -122,7 +124,7 @@ lemma card_fiber {z u v : ℕ} (hu : 0 < u) (huv : u < v) (huz : u + 2 * v < z) 
 
 lemma mem_goodFinset_iff (n : ℕ) (s : Finset ℕ) : s ∈ goodFinset n ↔ Good n s := by
   unfold goodFinset Good triples
-  simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_product, Finset.mem_range, Prod.exists]
+  simp only [mem_biUnion, mem_filter, mem_product, mem_range, Prod.exists]
   constructor
   · rintro ⟨z, u, v, ⟨⟨hz, hu_lt, hv_lt⟩, hu0, huv, huz⟩, hmem⟩
     exact ⟨u, v, z, by omega, (mem_fiber_iff hu0 huv huz s).mp hmem⟩
@@ -140,27 +142,27 @@ lemma literalCount_eq_card (n : ℕ) : literalCount n = (goodFinset n).card := b
   rw [Nat.card_congr hequiv, Nat.card_eq_fintype_card, Fintype.card_coe]
 
 def Dsum (n : ℕ) : ℕ :=
-  ∑ u ∈ Finset.range (n + 1), ∑ v ∈ Finset.range (n + 1),
+  ∑ u ∈ range (n + 1), ∑ v ∈ range (n + 1),
     if 0 < u ∧ u < v ∧ u + 2 * v ≤ n then 2 ^ (n - u - 2 * v) else 0
 
 lemma literalCount_succ (n : ℕ) : literalCount (n + 1) = literalCount n + Dsum n := by
   have hcard : ∀ m : ℕ, (goodFinset m).card =
-      ∑ z ∈ Finset.range (m + 1), ∑ u ∈ Finset.range (m + 1), ∑ v ∈ Finset.range (m + 1),
+      ∑ z ∈ range (m + 1), ∑ u ∈ range (m + 1), ∑ v ∈ range (m + 1),
         if 0 < u ∧ u < v ∧ u + 2 * v < z then 2 ^ (z - u - 2 * v - 1) else 0 := by
     intro m
     unfold goodFinset
-    rw [Finset.card_biUnion]
+    rw [card_biUnion]
     · unfold triples
-      rw [Finset.sum_filter]
-      simp only [Finset.sum_product]
-      refine Finset.sum_congr rfl fun z _ => Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+      rw [sum_filter]
+      simp only [sum_product]
+      refine sum_congr rfl fun z _ => sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
       split_ifs with h
       · exact card_fiber h.1 h.2.1 h.2.2
       · rfl
     · intro p1 hp1 p2 hp2 hne
-      simp only [Finset.mem_coe, triples, Finset.mem_filter] at hp1 hp2
+      simp only [mem_coe, triples, mem_filter] at hp1 hp2
       dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro s hs1 hs2
       have hf1 := (mem_fiber_iff hp1.2.1 hp1.2.2.1 hp1.2.2.2 s).mp hs1
       have hf2 := (mem_fiber_iff hp2.2.1 hp2.2.2.1 hp2.2.2.2 s).mp hs2
@@ -168,30 +170,30 @@ lemma literalCount_succ (n : ℕ) : literalCount (n + 1) = literalCount n + Dsum
       rcases p1 with ⟨z1, u1, v1⟩
       rcases p2 with ⟨z2, u2, v2⟩
       exact hne heq
-  rw [literalCount_eq_card, literalCount_eq_card, hcard (n + 1), hcard n, Finset.sum_range_succ]
+  rw [literalCount_eq_card, literalCount_eq_card, hcard (n + 1), hcard n, sum_range_succ]
   congr 1
-  · refine Finset.sum_congr rfl fun z hz => ?_
+  · refine sum_congr rfl fun z hz => ?_
     have hzn : z < n + 1 := Finset.mem_range.mp hz
-    rw [Finset.sum_range_succ]
-    have hu_end : (∑ v ∈ Finset.range (n + 2),
+    rw [sum_range_succ]
+    have hu_end : (∑ v ∈ range (n + 2),
         if 0 < n + 1 ∧ n + 1 < v ∧ n + 1 + 2 * v < z then 2 ^ (z - (n + 1) - 2 * v - 1) else 0) = 0 := by
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro v _
       rw [if_neg (by omega)]
     rw [hu_end, add_zero]
-    refine Finset.sum_congr rfl fun u _ => ?_
-    rw [Finset.sum_range_succ, if_neg (by omega), add_zero]
+    refine sum_congr rfl fun u _ => ?_
+    rw [sum_range_succ, if_neg (by omega), add_zero]
   · unfold Dsum
-    rw [Finset.sum_range_succ]
-    have hu_end : (∑ v ∈ Finset.range (n + 2),
+    rw [sum_range_succ]
+    have hu_end : (∑ v ∈ range (n + 2),
         if 0 < n + 1 ∧ n + 1 < v ∧ n + 1 + 2 * v < n + 1 then 2 ^ (n + 1 - (n + 1) - 2 * v - 1) else 0) = 0 := by
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro v _
       rw [if_neg (by omega)]
     rw [hu_end, add_zero]
-    refine Finset.sum_congr rfl fun u _ => ?_
-    rw [Finset.sum_range_succ, if_neg (by omega), add_zero]
-    refine Finset.sum_congr rfl fun v _ => ?_
+    refine sum_congr rfl fun u _ => ?_
+    rw [sum_range_succ, if_neg (by omega), add_zero]
+    refine sum_congr rfl fun v _ => ?_
     have hiff : (0 < u ∧ u < v ∧ u + 2 * v < n + 1) ↔ (0 < u ∧ u < v ∧ u + 2 * v ≤ n) := by omega
     by_cases hc : 0 < u ∧ u < v ∧ u + 2 * v ≤ n
     · rw [if_pos (hiff.mpr hc), if_pos hc]
@@ -205,7 +207,7 @@ def S : ℕ → ℕ
   | n + 2 => 2 ^ n + S n
 
 lemma S_eq_sum (n : ℕ) :
-    ∑ v ∈ Finset.range (n + 4),
+    ∑ v ∈ range (n + 4),
       (if 1 < v ∧ 1 + 2 * v ≤ n + 3 then 2 ^ (n + 3 - 1 - 2 * v) else 0) = S n := by
   induction n using S.induct with
   | case1 => decide
@@ -213,30 +215,30 @@ lemma S_eq_sum (n : ℕ) :
   | case3 n ih =>
     unfold S
     rw [← ih]
-    rw [Finset.sum_range_succ' _ (n + 5), Finset.sum_range_succ' _ (n + 4),
-      Finset.sum_range_succ' _ (n + 3)]
+    rw [sum_range_succ' _ (n + 5), sum_range_succ' _ (n + 4),
+      sum_range_succ' _ (n + 3)]
     have h0 : (if 1 < 0 ∧ 1 + 2 * 0 ≤ n + 5 then 2 ^ (n + 5 - 1 - 2 * 0) else 0) = 0 := by simp
     have h1 : (if 1 < 1 ∧ 1 + 2 * 1 ≤ n + 5 then 2 ^ (n + 5 - 1 - 2 * 1) else 0) = 0 := by simp
     have h2 : (if 1 < 2 ∧ 1 + 2 * 2 ≤ n + 5 then 2 ^ (n + 5 - 1 - 2 * 2) else 0) = 2 ^ n := by
       have hexp : n + 5 - 1 - 2 * 2 = n := by omega
       rw [if_pos (by omega), hexp]
     rw [h0, h1, h2, add_zero, add_zero]
-    have hsum : (∑ x ∈ Finset.range (n + 3),
+    have hsum : (∑ x ∈ range (n + 3),
         if 1 < x + 3 ∧ 1 + 2 * (x + 3) ≤ n + 5 then 2 ^ (n + 5 - 1 - 2 * (x + 3)) else 0) =
-        ∑ v ∈ Finset.range (n + 4),
+        ∑ v ∈ range (n + 4),
           if 1 < v ∧ 1 + 2 * v ≤ n + 3 then 2 ^ (n + 3 - 1 - 2 * v) else 0 := by
-      rw [Finset.sum_range_succ _ (n + 2)]
+      rw [sum_range_succ _ (n + 2)]
       have hend : (if 1 < n + 2 + 3 ∧ 1 + 2 * (n + 2 + 3) ≤ n + 5 then
           2 ^ (n + 5 - 1 - 2 * (n + 2 + 3)) else 0) = 0 := by rw [if_neg (by omega)]
       rw [hend, add_zero]
-      rw [Finset.sum_range_succ' _ (n + 3)]
+      rw [sum_range_succ' _ (n + 3)]
       have hv0 : (if 1 < 0 ∧ 1 + 2 * 0 ≤ n + 3 then 2 ^ (n + 3 - 1 - 2 * 0) else 0) = 0 := by simp
       rw [hv0, add_zero]
-      rw [Finset.sum_range_succ' _ (n + 2)]
+      rw [sum_range_succ' _ (n + 2)]
       have hv1 : (if 1 < 0 + 1 ∧ 1 + 2 * (0 + 1) ≤ n + 3 then
           2 ^ (n + 3 - 1 - 2 * (0 + 1)) else 0) = 0 := by simp
       rw [hv1, add_zero]
-      refine Finset.sum_congr rfl fun k _ => ?_
+      refine sum_congr rfl fun k _ => ?_
       have hiff : (1 < k + 3 ∧ 1 + 2 * (k + 3) ≤ n + 5) ↔
           (1 < k + 1 + 1 ∧ 1 + 2 * (k + 1 + 1) ≤ n + 3) := by omega
       by_cases hk : 1 < k + 1 + 1 ∧ 1 + 2 * (k + 1 + 1) ≤ n + 3
@@ -247,45 +249,45 @@ lemma S_eq_sum (n : ℕ) :
 
 lemma Dsum_step3 (n : ℕ) : Dsum (n + 3) = Dsum n + S n := by
   unfold Dsum
-  rw [Finset.sum_range_succ' _ (n + 3), Finset.sum_range_succ' _ (n + 2)]
-  have hu0 : (∑ v ∈ Finset.range (n + 4),
+  rw [sum_range_succ' _ (n + 3), sum_range_succ' _ (n + 2)]
+  have hu0 : (∑ v ∈ range (n + 4),
       if 0 < 0 ∧ 0 < v ∧ 0 + 2 * v ≤ n + 3 then 2 ^ (n + 3 - 0 - 2 * v) else 0) = 0 := by
     simp
-  have hu1 : (∑ v ∈ Finset.range (n + 4),
+  have hu1 : (∑ v ∈ range (n + 4),
       if 0 < 1 ∧ 1 < v ∧ 1 + 2 * v ≤ n + 3 then 2 ^ (n + 3 - 1 - 2 * v) else 0) = S n := by
     simpa using S_eq_sum n
   rw [hu0, hu1, add_zero]
   congr 1
-  have hshift : (∑ x ∈ Finset.range (n + 2), ∑ v ∈ Finset.range (n + 4),
+  have hshift : (∑ x ∈ range (n + 2), ∑ v ∈ range (n + 4),
       if 0 < x + 2 ∧ x + 2 < v ∧ x + 2 + 2 * v ≤ n + 3 then 2 ^ (n + 3 - (x + 2) - 2 * v) else 0) =
-      ∑ u ∈ Finset.range (n + 1), ∑ v ∈ Finset.range (n + 1),
+      ∑ u ∈ range (n + 1), ∑ v ∈ range (n + 1),
         if 0 < u ∧ u < v ∧ u + 2 * v ≤ n then 2 ^ (n - u - 2 * v) else 0 := by
-    rw [Finset.sum_range_succ' _ (n + 0)]
-    have h0' : (∑ v ∈ Finset.range (n + 1),
+    rw [sum_range_succ' _ (n + 0)]
+    have h0' : (∑ v ∈ range (n + 1),
         if 0 < 0 ∧ 0 < v ∧ 0 + 2 * v ≤ n then 2 ^ (n - 0 - 2 * v) else 0) = 0 := by simp
     rw [h0', add_zero]
-    rw [Finset.sum_range_succ _ (n + 1), Finset.sum_range_succ _ n]
-    have he1 : (∑ v ∈ Finset.range (n + 4),
+    rw [sum_range_succ _ (n + 1), sum_range_succ _ n]
+    have he1 : (∑ v ∈ range (n + 4),
         if 0 < n + 1 + 2 ∧ n + 1 + 2 < v ∧ n + 1 + 2 + 2 * v ≤ n + 3 then
           2 ^ (n + 3 - (n + 1 + 2) - 2 * v) else 0) = 0 := by
-      apply Finset.sum_eq_zero; intro v _; rw [if_neg (by omega)]
-    have he2 : (∑ v ∈ Finset.range (n + 4),
+      apply sum_eq_zero; intro v _; rw [if_neg (by omega)]
+    have he2 : (∑ v ∈ range (n + 4),
         if 0 < n + 2 ∧ n + 2 < v ∧ n + 2 + 2 * v ≤ n + 3 then
           2 ^ (n + 3 - (n + 2) - 2 * v) else 0) = 0 := by
-      apply Finset.sum_eq_zero; intro v _; rw [if_neg (by omega)]
+      apply sum_eq_zero; intro v _; rw [if_neg (by omega)]
     rw [he1, he2, add_zero, add_zero]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    rw [Finset.sum_range_succ' _ (n + 3)]
+    refine sum_congr rfl fun x _ => ?_
+    rw [sum_range_succ' _ (n + 3)]
     have hv0 : (if 0 < x + 2 ∧ x + 2 < 0 ∧ x + 2 + 2 * 0 ≤ n + 3 then
         2 ^ (n + 3 - (x + 2) - 2 * 0) else 0) = 0 := by simp
     rw [hv0, add_zero]
-    rw [Finset.sum_range_succ _ (n + 2), Finset.sum_range_succ _ (n + 1)]
+    rw [sum_range_succ _ (n + 2), sum_range_succ _ (n + 1)]
     have hve1 : (if 0 < x + 2 ∧ x + 2 < n + 2 + 1 ∧ x + 2 + 2 * (n + 2 + 1) ≤ n + 3 then
         2 ^ (n + 3 - (x + 2) - 2 * (n + 2 + 1)) else 0) = 0 := by rw [if_neg (by omega)]
     have hve2 : (if 0 < x + 2 ∧ x + 2 < n + 1 + 1 ∧ x + 2 + 2 * (n + 1 + 1) ≤ n + 3 then
         2 ^ (n + 3 - (x + 2) - 2 * (n + 1 + 1)) else 0) = 0 := by rw [if_neg (by omega)]
     rw [hve1, hve2, add_zero, add_zero]
-    refine Finset.sum_congr rfl fun v _ => ?_
+    refine sum_congr rfl fun v _ => ?_
     have hiff : (0 < x + 2 ∧ x + 2 < v + 1 ∧ x + 2 + 2 * (v + 1) ≤ n + 3) ↔
         (0 < x + 1 ∧ x + 1 < v ∧ x + 1 + 2 * v ≤ n) := by omega
     by_cases hv : 0 < x + 1 ∧ x + 1 < v ∧ x + 1 + 2 * v ≤ n
