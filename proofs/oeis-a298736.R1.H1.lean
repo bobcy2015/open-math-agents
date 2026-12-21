@@ -15,38 +15,38 @@ import Mathlib
 
 namespace OMA.A298736_R1_H1
 
-open OMA.S_oeis_a298736
+open OMA.S_oeis_a298736 Nat
 
-lemma pr_succ (n : ℕ) : pr (n + 1) = Nat.nth Nat.Prime n := by
+lemma pr_succ (n : ℕ) : pr (n + 1) = nth Prime n := by
   simp [pr]
 
 lemma le_of_lt_next {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) (hlt : p < pr (n + 1)) : p ≤ pr n := by
-  have hc : Nat.nth Nat.Prime (Nat.count Nat.Prime p) = p := Nat.nth_count hp
-  have hmono : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOf_prime
+  have hc : nth Prime (count Prime p) = p := nth_count hp
+  have hmono : StrictMono (nth Prime) := nth_strictMono infinite_setOf_prime
   rw [pr_succ] at hlt
-  by_cases h : n ≤ Nat.count Nat.Prime p
+  by_cases h : n ≤ count Prime p
   · have := hmono.monotone h
     omega
-  · have h' : Nat.count Nat.Prime p ≤ n - 1 := by omega
+  · have h' : count Prime p ≤ n - 1 := by omega
     have := hmono.monotone h'
-    show p ≤ Nat.nth Nat.Prime (n - 1)
+    show p ≤ nth Prime (n - 1)
     omega
 
 lemma mem_nonempty (n : ℕ) :
     {x : ℕ | Even x ∧ pr n < x ∧
       ∀ p : ℕ, p.Prime → p ≤ pr n → (1 < x - p ∧ ¬ (x - p).Prime)}.Nonempty := by
   set P := pr n with hP
-  have hP2 : 2 ≤ P := by rw [hP]; exact (Nat.prime_nth_prime _).two_le
+  have hP2 : 2 ≤ P := by rw [hP]; exact (prime_nth_prime _).two_le
   refine ⟨(P + 1).factorial, ?_, ?_, ?_⟩
-  · exact even_iff_two_dvd.mpr (Nat.dvd_factorial (by norm_num) (by omega))
-  · have h1 := Nat.self_le_factorial (P + 1)
+  · exact even_iff_two_dvd.mpr (dvd_factorial (by norm_num) (by omega))
+  · have h1 := self_le_factorial (P + 1)
     omega
   · intro p hp hpP
     have h2 := hp.two_le
     have hf : (P + 1) * P ≤ (P + 1).factorial := by
-      rw [Nat.factorial_succ]
-      exact Nat.mul_le_mul_left _ (Nat.self_le_factorial P)
-    have h3P : 3 * P ≤ (P + 1) * P := Nat.mul_le_mul_right P (by omega)
+      rw [factorial_succ]
+      exact mul_le_mul_left _ (self_le_factorial P)
+    have h3P : 3 * P ≤ (P + 1) * P := mul_le_mul_right P (by omega)
     have hge : 3 * p ≤ (P + 1).factorial :=
       calc 3 * p ≤ 3 * P := by omega
         _ ≤ (P + 1) * P := h3P
@@ -54,7 +54,7 @@ lemma mem_nonempty (n : ℕ) :
     refine ⟨by omega, ?_⟩
     intro hpr
     have hd : p ∣ (P + 1).factorial - p :=
-      Nat.dvd_sub (Nat.dvd_factorial hp.pos (by omega)) dvd_rfl
+      dvd_sub (dvd_factorial hp.pos (by omega)) dvd_rfl
     rcases hpr.eq_one_or_self_of_dvd p hd with h | h
     · omega
     · omega
@@ -63,15 +63,15 @@ end OMA.A298736_R1_H1
 
 open OMA.S_oeis_a298736 OMA.A298736_R1_H1 in
 theorem OMA.solution : OMA.R_oeis_a298736_R1.H1 := by
-  have hmono : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOf_prime
+  have hmono : StrictMono (nth Prime) := nth_strictMono infinite_setOf_prime
   constructor
   · intro hG n hn
-    have hmem := Nat.sInf_mem (mem_nonempty n)
+    have hmem := sInf_mem (mem_nonempty n)
     have hs : s n = sInf {x : ℕ | Even x ∧ pr n < x ∧
         ∀ p : ℕ, p.Prime → p ≤ pr n → (1 < x - p ∧ ¬ (x - p).Prime)} := rfl
     rw [← hs] at hmem
     obtain ⟨hev, hlt, hall⟩ := hmem
-    have hP2 : 2 ≤ pr n := (Nat.prime_nth_prime _).two_le
+    have hP2 : 2 ≤ pr n := (prime_nth_prime _).two_le
     unfold a
     by_contra hneg
     have hQ : s n + 3 < pr (n + 1) := by omega
@@ -91,11 +91,11 @@ theorem OMA.solution : OMA.R_oeis_a298736_R1.H1 := by
     have hm3 : 3 ≤ m := by
       by_contra h
       have hm2 : m = 2 := by omega
-      exact hG ⟨2, 2, Nat.prime_two, Nat.prime_two, by omega⟩
+      exact hG ⟨2, 2, prime_two, prime_two, by omega⟩
     -- the largest prime below 2m
-    set P := Nat.findGreatest Nat.Prime (2 * m - 1) with hPdef
-    have hPp : P.Prime := Nat.findGreatest_spec (P := Nat.Prime) (by omega : 2 ≤ 2 * m - 1) Nat.prime_two
-    have hPle : P ≤ 2 * m - 1 := Nat.findGreatest_le _
+    set P := findGreatest Prime (2 * m - 1) with hPdef
+    have hPp : P.Prime := findGreatest_spec (P := Prime) (by omega : 2 ≤ 2 * m - 1) prime_two
+    have hPle : P ≤ 2 * m - 1 := findGreatest_le _
     have hP2 := hPp.two_le
     have hPne1 : P ≠ 2 * m - 1 := fun h => h1 (h ▸ hPp)
     have hPne2 : P ≠ 2 * m - 2 := by
@@ -106,16 +106,16 @@ theorem OMA.solution : OMA.R_oeis_a298736_R1.H1 := by
       · omega
     have hP3 : P ≤ 2 * m - 3 := by omega
     have hgreat : ∀ k, P < k → k ≤ 2 * m - 1 → ¬ k.Prime := fun k hk hk2 =>
-      Nat.findGreatest_is_greatest hk hk2
-    set n := Nat.count Nat.Prime P + 1 with hn
+      findGreatest_is_greatest hk hk2
+    set n := count Prime P + 1 with hn
     have hprn : pr n = P := by
-      simp only [pr, hn, Nat.add_sub_cancel]
-      exact Nat.nth_count hPp
+      simp only [pr, hn, add_sub_cancel]
+      exact nth_count hPp
     have hQp : (pr (n + 1)).Prime := by
-      rw [pr_succ]; exact Nat.prime_nth_prime _
+      rw [pr_succ]; exact prime_nth_prime _
     have hQgt : P < pr (n + 1) := by
       rw [pr_succ, ← hprn]
-      simp only [pr, hn, Nat.add_sub_cancel]
+      simp only [pr, hn, add_sub_cancel]
       exact hmono (by omega)
     have hQ5 : 2 * m + 5 ≤ pr (n + 1) := by
       by_contra hc
@@ -142,7 +142,7 @@ theorem OMA.solution : OMA.R_oeis_a298736_R1.H1 := by
       refine ⟨⟨m, by ring⟩, by omega, ?_⟩
       intro p hp hpP
       exact ⟨by omega, hG' p hp (by omega)⟩
-    have hsle : s n ≤ 2 * m := Nat.sInf_le hxmem
+    have hsle : s n ≤ 2 * m := sInf_le hxmem
     have := hA n (by omega)
     unfold a at this
     omega
