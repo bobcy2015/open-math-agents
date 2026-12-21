@@ -478,9 +478,9 @@ theorem OMA.solution : type_of% @AgohGiuga.agoh_giuga.variants.isStrongGiuga_gro
   have hM1 : 1 ≤ M := by
     have : 1 * 1 ≤ X := by omega
     exact Nat.le_sqrt.mpr this
-  set S_all := (Icc 1 X).filter AgohGiuga.IsStrongGiuga
-  set S_small := S_all.filter (fun n => n ≤ M)
-  set S_big := S_all.filter (fun n => M < n)
+  set S_all := Finset.filter AgohGiuga.IsStrongGiuga (Finset.Icc 1 X)
+  set S_small := Finset.filter (fun n => n ≤ M) S_all
+  set S_big := Finset.filter (fun n => M < n) S_all
   have hsplit : S_all.card ≤ S_small.card + S_big.card := by
     have hsub : S_all ⊆ S_small ∪ S_big := by
       intro n hn
