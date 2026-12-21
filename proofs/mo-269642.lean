@@ -96,7 +96,7 @@ lemma rank_part {m n : ℕ} (X : Block m n) : (X - doubleCenter X).rank ≤ 2 :=
     ![1, (∑ k, X k j) / m - (∑ k, ∑ l, X k l) / ((m : ℝ) * n)] k
   have h : X - doubleCenter X = U * V := by
     ext i j
-    rw [sub_apply, diff_entry, mul_apply, Fin.sum_univ_two]
+    rw [Matrix.sub_apply, diff_entry, mul_apply, Fin.sum_univ_two]
     simp [U, V]
   rw [h]
   exact (rank_mul_le_left _ _).trans (rank_le_width _)
