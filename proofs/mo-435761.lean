@@ -3,7 +3,7 @@ import Mathlib
 
 namespace Mo435761Proof
 
-open OMA.S_mo_435761
+open OMA.S_mo_435761 Nat Finset Matrix Polynomial Subtype Int
 open Matrix
 
 /-- The multiplicative group `G_m = GL_1` over `ℚ`, defined by the empty set of equations. -/
@@ -16,35 +16,35 @@ abbrev Gm : AffineAlgebraicGroup where
 
 /-- The `ℚ`-point of `G_m = GL_1` corresponding to a nonzero rational `t : ℚˣ`. -/
 def gmUnit (t : ℚˣ) : Gm.points ℚ :=
-  ⟨⟨Matrix.of (fun _ _ : Fin 1 => (t : ℚ)),
-    Matrix.of (fun _ _ : Fin 1 => (t⁻¹ : ℚ)),
+  ⟨⟨of (fun _ _ : Fin 1 => (t : ℚ)),
+    of (fun _ _ : Fin 1 => (t⁻¹ : ℚ)),
     by
       ext i j
       fin_cases i
       fin_cases j
-      simp [Matrix.mul_apply, Matrix.of_apply],
+      simp [mul_apply, of_apply],
     by
       ext i j
       fin_cases i
       fin_cases j
-      simp [Matrix.mul_apply, Matrix.of_apply]⟩,
+      simp [mul_apply, of_apply]⟩,
    fun _ hp => False.elim hp⟩
 
 lemma gmUnit_mul (s t : ℚˣ) : gmUnit (s * t) = gmUnit s * gmUnit t := by
-  apply Subtype.ext
+  apply ext
   apply Units.ext
   ext i j
   fin_cases i
   fin_cases j
-  simp [gmUnit, Matrix.mul_apply, Matrix.of_apply]
+  simp [gmUnit, mul_apply, of_apply]
 
 lemma gmUnit_one : gmUnit 1 = 1 := by
-  apply Subtype.ext
+  apply ext
   apply Units.ext
   ext i j
   fin_cases i
   fin_cases j
-  simp [gmUnit, Matrix.of_apply]
+  simp [gmUnit, of_apply]
 
 lemma glCoord_gmUnit_some (t : ℚˣ) (i j : Fin 1) :
     glCoord (gmUnit t).1 (some (i, j)) = (t : ℚ) := rfl
@@ -52,8 +52,8 @@ lemma glCoord_gmUnit_some (t : ℚˣ) (i j : Fin 1) :
 lemma glCoord_gmUnit_none (t : ℚˣ) :
     glCoord (gmUnit t).1 none = (t⁻¹ : ℚ) := by
   have hdet : ((Matrix.GeneralLinearGroup.det (gmUnit t).1 : ℚˣ) : ℚ) = (t : ℚ) := by
-    change (Matrix.of (fun _ _ : Fin 1 => (t : ℚ))).det = (t : ℚ)
-    rw [Matrix.det_fin_one]
+    change (of (fun _ _ : Fin 1 => (t : ℚ))).det = (t : ℚ)
+    rw [det_fin_one]
     rfl
   have hdet' : Matrix.GeneralLinearGroup.det (gmUnit t).1 = t := Units.ext hdet
   simp [glCoord, hdet']
@@ -78,7 +78,7 @@ lemma prod_glCoord_gmUnit (d : Option (Fin 1 × Fin 1) →₀ ℕ) (t : ℚˣ) :
     intro v
     simp
   rw [hfin]
-  have huniv : (Finset.univ : Finset (Option (Fin 1 × Fin 1))) = {none, some (0, 0)} := by
+  have huniv : (univ : Finset (Option (Fin 1 × Fin 1))) = {none, some (0, 0)} := by
     ext x
     cases x with
     | none => simp
@@ -87,7 +87,7 @@ lemma prod_glCoord_gmUnit (d : Option (Fin 1 × Fin 1) →₀ ℕ) (t : ℚˣ) :
       fin_cases i
       fin_cases j
       simp
-  rw [huniv, Finset.prod_pair (by simp), glCoord_gmUnit_none, glCoord_gmUnit_some]
+  rw [huniv, prod_pair (by simp), glCoord_gmUnit_none, glCoord_gmUnit_some]
   have ht : (t : ℚ) ≠ 0 := t.ne_zero
   rw [inv_pow, ← zpow_natCast, ← zpow_natCast, ← _root_.zpow_neg,
     ← zpow_add₀ ht, expOf, neg_add_eq_sub]
@@ -95,56 +95,56 @@ lemma prod_glCoord_gmUnit (d : Option (Fin 1 × Fin 1) →₀ ℕ) (t : ℚˣ) :
 lemma aeval_gmUnit_eq_laurent (p : MvPolynomial (Option (Fin 1 × Fin 1)) ℚ)
     {M : ℕ} (hM : laurentBound p ≤ M) (t : ℚˣ) :
     MvPolynomial.aeval (glCoord (gmUnit t).1) p =
-      ∑ k ∈ Finset.Icc (-(M : ℤ)) M, laurentCoeff p k * (t : ℚ) ^ k := by
+      ∑ k ∈ Icc (-(M : ℤ)) M, laurentCoeff p k * (t : ℚ) ^ k := by
   conv_lhs => rw [p.as_sum]
   rw [map_sum]
-  have hmaps : ∀ d ∈ p.support, expOf d ∈ Finset.Icc (-(M : ℤ)) M := by
+  have hmaps : ∀ d ∈ p.support, expOf d ∈ Icc (-(M : ℤ)) M := by
     intro d hd
     have hle : (expOf d).natAbs ≤ M :=
-      le_trans (Finset.le_sup (f := fun d => (expOf d).natAbs) hd) hM
-    rw [Finset.mem_Icc]
+      le_trans (le_sup (f := fun d => (expOf d).natAbs) hd) hM
+    rw [mem_Icc]
     omega
-  rw [← Finset.sum_fiberwise_of_maps_to hmaps]
-  apply Finset.sum_congr rfl
+  rw [← sum_fiberwise_of_maps_to hmaps]
+  apply sum_congr rfl
   intro k _
-  rw [laurentCoeff, Finset.sum_mul]
-  apply Finset.sum_congr rfl
+  rw [laurentCoeff, sum_mul]
+  apply sum_congr rfl
   intro d hd
-  rw [Finset.mem_filter] at hd
+  rw [mem_filter] at hd
   rw [MvPolynomial.aeval_monomial, Algebra.algebraMap_self, RingHom.id_apply,
     prod_glCoord_gmUnit, hd.2]
 
 /-- If a Laurent polynomial over `ℚ` vanishes on all of `ℚˣ`, all its coefficients vanish. -/
 lemma laurent_sum_eq_zero {M : ℕ} {c : ℤ → ℚ}
-    (h : ∀ t : ℚˣ, ∑ k ∈ Finset.Icc (-(M : ℤ)) M, c k * (t : ℚ) ^ k = 0) :
-    ∀ k ∈ Finset.Icc (-(M : ℤ)) M, c k = 0 := by
+    (h : ∀ t : ℚˣ, ∑ k ∈ Icc (-(M : ℤ)) M, c k * (t : ℚ) ^ k = 0) :
+    ∀ k ∈ Icc (-(M : ℤ)) M, c k = 0 := by
   let P : Polynomial ℚ :=
-    ∑ n ∈ Finset.range (2 * M + 1), Polynomial.C (c ((n : ℤ) - M)) * Polynomial.X ^ n
-  have hP_eval : ∀ q : ℚ, q ≠ 0 → Polynomial.eval q P = 0 := by
+    ∑ n ∈ range (2 * M + 1), C (c ((n : ℤ) - M)) * X ^ n
+  have hP_eval : ∀ q : ℚ, q ≠ 0 → eval q P = 0 := by
     intro q hq
-    have hsum : ∑ k ∈ Finset.Icc (-(M : ℤ)) M, c k * q ^ k = 0 := h (Units.mk0 q hq)
-    have hmul : (∑ k ∈ Finset.Icc (-(M : ℤ)) M, c k * q ^ k) * q ^ M = 0 := by
+    have hsum : ∑ k ∈ Icc (-(M : ℤ)) M, c k * q ^ k = 0 := h (Units.mk0 q hq)
+    have hmul : (∑ k ∈ Icc (-(M : ℤ)) M, c k * q ^ k) * q ^ M = 0 := by
       rw [hsum, zero_mul]
-    rw [Finset.sum_mul] at hmul
-    have hreidx : Polynomial.eval q P =
-        ∑ k ∈ Finset.Icc (-(M : ℤ)) M, c k * q ^ k * q ^ M := by
-      simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_pow, Polynomial.eval_X]
-      refine Finset.sum_bij (fun n _ => (n : ℤ) - M) ?_ ?_ ?_ ?_
+    rw [sum_mul] at hmul
+    have hreidx : eval q P =
+        ∑ k ∈ Icc (-(M : ℤ)) M, c k * q ^ k * q ^ M := by
+      simp only [P, eval_finsetSum, eval_mul, eval_C,
+        eval_pow, eval_X]
+      refine sum_bij (fun n _ => (n : ℤ) - M) ?_ ?_ ?_ ?_
       · intro n hn
-        rw [Finset.mem_range] at hn
-        rw [Finset.mem_Icc]
+        rw [mem_range] at hn
+        rw [mem_Icc]
         omega
       · intro n₁ _ n₂ _ heq
         omega
       · intro k hk
-        rw [Finset.mem_Icc] at hk
+        rw [mem_Icc] at hk
         refine ⟨(k + M).toNat, ?_, ?_⟩
-        · rw [Finset.mem_range]
+        · rw [mem_range]
           omega
         · omega
       · intro n hn
-        rw [Finset.mem_range] at hn
+        rw [mem_range] at hn
         rw [mul_assoc]
         congr 1
         rw [← zpow_natCast q M, ← zpow_add₀ hq, sub_add_cancel, zpow_natCast]
@@ -153,16 +153,16 @@ lemma laurent_sum_eq_zero {M : ℕ} {c : ℤ → ℚ}
     by_contra hne
     obtain ⟨q, hq_not⟩ := Infinite.exists_notMem_finset (insert (0 : ℚ) P.roots.toFinset)
     have hq0 : q ≠ 0 := fun h0 => hq_not (by simp [h0])
-    have hq_root : q ∈ P.roots := (Polynomial.mem_roots hne).2 (hP_eval q hq0)
-    exact hq_not (Finset.mem_insert_of_mem (Multiset.mem_toFinset.2 hq_root))
+    have hq_root : q ∈ P.roots := (mem_roots hne).2 (hP_eval q hq0)
+    exact hq_not (mem_insert_of_mem (Multiset.mem_toFinset.2 hq_root))
   intro k hk
-  rw [Finset.mem_Icc] at hk
-  have hn : (k + M).toNat ∈ Finset.range (2 * M + 1) := by
-    rw [Finset.mem_range]
+  rw [mem_Icc] at hk
+  have hn : (k + M).toNat ∈ range (2 * M + 1) := by
+    rw [mem_range]
     omega
   have hcoeff : P.coeff (k + M).toNat = 0 := by rw [hP_zero]; simp
-  simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hcoeff
-  rw [Finset.sum_eq_single (k + M).toNat] at hcoeff
+  simp only [P, finsetSum_coeff, coeff_C_mul, coeff_X_pow] at hcoeff
+  rw [sum_eq_single (k + M).toNat] at hcoeff
   · simp only [↓reduceIte, mul_one] at hcoeff
     have hk' : (((k + M).toNat : ℤ) - M) = k := by omega
     rwa [hk'] at hcoeff
@@ -174,7 +174,7 @@ lemma laurent_sum_eq_zero {M : ℕ} {c : ℤ → ℚ}
 /-- The 2-adic valuation on `G_m(ℚ)` lifts to `G_m(ℚ)^ab ⊗_ℤ ℚ`, showing `abRatMap (gmUnit 2) ≠ 0`. -/
 lemma abRatMap_gmUnit_two_ne_zero :
     abRatMap (gmUnit (Units.mk0 (2 : ℚ) (by norm_num))) ≠ 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact (Prime 2) := ⟨prime_two⟩
   let v2Hom : Gm.points ℚ →* Multiplicative ℤ :=
     { toFun := fun g => Multiplicative.ofAdd (padicValRat 2 (g.1.1 0 0))
       map_one' := by
@@ -183,12 +183,12 @@ lemma abRatMap_gmUnit_two_ne_zero :
       map_mul' := fun g h => by
         have hg : g.1.1 0 0 ≠ 0 := by
           have hd : g.1.1.det ≠ 0 := (Matrix.GeneralLinearGroup.det g.1).ne_zero
-          simpa [Matrix.det_fin_one] using hd
+          simpa [det_fin_one] using hd
         have hh : h.1.1 0 0 ≠ 0 := by
           have hd : h.1.1.det ≠ 0 := (Matrix.GeneralLinearGroup.det h.1).ne_zero
-          simpa [Matrix.det_fin_one] using hd
+          simpa [det_fin_one] using hd
         have hmul : (g * h).1.1 0 0 = g.1.1 0 0 * h.1.1 0 0 := by
-          simp [Matrix.mul_apply]
+          simp [mul_apply]
         change Multiplicative.ofAdd (padicValRat 2 ((g * h).1.1 0 0)) =
           Multiplicative.ofAdd (padicValRat 2 (g.1.1 0 0) + padicValRat 2 (h.1.1 0 0))
         rw [hmul, padicValRat.mul hg hh] }
@@ -198,7 +198,7 @@ lemma abRatMap_gmUnit_two_ne_zero :
       map_add' := fun x y => by
         change ((Multiplicative.toAdd (abToInt (Additive.toMul x * Additive.toMul y)) : ℤ) : ℚ) = _
         rw [map_mul]
-        simp [Int.cast_add]
+        simp [cast_add]
       map_smul' := fun n x => by
         change ((Multiplicative.toAdd (abToInt (Additive.toMul x ^ n)) : ℤ) : ℚ) =
           n • ((Multiplicative.toAdd (abToInt (Additive.toMul x)) : ℤ) : ℚ)
@@ -261,21 +261,21 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
   let N : ℕ := H.dim
   let M : ℕ := Finset.univ.sup (fun ij : Fin N × Fin N => laurentBound (f.poly ij.1 ij.2))
   let A : ℤ → Matrix (Fin N) (Fin N) ℚ :=
-    fun k => Matrix.of (fun i j => laurentCoeff (f.poly i j) k)
+    fun k => of (fun i j => laurentCoeff (f.poly i j) k)
   let F : ℚˣ → Matrix (Fin N) (Fin N) ℚ :=
     fun t => (f.toFun ℚ (gmUnit t)).1.1
   have hF_laurent : ∀ t : ℚˣ,
-      F t = ∑ k ∈ Finset.Icc (-(M : ℤ)) M, (t : ℚ) ^ k • A k := by
+      F t = ∑ k ∈ Icc (-(M : ℤ)) M, (t : ℚ) ^ k • A k := by
     intro t
     ext i j
     have hMij : laurentBound (f.poly i j) ≤ M :=
-      Finset.le_sup (f := fun ij : Fin N × Fin N => laurentBound (f.poly ij.1 ij.2))
-        (Finset.mem_univ (i, j))
+      le_sup (f := fun ij : Fin N × Fin N => laurentBound (f.poly ij.1 ij.2))
+        (mem_univ (i, j))
     have hent := f.map_entry ℚ (gmUnit t) i j
     rw [aeval_gmUnit_eq_laurent (f.poly i j) hMij t] at hent
     change (f.toFun ℚ (gmUnit t)).1.1 i j = _
-    rw [hent, Matrix.sum_apply]
-    apply Finset.sum_congr rfl
+    rw [hent, sum_apply]
+    apply sum_congr rfl
     intro k _
     simp [A, mul_comm]
   have hF_mul : ∀ s t : ℚˣ, F (s * t) = F s * F t := by
@@ -286,70 +286,70 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
     simp only [F, gmUnit_one, map_one]
     rfl
   -- Orthogonality of Laurent coefficients: A j * A k = δ_{jk} A k
-  have hA_orth : ∀ j ∈ Finset.Icc (-(M : ℤ)) M, ∀ k ∈ Finset.Icc (-(M : ℤ)) M,
+  have hA_orth : ∀ j ∈ Icc (-(M : ℤ)) M, ∀ k ∈ Icc (-(M : ℤ)) M,
       A j * A k = if j = k then A k else 0 := by
     intro j hj k hk
     ext r c
     have hcoeff_t : ∀ s : ℚˣ,
-        (∑ j' ∈ Finset.Icc (-(M : ℤ)) M, (s : ℚ) ^ j' * (A j' * A k) r c) -
+        (∑ j' ∈ Icc (-(M : ℤ)) M, (s : ℚ) ^ j' * (A j' * A k) r c) -
           (s : ℚ) ^ k * A k r c = 0 := by
       intro s
       have hvanish : ∀ t : ℚˣ,
-          ∑ k' ∈ Finset.Icc (-(M : ℤ)) M,
-            ((∑ j' ∈ Finset.Icc (-(M : ℤ)) M, (s : ℚ) ^ j' * (A j' * A k') r c) -
+          ∑ k' ∈ Icc (-(M : ℤ)) M,
+            ((∑ j' ∈ Icc (-(M : ℤ)) M, (s : ℚ) ^ j' * (A j' * A k') r c) -
               (s : ℚ) ^ k' * A k' r c) * (t : ℚ) ^ k' = 0 := by
         intro t
         have heq := congrFun (congrFun (hF_mul s t) r) c
         rw [hF_laurent (s * t), hF_laurent s, hF_laurent t] at heq
-        have hLHS : (∑ k' ∈ Finset.Icc (-(M : ℤ)) M,
+        have hLHS : (∑ k' ∈ Icc (-(M : ℤ)) M,
             ((s * t : ℚˣ) : ℚ) ^ k' • A k') r c =
-            ∑ k' ∈ Finset.Icc (-(M : ℤ)) M, ((s : ℚ) ^ k' * A k' r c) * (t : ℚ) ^ k' := by
-          rw [Matrix.sum_apply]
-          apply Finset.sum_congr rfl
+            ∑ k' ∈ Icc (-(M : ℤ)) M, ((s : ℚ) ^ k' * A k' r c) * (t : ℚ) ^ k' := by
+          rw [sum_apply]
+          apply sum_congr rfl
           intro k' _
-          simp only [Matrix.smul_apply, smul_eq_mul, Units.val_mul, mul_zpow]
+          simp only [smul_apply, smul_eq_mul, Units.val_mul, mul_zpow]
           ring
-        have hRHS : ((∑ j' ∈ Finset.Icc (-(M : ℤ)) M, (s : ℚ) ^ j' • A j') *
-            (∑ k' ∈ Finset.Icc (-(M : ℤ)) M, (t : ℚ) ^ k' • A k')) r c =
-            ∑ k' ∈ Finset.Icc (-(M : ℤ)) M,
-              (∑ j' ∈ Finset.Icc (-(M : ℤ)) M, (s : ℚ) ^ j' * (A j' * A k') r c) * (t : ℚ) ^ k' := by
-          have hprod : (∑ j' ∈ Finset.Icc (-(M : ℤ)) M, (s : ℚ) ^ j' • A j') *
-              (∑ k' ∈ Finset.Icc (-(M : ℤ)) M, (t : ℚ) ^ k' • A k') =
-              ∑ j' ∈ Finset.Icc (-(M : ℤ)) M, ∑ k' ∈ Finset.Icc (-(M : ℤ)) M,
+        have hRHS : ((∑ j' ∈ Icc (-(M : ℤ)) M, (s : ℚ) ^ j' • A j') *
+            (∑ k' ∈ Icc (-(M : ℤ)) M, (t : ℚ) ^ k' • A k')) r c =
+            ∑ k' ∈ Icc (-(M : ℤ)) M,
+              (∑ j' ∈ Icc (-(M : ℤ)) M, (s : ℚ) ^ j' * (A j' * A k') r c) * (t : ℚ) ^ k' := by
+          have hprod : (∑ j' ∈ Icc (-(M : ℤ)) M, (s : ℚ) ^ j' • A j') *
+              (∑ k' ∈ Icc (-(M : ℤ)) M, (t : ℚ) ^ k' • A k') =
+              ∑ j' ∈ Icc (-(M : ℤ)) M, ∑ k' ∈ Icc (-(M : ℤ)) M,
                 ((s : ℚ) ^ j' • A j') * ((t : ℚ) ^ k' • A k') := by
-            rw [Finset.sum_mul]
-            apply Finset.sum_congr rfl
+            rw [sum_mul]
+            apply sum_congr rfl
             intro j' _
-            rw [Finset.mul_sum]
-          rw [hprod, Finset.sum_comm]
-          rw [Matrix.sum_apply]
-          apply Finset.sum_congr rfl
+            rw [mul_sum]
+          rw [hprod, sum_comm]
+          rw [sum_apply]
+          apply sum_congr rfl
           intro k' _
-          rw [Matrix.sum_apply, Finset.sum_mul]
-          apply Finset.sum_congr rfl
+          rw [sum_apply, sum_mul]
+          apply sum_congr rfl
           intro j' _
-          simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul]
+          simp only [smul_mul, mul_smul, smul_apply, smul_eq_mul]
           ring
         rw [hLHS, hRHS] at heq
         have hsub : ∀ a b : ℚ, a = b → b - a = 0 := fun a b h => by linarith
         have := hsub _ _ heq
-        rw [← Finset.sum_sub_distrib] at this
+        rw [← sum_sub_distrib] at this
         convert this using 2 with k' _
         ring
       exact laurent_sum_eq_zero hvanish k hk
     have hvanish_s : ∀ s : ℚˣ,
-        ∑ j' ∈ Finset.Icc (-(M : ℤ)) M,
+        ∑ j' ∈ Icc (-(M : ℤ)) M,
           ((A j' * A k) r c - (if j' = k then A k r c else 0)) * (s : ℚ) ^ j' = 0 := by
       intro s
       have hs := hcoeff_t s
-      have hite : ∑ j' ∈ Finset.Icc (-(M : ℤ)) M,
+      have hite : ∑ j' ∈ Icc (-(M : ℤ)) M,
           (if j' = k then A k r c else 0) * (s : ℚ) ^ j' = (s : ℚ) ^ k * A k r c := by
-        rw [Finset.sum_eq_single k]
+        rw [sum_eq_single k]
         · simp [mul_comm]
         · intro b _ hne; simp [hne]
         · intro hnot; exact absurd hk hnot
       rw [← hite] at hs
-      rw [← Finset.sum_sub_distrib] at hs
+      rw [← sum_sub_distrib] at hs
       convert hs using 2 with j' _
       ring
     have hres := laurent_sum_eq_zero hvanish_s j hj
@@ -362,7 +362,7 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
   have hF2_ne_one : F twoU ≠ 1 := by
     intro hF2
     have hf2_one : f.toFun ℚ (gmUnit twoU) = 1 := by
-      apply Subtype.ext
+      apply ext
       apply Units.ext
       exact hF2
     have he0 : e 1 = 0 := by
@@ -374,21 +374,21 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
       rw [← he_comp (gmUnit twoU), hf2_one, he0]
     exact abRatMap_gmUnit_two_ne_zero hab
   -- Therefore some k ≠ 0 in [-M, M] has A k ≠ 0
-  have hex_k : ∃ k ∈ Finset.Icc (-(M : ℤ)) M, k ≠ 0 ∧ A k ≠ 0 := by
+  have hex_k : ∃ k ∈ Icc (-(M : ℤ)) M, k ≠ 0 ∧ A k ≠ 0 := by
     by_contra hnone
     push Not at hnone
-    have h0mem : (0 : ℤ) ∈ Finset.Icc (-(M : ℤ)) M := by
-      rw [Finset.mem_Icc]; omega
+    have h0mem : (0 : ℤ) ∈ Icc (-(M : ℤ)) M := by
+      rw [mem_Icc]; omega
     have hA0 : A 0 = 1 := by
       have h1 := hF_one
       rw [hF_laurent 1] at h1
-      rw [Finset.sum_eq_single (0 : ℤ)] at h1
+      rw [sum_eq_single (0 : ℤ)] at h1
       · simpa using h1
       · intro k hk hne
         simp [hnone k hk hne]
       · intro hnot; exact absurd h0mem hnot
     have hF2 : F twoU = 1 := by
-      rw [hF_laurent twoU, Finset.sum_eq_single (0 : ℤ)]
+      rw [hF_laurent twoU, sum_eq_single (0 : ℤ)]
       · simpa using hA0
       · intro k hk hne
         simp [hnone k hk hne]
@@ -406,20 +406,20 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
   let w : Fin N → ℚ := fun r => A k r j₀
   have hw_ne : w ≠ 0 := fun hw0 => hAk_ij (congrFun hw0 i₀)
   have hF2_Ak : F twoU * A k = (2 : ℚ) ^ k • A k := by
-    rw [hF_laurent twoU, Finset.sum_mul]
-    rw [Finset.sum_eq_single k]
-    · rw [Matrix.smul_mul, hA_orth k hk_mem k hk_mem, if_pos rfl]
+    rw [hF_laurent twoU, sum_mul]
+    rw [sum_eq_single k]
+    · rw [smul_mul, hA_orth k hk_mem k hk_mem, if_pos rfl]
       rfl
     · intro j hj hne
-      rw [Matrix.smul_mul, hA_orth j hj k hk_mem, if_neg hne, smul_zero]
+      rw [smul_mul, hA_orth j hj k hk_mem, if_neg hne, smul_zero]
     · intro hnot; exact absurd hk_mem hnot
   have hw_eig : F twoU *ᵥ w = (2 : ℚ) ^ k • w := by
     have hw_col : w = A k *ᵥ Pi.single j₀ (1 : ℚ) := by
       ext r
-      simp [w, Matrix.mulVec, dotProduct, Pi.single_apply]
-    rw [hw_col, Matrix.mulVec_mulVec, hF2_Ak, Matrix.smul_mulVec]
+      simp [w, mulVec, dotProduct, Pi.single_apply]
+    rw [hw_col, mulVec_mulVec, hF2_Ak, smul_mulVec]
   -- Choose a prime ℓ > max N |k|
-  obtain ⟨ℓ, hℓ_ge, hℓ_prime⟩ := Nat.exists_infinite_primes (max N k.natAbs + 1)
+  obtain ⟨ℓ, hℓ_ge, hℓ_prime⟩ := exists_infinite_primes (max N k.natAbs + 1)
   have hN_lt_ℓ : N < ℓ := by omega
   have hk_lt_ℓ : k.natAbs < ℓ := by omega
   have hℓ_ne_zero : ℓ ≠ 0 := hℓ_prime.ne_zero
@@ -437,7 +437,7 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
         rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul]
       _ = TensorProduct.tmul ℤ x_ab (1 : ℚ) := by
         congr 1
-        rw [zsmul_eq_mul, Int.cast_natCast, mul_inv_cancel₀ hℓq]
+        rw [zsmul_eq_mul, cast_natCast, mul_inv_cancel₀ hℓq]
       _ = abRatMap (gmUnit twoU) := rfl
   let h : H.points ℚ := e.symm y_div
   have hh_pow : h ^ ℓ = f.toFun ℚ (gmUnit twoU) := by
@@ -457,20 +457,20 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
     rw [hpow_coe ℓ] at h1
     exact h1
   -- Restrict T_B := toLin' B to the nonzero eigenspace E = ker(T_F - 2^k · id)
-  let TB : Module.End ℚ (Fin N → ℚ) := Matrix.toLin' B
-  let TF : Module.End ℚ (Fin N → ℚ) := Matrix.toLin' (F twoU)
+  let TB : Module.End ℚ (Fin N → ℚ) := toLin' B
+  let TF : Module.End ℚ (Fin N → ℚ) := toLin' (F twoU)
   have hTB_pow : TB ^ ℓ = TF := by
-    have hlin : ∀ n : ℕ, Matrix.toLin' (B ^ n) = (Matrix.toLin' B) ^ n := by
+    have hlin : ∀ n : ℕ, toLin' (B ^ n) = (toLin' B) ^ n := by
       intro n
       induction n with
-      | zero => rw [pow_zero, pow_zero, Matrix.toLin'_one]; rfl
-      | succ n ih => rw [pow_succ, pow_succ, Matrix.toLin'_mul, ih]; rfl
+      | zero => rw [pow_zero, pow_zero, toLin'_one]; rfl
+      | succ n ih => rw [pow_succ, pow_succ, toLin'_mul, ih]; rfl
     rw [← hlin ℓ, hB_pow]
   let E : Submodule ℚ (Fin N → ℚ) :=
     LinearMap.ker (TF - ((2 : ℚ) ^ k) • LinearMap.id)
   have hw_mem : w ∈ E := by
     simp only [E, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      LinearMap.id_apply, TF, Matrix.toLin'_apply]
+      LinearMap.id_apply, TF, toLin'_apply]
     rw [hw_eig, sub_self]
   have hE_inv : ∀ v ∈ E, TB v ∈ E := by
     intro v hv
@@ -486,7 +486,7 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
   have hR_pow : R ^ ℓ = ((2 : ℚ) ^ k) • (LinearMap.id : Module.End ℚ E) := by
     apply LinearMap.ext
     rintro ⟨v, hv⟩
-    apply Subtype.ext
+    apply ext
     have hpow_val : ∀ n : ℕ, ((R ^ n) ⟨v, hv⟩ : Fin N → ℚ) = (TB ^ n) v := by
       intro n
       induction n with
@@ -503,7 +503,7 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
   -- Take determinant of R^ℓ = 2^k · id_E
   let d : ℕ := Module.finrank ℚ E
   have hd_pos : 0 < d :=
-    Module.finrank_pos_iff_exists_ne_zero.mpr ⟨⟨w, hw_mem⟩, fun h0 => hw_ne (congrArg Subtype.val h0)⟩
+    Module.finrank_pos_iff_exists_ne_zero.mpr ⟨⟨w, hw_mem⟩, fun h0 => hw_ne (congrArg val h0)⟩
   have hd_le_N : d ≤ N := by
     have hle := Submodule.finrank_le E
     simpa [Module.finrank_pi] using hle
@@ -512,7 +512,7 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
     rw [map_pow, LinearMap.det_smul, LinearMap.det_id, mul_one] at h1
     rw [h1, ← zpow_natCast ((2 : ℚ) ^ k) d, ← _root_.zpow_mul]
   -- Apply 2-adic valuation: ℓ * v_2(det R) = k * d, contradicting prime ℓ > max(N, |k|)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact (Prime 2) := ⟨prime_two⟩
   have hdet_ne : LinearMap.det R ≠ 0 := by
     intro h0
     rw [h0, zero_pow hℓ_ne_zero] at hdet_eq
@@ -533,7 +533,7 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
     cases z with
     | ofNat n => simp [hval_pow q hq n]
     | negSucc n =>
-      rw [zpow_negSucc, padicValRat.inv, hval_pow q hq (n + 1), Int.negSucc_eq]
+      rw [zpow_negSucc, padicValRat.inv, hval_pow q hq (n + 1), negSucc_eq]
       push_cast
       ring
   have hval := congrArg (padicValRat 2) hdet_eq
@@ -545,11 +545,11 @@ lemma disproof_main : ¬ (type_of% @OMA.S_mo_435761.main) := by
   have hdivZ : (ℓ : ℤ) ∣ k * (d : ℤ) := ⟨padicValRat 2 (LinearMap.det R), hval.symm⟩
   have hdivN : ℓ ∣ k.natAbs * d := by
     have hnat := Int.natAbs_dvd_natAbs.mpr hdivZ
-    simpa [Int.natAbs_mul] using hnat
+    simpa [natAbs_mul] using hnat
   rcases hℓ_prime.dvd_mul.mp hdivN with hdk | hdd
-  · have hle := Nat.le_of_dvd (Int.natAbs_pos.mpr hk_ne) hdk
+  · have hle := le_of_dvd (Int.natAbs_pos.mpr hk_ne) hdk
     omega
-  · have hle := Nat.le_of_dvd hd_pos hdd
+  · have hle := le_of_dvd hd_pos hdd
     omega
 
 end Mo435761Proof
