@@ -96,7 +96,7 @@ private theorem realWave_le_one (x : ℝ) : realWave x ≤ 1 := by
         exact neg_nonpos.mpr (inv_nonneg.mpr h.le)
   · simp [realWave_of_nonpos (le_of_not_gt h)]
 
-private theorem realWave_periodic : Periodic realWave (2 * pi) := by
+private theorem realWave_periodic : Periodic realWave (2 * Real.pi) := by
   intro x
   simp [realWave, sin_add_two_pi]
 
@@ -117,7 +117,7 @@ private theorem phase_smooth : ContDiff ℝ ∞ phase := by
   exact ((Complex.ofRealCLM.contDiff.comp contDiff_cos).add
     ((Complex.ofRealCLM.contDiff.comp contDiff_sin).mul contDiff_const))
 
-private theorem phase_periodic : Periodic phase (2 * pi) := by
+private theorem phase_periodic : Periodic phase (2 * Real.pi) := by
   intro y
   simp [phase_formula, cos_add_two_pi, sin_add_two_pi]
 
@@ -218,11 +218,11 @@ private theorem realWave_level_isolated {x t : ℝ} (ht : 0 < t) (hx : realWave 
   have hc : ContinuousAt (fun z => (sin z)⁻¹) x :=
     Real.continuous_sin.continuousAt.inv₀ hpos.ne'
   have hcore := analytic_level_isolated coreWave_analytic
-    ⟨0, pi / 2, by
+    ⟨0, Real.pi / 2, by
       simp only [coreWave, sin_zero, mul_zero, sin_pi_div_two, mul_one]
       exact (exp_pos _).ne⟩ ((sin x)⁻¹)
   have hsin := analytic_level_isolated (fun _ _ => analyticAt_sin)
-    ⟨0, pi / 2, by simp⟩ x
+    ⟨0, Real.pi / 2, by simp⟩ x
   have hpos' : ∀ᶠ y in 𝓝 x, 0 < sin y :=
     Real.continuous_sin.continuousAt.eventually (lt_mem_nhds hpos)
   filter_upwards [hc.eventually hcore, hsin, hpos'] with y hy hySin hyPos hEq
@@ -256,7 +256,7 @@ private theorem solSection_isolated {t : ℝ} (ht : 0 < t) (p : ℝ × ℝ)
     continuous_fst.continuousAt.eventually (realWave_level_isolated ht hx)
   have hy' : ∀ᶠ q : ℝ × ℝ in 𝓝 p, cos q.2 = cos p.2 → q.2 = p.2 :=
     continuous_snd.continuousAt.eventually
-      (analytic_level_isolated (fun _ _ => analyticAt_cos) ⟨0, pi, by norm_num⟩ p.2)
+      (analytic_level_isolated (fun _ _ => analyticAt_cos) ⟨0, Real.pi, by norm_num⟩ p.2)
   have hloc : ∀ᶠ q : ℝ × ℝ in 𝓝 p, solSection t q = 0 → q = p := by
     filter_upwards [hx', hy'] with q hq₁ hq₂ hq
     obtain ⟨hq₃, hq₄⟩ := solSection_zero_components ht hq
@@ -267,25 +267,25 @@ private theorem solSection_isolated {t : ℝ} (ht : 0 < t) (p : ℝ × ℝ)
 private theorem solSection_many (n : ℕ) :
     ∃ t : ℝ, 0 < t ∧
       ∃ z : Fin n → ℝ × ℝ, Injective z ∧
-        ∀ i, (z i).1 ∈ Ico 0 (2 * pi) ∧ (z i).2 ∈ Ico 0 (2 * pi) ∧
+        ∀ i, (z i).1 ∈ Ico 0 (2 * Real.pi) ∧ (z i).2 ∈ Ico 0 (2 * Real.pi) ∧
           solSection t (z i) = 0 := by
-  have hπ : 0 < pi := pi_pos
-  let lo (i : ℕ) := pi / 2 + (i : ℝ) * (2 * pi)
-  let hi (i : ℕ) := pi + (i : ℝ) * (2 * pi)
-  let t := exp (-(hi n)) / 2
+  have hπ : 0 < Real.pi := pi_pos
+  let lo (i : ℕ) := Real.pi / 2 + (i : ℝ) * (2 * Real.pi)
+  let hi (i : ℕ) := Real.pi + (i : ℝ) * (2 * Real.pi)
+  let t := Real.exp (-(hi n)) / 2
   have ht : 0 < t := half_pos (exp_pos _)
   have hc : Continuous coreWave := (Real.continuous_exp.comp continuous_neg).mul continuous_sin
   have hex (i : Fin n) : ∃ u ∈ Icc (lo i) (hi i), coreWave u = t := by
     have hle : lo i ≤ hi i := by dsimp [lo, hi]; linarith
     apply intermediate_value_Icc' hle hc.continuousOn
     have hbot : coreWave (hi i) = 0 := by
-      simp [coreWave, hi, sin_add_nat_mul_two_pi]
-    have htop : coreWave (lo i) = exp (-(lo i)) := by
-      simp [coreWave, lo, sin_add_nat_mul_two_pi]
+      simp [coreWave, hi, Real.sin_add_nat_mul_two_pi]
+    have htop : coreWave (lo i) = Real.exp (-(lo i)) := by
+      simp [coreWave, lo, Real.sin_add_nat_mul_two_pi]
     have hic : (i.val : ℝ) ≤ n := by exact_mod_cast i.isLt.le
     have hh : lo i ≤ hi n := by
       dsimp [lo, hi]
-      linarith [mul_le_mul_of_nonneg_right hic (show (0 : ℝ) ≤ 2 * pi by positivity)]
+      linarith [mul_le_mul_of_nonneg_right hic (show (0 : ℝ) ≤ 2 * Real.pi by positivity)]
     rw [mem_Icc, hbot, htop]
     refine ⟨ht.le, ?_⟩
     exact (half_le_self (exp_pos _).le).trans (Real.exp_le_exp.mpr (neg_le_neg hh))
@@ -294,31 +294,31 @@ private theorem solSection_many (n : ℕ) :
     have ha := (hsI i).1
     change lo i ≤ s i at ha
     dsimp [lo] at ha
-    linarith [pi_gt_three, mul_nonneg (cast_nonneg i.val) (show 0 ≤ 2 * pi by positivity)]
+    linarith [pi_gt_three, mul_nonneg (cast_nonneg i.val) (show 0 ≤ 2 * Real.pi by positivity)]
   have hsInj : Injective s := by
     apply StrictMono.injective
     intro i j hij
     have hic : (i.val : ℝ) + 1 ≤ j.val := by exact_mod_cast succ_le_of_lt hij
     have hsep : hi i < lo j := by
       dsimp [hi, lo]
-      linarith [mul_le_mul_of_nonneg_right hic (show 0 ≤ 2 * pi by positivity)]
+      linarith [mul_le_mul_of_nonneg_right hic (show 0 ≤ 2 * Real.pi by positivity)]
     exact (hsI i).2.trans_lt (hsep.trans_le (hsI j).1)
   let x (i : Fin n) := arcsin (s i)⁻¹
   have hInvPos (i : Fin n) : 0 < (s i)⁻¹ := inv_pos.mpr (zero_lt_one.trans (hsBig i))
   have hInvLt (i : Fin n) : (s i)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (hsBig i)
-  have hxSin (i : Fin n) : sin (x i) = (s i)⁻¹ :=
+  have hxSin (i : Fin n) : Real.sin (x i) = (s i)⁻¹ :=
     sin_arcsin (by linarith [hInvPos i]) (hInvLt i).le
   have hxG (i : Fin n) : realWave (x i) = t := by
     rw [realWave_of_pos (by rw [hxSin]; exact hInvPos i), hxSin, inv_inv, hsEq]
   refine ⟨t, ht, fun i => (x i, 0), ?_, ?_⟩
   · intro i j h
     have he : x i = x j := congrArg Prod.fst h
-    have he' := congrArg sin he
+    have he' := congrArg Real.sin he
     rw [hxSin, hxSin] at he'
     exact hsInj (inv_injective he')
   · intro i
     have hx₁ : 0 < x i := Real.arcsin_pos.mpr (hInvPos i)
-    have hx₂ : x i < pi / 2 := Real.arcsin_lt_pi_div_two.mpr (hInvLt i)
+    have hx₂ : x i < Real.pi / 2 := Real.arcsin_lt_pi_div_two.mpr (hInvLt i)
     refine ⟨⟨hx₁.le, by linarith⟩, ⟨le_rfl, by positivity⟩, ?_⟩
     rw [solSection, hxG]
     simp [phase, add_comm]
