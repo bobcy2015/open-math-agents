@@ -483,7 +483,7 @@ theorem clA : ∀ j < 8, ∀ a ∈ NsA j, ∀ b ∈ NsA j, a < b → a ∈ NsA b
 theorem clB : ∀ j < 8, ∀ a ∈ NsB j, ∀ b ∈ NsB j, a < b → a ∈ NsB b := by decide
 
 theorem poly_eq (k : ℕ) :
-    ∑ u ∈ range 8, pairsCl NsA 8 u k = ∑ u ∈ range 8, pairsCl NsB 8 u k := by
+    ∑ u ∈ Finset.range 8, pairsCl NsA 8 u k = ∑ u ∈ Finset.range 8, pairsCl NsB 8 u k := by
   rcases lt_or_ge k 4 with hk | hk
   · interval_cases k <;> decide
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 4 := ⟨k - 4, by omega⟩
