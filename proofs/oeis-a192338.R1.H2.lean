@@ -11,7 +11,7 @@ import Mathlib
 
 namespace OMAA192338Helpers
 
-open Polynomial OMA.S_oeis_a192338
+open Polynomial OMA.S_oeis_a192338 PowerSeries Nat
 
 theorem hq2 : (X ^ 2 - X - 2 : ℤ[X]).natDegree = 2 := by compute_degree!
 
@@ -63,28 +63,28 @@ theorem A_rec (n : ℕ) : A (n + 4) = 4 * A (n + 3) + A (n + 2) - 10 * A (n + 1)
 
 theorem a_eq (n : ℕ) : 3 * a (n + 1) = A n := by
   unfold a A reduce
-  rw [Nat.add_sub_cancel, coeff0_eq]
+  rw [add_sub_cancel, coeff0_eq]
 
-theorem key : PowerSeries.mk (fun n => ((A n : ℚ) / 3)) *
-    ((PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1) * (4 * PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1)) =
-    2 * PowerSeries.X ^ 3 - 3 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1 := by
-  set B := PowerSeries.mk (fun n => ((A n : ℚ) / 3))
-  have e1 : B * ((PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1) *
-      (4 * PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1)) =
-      B - PowerSeries.C (4 : ℚ) * (PowerSeries.X ^ 1 * B) - PowerSeries.X ^ 2 * B +
-        PowerSeries.C (10 : ℚ) * (PowerSeries.X ^ 3 * B) +
-        PowerSeries.C (4 : ℚ) * (PowerSeries.X ^ 4 * B) := by
+theorem key : mk (fun n => ((A n : ℚ) / 3)) *
+    ((X ^ 2 + 2 * X - 1) * (4 * X ^ 2 + 2 * X - 1)) =
+    2 * X ^ 3 - 3 * X ^ 2 - 2 * X + 1 := by
+  set B := mk (fun n => ((A n : ℚ) / 3))
+  have e1 : B * ((X ^ 2 + 2 * X - 1) *
+      (4 * X ^ 2 + 2 * X - 1)) =
+      B - C (4 : ℚ) * (X ^ 1 * B) - X ^ 2 * B +
+        C (10 : ℚ) * (X ^ 3 * B) +
+        C (4 : ℚ) * (X ^ 4 * B) := by
     simp only [map_ofNat]
     ring
-  have e2 : (2 * PowerSeries.X ^ 3 - 3 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1 : PowerSeries ℚ) =
-      PowerSeries.X ^ 0 - PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 1 -
-        PowerSeries.C (3 : ℚ) * PowerSeries.X ^ 2 + PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 3 := by
+  have e2 : (2 * X ^ 3 - 3 * X ^ 2 - 2 * X + 1 : PowerSeries ℚ) =
+      X ^ 0 - C (2 : ℚ) * X ^ 1 -
+        C (3 : ℚ) * X ^ 2 + C (2 : ℚ) * X ^ 3 := by
     simp only [map_ofNat]
     ring
   rw [e1, e2]
   ext n
-  simp only [B, map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk,
-    PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow]
+  simp only [B, map_add, map_sub, coeff_C_mul, coeff_mk,
+    coeff_X_pow_mul', coeff_X_pow]
   by_cases hn : n ≤ 3
   · interval_cases n <;> norm_num [A, F, eval_comp]
   · obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
@@ -108,19 +108,19 @@ theorem OMA.tgt_full : type_of% @OMA.S_oeis_a192338.main := by
     have h1 := a_eq (j + 1)
     have h0 := a_eq j
     have hr := A_rec j
-    simp only [Nat.reduceSubDiff, Nat.reduceAdd, add_assoc] at *
+    simp only [reduceSubDiff, reduceAdd, add_assoc] at *
     linarith
-  · have hX : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) =
-        PowerSeries.X * PowerSeries.mk (fun n => ((A n : ℚ) / 3)) := by
+  · have hX : mk (fun n => if n = 0 then (0 : ℚ) else a n) =
+        X * mk (fun n => ((A n : ℚ) / 3)) := by
       ext n
       rcases n with _ | n
       · simp
-      · rw [PowerSeries.coeff_succ_X_mul]
-        simp only [PowerSeries.coeff_mk, Nat.succ_ne_zero, if_false]
+      · rw [coeff_succ_X_mul]
+        simp only [coeff_mk, succ_ne_zero, if_false]
         have h := a_eq n
         have h' : ((3 * a (n + 1) : ℤ) : ℚ) = ((A n : ℤ) : ℚ) := by rw [h]
         push_cast at h'
         linarith
-    rw [hX, G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp), mul_assoc, key]
+    rw [hX, G, eq_mul_inv_iff_mul_eq (by simp), mul_assoc, key]
 
 theorem OMA.solution : OMA.R_oeis_a192338_R1.H2 := OMA.tgt_full.2
