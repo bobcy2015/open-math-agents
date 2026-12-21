@@ -91,14 +91,14 @@ lemma key (m n a : ℕ) (hn : 0 < n) (hcross : 2 ^ m * r 3 n = n) (ha : 4 * a ^ 
   linarith
 end E142SparseShift
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2_H2_R1.H2 := by
-  refine ⟨1, 2 * exp 48, one_pos, ?_, ?_⟩
-  · have := one_le_exp (show (0 : ℝ) ≤ 48 by norm_num)
+  refine ⟨1, 2 * Real.exp 48, one_pos, ?_, ?_⟩
+  · have := Real.one_le_exp (show (0 : ℝ) ≤ 48 by norm_num)
     linarith
   · intro m n hn hcross _ A _ _ hsparse _
     refine ⟨1, one_pos, by omega, ?_⟩
     intro s _ _
     have hcard : ((A.filter fun x => x + s ∈ A ∧ x + 2 * s ∈ A ∧ x + 1 ∈ A ∧
         x + 1 + s ∈ A ∧ x + 1 + 2 * s ∈ A).card : ℝ) ≤ (A.card : ℝ) := by
-      exact_mod_cast card_filter_le _ _
+      exact_mod_cast Finset.card_filter_le _ _
     have hkey := E142SparseShift.key m n A.card (by omega) hcross hsparse
     linarith
