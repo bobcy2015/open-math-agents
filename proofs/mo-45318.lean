@@ -17,7 +17,7 @@ lemma dvd_sub_of_mod_eq {p a b : ℕ} (h : a % p = b % p) (hle : b ≤ a) : p �
   have ha := div_add_mod a p
   have hb := div_add_mod b p
   refine ⟨a / p - b / p, ?_⟩
-  have hdiv : b / p ≤ a / p := div_le_div_right hle
+  have hdiv : b / p ≤ a / p := Nat.div_le_div_right hle
   zify [hle, hdiv] at ha hb ⊢
   linarith
 
@@ -190,7 +190,7 @@ lemma finrank_milnor (p q : ℕ) :
     ext ⟨i, j⟩
     change f (∑ x : Fin (p - 1) × Fin (q - 1),
       c x • Submodule.Quotient.mk (MvPolynomial.monomial (Finsupp.single 0 x.1.val + Finsupp.single 1 x.2.val) 1)) (i, j) = c (i, j)
-    rw [map_sum, sum_apply]
+    rw [map_sum, Finset.sum_apply]
     rw [sum_eq_single (i, j)]
     · rw [map_smul, Pi.smul_apply, smul_eq_mul]
       change c (i, j) * MvPolynomial.coeff _ (MvPolynomial.monomial _ 1) = c (i, j)
@@ -339,7 +339,7 @@ lemma finrank_delta {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (hcop : Coprime p 
     intro c
     ext n
     change f (∑ m : gaps p q, c m • Submodule.Quotient.mk (X ^ m.val)) n = c n
-    rw [map_sum, sum_apply]
+    rw [map_sum, Finset.sum_apply]
     rw [sum_eq_single n]
     · rw [map_smul, Pi.smul_apply, smul_eq_mul]
       change c n * (X ^ n.val).coeff n.val = c n
