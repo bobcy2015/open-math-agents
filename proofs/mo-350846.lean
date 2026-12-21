@@ -6,7 +6,7 @@ obstruction. The Lean formalization is this submission's own. Here I glue two
 affine lines by the Laurent substitution T ↦ T + ε/T. A coefficient map on
 global sections detects the missing relation on the product.
 -/
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Set Polynomial DFunLike
 noncomputable section
 namespace OMA.Mo350846
 open TrivSqZeroExt
@@ -47,12 +47,12 @@ private lemma twist_invT (a : R) (ha) : twist a ha (T (-1)) = T (-1) - C a * T (
 
 private lemma twist_comp (a : R) (ha : a*a=0) :
     (twist (-a) (by simpa)).comp (twist a ha) = RingHom.id L := by
-  apply IsLocalization.ringHom_ext (S := L) (P := L) (Submonoid.powers (Polynomial.X : P))
-  apply Polynomial.ringHom_ext
+  apply IsLocalization.ringHom_ext (S := L) (P := L) (Submonoid.powers (X : P))
+  apply ringHom_ext
   · intro r
-    simp only [RingHom.comp_apply, RingHom.id_apply, LaurentPolynomial.algebraMap_eq_toLaurent, Polynomial.toLaurent_C]
+    simp only [RingHom.comp_apply, RingHom.id_apply, LaurentPolynomial.algebraMap_eq_toLaurent, toLaurent_C]
     exact (congrArg (twist (-a) _) (twist_C a ha r)).trans (twist_C (-a) _ r)
-  · simp only [RingHom.comp_apply, RingHom.id_apply, LaurentPolynomial.algebraMap_eq_toLaurent, Polynomial.toLaurent_X]
+  · simp only [RingHom.comp_apply, RingHom.id_apply, LaurentPolynomial.algebraMap_eq_toLaurent, toLaurent_X]
     have hh : C a * C a = 0 := by rw [← map_mul, ha, map_zero]
     rw [twist_T, map_add, map_mul, twist_C, twist_T, twist_invT, map_neg]
     linear_combination (norm := ring_nf) T (-3) * hh
@@ -81,55 +81,55 @@ private instance : IsArtinianRing R := by
 private instance : IsAlgClosed (IsLocalRing.ResidueField R) :=
   IsAlgClosed.of_ringEquiv ℂ _ residueEquiv.symm
 
-private lemma evalT (p : P) : Polynomial.aeval (T 1) p = Polynomial.toLaurent p := by
-  have h : Polynomial.aeval (R := R) (T 1) = Polynomial.toLaurentAlg := by
-    apply Polynomial.algHom_ext
-    simp [Polynomial.toLaurentAlg_apply, Polynomial.toLaurent_X]
-  exact DFunLike.congr_fun h p
+private lemma evalT (p : P) : aeval (T 1) p = toLaurent p := by
+  have h : aeval (R := R) (T 1) = toLaurentAlg := by
+    apply algHom_ext
+    simp [toLaurentAlg_apply, toLaurent_X]
+  exact congr_fun h p
 
 private lemma compatible_coeff {p q : P}
-    (h : Polynomial.toLaurent p = twist e DualNumber.eps_mul_eps (Polynomial.toLaurent q)) :
+    (h : toLaurent p = twist e DualNumber.eps_mul_eps (toLaurent q)) :
     (q.coeff 1).fst = 0 := by
   have hz : (C e * T (-1)) ^ 2 = 0 := by
     have H : C e * C e = 0 := by rw [← map_mul, DualNumber.eps_mul_eps, map_zero]
     linear_combination (norm := ring_nf) (T (-1) ^ 2) * H
-  have he : twist e DualNumber.eps_mul_eps (Polynomial.toLaurent q) =
-      Polynomial.aeval (T 1 + C e * T (-1)) q := by
+  have he : twist e DualNumber.eps_mul_eps (toLaurent q) =
+      aeval (T 1 + C e * T (-1)) q := by
     rw [twist, LaurentPolynomial.eval₂_toLaurent]
     rfl
-  rw [he, Polynomial.aeval_add_of_sq_eq_zero (R := R) (S := L) q (T 1) (C e * T (-1)) hz, evalT, evalT] at h
-  have hp : p * Polynomial.X = q * Polynomial.X + q.derivative * Polynomial.C e := by
-    apply Polynomial.toLaurent_injective
-    simp only [map_mul, map_add, Polynomial.toLaurent_X, Polynomial.toLaurent_C]
+  rw [he, aeval_add_of_sq_eq_zero (R := R) (S := L) q (T 1) (C e * T (-1)) hz, evalT, evalT] at h
+  have hp : p * X = q * X + q.derivative * C e := by
+    apply toLaurent_injective
+    simp only [map_mul, map_add, toLaurent_X, toLaurent_C]
     rw [h]
-    linear_combination (norm := ring_nf) (Polynomial.toLaurent q.derivative * C e) * t_cancel
+    linear_combination (norm := ring_nf) (toLaurent q.derivative * C e) * t_cancel
   have hc := congrArg (fun z : P => (z.coeff 0).snd) hp
-  simpa [Polynomial.coeff_derivative, DualNumber.snd_mul] using hc.symm
+  simpa [coeff_derivative, DualNumber.snd_mul] using hc.symm
 
 private def B : Subring P where
   carrier := {p | (p.coeff 1).fst = 0}
   zero_mem' := by simp
-  one_mem' := by simp [Polynomial.coeff_one]
+  one_mem' := by simp [coeff_one]
   add_mem' {a b} ha hb := by
     change ((a+b).coeff 1).fst = 0
-    simp only [Polynomial.coeff_add, fst_add, show (a.coeff 1).fst=0 from ha,
+    simp only [coeff_add, fst_add, show (a.coeff 1).fst=0 from ha,
       show (b.coeff 1).fst=0 from hb, add_zero]
   neg_mem' {a} ha := by
     change ((-a).coeff 1).fst = 0
     simp [show (a.coeff 1).fst=0 from ha]
   mul_mem' {a b} ha hb := by
     change ((a*b).coeff 1).fst = 0
-    simp [Polynomial.mul_coeff_one, show (a.coeff 1).fst=0 from ha, show (b.coeff 1).fst=0 from hb]
+    simp [mul_coeff_one, show (a.coeff 1).fst=0 from ha, show (b.coeff 1).fst=0 from hb]
 
 private def detector : B →+* R where
   toFun p := ⟨(p.val.coeff 0).fst, (p.val.coeff 1).snd⟩
   map_zero' := by ext <;> simp
-  map_one' := by ext <;> simp [Polynomial.coeff_one]
+  map_one' := by ext <;> simp [coeff_one]
   map_add' p q := by ext <;> simp <;> rfl
   map_mul' p q := by
     have hp : (p.val.coeff 1).fst = 0 := p.property
     have hq : (q.val.coeff 1).fst = 0 := q.property
-    ext <;> simp [Polynomial.mul_coeff_one, hp, hq] <;> rfl
+    ext <;> simp [mul_coeff_one, hp, hq] <;> rfl
 
 private def other : R →+* DualNumber R :=
   (DualNumber.lift (R := ℂ) (A := ℂ) (B := DualNumber R)
@@ -138,14 +138,14 @@ private def other : R →+* DualNumber R :=
 private abbrev line := Spec (CommRingCat.of P)
 private abbrev punct := Spec (CommRingCat.of L)
 private abbrev base := Spec (CommRingCat.of R)
-private abbrev incl : P →+* L := Polynomial.toLaurent
+private abbrev incl : P →+* L := toLaurent
 private def inc (b : Bool) : P →+* L :=
   if b then twistEquiv.toRingHom.comp incl else incl
 
 private abbrev j (b : Bool) : punct ⟶ line := Spec.map (CommRingCat.ofHom (inc b))
 
 private instance jOpen (b : Bool) : IsOpenImmersion (j b) := by
-  have h := IsOpenImmersion.of_isLocalization (R := P) (S := L) (Polynomial.X : P)
+  have h := IsOpenImmersion.of_isLocalization (R := P) (S := L) (X : P)
   cases b
   · exact h
   · let k : CommRingCat.of P ⟶ CommRingCat.of L := CommRingCat.ofHom (R := P) (S := L) (algebraMap P L)
@@ -180,7 +180,7 @@ private abbrev charts : X.OpenCover where
     | none => exact ⟨false, j false y, (congrArg (fun k : punct ⟶ X => k y) (ji false)).trans hy⟩
     | some b => exact ⟨b,y,hy⟩
 
-private abbrev structMap : line ⟶ base := Spec.map (CommRingCat.ofHom (Polynomial.C : R →+* P))
+private abbrev structMap : line ⟶ base := Spec.map (CommRingCat.ofHom (C : R →+* P))
 private abbrev struct₀ : punct ⟶ base := Spec.map (CommRingCat.ofHom C)
 
 private lemma overBase (b : Bool) : j b ≫ structMap = struct₀ := by
@@ -190,8 +190,8 @@ private lemma overBase (b : Bool) : j b ≫ structMap = struct₀ := by
   apply RingHom.ext
   intro r
   cases b
-  · exact Polynomial.toLaurent_C r
-  · exact (congrArg _ (Polynomial.toLaurent_C r)).trans (twist_C e _ r)
+  · exact toLaurent_C r
+  · exact (congrArg _ (toLaurent_C r)).trans (twist_C e _ r)
 
 private def f : X ⟶ base := colimit.desc D (WidePushoutShape.mkCocone struct₀ (fun _ => structMap) overBase)
 
@@ -212,15 +212,15 @@ private instance : Smooth f := by
 private instance : CompactSpace X := by
   constructor
   rw [← charts.iUnion_range]
-  change IsCompact (⋃ b : Bool, Set.range (i b))
+  change IsCompact (⋃ b : Bool, range (i b))
   exact isCompact_iUnion fun b : Bool => isCompact_range (i b).continuous
 
-private lemma chart_nil : nilradical P = RingHom.ker (Polynomial.mapRingHom first) := by
+private lemma chart_nil : nilradical P = RingHom.ker (mapRingHom first) := by
   ext p
-  rw [mem_nilradical, Polynomial.isNilpotent_iff, RingHom.mem_ker]
-  change (∀ n, IsNilpotent (p.coeff n)) ↔ Polynomial.map first p = 0
+  rw [mem_nilradical, isNilpotent_iff, RingHom.mem_ker]
+  change (∀ n, IsNilpotent (p.coeff n)) ↔ map first p = 0
   simp_rw [TrivSqZeroExt.isNilpotent_iff_isNilpotent_fst, isNilpotent_iff_eq_zero]
-  exact ⟨fun h => Polynomial.ext fun n => by simpa [first] using h n,
+  exact ⟨fun h => ext fun n => by simpa [first] using h n,
     fun h n => by simpa [first] using congrArg (fun z : Polynomial ℂ => z.coeff n) h⟩
 
 private instance : ConnectedSpace line := by
@@ -231,11 +231,11 @@ private instance : ConnectedSpace line := by
 
 private instance : ConnectedSpace X := by
   let p : punct := Classical.choice (inferInstanceAs (Nonempty (PrimeSpectrum L)))
-  have hmem (b : Bool) : i₀ p ∈ Set.range (i b) :=
+  have hmem (b : Bool) : i₀ p ∈ range (i b) :=
     ⟨j b p, congrArg (fun k : punct ⟶ X => k p) (ji b)⟩
-  have h : _root_.IsPreconnected (Set.univ : Set X) := by
+  have h : _root_.IsPreconnected (univ : Set X) := by
     rw [← charts.iUnion_range]
-    change _root_.IsPreconnected (⋃ b : Bool, Set.range (i b))
+    change _root_.IsPreconnected (⋃ b : Bool, range (i b))
     exact isPreconnected_iUnion ⟨i₀ p, Set.mem_iInter.mpr hmem⟩ fun b : Bool =>
       isPreconnected_range (i b).continuous
   exact { isPreconnected_univ := h, toNonempty := ⟨i₀ p⟩ }
@@ -255,28 +255,28 @@ private lemma agree (a : A) : incl (readChart false a) =
   have hw : j false ≫ i false = j true ≫ i true := (ji false).trans (ji true).symm
   have hr := congrArg (fun k : punct ⟶ X => res k) hw
   rw [res_comp, res_comp] at hr
-  exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hr) a
+  exact congr_fun (congrArg CommRingCat.Hom.hom hr) a
 
 private def detectGlobal : A ⟶ CommRingCat.of R :=
   CommRingCat.ofHom (detector.comp ((readChart true).hom.codRestrict B
     fun a => compatible_coeff (agree a)))
 
-private abbrev polyU : P := Polynomial.C e * Polynomial.X
+private abbrev polyU : P := C e * X
 private abbrev scalar (r : R) : Γ(base, ⊤) := (Scheme.ΓSpecIso _).inv r
 private abbrev coord (p : P) : Γ(line, ⊤) := (Scheme.ΓSpecIso _).inv p
-private abbrev psi : P →+* P := (Polynomial.aeval polyU).toRingHom
+private abbrev psi : P →+* P := (aeval polyU).toRingHom
 private abbrev phi : line ⟶ line := Spec.map (CommRingCat.ofHom psi)
 
 private lemma psi_agree : (inc false).comp psi = (inc true).comp psi := by
-  apply Polynomial.ringHom_ext
+  apply ringHom_ext
   · intro r
-    change incl (Polynomial.aeval polyU (Polynomial.C r)) =
-      twist e _ (incl (Polynomial.aeval polyU (Polynomial.C r)))
-    rw [Polynomial.aeval_C, Polynomial.algebraMap_eq, Polynomial.toLaurent_C, twist_C]
-  · change incl (Polynomial.aeval polyU Polynomial.X) =
-      twist e _ (incl (Polynomial.aeval polyU Polynomial.X))
-    rw [Polynomial.aeval_X]
-    simp only [polyU, incl, map_mul, Polynomial.toLaurent_C, Polynomial.toLaurent_X, twist_C, twist_T]
+    change incl (aeval polyU (C r)) =
+      twist e _ (incl (aeval polyU (C r)))
+    rw [aeval_C, algebraMap_eq, toLaurent_C, twist_C]
+  · change incl (aeval polyU X) =
+      twist e _ (incl (aeval polyU X))
+    rw [aeval_X]
+    simp only [polyU, incl, map_mul, toLaurent_C, toLaurent_X, twist_C, twist_T]
     have hh : C e * C e = 0 := by rw [← map_mul, DualNumber.eps_mul_eps, map_zero]
     linear_combination (norm := ring_nf) -(T (-1))*hh
 
@@ -289,7 +289,7 @@ private def globalMap : X ⟶ line :=
   colimit.desc D (WidePushoutShape.mkCocone (j false ≫ phi) (fun _ => phi) jphi)
 
 private lemma chart_globalMap (b : Bool) : i b ≫ globalMap = phi := colimit.ι_desc _ _
-private abbrev u : A := globalMap.appTop (coord Polynomial.X)
+private abbrev u : A := globalMap.appTop (coord X)
 
 private lemma read_pull {Z : Scheme} {S S' : CommRingCat} (g : Spec S ⟶ Z)
     (v : Z ⟶ Spec S') (k : S' ⟶ S) (hk : g ≫ v = Spec.map k) (r : S') :
@@ -297,14 +297,14 @@ private lemma read_pull {Z : Scheme} {S S' : CommRingCat} (g : Spec S ⟶ Z)
   have he : (Scheme.ΓSpecIso S').inv ≫ v.appTop ≫ res g = k := by
     rw [res, ← Category.assoc v.appTop, ← Scheme.Hom.comp_appTop, hk,
       Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc]
-  exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom he) r
+  exact congr_fun (congrArg CommRingCat.Hom.hom he) r
 
 private lemma read_u (b : Bool) : readChart b u = polyU := by
-  have h := read_pull (i b) globalMap (CommRingCat.ofHom psi) (chart_globalMap b) Polynomial.X
-  exact h.trans (Polynomial.aeval_X _)
+  have h := read_pull (i b) globalMap (CommRingCat.ofHom psi) (chart_globalMap b) X
+  exact h.trans (aeval_X _)
 
-private lemma read_base (b : Bool) (r : R) : readChart b (f.appTop (scalar r)) = Polynomial.C r :=
-  read_pull (i b) f (CommRingCat.ofHom Polynomial.C) (chart_f b) r
+private lemma read_base (b : Bool) (r : R) : readChart b (f.appTop (scalar r)) = C r :=
+  read_pull (i b) f (CommRingCat.ofHom C) (chart_f b) r
 
 private lemma detect_u : detectGlobal u = e := by
   change (⟨((readChart true u).coeff 0).fst, ((readChart true u).coeff 1).snd⟩ : R) = e
@@ -315,7 +315,7 @@ private lemma detect_base (r : R) : detectGlobal (f.appTop (scalar r)) = inl r.f
   change (⟨((readChart true (f.appTop (scalar r))).coeff 0).fst,
     ((readChart true (f.appTop (scalar r))).coeff 1).snd⟩ : R) = inl r.fst
   rw [read_base]
-  ext <;> simp [Polynomial.coeff_C] <;> rfl
+  ext <;> simp [coeff_C] <;> rfl
 
 private abbrev epsSec := scalar e
 
@@ -323,11 +323,11 @@ private lemma pull_sec {Z Z' Z'' : Scheme} (s : Z ⟶ Z') (t : Z' ⟶ Z'') (a : 
     (s ≫ t).appTop a = s.appTop (t.appTop a) := by rw [Scheme.Hom.comp_appTop]; rfl
 
 private lemma chart_factor (b : Bool) :
-    (i b).appTop u = (i b).appTop (f.appTop epsSec) * coord Polynomial.X := by
+    (i b).appTop u = (i b).appTop (f.appTop epsSec) * coord X := by
   apply (Scheme.ΓSpecIso (CommRingCat.of P)).commRingCatIsoToRingEquiv.injective
   change readChart b u = (Scheme.ΓSpecIso (CommRingCat.of P)).hom (_ * _)
   rw [map_mul]
-  change readChart b u = readChart b (f.appTop epsSec) * (Scheme.ΓSpecIso _).hom (coord Polynomial.X)
+  change readChart b u = readChart b (f.appTop epsSec) * (Scheme.ΓSpecIso _).hom (coord X)
   rw [read_u, read_base]
   simp [coord, polyU]
 
@@ -351,7 +351,7 @@ private lemma product_zero {Z : Scheme} (p q : Z ⟶ X) (hpq : p ≫ f = q ≫ f
   let t : (charts.pullback₁ p).X b ⟶ line := charts.pullbackHom p b
   have ht : t ≫ i b = s ≫ p := charts.pullbackHom_map p b
   have h₁ : s.appTop (p.appTop u) =
-      s.appTop (q.appTop (f.appTop epsSec)) * t.appTop (coord Polynomial.X) := by
+      s.appTop (q.appTop (f.appTop epsSec)) * t.appTop (coord X) := by
     rw [← pull_sec s p u, ← ht, pull_sec, chart_factor, map_mul, ← pull_sec t (i b), ht,
       ← pull_sec (s ≫ p) f, Category.assoc, hpq, pull_sec, pull_sec]
   change s.appTop (p.appTop u * q.appTop u) = 0
@@ -376,9 +376,9 @@ private theorem failure : ¬ IsPushout f.appTop f.appTop (pullback.fst f f).appT
   intro H
   let d := H.desc leftMap rightMap map_agree
   have hl : d ((pullback.fst f f).appTop u) = leftMap u :=
-    DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (H.inl_desc leftMap rightMap map_agree)) u
+    congr_fun (congrArg CommRingCat.Hom.hom (H.inl_desc leftMap rightMap map_agree)) u
   have hr : d ((pullback.snd f f).appTop u) = rightMap u :=
-    DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (H.inr_desc leftMap rightMap map_agree)) u
+    congr_fun (congrArg CommRingCat.Hom.hom (H.inr_desc leftMap rightMap map_agree)) u
   have hz := congrArg (fun a => d a) (product_zero (pullback.fst f f) (pullback.snd f f) pullback.condition)
   rw [map_mul, map_zero, hl, hr] at hz
   change inl (detectGlobal u) * other (detectGlobal u) = (0 : DualNumber R) at hz
