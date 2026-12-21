@@ -83,7 +83,7 @@ private instance : IsAlgClosed (IsLocalRing.ResidueField R) :=
 
 private lemma evalT (p : P) : aeval (T 1) p = toLaurent p := by
   have h : aeval (R := R) (T 1) = toLaurentAlg := by
-    apply algHom_ext
+    apply Polynomial.algHom_ext
     simp [toLaurentAlg_apply, toLaurent_X]
   exact congr_fun h p
 
@@ -217,7 +217,7 @@ private instance : CompactSpace X := by
 
 private lemma chart_nil : nilradical P = RingHom.ker (mapRingHom first) := by
   ext p
-  rw [mem_nilradical, isNilpotent_iff, RingHom.mem_ker]
+  rw [mem_nilradical, Polynomial.isNilpotent_iff, RingHom.mem_ker]
   change (∀ n, IsNilpotent (p.coeff n)) ↔ map first p = 0
   simp_rw [TrivSqZeroExt.isNilpotent_iff_isNilpotent_fst, isNilpotent_iff_eq_zero]
   exact ⟨fun h => ext fun n => by simpa [first] using h n,
