@@ -296,13 +296,16 @@ lemma refl (s : ℂ) (hs : s.im ≠ 0) :
     apply hs
     have : s = 2 * k + 1 := by
       have hpi : cpi ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+      dsimp [cpi] at hk
       field_simp at hk
       exact hk
     rw [this]; simp
   have hsin : sin (cpi * z) = cos (cpi * s / 2) := by
+    dsimp [cpi]
     rw [show cpi * z = cpi * s / 2 + cpi / 2 by rw [hz]; ring,
       Complex.sin_add_pi_div_two]
   have hcz : cos (cpi * z) = - sin (cpi * s / 2) := by
+    dsimp [cpi]
     rw [show cpi * z = cpi * s / 2 + cpi / 2 by rw [hz]; ring,
       Complex.cos_add_pi_div_two]
   have hF : (fun w => Complex.Gamma w * Complex.Gamma (1 - w)) =
@@ -391,6 +394,7 @@ lemma zero_props (s : ℂ) (hs : s.im ≠ 0) (h0 : OMA.S_mo_134361.expression s 
       2 * ((Real.log Real.pi : ℝ) : ℂ) := by
     have := refl s hs
     unfold OMA.S_mo_134361.expression at h0
+    dsimp [cpi] at this
     linear_combination (-2) * h0 - this
   have hi1 : (s / 2).im ≠ 0 := by simp; exact hs
   have hi2 : ((1 - s) / 2).im ≠ 0 := by simp; exact hs
