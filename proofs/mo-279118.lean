@@ -169,7 +169,7 @@ lemma coordFrame (Λ : Submodule ℤ E) [DiscreteTopology ↥Λ] (S : Submodule 
     rw [← det_submatrix_equiv_self k, ← det_transpose]
     congr 2
     ext i j
-    simp only [transpose_apply, submatrix_apply, of_apply, comp_apply, Basis.reindex_apply,
+    simp only [transpose_apply, submatrix_apply, of_apply, Function.comp_apply, Basis.reindex_apply,
       Equiv.symm_apply_apply, Basis.toMatrix_apply, id_eq]
     change (q j).val (k i) = (o.repr (e.symm ((q.ofZLatticeBasis ℝ Q) j))) (k i)
     rw [Basis.ofZLatticeBasis_apply]
