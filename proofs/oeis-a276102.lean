@@ -32,54 +32,54 @@ Apache License, Version 2.0. The remaining lemmas and the assembly for this entr
 
 namespace A276102P
 
-open OMA.S_oeis_a276102
+open OMA.S_oeis_a276102 Nat Finset
 
-lemma factorial_prod_ne_zero (L : List ℕ) : (L.map Nat.factorial).prod ≠ 0 := by
-  simp [Nat.factorial_ne_zero]
+lemma factorial_prod_ne_zero (L : List ℕ) : (L.map factorial).prod ≠ 0 := by
+  simp [factorial_ne_zero]
 
 lemma padic_prod_factorial (p : ℕ) [hp : Fact p.Prime] (L : List ℕ) :
-    padicValNat p (L.map Nat.factorial).prod = (L.map (fun n => padicValNat p n.factorial)).sum := by
-  rw [← Fin.prod_univ_fun_getElem L Nat.factorial, ← Fin.sum_univ_fun_getElem L (fun n => padicValNat p n.factorial)]
-  have hf (i : Fin L.length) (_hi : i ∈ Finset.univ) : (L[i.val]).factorial ≠ 0 := Nat.factorial_ne_zero _
+    padicValNat p (L.map factorial).prod = (L.map (fun n => padicValNat p n.factorial)).sum := by
+  rw [← Fin.prod_univ_fun_getElem L factorial, ← Fin.sum_univ_fun_getElem L (fun n => padicValNat p n.factorial)]
+  have hf (i : Fin L.length) (_hi : i ∈ univ) : (L[i.val]).factorial ≠ 0 := factorial_ne_zero _
   have hh : (padicValNat p (∏ i : Fin L.length, (L[i.val]).factorial) : ℕ∞) =
       ((∑ i : Fin L.length, padicValNat p (L[i.val]).factorial : ℕ) : ℕ∞) := by
-    rw [padicValNat_eq_emultiplicity (Finset.prod_ne_zero_iff.mpr hf), Nat.cast_sum]
-    exact (Finset.emultiplicity_prod (Nat.prime_iff.mp hp.out) Finset.univ (fun i : Fin L.length => (L[i.val]).factorial)).trans
-      (Finset.sum_congr rfl (fun i hi => (padicValNat_eq_emultiplicity (hf i hi)).symm))
+    rw [padicValNat_eq_emultiplicity (Finset.prod_ne_zero_iff.mpr hf), cast_sum]
+    exact (emultiplicity_prod (Nat.prime_iff.mp hp.out) univ (fun i : Fin L.length => (L[i.val]).factorial)).trans
+      (sum_congr rfl (fun i hi => (padicValNat_eq_emultiplicity (hf i hi)).symm))
   exact_mod_cast hh
 
 lemma factorial_prod_dvd_of_floor (A B : List ℕ)
     (h : ∀ q : ℕ, 0 < q →
       (B.map (fun n => n / q)).sum ≤ (A.map (fun n => n / q)).sum) :
-    (B.map Nat.factorial).prod ∣ (A.map Nat.factorial).prod := by
+    (B.map factorial).prod ∣ (A.map factorial).prod := by
   classical
-  apply (Nat.factorization_prime_le_iff_dvd (factorial_prod_ne_zero B)
+  apply (factorization_prime_le_iff_dvd (factorial_prod_ne_zero B)
     (factorial_prod_ne_zero A)).mp
   intro p hp
   letI : Fact p.Prime := ⟨hp⟩
-  rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+  rw [factorization_def _ hp, factorization_def _ hp,
     padic_prod_factorial, padic_prod_factorial]
   let bound := (A ++ B).sum + 1
   have vf (m : ℕ) (hm : m ∈ A ++ B) :
-      padicValNat p m.factorial = ∑ j ∈ Finset.Ico 1 bound, m / p^j := by
+      padicValNat p m.factorial = ∑ j ∈ Ico 1 bound, m / p^j := by
     apply padicValNat_factorial
     have hh : m ≤ (A ++ B).sum := List.le_sum_of_mem hm
     exact lt_of_le_of_lt (p.log_le_self m) (by dsimp [bound]; omega)
   have swap (L : List ℕ) (hL : ∀ x ∈ L, x ∈ A ++ B) :
       (L.map (fun n => padicValNat p n.factorial)).sum =
-        ∑ j ∈ Finset.Ico 1 bound, (L.map (fun n => n / p^j)).sum := by
+        ∑ j ∈ Ico 1 bound, (L.map (fun n => n / p^j)).sum := by
     calc
-      _ = (L.map (fun n => ∑ j ∈ Finset.Ico 1 bound, n / p^j)).sum := by
+      _ = (L.map (fun n => ∑ j ∈ Ico 1 bound, n / p^j)).sum := by
         congr 1
         apply List.map_congr_left
         intro n hn
         exact vf n (hL n hn)
       _ = _ := by
         simpa only [Multiset.map_coe, Multiset.sum_coe] using
-          (Multiset.sum_map_sum (m := (L : Multiset ℕ)) (s := Finset.Ico 1 bound) (f := fun n j => n / p^j))
+          (Multiset.sum_map_sum (m := (L : Multiset ℕ)) (s := Ico 1 bound) (f := fun n j => n / p^j))
   rw [swap B (by intro x hx; exact List.mem_append_right A hx),
     swap A (by intro x hx; exact List.mem_append_left B hx)]
-  exact Finset.sum_le_sum (fun j _ => h (p^j) (pow_pos hp.pos j))
+  exact sum_le_sum (fun j _ => h (p^j) (pow_pos hp.pos j))
 
 lemma quotient_cast_integral {A B : ℕ} (h : B ∣ A) (hB : B ≠ 0) :
     ∃ z : ℤ, (z : ℝ) = (A : ℝ) / (B : ℝ) := by
@@ -94,15 +94,15 @@ lemma mul_div_reduce (c n q : ℕ) (hq : 0 < q) :
   calc
     c*n/q = (q*(c*(n/q))+c*(n%q))/q := by
       congr 1
-      have := Nat.div_add_mod n q
+      have := div_add_mod n q
       nlinarith
-    _ = c*(n/q)+c*(n%q)/q := by rw [Nat.mul_add_div hq]
+    _ = c*(n/q)+c*(n%q)/q := by rw [mul_add_div hq]
 
 lemma grid_floor (L c d r q : ℕ) (hd : 0 < d) (hcd : L = c*d) :
     c*r/q = (L*r/q)/d := by
-  rw [Nat.div_div_eq_div_mul, hcd,
+  rw [div_div_eq_div_mul, hcd,
     show c*d*r = d*(c*r) by ring,
-    show q*d = d*q by ring, Nat.mul_div_mul_left _ _ hd]
+    show q*d = d*q by ring, mul_div_mul_left _ _ hd]
 
 lemma sum_split (L Q n : ℕ) (hL : 0 < L) (hQ : 0 < Q) (cs : List ℕ) (hc : ∀ c ∈ cs, c ∣ L) :
     (cs.map (fun c => c * n / Q)).sum =
@@ -112,9 +112,9 @@ lemma sum_split (L Q n : ℕ) (hL : 0 < L) (hQ : 0 < Q) (cs : List ℕ) (hc : �
   | cons c cs ih =>
     have hcL : c ∣ L := hc c (by simp)
     have ih' := ih (fun x hx => hc x (by simp [hx]))
-    have hpos : 0 < L / c := Nat.div_pos (Nat.le_of_dvd hL hcL) (Nat.pos_of_dvd_of_pos hcL hL)
+    have hpos : 0 < L / c := div_pos (le_of_dvd hL hcL) (pos_of_dvd_of_pos hcL hL)
     have h1 : c * n / Q = c * (n / Q) + (L * (n % Q) / Q) / (L / c) := by
-      rw [mul_div_reduce c n Q hQ, grid_floor L c (L / c) (n % Q) Q hpos (Nat.mul_div_cancel' hcL).symm]
+      rw [mul_div_reduce c n Q hQ, grid_floor L c (L / c) (n % Q) Q hpos (mul_div_cancel' hcL).symm]
     simp only [List.map_cons, List.sum_cons]
     rw [ih', h1]
     ring
@@ -127,10 +127,10 @@ lemma grid_landau (L : ℕ) (hL : 0 < L) (cs ds : List ℕ) (hc : ∀ c ∈ cs +
   rw [sum_split L Q n hL hQ cs (fun c h => hc c (List.mem_append_left _ h)),
     sum_split L Q n hL hQ ds (fun c h => hc c (List.mem_append_right _ h))]
   have hv : L * (n % Q) / Q < L := by
-    apply (Nat.div_lt_iff_lt_mul hQ).mpr
-    exact Nat.mul_lt_mul_of_pos_left (Nat.mod_lt n hQ) hL
+    apply (div_lt_iff_lt_mul hQ).mpr
+    exact mul_lt_mul_of_pos_left (mod_lt n hQ) hL
   have := hg _ hv
-  have := Nat.mul_le_mul_right (n / Q) hs
+  have := mul_le_mul_right (n / Q) hs
   omega
 
 /-- Landau-type divisibility for factorials of `k * n / 2`. -/
@@ -138,11 +138,11 @@ lemma half_dvd (L : ℕ) (hL : 0 < L) (cs ds : List ℕ) (hc : ∀ c ∈ cs ++ d
     (hs : ds.sum ≤ cs.sum)
     (hg : ∀ v < L, (ds.map (fun d => v / (L / d))).sum ≤ (cs.map (fun c => v / (L / c))).sum)
     (n : ℕ) :
-    ((ds.map (fun k => k * n / 2)).map Nat.factorial).prod ∣
-      ((cs.map (fun k => k * n / 2)).map Nat.factorial).prod := by
+    ((ds.map (fun k => k * n / 2)).map factorial).prod ∣
+      ((cs.map (fun k => k * n / 2)).map factorial).prod := by
   apply factorial_prod_dvd_of_floor
   intro q hq
-  simp only [List.map_map, Function.comp_def, Nat.div_div_eq_div_mul]
+  simp only [List.map_map, Function.comp_def, div_div_eq_div_mul]
   exact grid_landau L hL cs ds hc hs hg n (2 * q) (by omega)
 
 lemma ffact_nat (n : ℕ) : ffact (n : ℝ) = (n.factorial : ℝ) := by
@@ -150,7 +150,7 @@ lemma ffact_nat (n : ℕ) : ffact (n : ℝ) = (n.factorial : ℝ) := by
 
 lemma ffact_half_even (t : ℕ) (ht : t % 2 = 0) : ffact ((t : ℝ) / 2) = ((t / 2).factorial : ℝ) := by
   have he : (t : ℝ) / 2 = ((t / 2 : ℕ) : ℝ) := by
-    rw [Nat.cast_div (Nat.dvd_of_mod_eq_zero ht) (by norm_num)]; norm_num
+    rw [cast_div (dvd_of_mod_eq_zero ht) (by norm_num)]; norm_num
   rw [he, ffact_nat]
 
 /-! Progression products for the fractional arguments with denominator 5. -/
@@ -158,7 +158,7 @@ lemma ffact_half_even (t : ℕ) (ht : t % 2 = 0) : ffact ((t : ℝ) / 2) = ((t /
 /-- The inverse of q modulo 5 (for q prime to 5): q^3 mod 5. -/
 def inv5 (q : ℕ) : ℕ := (q % 5) ^ 3 % 5
 
-def prog (a m : ℕ) : ℕ := ∏ k ∈ Finset.range m, (a + 5 * (k + 1))
+def prog (a m : ℕ) : ℕ := ∏ k ∈ range m, (a + 5 * (k + 1))
 
 lemma prog_ne_zero (a m : ℕ) : prog a m ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr (fun k _ => by omega)
@@ -174,48 +174,48 @@ lemma ffact_prog (a m : ℕ) :
       push_cast; field_simp; ring
     have hy : (0 : ℝ) ≤ ((a + 5 * m : ℕ) : ℝ) / 5 := by positivity
     rw [h1, ffact, Real.Gamma_add_one (by positivity), ← ffact, ih]
-    simp only [prog, Finset.prod_range_succ]
+    simp only [prog, prod_range_succ]
     push_cast
     field_simp
     ring
 
-def cntp (a m q : ℕ) : ℕ := ((Finset.range m).filter (fun j => q ∣ a + 5 * (j + 1))).card
+def cntp (a m q : ℕ) : ℕ := ((range m).filter (fun j => q ∣ a + 5 * (j + 1))).card
 
 lemma padic_eq_card (p n b : ℕ) [hp : Fact p.Prime] (hn : 0 < n) (hb : p.log n < b) :
-    padicValNat p n = ((Finset.Ico 1 b).filter (fun k => p ^ k ∣ n)).card := by
+    padicValNat p n = ((Ico 1 b).filter (fun k => p ^ k ∣ n)).card := by
   exact_mod_cast ((padicValNat_eq_emultiplicity (p := p) hn.ne') ▸
-    Nat.emultiplicity_eq_card_pow_dvd hp.out.ne_one hn hb)
+    emultiplicity_eq_card_pow_dvd hp.out.ne_one hn hb)
 
 lemma padic_finset_prod {ι : Type*} (p : ℕ) [hp : Fact p.Prime] (S : Finset ι) (f : ι → ℕ)
     (hf : ∀ i ∈ S, f i ≠ 0) :
     padicValNat p (∏ i ∈ S, f i) = ∑ i ∈ S, padicValNat p (f i) := by
   have hh : (padicValNat p (∏ i ∈ S, f i) : ℕ∞) =
       ((∑ i ∈ S, padicValNat p (f i) : ℕ) : ℕ∞) := by
-    rw [padicValNat_eq_emultiplicity (Finset.prod_ne_zero_iff.mpr hf), Nat.cast_sum]
-    exact (Finset.emultiplicity_prod (Nat.prime_iff.mp hp.out) S f).trans
-      (Finset.sum_congr rfl (fun i hi => (padicValNat_eq_emultiplicity (hf i hi)).symm))
+    rw [padicValNat_eq_emultiplicity (Finset.prod_ne_zero_iff.mpr hf), cast_sum]
+    exact (emultiplicity_prod (Nat.prime_iff.mp hp.out) S f).trans
+      (sum_congr rfl (fun i hi => (padicValNat_eq_emultiplicity (hf i hi)).symm))
   exact_mod_cast hh
 
 lemma padic_prog (p a m K : ℕ) [hp : Fact p.Prime] (hK : a + 5 * m < K) :
-    padicValNat p (prog a m) = ∑ k ∈ Finset.Ico 1 K, cntp a m (p ^ k) := by
+    padicValNat p (prog a m) = ∑ k ∈ Ico 1 K, cntp a m (p ^ k) := by
   classical
   rw [prog, padic_finset_prod p _ _ (by intro i _; omega)]
-  have one (j : ℕ) (hj : j ∈ Finset.range m) :
+  have one (j : ℕ) (hj : j ∈ range m) :
       padicValNat p (a + 5 * (j + 1)) =
-        ∑ k ∈ Finset.Ico 1 K, if p ^ k ∣ a + 5 * (j + 1) then 1 else 0 := by
-    simp only [Finset.mem_range] at hj
+        ∑ k ∈ Ico 1 K, if p ^ k ∣ a + 5 * (j + 1) then 1 else 0 := by
+    simp only [mem_range] at hj
     rw [padic_eq_card p _ K (by omega) (lt_of_le_of_lt (p.log_le_self _) (by nlinarith))]
-    exact (Finset.sum_boole (fun k : ℕ => p ^ k ∣ a + 5 * (j + 1)) (Finset.Ico 1 K)).symm
-  rw [Finset.sum_congr rfl one, Finset.sum_comm]
-  apply Finset.sum_congr rfl
+    exact (sum_boole (fun k : ℕ => p ^ k ∣ a + 5 * (j + 1)) (Ico 1 K)).symm
+  rw [sum_congr rfl one, sum_comm]
+  apply sum_congr rfl
   intro k _
-  rw [cntp, Finset.card_filter]
+  rw [cntp, card_filter]
 
 lemma list_sum_swap {α : Type*} (L : List α) (s : Finset ℕ) (g : α → ℕ → ℕ) :
     (L.map (fun x => ∑ k ∈ s, g x k)).sum = ∑ k ∈ s, (L.map (fun x => g x k)).sum := by
   induction L with
   | nil => simp
-  | cons x L ih => simp [List.map_cons, List.sum_cons, ih, Finset.sum_add_distrib]
+  | cons x L ih => simp [List.map_cons, List.sum_cons, ih, sum_add_distrib]
 
 lemma padic_list_prod {α : Type*} (p : ℕ) [hp : Fact p.Prime] (L : List α) (f : α → ℕ)
     (hf : ∀ x, f x ≠ 0) :
@@ -230,25 +230,25 @@ lemma mixed_dvd (A B : List ℕ) (PN PD : List (ℕ × ℕ))
     (h : ∀ p k : ℕ, p.Prime → 1 ≤ k →
       (B.map (fun x => x / p ^ k)).sum + (PD.map (fun x => cntp x.1 x.2 (p ^ k))).sum ≤
         (A.map (fun x => x / p ^ k)).sum + (PN.map (fun x => cntp x.1 x.2 (p ^ k))).sum) :
-    (B.map Nat.factorial).prod * (PD.map (fun x => prog x.1 x.2)).prod ∣
-      (A.map Nat.factorial).prod * (PN.map (fun x => prog x.1 x.2)).prod := by
+    (B.map factorial).prod * (PD.map (fun x => prog x.1 x.2)).prod ∣
+      (A.map factorial).prod * (PN.map (fun x => prog x.1 x.2)).prod := by
   classical
-  have nzF : ∀ L : List ℕ, (L.map Nat.factorial).prod ≠ 0 := fun L => by
-    simp [List.prod_eq_zero_iff, Nat.factorial_ne_zero]
+  have nzF : ∀ L : List ℕ, (L.map factorial).prod ≠ 0 := fun L => by
+    simp [List.prod_eq_zero_iff, factorial_ne_zero]
   have nzP : ∀ L : List (ℕ × ℕ), (L.map (fun x => prog x.1 x.2)).prod ≠ 0 := fun L => by
     simp [List.prod_eq_zero_iff, prog_ne_zero]
-  apply (Nat.factorization_prime_le_iff_dvd (mul_ne_zero (nzF B) (nzP PD))
+  apply (factorization_prime_le_iff_dvd (mul_ne_zero (nzF B) (nzP PD))
     (mul_ne_zero (nzF A) (nzP PN))).mp
   intro p hp
   letI : Fact p.Prime := ⟨hp⟩
-  rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+  rw [factorization_def _ hp, factorization_def _ hp,
     padicValNat.mul (nzF B) (nzP PD), padicValNat.mul (nzF A) (nzP PN),
-    padic_list_prod p B _ Nat.factorial_ne_zero, padic_list_prod p PD _ (fun x => prog_ne_zero _ _),
-    padic_list_prod p A _ Nat.factorial_ne_zero, padic_list_prod p PN _ (fun x => prog_ne_zero _ _)]
+    padic_list_prod p B _ factorial_ne_zero, padic_list_prod p PD _ (fun x => prog_ne_zero _ _),
+    padic_list_prod p A _ factorial_ne_zero, padic_list_prod p PN _ (fun x => prog_ne_zero _ _)]
   set K := (A ++ B).sum + ((PN ++ PD).map (fun x => x.1 + 5 * x.2)).sum + 1 with hK
   have vf (L : List ℕ) (hL : ∀ x ∈ L, x ∈ A ++ B) :
       (L.map (fun x => padicValNat p x.factorial)).sum =
-        ∑ k ∈ Finset.Ico 1 K, (L.map (fun x => x / p ^ k)).sum := by
+        ∑ k ∈ Ico 1 K, (L.map (fun x => x / p ^ k)).sum := by
     rw [← list_sum_swap]
     congr 1
     apply List.map_congr_left
@@ -258,7 +258,7 @@ lemma mixed_dvd (A B : List ℕ) (PN PD : List (ℕ × ℕ))
     exact lt_of_le_of_lt (p.log_le_self x) (by omega)
   have vp (L : List (ℕ × ℕ)) (hL : ∀ x ∈ L, x ∈ PN ++ PD) :
       (L.map (fun x => padicValNat p (prog x.1 x.2))).sum =
-        ∑ k ∈ Finset.Ico 1 K, (L.map (fun x => cntp x.1 x.2 (p ^ k))).sum := by
+        ∑ k ∈ Ico 1 K, (L.map (fun x => cntp x.1 x.2 (p ^ k))).sum := by
     rw [← list_sum_swap]
     congr 1
     apply List.map_congr_left
@@ -269,19 +269,19 @@ lemma mixed_dvd (A B : List ℕ) (PN PD : List (ℕ × ℕ))
     omega
   rw [vf B (fun x hx => List.mem_append_right A hx), vf A (fun x hx => List.mem_append_left B hx),
     vp PD (fun x hx => List.mem_append_right PN hx), vp PN (fun x hx => List.mem_append_left PD hx),
-    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
+    ← sum_add_distrib, ← sum_add_distrib]
+  apply sum_le_sum
   intro k hk
   exact h p k hp (Finset.mem_Ico.mp hk).1
 
 lemma rcount (lo r : ℕ) (hr : r < 5) (k : ℕ) :
-    ((Finset.Ioc lo (lo + k)).filter (fun l => l % 5 = r)).card =
+    ((Ioc lo (lo + k)).filter (fun l => l % 5 = r)).card =
       (lo + k + 5 - r) / 5 - (lo + 5 - r) / 5 := by
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [Finset.card_filter] at ih ⊢
-    rw [show lo + (k + 1) = (lo + k) + 1 by ring, Finset.sum_Ioc_succ_top (by omega), ih]
+    rw [card_filter] at ih ⊢
+    rw [show lo + (k + 1) = (lo + k) + 1 by ring, sum_Ioc_succ_top (by omega), ih]
     split_ifs with hh <;> omega
 
 lemma cnt_closed (al c be n q : ℕ) (hq : 0 < q) (hqD : q % 5 = 1 ∨ q % 5 = 2 ∨ q % 5 = 3 ∨ q % 5 = 4)
@@ -290,53 +290,53 @@ lemma cnt_closed (al c be n q : ℕ) (hq : 0 < q) (hqD : q % 5 = 1 ∨ q % 5 = 2
       (be * n / q + 5 - al * n % 5 * inv5 q % 5) / 5 - (al * n / q + 5 - al * n % 5 * inv5 q % 5) / 5 := by
   classical
   have key : cntp (al * n) (c * n) q =
-      ((Finset.Ioc (al * n / q) (be * n / q)).filter (fun l => l % 5 = al * n % 5 * inv5 q % 5)).card := by
-    apply Finset.card_bij (fun j _ => (al * n + 5 * (j + 1)) / q)
+      ((Ioc (al * n / q) (be * n / q)).filter (fun l => l % 5 = al * n % 5 * inv5 q % 5)).card := by
+    apply card_bij (fun j _ => (al * n + 5 * (j + 1)) / q)
     · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      have he : q * ((al * n + 5 * (j + 1)) / q) = al * n + 5 * (j + 1) := Nat.mul_div_cancel' hj.2
-      simp only [Finset.mem_filter, Finset.mem_Ioc]
-      refine ⟨⟨(Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith),
-        (Nat.le_div_iff_mul_le hq).mpr (by nlinarith)⟩, ?_⟩
+      simp only [mem_filter, mem_range] at hj
+      have he : q * ((al * n + 5 * (j + 1)) / q) = al * n + 5 * (j + 1) := mul_div_cancel' hj.2
+      simp only [mem_filter, mem_Ioc]
+      refine ⟨⟨(div_lt_iff_lt_mul hq).mpr (by nlinarith),
+        (le_div_iff_mul_le hq).mpr (by nlinarith)⟩, ?_⟩
       set l := (al * n + 5 * (j + 1)) / q
       have hm : q * l % 5 = al * n % 5 := by rw [he]; omega
-      rw [Nat.mul_mod] at hm
-      rcases hqD with h | h | h | h <;> simp only [inv5, h, Nat.reducePow, Nat.reduceMod] at hm ⊢ <;> omega
+      rw [mul_mod] at hm
+      rcases hqD with h | h | h | h <;> simp only [inv5, h, reducePow, reduceMod] at hm ⊢ <;> omega
     · intro j hj k hk heq
-      simp only [Finset.mem_filter, Finset.mem_range] at hj hk
-      have hej := Nat.mul_div_cancel' hj.2
-      have hek := Nat.mul_div_cancel' hk.2
+      simp only [mem_filter, mem_range] at hj hk
+      have hej := mul_div_cancel' hj.2
+      have hek := mul_div_cancel' hk.2
       rw [heq] at hej
       omega
     · intro l hl
-      simp only [Finset.mem_filter, Finset.mem_Ioc] at hl
+      simp only [mem_filter, mem_Ioc] at hl
       have hlo : al * n < q * l := by
-        have := (Nat.div_lt_iff_lt_mul hq).mp hl.1.1
+        have := (div_lt_iff_lt_mul hq).mp hl.1.1
         nlinarith
       have hhi : q * l ≤ be * n := by
-        have := (Nat.le_div_iff_mul_le hq).mp hl.1.2
+        have := (le_div_iff_mul_le hq).mp hl.1.2
         nlinarith
       have hm : q * l % 5 = al * n % 5 := by
         have h2 := hl.2
-        rw [Nat.mul_mod]
-        rcases hqD with h | h | h | h <;> simp only [inv5, h, Nat.reducePow, Nat.reduceMod] at h2 ⊢ <;> omega
+        rw [mul_mod]
+        rcases hqD with h | h | h | h <;> simp only [inv5, h, reducePow, reduceMod] at h2 ⊢ <;> omega
       set w := q * l
       set t := (w - al * n) / 5
       have ht : w = al * n + 5 * t := by omega
       have htpos : 0 < t := by omega
       have htmax : t ≤ c * n := by omega
       refine ⟨t - 1, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_range]
+      · simp only [mem_filter, mem_range]
         refine ⟨by omega, ?_⟩
         rw [show al * n + 5 * (t - 1 + 1) = w by omega]
         exact dvd_mul_right q l
-      · rw [show al * n + 5 * (t - 1 + 1) = q * l by omega, Nat.mul_div_right _ hq]
-  have hle : al * n / q ≤ be * n / q := Nat.div_le_div_right (by omega)
-  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
-  rw [key, hk, rcount _ _ (Nat.mod_lt _ (by norm_num)) k]
+      · rw [show al * n + 5 * (t - 1 + 1) = q * l by omega, mul_div_right _ hq]
+  have hle : al * n / q ≤ be * n / q := div_le_div_right (by omega)
+  obtain ⟨k, hk⟩ := exists_eq_add_of_le hle
+  rw [key, hk, rcount _ _ (mod_lt _ (by norm_num)) k]
 
 lemma cnt_zero (a m k : ℕ) (hk : 1 ≤ k) (ha : a % 5 ≠ 0) : cntp a m (5 ^ k) = 0 := by
-  rw [cntp, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  rw [cntp, card_eq_zero, filter_eq_empty_iff]
   intro j _ hj
   have : 5 ∣ a + 5 * (j + 1) := (dvd_pow_self 5 (by omega)).trans hj
   omega
@@ -344,7 +344,7 @@ lemma cnt_zero (a m k : ℕ) (hk : 1 ≤ k) (ha : a % 5 ≠ 0) : cntp a m (5 ^ k
 lemma pow_mod_D (p k : ℕ) (hp : p.Prime) (hp0 : p ≠ 5) : (p ^ k) % 5 = 1 ∨ (p ^ k) % 5 = 2 ∨ (p ^ k) % 5 = 3 ∨ (p ^ k) % 5 = 4 := by
   have h : ¬ 5 ∣ p ^ k := by
     intro h
-    have := (Nat.prime_dvd_prime_iff_eq (by norm_num) hp).mp (Nat.Prime.dvd_of_dvd_pow (by norm_num) h)
+    have := (prime_dvd_prime_iff_eq (by norm_num) hp).mp (Nat.Prime.dvd_of_dvd_pow (by norm_num) h)
     exact hp0 this.symm
   omega
 
@@ -423,25 +423,25 @@ lemma local_aux (n q r : ℕ) (hq : 0 < q) (hr : 1 * n % 5 * inv5 q % 5 = r)
     (3 * n / q + 2 * n / q) + (((6 * n / q + 5 - 1 * n % 5 * inv5 q % 5) / 5 - (1 * n / q + 5 - 1 * n % 5 * inv5 q % 5) / 5)) ≤ 6 * n / q := by
   rw [hr]
   obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 5 * q ∧ n = 5 * q * t + s :=
-    ⟨n / (5 * q), n % (5 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (5 * q)).symm⟩
+    ⟨n / (5 * q), n % (5 * q), mod_lt _ (by omega), (div_add_mod n (5 * q)).symm⟩
   have e1 : (5 * q * t + s) / q = 5 * t + 6 * s / q / 6 := by
-    rw [show (5 * q * t + s) = 1 * s + q * (5 * t) by ring, Nat.add_mul_div_left _ _ hq,
+    rw [show (5 * q * t + s) = 1 * s + q * (5 * t) by ring, add_mul_div_left _ _ hq,
       grid_floor 6 1 6 s q (by norm_num) (by norm_num)]
     ring
   have e2 : 2 * (5 * q * t + s) / q = 10 * t + 6 * s / q / 3 := by
-    rw [show 2 * (5 * q * t + s) = 2 * s + q * (10 * t) by ring, Nat.add_mul_div_left _ _ hq,
+    rw [show 2 * (5 * q * t + s) = 2 * s + q * (10 * t) by ring, add_mul_div_left _ _ hq,
       grid_floor 6 2 3 s q (by norm_num) (by norm_num)]
     ring
   have e3 : 3 * (5 * q * t + s) / q = 15 * t + 6 * s / q / 2 := by
-    rw [show 3 * (5 * q * t + s) = 3 * s + q * (15 * t) by ring, Nat.add_mul_div_left _ _ hq,
+    rw [show 3 * (5 * q * t + s) = 3 * s + q * (15 * t) by ring, add_mul_div_left _ _ hq,
       grid_floor 6 3 2 s q (by norm_num) (by norm_num)]
     ring
   have e6 : 6 * (5 * q * t + s) / q = 30 * t + 6 * s / q := by
-    rw [show 6 * (5 * q * t + s) = 6 * s + q * (30 * t) by ring, Nat.add_mul_div_left _ _ hq]
+    rw [show 6 * (5 * q * t + s) = 6 * s + q * (30 * t) by ring, add_mul_div_left _ _ hq]
     ring
-  try simp only [Nat.one_mul] at *
+  try simp only [one_mul] at *
   rw [e1, e2, e3, e6]
-  have hv : 6 * s / q < 30 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
+  have hv : 6 * s / q < 30 := (div_lt_iff_lt_mul hq).mpr (by nlinarith)
   generalize 6 * s / q = v at hv ⊢
   exact hcore t v hv
 
@@ -450,52 +450,52 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 5 = 1 ∨ q % 5 = 2 ∨ q %
     (3 * n / q + 2 * n / q) + (((6 * n / q + 5 - 1 * n % 5 * inv5 q % 5) / 5 - (1 * n / q + 5 - 1 * n % 5 * inv5 q % 5) / 5)) ≤ 6 * n / q := by
   rcases hqD with hq' | hq' | hq' | hq' <;> rcases hnD with hn | hn | hn | hn
   · -- q % 5 = 1, n % 5 = 1
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core0
   · -- q % 5 = 1, n % 5 = 2
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core1
   · -- q % 5 = 1, n % 5 = 3
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core2
   · -- q % 5 = 1, n % 5 = 4
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core3
   · -- q % 5 = 2, n % 5 = 1
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core2
   · -- q % 5 = 2, n % 5 = 2
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core0
   · -- q % 5 = 2, n % 5 = 3
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core3
   · -- q % 5 = 2, n % 5 = 4
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core1
   · -- q % 5 = 3, n % 5 = 1
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core1
   · -- q % 5 = 3, n % 5 = 2
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core3
   · -- q % 5 = 3, n % 5 = 3
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core0
   · -- q % 5 = 3, n % 5 = 4
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core2
   · -- q % 5 = 4, n % 5 = 1
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 4 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core3
   · -- q % 5 = 4, n % 5 = 2
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 3 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core2
   · -- q % 5 = 4, n % 5 = 3
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 2 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core1
   · -- q % 5 = 4, n % 5 = 4
-    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [Nat.mul_mod 1 n, hn]; simp only [inv5, hq', Nat.reducePow, Nat.reduceMod, Nat.reduceMul]
+    have hr1 : 1 * n % 5 * inv5 q % 5 = 1 := by rw [mul_mod 1 n, hn]; simp only [inv5, hq', reducePow, reduceMod, reduceMul]
     exact local_aux n q _ hq hr1 core0
 
 lemma frac_case : ∀ n : ℕ, ∃ z : ℤ, ffact (6 * (n : ℝ)) * ffact ((n : ℝ) / 5) / (ffact (3 * (n : ℝ)) * ffact (2 * (n : ℝ)) * ffact (6 * (n : ℝ) / 5)) = z := by
@@ -519,13 +519,13 @@ lemma frac_case : ∀ n : ℕ, ∃ z : ℤ, ffact (6 * (n : ℝ)) * ffact ((n : 
     · subst hp0
       rw [cnt_zero (1 * n) (1 * n) k hk (by omega)]
       have hl := grid_landau 6 (by norm_num) [6] [3, 2] (by decide) (by decide) (by decide) n (5 ^ k) (by positivity)
-      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, Nat.one_mul] at hl
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, one_mul] at hl
       omega
     · have hq := pow_mod_D p k hp hp0
       rw [cnt_closed 1 1 6 n (p ^ k) (pow_pos hp.pos k) hq (by ring)]
       exact local_ineq n (p ^ k) (pow_pos hp.pos k) hq hnD)
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hd
-  obtain ⟨z, hz⟩ := quotient_cast_integral hd (by simp [Nat.factorial_ne_zero, prog_ne_zero])
+  obtain ⟨z, hz⟩ := quotient_cast_integral hd (by simp [factorial_ne_zero, prog_ne_zero])
   have hf0 : ffact (((1 * n : ℕ) : ℝ) / 5) ≠ 0 := (ffact_pos _ (by positivity)).ne'
   generalize ffact (((1 * n : ℕ) : ℝ) / 5) = F0 at hf0 ⊢
   refine ⟨5 ^ (1 * n) * z, ?_⟩
