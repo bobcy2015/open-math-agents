@@ -2,7 +2,7 @@ import OMAStatements.S_mo_315258
 
 namespace MO315258Disproof
 
-open MvPolynomial Polynomial Function Finset Matrix Subtype
+open MvPolynomial Polynomial
 
 noncomputable def f : Fin 3 → MvPolynomial (Fin 5) ℂ
   | 0 => MvPolynomial.X 0 * MvPolynomial.X 1
@@ -10,7 +10,7 @@ noncomputable def f : Fin 3 → MvPolynomial (Fin 5) ℂ
   | 2 => MvPolynomial.X 3 * MvPolynomial.X 1 + MvPolynomial.X 4 * MvPolynomial.X 2
 
 lemma surjective_of_pid (R : Type) [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
-    [Algebra ℂ R] : Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
+    [Algebra ℂ R] : Function.Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
   intro y
   by_cases h0 : y 0 = 0 ∧ y 1 = 0
   · refine ⟨![0, 1, 0, y 2, 0], ?_⟩
@@ -48,7 +48,7 @@ lemma surjective_of_pid (R : Type) [CommRing R] [IsDomain R] [IsPrincipalIdealRi
     · simp [affineMap, f, hu]
     · simp [affineMap, f, hv]
     · simp only [affineMap, f, map_add, map_mul, MvPolynomial.aeval_X,
-        cons_val_zero, cons_val_one, cons_val]
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
       calc
         y 2 * a' * u + y 2 * b' * v = y 2 * (a' * u + b' * v) := by ring
         _ = y 2 * 1 := by rw [h1]
@@ -202,13 +202,13 @@ lemma exists_repr_K (z : L) : ∃ u v : K, z = algebraMap K L u + algebraMap K L
   have hsum : ∀ (fn : Fin pb.dim → L),
       (∑ i : Fin pb.dim, fn i) = fn ⟨0, by omega⟩ + fn ⟨1, by omega⟩ := by
     intro fn
-    have hfin : (univ : Finset (Fin pb.dim)) =
+    have hfin : (Finset.univ : Finset (Fin pb.dim)) =
         {⟨0, by omega⟩, ⟨1, by omega⟩} := by
       ext ⟨i, hi⟩
-      simp only [mem_univ, mem_insert, mem_singleton, Fin.mk.injEq,
+      simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, Fin.mk.injEq,
         true_iff]
       omega
-    rw [hfin, sum_pair (by intro h; simp [Fin.mk.injEq] at h)]
+    rw [hfin, Finset.sum_pair (by intro h; simp [Fin.mk.injEq] at h)]
   rw [hsum]
   simp only [PowerBasis.basis_eq_pow, Algebra.smul_def, pow_zero, pow_one, mul_one]
   rfl
@@ -488,7 +488,7 @@ noncomputable def θR : R :=
       simp [θ_sq_A]⟩⟩
 
 lemma not_surjective_R :
-    ¬ Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
+    ¬ Function.Surjective (affineMap f : (Fin 5 → R) → (Fin 3 → R)) := by
   intro hsurj
   obtain ⟨x, hx⟩ := hsurj ![XR, θR, 1]
   have hx0 : x 0 * x 1 = XR := by
@@ -512,7 +512,7 @@ lemma not_surjective_R :
   obtain ⟨ap, aq, hapq⟩ := integral_repr_A (x 3).2
   obtain ⟨bp, bq, hbpq⟩ := integral_repr_A (x 4).2
   have hduL : ((x 0 : L) * (x 1 : L)) = algebraMap A L X := by
-    exact congrArg val hx0
+    exact congrArg Subtype.val hx0
   rw [hdpq, hupq] at hduL
   have hdu_eq : algebraMap A L (dp * up + dq * uq * g) +
       algebraMap A L (dp * uq + dq * up) * θ =
@@ -547,7 +547,7 @@ lemma not_surjective_R :
       · rw [natDegree_sub_eq_left_of_natDegree_lt hgt] at hNd_le
         omega
   have hdp_linL : (x 0 : L) = (x 3 : L) * algebraMap A L X + (x 4 : L) * θ := by
-    exact congrArg val hd_lin
+    exact congrArg Subtype.val hd_lin
   rw [hdpq, hdq0, hapq, hbpq, map_zero, zero_mul, add_zero] at hdp_linL
   have hlin_eq : algebraMap A L dp + algebraMap A L 0 * θ =
       algebraMap A L (ap * X + bq * g) +
@@ -560,7 +560,7 @@ lemma not_surjective_R :
     rw [hdp_eq]
     simp [g_eval_zero]
   have hdvL : (x 0 : L) * (x 2 : L) = θ := by
-    exact congrArg val hx1
+    exact congrArg Subtype.val hx1
   rw [hdpq, hdq0, hvpq, map_zero, zero_mul, add_zero] at hdvL
   have hdv_eq : algebraMap A L (dp * vp) + algebraMap A L (dp * vq) * θ =
       algebraMap A L 0 + algebraMap A L 1 * θ := by
