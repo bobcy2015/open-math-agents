@@ -148,7 +148,7 @@ private theorem q20 {n:ℕ} (i:Fin n) : MemLp (fun x:Fin n→ℝ => x i) 4 (q16 
   (memLp_id_gaussianReal' 4 (by norm_num)).comp_measurePreserving (measurePreserving_eval _ i)
 
 private theorem q21 {n:ℕ} (i j:Fin n) : MemLp (q17 i j) 2 (q16 n) := by
-  haveI : HolderTriple 4 4 2 := ⟨by apply (toReal_eq_toReal_iff' (by finiteness) (by finiteness)).mp; norm_num [toReal_add]⟩
+  haveI : ENNReal.HolderTriple 4 4 2 := ⟨by apply (toReal_eq_toReal_iff' (by finiteness) (by finiteness)).mp; norm_num [toReal_add]⟩
   exact (q20 j).mul' (q20 i)
 
 private theorem q22 {n:ℕ} (i j:Fin n) : ∫ x,q17 i j x ∂q16 n=if i=j then 1 else 0 := by
@@ -201,7 +201,7 @@ private theorem q28 {n m:ℕ} (i j:Fin n) :
     ∫ r:Sample n m,(q18 i j r-(m:ℝ)*(if i=j then 1 else 0))^2 ∂law n m ≤ (m:ℝ)*q19 := by
   rw [← q27,← variance_eq_integral (q26 i j).aemeasurable]
   have v := variance_sum_pi (μ:=fun _ : Fin m => q16 n) (X:=fun _ => q17 i j) (fun _ => q21 i j)
-  have eq : (∑ s:Fin m, fun r:Sample n m => q17 i j (r s)) = q18 i j := by funext r; simp [q18,sum_apply]
+  have eq : (∑ s:Fin m, fun r:Sample n m => q17 i j (r s)) = q18 i j := by funext r; simp [q18,Finset.sum_apply]
   rw [eq] at v
   change variance (@q18 n m i j) (law n m) = _ at v
   rw [v]
@@ -221,7 +221,7 @@ private theorem q30 {n m:ℕ} (hm : 0 < m) (r:Sample n m) (i j:Fin n) :
     ((leftGram r-diagonal weight : Matrix (Fin n) (Fin n) ℝ) i j)^2 =
       (weight i*weight j/(m:ℝ)^2)*(q18 i j r-(m:ℝ)*(if i=j then 1 else 0))^2 := by
   have mm : (m:ℝ)≠0 := by exact_mod_cast hm.ne'
-  rw [sub_apply,q29 hm]
+  rw [Matrix.sub_apply,q29 hm]
   by_cases h : i=j
   · subst j
     simp only [diagonal_apply_eq,if_true,mul_one,← pow_two,sq_sqrt (q1 i).le]
@@ -270,10 +270,10 @@ private theorem q34 (n:ℕ) : ∑ i:Fin n,sqrt (weight i) ≤ 2*sqrt (n:ℝ) := 
     rw [sqrt_inv]
     have h : 0 < sqrt ((n:ℝ)+1) := Real.sqrt_pos.mpr (by positivity)
     have h' : sqrt (n:ℝ) ≤ sqrt ((n:ℝ)+1) := sqrt_le_sqrt (by linarith)
-    have aux : (sqrt ((n:ℝ)+1))⁻¹ ≤ 2*(sqrt ((n:ℝ)+1)-sqrt n) := by
+    have aux : (sqrt ((n:ℝ)+1))⁻¹ ≤ 2*(sqrt ((n:ℝ)+1)-n.sqrt n) := by
       rw [inv_le_iff_one_le_mul₀ h]
       nlinarith [sq_sqrt (cast_nonneg n), sq_sqrt (show 0≤(n:ℝ)+1 by positivity),
-        sq_nonneg (sqrt ((n:ℝ)+1)-sqrt n)]
+        sq_nonneg (sqrt ((n:ℝ)+1)-n.sqrt n)]
     linarith
 
 private noncomputable def q35 {n m:ℕ} (r:Sample n m) : ℝ :=
@@ -307,7 +307,7 @@ private theorem q39 {n m:ℕ} : Integrable (@q35 n m) (law n m) := by
   intro i _
   exact (integrable_const (1:ℝ) |>.add (((q26 i i).integrable (by norm_num)).div_const _)).const_mul _
 
-private theorem q40 {n m:ℕ} (hm : 0 < m) : ∫ r:Sample n m,q35 r ∂law n m ≤ 2*sqrt n := by
+private theorem q40 {n m:ℕ} (hm : 0 < m) : ∫ r:Sample n m,q35 r ∂law n m ≤ 2*n.sqrt n := by
   have mm : (m:ℝ)≠0 := by exact_mod_cast hm.ne'
   unfold q35
   rw [integral_finsetSum]
