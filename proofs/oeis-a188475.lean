@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a188475
 import Mathlib
 
+open Polynomial
+
 /-!
 # Proof of Barry's Hankel transform formula
 
@@ -111,20 +113,20 @@ private def beta (n : ℕ) : ℚ := if n = 0 then 2 else 1
 
 private def P : ℕ → ℚ[X]
   | 0 => 1
-  | 1 => Polynomial.X
-  | n + 2 => (Polynomial.X - Polynomial.C 2) * P (n + 1) - Polynomial.C (beta n) * P n
+  | 1 => X
+  | n + 2 => (X - C 2) * P (n + 1) - C (beta n) * P n
 
 private def A : ℕ → ℚ[X]
   | 0 => 1
   | 1 => 1
-  | n + 2 => (1 - Polynomial.C 2 * Polynomial.X) * A (n + 1) -
-      Polynomial.C (beta n) * Polynomial.X ^ 2 * A n
+  | n + 2 => (1 - C 2 * X) * A (n + 1) -
+      C (beta n) * X ^ 2 * A n
 
 private def Q : ℕ → ℚ[X]
   | 0 => 0
   | 1 => 1
-  | n + 2 => (1 - Polynomial.C 2 * Polynomial.X) * Q (n + 1) -
-      Polynomial.C (beta n) * Polynomial.X ^ 2 * Q n
+  | n + 2 => (1 - C 2 * X) * Q (n + 1) -
+      C (beta n) * X ^ 2 * Q n
 
 private def E (n : ℕ) : PowerSeries ℚ := M * (A n : PowerSeries ℚ) - (Q n : PowerSeries ℚ)
 
@@ -132,14 +134,14 @@ private theorem error_recurrence (n : ℕ) : E (n + 2) =
     (1 - 2 * PowerSeries.X) * E (n + 1) -
       PowerSeries.C (beta n) * PowerSeries.X ^ 2 * E n := by
   have htwo : ((2 : ℚ[X]) : PowerSeries ℚ) = 2 := by
-    simpa only [map_ofNat] using (Polynomial.coe_C (R := ℚ) 2)
-  simp only [E, A, Q, Polynomial.coe_sub, Polynomial.coe_mul, Polynomial.coe_one,
-    Polynomial.coe_X, Polynomial.coe_pow, Polynomial.coe_C, htwo, map_ofNat]
+    simpa only [map_ofNat] using (coe_C (R := ℚ) 2)
+  simp only [E, A, Q, coe_sub, coe_mul, coe_one,
+    coe_X, coe_pow, coe_C, htwo, map_ofNat]
   ring
 
 private theorem error_one : E 1 = 2 * PowerSeries.X ^ 2 * T * M := by
   have hm := root_eq
-  simp only [E, A, Q, Polynomial.coe_one, mul_one]
+  simp only [E, A, Q, coe_one, mul_one]
   linear_combination hm
 
 private theorem error_step (n : ℕ) : E (n + 2) = PowerSeries.X ^ 2 * T * E (n + 1) := by
@@ -148,7 +150,7 @@ private theorem error_step (n : ℕ) : E (n + 2) = PowerSeries.X ^ 2 * T * E (n 
     rw [error_recurrence, error_one]
     have hb0 : beta 0 = 2 := by simp [beta]
     rw [hb0]
-    simp only [E, A, Q, Polynomial.coe_one, Polynomial.coe_zero,
+    simp only [E, A, Q, coe_one, coe_zero,
       mul_one, sub_zero, map_ofNat]
     linear_combination 2 * PowerSeries.X ^ 2 * M * tail_eq
   | succ n ih =>
@@ -185,49 +187,49 @@ private theorem error_lead (n : ℕ) : PowerSeries.coeff (2 * (n + 1)) (E (n + 1
 private theorem polynomial_monic (n : ℕ) : (P n).IsMonicOfDegree n := by
   induction n using Nat.twoStepInduction with
   | zero => simp [P]
-  | one => simpa [P] using (Polynomial.isMonicOfDegree_X (R := ℚ))
+  | one => simpa [P] using (isMonicOfDegree_X (R := ℚ))
   | more n hn hn1 =>
     rw [P]
-    have hm := (Polynomial.isMonicOfDegree_X_sub_one (2 : ℚ)).mul hn1
-    have hl : (Polynomial.C (beta n) * P n).natDegree < 1 + (n + 1) := by
+    have hm := (isMonicOfDegree_X_sub_one (2 : ℚ)).mul hn1
+    have hl : (C (beta n) * P n).natDegree < 1 + (n + 1) := by
       refine Polynomial.natDegree_mul_le.trans_lt ?_
-      simp only [Polynomial.natDegree_C, zero_add, hn.natDegree_eq]
+      simp only [natDegree_C, zero_add, hn.natDegree_eq]
       omega
     simpa only [show 1 + (n + 1) = n + 2 by omega] using hm.sub hl
 
-private theorem reversed_polynomial (n : ℕ) : A n = Polynomial.reflect n (P n) := by
+private theorem reversed_polynomial (n : ℕ) : A n = reflect n (P n) := by
   induction n using Nat.twoStepInduction with
   | zero => simp [A, P]
-  | one => simp [A, P, Polynomial.reflect_one_X]
+  | one => simp [A, P, reflect_one_X]
   | more n hn hn1 =>
-    have hlinear : Polynomial.reflect (n + 2) ((Polynomial.X - Polynomial.C 2) * P (n + 1)) =
-        (1 - Polynomial.C 2 * Polynomial.X) * Polynomial.reflect (n + 1) (P (n + 1)) := by
-      have hm := Polynomial.reflect_mul (Polynomial.X - Polynomial.C 2 : ℚ[X]) (P (n + 1))
+    have hlinear : reflect (n + 2) ((X - C 2) * P (n + 1)) =
+        (1 - C 2 * X) * reflect (n + 1) (P (n + 1)) := by
+      have hm := reflect_mul (X - C 2 : ℚ[X]) (P (n + 1))
         (F := 1) (G := n + 1) (by compute_degree!)
         (polynomial_monic (n + 1)).natDegree_eq.le
-      simpa [Polynomial.reflect_sub, Polynomial.reflect_one_X,
-        Polynomial.reflect_C, pow_one,
+      simpa [reflect_sub, reflect_one_X,
+        reflect_C, pow_one,
         show 1 + (n + 1) = n + 2 by omega] using hm
-    have hsmall : Polynomial.reflect (n + 2) (Polynomial.C (beta n) * P n) =
-        Polynomial.C (beta n) * Polynomial.X ^ 2 * Polynomial.reflect n (P n) := by
-      have hm := Polynomial.reflect_mul (Polynomial.C (beta n)) (P n)
+    have hsmall : reflect (n + 2) (C (beta n) * P n) =
+        C (beta n) * X ^ 2 * reflect n (P n) := by
+      have hm := reflect_mul (C (beta n)) (P n)
         (F := 2) (G := n) (by simp) (polynomial_monic n).natDegree_eq.le
-      simpa [Polynomial.reflect_C, Nat.add_comm] using hm
-    rw [A, P, Polynomial.reflect_sub, hlinear, hsmall, ← hn, ← hn1]
+      simpa [reflect_C, Nat.add_comm] using hm
+    rw [A, P, reflect_sub, hlinear, hsmall, ← hn, ← hn1]
 
-private def B : ℚ[X] →ₗ[ℚ] ℚ := Polynomial.lsum fun n =>
+private def B : ℚ[X] →ₗ[ℚ] ℚ := lsum fun n =>
   (LinearMap.id : ℚ →ₗ[ℚ] ℚ).smulRight (PowerSeries.coeff n M)
 
 private theorem moment_pair (f : ℚ[X]) (N : ℕ) (hf : f.natDegree ≤ N) :
-    B f = PowerSeries.coeff N (M * (Polynomial.reflect N f : PowerSeries ℚ)) := by
+    B f = PowerSeries.coeff N (M * (reflect N f : PowerSeries ℚ)) := by
   change (f.sum fun n c => c * PowerSeries.coeff n M) = _
   rw [f.sum_over_range' (fun _ => by simp) (N + 1) (by omega)]
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   apply Finset.sum_congr rfl
   intro k hk
   have hkN : k ≤ N := by simpa [Finset.mem_range] using hk
-  rw [Polynomial.coeff_coe, Polynomial.coeff_reflect,
-    ← Polynomial.revAt_le hkN, Polynomial.revAt_invol]
+  rw [coeff_coe, coeff_reflect,
+    ← revAt_le hkN, revAt_invol]
   ring
 
 
@@ -244,28 +246,28 @@ private theorem numerator_degree (n : ℕ) : n = 0 ∨ (Q n).natDegree < n := by
     · have hqn := hn.resolve_left hn0
       have hqn1 := hn1.resolve_left (by omega : n + 1 ≠ 0)
       rw [Q]
-      refine (Polynomial.natDegree_sub_le _ _).trans_lt ?_
+      refine (natDegree_sub_le _ _).trans_lt ?_
       apply max_lt
       · refine Polynomial.natDegree_mul_le.trans_lt ?_
-        have hl : (1 - Polynomial.C 2 * Polynomial.X : ℚ[X]).natDegree ≤ 1 := by compute_degree!
+        have hl : (1 - C 2 * X : ℚ[X]).natDegree ≤ 1 := by compute_degree!
         omega
       · refine Polynomial.natDegree_mul_le.trans_lt ?_
-        have hl : (Polynomial.C (beta n) * Polynomial.X ^ 2 : ℚ[X]).natDegree ≤ 2 := by
+        have hl : (C (beta n) * X ^ 2 : ℚ[X]).natDegree ≤ 2 := by
           refine Polynomial.natDegree_mul_le.trans ?_
           simp
         omega
 
 private theorem reflect_monomial (n k : ℕ) :
-    Polynomial.reflect (n + k) (Polynomial.X ^ k * P n) = A n := by
-  have hm := Polynomial.reflect_mul (Polynomial.X ^ k : ℚ[X]) (P n)
+    reflect (n + k) (X ^ k * P n) = A n := by
+  have hm := reflect_mul (X ^ k : ℚ[X]) (P n)
     (F := k) (G := n) (by simp) (polynomial_monic n).natDegree_eq.le
-  rw [Polynomial.reflect_monomial] at hm
-  have hr : Polynomial.revAt k k = 0 := by rw [Polynomial.revAt_le le_rfl]; simp
+  rw [reflect_monomial] at hm
+  have hr : revAt k k = 0 := by rw [revAt_le le_rfl]; simp
   rw [hr, pow_zero, one_mul] at hm
   simpa only [Nat.add_comm k n, reversed_polynomial] using hm
 
 private theorem monomial_orthogonality (n k : ℕ) (hk : k ≤ n) :
-    B (Polynomial.X ^ k * P n) =
+    B (X ^ k * P n) =
       if k = n then (if n = 0 then 1 else 2) else 0 := by
   cases n with
   | zero =>
@@ -273,19 +275,19 @@ private theorem monomial_orthogonality (n k : ℕ) (hk : k ≤ n) :
     subst k
     simp only [pow_zero, P, one_mul, ite_true]
     rw [moment_pair 1 0 (by simp)]
-    simp [Polynomial.reflect_one, M, F, q]
+    simp [reflect_one, M, F, q]
   | succ n =>
-    have hdegree : (Polynomial.X ^ k * P (n + 1)).natDegree ≤ n + 1 + k := by
+    have hdegree : (X ^ k * P (n + 1)).natDegree ≤ n + 1 + k := by
       refine Polynomial.natDegree_mul_le.trans ?_
       rw [(polynomial_monic (n + 1)).natDegree_eq]
-      simp only [Polynomial.natDegree_pow, Polynomial.natDegree_X, mul_one]
+      simp only [natDegree_pow, natDegree_X, mul_one]
       omega
     rw [moment_pair _ (n + 1 + k) hdegree, reflect_monomial]
     have hdef : M * (A (n + 1) : PowerSeries ℚ) =
         E (n + 1) + (Q (n + 1) : PowerSeries ℚ) := by simp [E]
     have hq : PowerSeries.coeff (n + 1 + k) (Q (n + 1) : PowerSeries ℚ) = 0 := by
-      rw [Polynomial.coeff_coe]
-      exact Polynomial.coeff_eq_zero_of_natDegree_lt
+      rw [coeff_coe]
+      exact coeff_eq_zero_of_natDegree_lt
         (lt_of_lt_of_le ((numerator_degree (n + 1)).resolve_left (by omega)) (by omega))
     rw [hdef, map_add, hq, add_zero]
     by_cases heq : k = n + 1
@@ -299,14 +301,14 @@ private theorem monomial_orthogonality (n k : ℕ) (hk : k ≤ n) :
 private theorem polynomial_orthogonality (i j : ℕ) : B (P i * P j) =
     if i = j then (if i = 0 then 1 else 2) else 0 := by
   have expand (f g : ℚ[X]) (N : ℕ) (hf : f.natDegree < N) :
-      B (f * g) = ∑ k ∈ range N, f.coeff k * B (Polynomial.X ^ k * g) := by
+      B (f * g) = ∑ k ∈ range N, f.coeff k * B (X ^ k * g) := by
     conv_lhs => rw [f.as_sum_range_C_mul_X_pow' hf]
     rw [Finset.sum_mul, map_sum]
     apply sum_congr rfl
     intro k _
-    rw [show Polynomial.C (f.coeff k) * Polynomial.X ^ k * g =
-      f.coeff k • (Polynomial.X ^ k * g) by
-        rw [← Polynomial.smul_eq_C_mul, smul_mul_assoc], map_smul]
+    rw [show C (f.coeff k) * X ^ k * g =
+      f.coeff k • (X ^ k * g) by
+        rw [← smul_eq_C_mul, smul_mul_assoc], map_smul]
     rfl
   wlog hij : i ≤ j generalizing i j
   · rw [mul_comm, this j i (by omega)]
@@ -315,13 +317,13 @@ private theorem polynomial_orthogonality (i j : ℕ) : B (P i * P j) =
   · subst j
     rw [if_pos rfl, expand (P i) (P i) (i + 1)
       (by rw [(polynomial_monic i).natDegree_eq]; omega), sum_range_succ]
-    have hz : ∑ k ∈ range i, (P i).coeff k * B (Polynomial.X ^ k * P i) = 0 := by
+    have hz : ∑ k ∈ range i, (P i).coeff k * B (X ^ k * P i) = 0 := by
       apply sum_eq_zero
       intro k hk
       have hki : k < i := mem_range.mp hk
       rw [monomial_orthogonality i k (by omega), if_neg (by omega), mul_zero]
     rw [hz, zero_add, monomial_orthogonality i i le_rfl, if_pos rfl]
-    have hc : (P i).coeff i = 1 := (Polynomial.isMonicOfDegree_iff (P i) i).mp (polynomial_monic i) |>.2
+    have hc : (P i).coeff i = 1 := (isMonicOfDegree_iff (P i) i).mp (polynomial_monic i) |>.2
     rw [hc, one_mul]
   · rw [if_neg heq, expand (P i) (P j) (i + 1)
       (by rw [(polynomial_monic i).natDegree_eq]; omega)]
@@ -344,15 +346,15 @@ private def norm (i : ℕ) : ℚ := if i = 0 then 1 else 2
 private theorem basis_det (N : ℕ) : (basisMatrix N).det = 1 := by
   have hu : (basisMatrix N).IsUpperTriangular := by
     intro i j h
-    exact Polynomial.coeff_eq_zero_of_natDegree_lt
+    exact coeff_eq_zero_of_natDegree_lt
       (by rw [(polynomial_monic j.val).natDegree_eq]; exact h)
   rw [Matrix.det_of_isUpperTriangular hu]
   apply prod_eq_one
   intro i _
-  exact (Polynomial.isMonicOfDegree_iff (P i.val) i.val).mp (polynomial_monic i.val) |>.2
+  exact (isMonicOfDegree_iff (P i.val) i.val).mp (polynomial_monic i.val) |>.2
 
-private theorem B_monomial (k : ℕ) : B (Polynomial.X ^ k) = PowerSeries.coeff k M := by
-  simp [B, Polynomial.X_pow_eq_monomial]
+private theorem B_monomial (k : ℕ) : B (X ^ k) = PowerSeries.coeff k M := by
+  simp [B, X_pow_eq_monomial]
 
 private theorem pair_expansion (f g : ℚ[X]) (N : ℕ)
     (hf : f.natDegree < N) (hg : g.natDegree < N) :
@@ -365,10 +367,10 @@ private theorem pair_expansion (f g : ℚ[X]) (N : ℕ)
   rw [Finset.mul_sum, map_sum]
   apply sum_congr rfl
   intro j _
-  have hp : Polynomial.C (f.coeff i) * Polynomial.X ^ i *
-      (Polynomial.C (g.coeff j) * Polynomial.X ^ j) =
-      (f.coeff i * g.coeff j) • (Polynomial.X ^ (i + j)) := by
-    rw [Polynomial.smul_eq_C_mul, map_mul, pow_add]
+  have hp : C (f.coeff i) * X ^ i *
+      (C (g.coeff j) * X ^ j) =
+      (f.coeff i * g.coeff j) • (X ^ (i + j)) := by
+    rw [smul_eq_C_mul, map_mul, pow_add]
     ring
   rw [hp, map_smul, B_monomial]
   change (f.coeff i * g.coeff j) * _ = _
@@ -438,7 +440,7 @@ private theorem constant_polynomial (n : ℕ) :
     have hrec : (P (n + 2 + 1)).coeff 0 =
         -2 * (P (n + 1 + 1)).coeff 0 - (P (n + 1)).coeff 0 := by
       rw [show n + 2 + 1 = (n + 1) + 2 by omega, P]
-      simp [Polynomial.coeff_mul, beta]
+      simp [coeff_mul, beta]
     rw [hrec, hn, hn1]
     push_cast
     rw [pow_succ, pow_succ]
@@ -479,7 +481,7 @@ private theorem cofactor_value (N : ℕ) :
   simp_rw [term]
   rw [Fin.sum_univ_eq_sum_range (fun k => (2 : ℚ) ^ N * (2 * (k : ℚ) ^ 2)) N,
     ← Finset.mul_sum, ← Finset.mul_sum]
-  simp only [Fin.val_zero, P, Polynomial.coeff_one, ite_true, norm, div_one, one_mul, mul_one]
+  simp only [Fin.val_zero, P, coeff_one, ite_true, norm, div_one, one_mul, mul_one]
   ring
 
 private theorem determinant_sum (N : ℕ) :
