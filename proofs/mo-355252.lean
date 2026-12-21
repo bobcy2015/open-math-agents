@@ -311,7 +311,7 @@ lemma tot [Countable ι]
           have e : ofReal (K * (1 - 0))
               ≤ ofReal (4 * K) * (1 + ofReal K) := by
             calc ofReal (K * (1 - 0)) ≤ ofReal (4 * K) :=
-                  ofReal_le_ofReal (by linarith)
+                  ENNReal.ofReal_le_ofReal (by linarith)
               _ ≤ ofReal (4 * K) * (1 + ofReal K) := by
                   conv_lhs => rw [← mul_one (ofReal (4 * K))]
                   gcongr
