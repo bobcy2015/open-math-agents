@@ -40,13 +40,13 @@ private lemma gaussian2D_eq_withDensity :
     NNReal.coe_one, mul_one, sub_zero]
   rw [← ofReal_mul (by positivity)]
   congr 1
-  have hsq : √(2 * pi) * √(2 * pi) = 2 * pi := mul_self_sqrt (by positivity)
+  have hsq : √(2 * Real.pi) * √(2 * Real.pi) = 2 * Real.pi := mul_self_sqrt (by positivity)
   calc
-    (√(2 * pi))⁻¹ * exp (-y 0 ^ 2 / 2) *
-        ((√(2 * pi))⁻¹ * exp (-y 1 ^ 2 / 2))
-        = (√(2 * pi) * √(2 * pi))⁻¹ *
+    (√(2 * Real.pi))⁻¹ * exp (-y 0 ^ 2 / 2) *
+        ((√(2 * Real.pi))⁻¹ * exp (-y 1 ^ 2 / 2))
+        = (√(2 * Real.pi) * √(2 * Real.pi))⁻¹ *
             (exp (-y 0 ^ 2 / 2) * exp (-y 1 ^ 2 / 2)) := by ring
-    _ = (2 * pi)⁻¹ * exp (-(y 0 ^ 2 + y 1 ^ 2) / 2) := by
+    _ = (2 * Real.pi)⁻¹ * exp (-(y 0 ^ 2 + y 1 ^ 2) / 2) := by
           rw [hsq, ← exp_add]
           ring_nf
 
@@ -57,7 +57,7 @@ private lemma integral_gaussian_precision
     (hEq : ∫ x, F x ∂(multivariateGaussian 0 P⁻¹) = P⁻¹.det) :
     Integrable (fun x : Fin 2 → ℝ => exp (-(x ⬝ᵥ P *ᵥ x) / 2) * F (WithLp.toLp 2 x)) volume ∧
       ∫ x : Fin 2 → ℝ, exp (-(x ⬝ᵥ P *ᵥ x) / 2) * F (WithLp.toLp 2 x) ∂volume =
-        2 * pi / (P.det * √P.det) := by
+        2 * Real.pi / (P.det * √P.det) := by
   let C := P⁻¹
   have hC : C.PosDef := hP.inv
   let B := CFC.sqrt C
@@ -216,7 +216,7 @@ private lemma exp_symm_diff_tendsto (a : ℝ) :
       |(exp (t * a) + exp (-(t * a)) - 2) / t ^ 2 - a ^ 2| ≤ 4 / 9 * |a| ^ 3 * |t| := by
     have hev : ∀ᶠ t in 𝓝 (0 : ℝ), |t * a| ≤ 1 := by
       refine Metric.eventually_nhds_iff.mpr ⟨(|a| + 1)⁻¹, by positivity, fun t ht => ?_⟩
-      rw [dist_eq, sub_zero] at ht
+      rw [Real.dist_eq, sub_zero] at ht
       rw [abs_mul]
       nlinarith [abs_nonneg t, abs_nonneg a, mul_inv_cancel₀ (show |a| + 1 ≠ 0 by positivity)]
     filter_upwards [nhdsWithin_le_nhds hev, self_mem_nhdsWithin] with t ht ht_pos
@@ -281,7 +281,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_371964.main) := by
   have hP_int_eq : ∀ {P : Matrix (Fin 2) (Fin 2) ℝ}, P.PosDef →
       Integrable (fun x : Fin 2 → ℝ => exp (-(x ⬝ᵥ P *ᵥ x) / 2) * g x) volume ∧
         ∫ x : Fin 2 → ℝ, exp (-(x ⬝ᵥ P *ᵥ x) / 2) * g x ∂volume =
-          2 * pi / (P.det * √P.det) := by
+          2 * Real.pi / (P.det * √P.det) := by
     intro P hP
     obtain ⟨h1, h2⟩ := hF P⁻¹ hP.inv
     exact integral_gaussian_precision hFm hP h1 h2
