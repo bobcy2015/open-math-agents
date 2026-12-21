@@ -18,7 +18,7 @@ noncomputable def a (P : Measure Ω) (σ : ℕ → Ω → ℤ) (x : ℤ) (n : �
 
 lemma B_fun (σ : ℕ → Ω → ℤ) (m k : ℕ) : B σ m k = ∑ i ∈ Ico m (m + k), σ i := by
   ext ω
-  simp [B, Finset.sum_apply]
+  simp [B, sum_apply]
 
 lemma meas_B (hm : ∀ i, Measurable (σ i)) (m k : ℕ) : Measurable (B σ m k) :=
   measurable_sum _ (fun i _ => hm i)
@@ -276,12 +276,12 @@ open MeasureTheory ProbabilityTheory OMA.P_mo_235570 in
 theorem OMA.solution : type_of% @OMA.S_mo_235570.main := by
   intro Ω _ P _ σ hm hi hd hint h0
   by_contra hne
-  set T := ∑' n : ℕ, P {ω | (∑ i ∈ Finset.range (n + 1), σ i ω) = 0} with hTdef
+  set T := ∑' n : ℕ, P {ω | (∑ i ∈ range (n + 1), σ i ω) = 0} with hTdef
   set G : ℝ := 1 + T.toReal with hGdef
   have hG1 : 1 ≤ G := by
     have : 0 ≤ T.toReal := ENNReal.toReal_nonneg
     linarith
-  have hG : ∀ N, ∑ n ∈ Finset.range N, a P σ 0 n ≤ G := by
+  have hG : ∀ N, ∑ n ∈ range N, a P σ 0 n ≤ G := by
     intro N
     have h1 : ∑ n ∈ range N, a P σ 0 n ≤ ∑ n ∈ range (N + 1), a P σ 0 n :=
       sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (Nat.le_succ N))
