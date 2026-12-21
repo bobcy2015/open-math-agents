@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a326602
 import Mathlib
-open Finset Nat Int
+open Finset Nat Int PowerSeries
 
 namespace OMA.P_oeis_a326602
 
@@ -15,25 +15,25 @@ private lemma sum_choose_add (t k : ℕ) :
 
 -- 2. Explicit power series for 1 / (1 + X^d)^(t + 1)
 private def invPowSeries (d t : ℕ) : PowerSeries ℤ :=
-  PowerSeries.mk fun r =>
+  mk fun r =>
     if d ∣ r then (-1 : ℤ) ^ (r / d) * (choose (t + r / d) (r / d) : ℤ) else 0
 
 private lemma invPowSeries_zero_mul (d : ℕ) (hd : 0 < d) :
-    invPowSeries d 0 * (1 + PowerSeries.X ^ d) = 1 := by
+    invPowSeries d 0 * (1 + X ^ d) = 1 := by
   ext m
-  rw [mul_add, mul_one, map_add, PowerSeries.coeff_mul,
+  rw [mul_add, mul_one, map_add, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (f := fun i j => PowerSeries.coeff i (invPowSeries d 0) * PowerSeries.coeff j (PowerSeries.X ^ d))]
-  have hXd : ∀ j, PowerSeries.coeff j ((PowerSeries.X : PowerSeries ℤ) ^ d) = if j = d then 1 else 0 := by
+      (f := fun i j => coeff i (invPowSeries d 0) * coeff j (X ^ d))]
+  have hXd : ∀ j, coeff j ((X : PowerSeries ℤ) ^ d) = if j = d then 1 else 0 := by
     intro j
-    rw [PowerSeries.coeff_X_pow]
+    rw [coeff_X_pow]
   simp only [hXd, mul_ite, mul_one, mul_zero]
   by_cases hmd : m < d
-  · have hsum0 : ∑ i ∈ range (m + 1), (if m - i = d then PowerSeries.coeff i (invPowSeries d 0) else 0) = 0 := by
+  · have hsum0 : ∑ i ∈ range (m + 1), (if m - i = d then coeff i (invPowSeries d 0) else 0) = 0 := by
       refine sum_eq_zero fun i hi => ?_
       have him : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
       simp [show m - i ≠ d by omega]
-    rw [hsum0, add_zero, PowerSeries.coeff_one]
+    rw [hsum0, add_zero, coeff_one]
     cases m with
     | zero => simp [invPowSeries]
     | succ m =>
@@ -41,17 +41,17 @@ private lemma invPowSeries_zero_mul (d : ℕ) (hd : 0 < d) :
         have := le_of_dvd (succ_pos m) h; omega
       simp [invPowSeries, hnd]
   · push Not at hmd
-    have hmem : m - d ∈ Finset.range (m + 1) := Finset.mem_range.mpr (by omega)
-    have hsum1 : ∑ i ∈ range (m + 1), (if m - i = d then PowerSeries.coeff i (invPowSeries d 0) else 0) =
-        PowerSeries.coeff (m - d) (invPowSeries d 0) := by
+    have hmem : m - d ∈ range (m + 1) := Finset.mem_range.mpr (by omega)
+    have hsum1 : ∑ i ∈ range (m + 1), (if m - i = d then coeff i (invPowSeries d 0) else 0) =
+        coeff (m - d) (invPowSeries d 0) := by
       rw [sum_eq_single (m - d)]
       · simp [show m - (m - d) = d by omega]
       · intro i hi hne
         have him : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
         simp [show m - i ≠ d by omega]
       · intro h; exact absurd hmem h
-    rw [hsum1, PowerSeries.coeff_one, if_neg (by omega : m ≠ 0)]
-    simp only [invPowSeries, PowerSeries.coeff_mk, zero_add, Nat.choose_self, Nat.cast_one, mul_one]
+    rw [hsum1, coeff_one, if_neg (by omega : m ≠ 0)]
+    simp only [invPowSeries, coeff_mk, zero_add, Nat.choose_self, Nat.cast_one, mul_one]
     by_cases hdvd : d ∣ m
     · obtain ⟨q, rfl⟩ := hdvd
       cases q with
@@ -70,15 +70,15 @@ private lemma invPowSeries_zero_mul (d : ℕ) (hd : 0 < d) :
 private lemma invPowSeries_succ (d t : ℕ) (hd : 0 < d) :
     invPowSeries d (t + 1) = invPowSeries d t * invPowSeries d 0 := by
   ext m
-  rw [PowerSeries.coeff_mul,
+  rw [coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (f := fun i j => PowerSeries.coeff i (invPowSeries d t) * PowerSeries.coeff j (invPowSeries d 0))]
-  simp only [invPowSeries, PowerSeries.coeff_mk, zero_add, Nat.choose_self, Nat.cast_one, mul_one]
+      (f := fun i j => coeff i (invPowSeries d t) * coeff j (invPowSeries d 0))]
+  simp only [invPowSeries, coeff_mk, zero_add, Nat.choose_self, Nat.cast_one, mul_one]
   by_cases hdvd : d ∣ m
   · obtain ⟨q, rfl⟩ := hdvd
     simp only [dvd_mul_right, ↓reduceIte, mul_div_right _ hd]
     -- Only i = d * j for j ∈ range (q + 1) are nonzero!
-    have hsub : (Finset.range (q + 1)).image (fun j => d * j) ⊆ Finset.range (d * q + 1) := by
+    have hsub : (range (q + 1)).image (fun j => d * j) ⊆ range (d * q + 1) := by
       intro i hi
       rcases mem_image.mp hi with ⟨j, hj, rfl⟩
       have hjq : j ≤ q := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
@@ -88,7 +88,7 @@ private lemma invPowSeries_succ (d t : ℕ) (hd : 0 < d) :
           (if d ∣ d * q - i then (-1 : ℤ) ^ ((d * q - i) / d) else 0) =
         ∑ j ∈ range (q + 1), (-1 : ℤ) ^ q * (choose (t + j) j : ℤ) := by
       rw [← sum_subset hsub]
-      · rw [Finset.sum_image (fun a _ b _ hab => Nat.eq_of_mul_eq_mul_left hd hab)]
+      · rw [sum_image (fun a _ b _ hab => Nat.eq_of_mul_eq_mul_left hd hab)]
         refine sum_congr rfl fun j hj => ?_
         have hjq : j ≤ q := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
         have hdiff : d * q - d * j = d * (q - j) := (Nat.mul_sub_left_distrib d q j).symm
@@ -108,7 +108,7 @@ private lemma invPowSeries_succ (d t : ℕ) (hd : 0 < d) :
           have : j ≤ q := le_of_mul_le_mul_left (hj ▸ him) hd
           omega
         simp [hnd]
-    rw [hsum, ← Finset.mul_sum, ← Nat.cast_sum, sum_choose_add]
+    rw [hsum, ← mul_sum, ← Nat.cast_sum, sum_choose_add]
   · simp only [hdvd, ↓reduceIte]
     symm
     refine sum_eq_zero fun i hi => ?_
@@ -211,21 +211,21 @@ private def exp3 (a b c : ℕ) : ℕ :=
 
 private theorem main_proved :
     ∀ (a : ℕ → ℤ) (U : ℕ → PowerSeries ℤ),
-      (∀ n : ℕ, U n * (1 + PowerSeries.X ^ (2 * n + 1)) = 1) →
+      (∀ n : ℕ, U n * (1 + X ^ (2 * n + 1)) = 1) →
       (∀ k : ℕ,
         a k =
           ∑ n ∈ range (2 * k + 1),
-            PowerSeries.coeff (2 * k)
-              ((PowerSeries.X ^ (2 * n) + PowerSeries.X) ^ n * U n ^ (n + 1))) →
+            coeff (2 * k)
+              ((X ^ (2 * n) + X) ^ n * U n ^ (n + 1))) →
       ∀ n : ℕ, Odd (a n) ↔ IsSquare n := by
   intro a U hU ha k
   -- Identify U n ^ (n + 1) = invPowSeries (2 * n + 1) n
   have hU_eq : ∀ n : ℕ, U n = invPowSeries (2 * n + 1) 0 := by
     intro n
     have h1 := invPowSeries_zero_mul (2 * n + 1) (by omega)
-    calc U n = U n * ((1 + PowerSeries.X ^ (2 * n + 1)) * invPowSeries (2 * n + 1) 0) := by
-            rw [mul_comm (1 + PowerSeries.X ^ (2 * n + 1)), h1, mul_one]
-      _ = (U n * (1 + PowerSeries.X ^ (2 * n + 1))) * invPowSeries (2 * n + 1) 0 := by ring
+    calc U n = U n * ((1 + X ^ (2 * n + 1)) * invPowSeries (2 * n + 1) 0) := by
+            rw [mul_comm (1 + X ^ (2 * n + 1)), h1, mul_one]
+      _ = (U n * (1 + X ^ (2 * n + 1))) * invPowSeries (2 * n + 1) 0 := by ring
       _ = invPowSeries (2 * n + 1) 0 := by rw [hU n, one_mul]
   have hUpow : ∀ n t : ℕ, U n ^ (t + 1) = invPowSeries (2 * n + 1) t := by
     intro n t
@@ -236,7 +236,7 @@ private theorem main_proved :
   -- Expand coeff m ((X^(2*n) + X)^n * U n ^ (n + 1))!
   set m := 2 * k
   have hterm : ∀ n : ℕ,
-      PowerSeries.coeff m ((PowerSeries.X ^ (2 * n) + PowerSeries.X) ^ n * U n ^ (n + 1)) =
+      coeff m ((X ^ (2 * n) + X) ^ n * U n ^ (n + 1)) =
       ∑ j ∈ range (n + 1),
         ∑ c ∈ range (m + 1),
           if exp3 j (n - j) c = m then
@@ -246,15 +246,15 @@ private theorem main_proved :
     rw [hUpow n n, add_pow, sum_mul, map_sum]
     refine sum_congr rfl fun j hj => ?_
     have hjn : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-    have hpow : (PowerSeries.X ^ (2 * n) : PowerSeries ℤ) ^ j * PowerSeries.X ^ (n - j) *
+    have hpow : (X ^ (2 * n) : PowerSeries ℤ) ^ j * X ^ (n - j) *
         (choose n j : PowerSeries ℤ) =
-        PowerSeries.C (choose n j : ℤ) * PowerSeries.X ^ (2 * n * j + (n - j)) := by
-      rw [← pow_mul, ← pow_add, show (choose n j : PowerSeries ℤ) = PowerSeries.C (choose n j : ℤ) by
+        C (choose n j : ℤ) * X ^ (2 * n * j + (n - j)) := by
+      rw [← pow_mul, ← pow_add, show (choose n j : PowerSeries ℤ) = C (choose n j : ℤ) by
         rw [map_natCast]]
       ring
-    rw [hpow, mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
+    rw [hpow, mul_assoc, coeff_C_mul, coeff_X_pow_mul']
     split_ifs with hle
-    · simp only [invPowSeries, PowerSeries.coeff_mk]
+    · simp only [invPowSeries, coeff_mk]
       by_cases hdvd : (2 * n + 1) ∣ (m - (2 * n * j + (n - j)))
       · obtain ⟨c0, hc0⟩ := hdvd
         have hc0_le : c0 ≤ m := by
@@ -307,11 +307,11 @@ private theorem main_proved :
             else 0 := by
     rw [ha k]
     change ((∑ n ∈ range (m + 1),
-      PowerSeries.coeff m ((PowerSeries.X ^ (2 * n) + PowerSeries.X) ^ n * U n ^ (n + 1)) : ℤ) : ZMod 2) = _
+      coeff m ((X ^ (2 * n) + X) ^ n * U n ^ (n + 1)) : ℤ) : ZMod 2) = _
     rw [Int.cast_sum]
     rw [sum_congr rfl (fun n _ => by rw [hterm n])]
     -- Reindex (n, j) with j ≤ n ≤ m to (x, b) with x + b ≤ m (x = j, b = n - j)
-    have hreidx : ∀ n ∈ Finset.range (m + 1),
+    have hreidx : ∀ n ∈ range (m + 1),
         ((∑ j ∈ range (n + 1),
             ∑ c ∈ range (m + 1),
               if exp3 j (n - j) c = m then
@@ -347,11 +347,11 @@ private theorem main_proved :
               (if exp3 j (n - j) c = m then
                 ((choose n j * choose (n + c) c : ℕ) : ZMod 2)
               else 0))
-        = ∑ n ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (n + 1), g j (n - j) := by
+        = ∑ n ∈ range (m + 1), ∑ j ∈ range (n + 1), g j (n - j) := by
           refine sum_congr rfl fun n _ => sum_congr rfl fun j hj => ?_
           have hjn : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
           simp only [g, Nat.add_sub_cancel' hjn]
-      _ = ∑ p ∈ (Finset.range (m + 1) ×ˢ Finset.range (m + 1)).filter (fun p => p.1 + p.2 ≤ m),
+      _ = ∑ p ∈ (range (m + 1) ×ˢ range (m + 1)).filter (fun p => p.1 + p.2 ≤ m),
             g p.1 p.2 := by
           rw [sum_sigma']
           refine sum_nbij' (fun p => (p.2, p.1 - p.2)) (fun q => ⟨q.1 + q.2, q.1⟩)
@@ -361,7 +361,7 @@ private theorem main_proved :
             simp only [mem_filter, mem_product, mem_range]
             omega
           · intro ⟨x, b⟩ h
-            simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at h
+            simp only [mem_filter, mem_product, mem_range] at h
             simp only [mem_sigma, mem_range]
             omega
           · intro ⟨n, j⟩ h
@@ -371,8 +371,8 @@ private theorem main_proved :
             dsimp only
             exact Prod.ext rfl (by omega)
           · intro ⟨n, j⟩ _; rfl
-      _ = ∑ p ∈ Finset.range (m + 1) ×ˢ Finset.range (m + 1), g p.1 p.2 := by
-          refine Finset.sum_subset (Finset.filter_subset _ _) fun ⟨x, b⟩ _ hnot => ?_
+      _ = ∑ p ∈ range (m + 1) ×ˢ range (m + 1), g p.1 p.2 := by
+          refine sum_subset (filter_subset _ _) fun ⟨x, b⟩ _ hnot => ?_
           simp only [mem_filter, mem_product, mem_range, not_and, not_le] at hnot
           exact hzero_big x b (by
             by_contra hle; push Not at hle
@@ -381,7 +381,7 @@ private theorem main_proved :
                 mem_range.mp (mem_product.mp ‹_›).2⟩; omega))
       _ = ∑ x ∈ range (m + 1), ∑ b ∈ range (m + 1), g x b := sum_product' _ _ _
   -- Collapse the (b, c) double sum to diagonal b = c, then b = 0!
-  have hdiag : ∀ x ∈ Finset.range (m + 1),
+  have hdiag : ∀ x ∈ range (m + 1),
       (∑ b ∈ range (m + 1), ∑ c ∈ range (m + 1),
         if exp3 x b c = m then
           ((choose (x + b) x * choose (x + b + c) c : ℕ) : ZMod 2)
@@ -428,7 +428,7 @@ private theorem main_proved :
     exact absurd h1 (by decide)
   · rintro ⟨r, hr⟩
     have hm : m = 2 * k := rfl
-    have hrm : r ∈ Finset.range (m + 1) := Finset.mem_range.mpr (by nlinarith)
+    have hrm : r ∈ range (m + 1) := Finset.mem_range.mpr (by nlinarith)
     rw [sum_eq_single r]
     · simp [m, hr, sq]
     · intro x _ hxr
