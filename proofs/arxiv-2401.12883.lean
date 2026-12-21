@@ -493,7 +493,7 @@ theorem poly_eq (k : ℕ) :
     have e4 : m + 4 - 4 = m := by omega
     simp [Finset.sum_range_succ, pairsCl, chromCl, NsA, NsB, e1, e2, e3, e4]
     apply Nat.cast_injective (R := ℚ)
-    push_cast [cast_choose_two]
+    push_cast [Nat.cast_choose_two]
     ring
 
 end OMA.Disproof_arxiv_2401_12883
