@@ -2,111 +2,111 @@ import OMAStatements.S_oeis_a320907
 
 namespace OMA.S_oeis_a320907
 
-open PowerSeries BigOperators
+open PowerSeries BigOperators Finset
 
 private lemma T_zero (n : ℕ) : T n 0 = 0 := by
   unfold T
-  refine Finset.sum_eq_zero fun j _ => ?_
+  refine sum_eq_zero fun j _ => ?_
   have hlt : 2 * n + 1 < 2 * n + 2 + j := by omega
   simp only [Nat.sub_zero, Nat.mul_zero, add_zero]
   rw [Nat.choose_eq_zero_of_lt hlt, Nat.zero_mul]
 
 private lemma T_succ_eq (n i : ℕ) (hi : i < n) :
-    T n (i + 1) = ∑ j ∈ Finset.range (i + 1), (2 * n - i).choose (i - j) * (j + 2).choose 2 := by
+    T n (i + 1) = ∑ j ∈ range (i + 1), (2 * n - i).choose (i - j) * (j + 2).choose 2 := by
   unfold T
   have heq1 : 2 * n + 2 - (i + 1) = 2 * n + 1 - i := by omega
   have heq2 : 2 * n + 1 - (i + 1) = 2 * n - i := by omega
   rw [heq1, heq2]
-  have hsub : Finset.range (i + 1) ⊆ Finset.range (2 * n + 1 - i) :=
-    Finset.range_mono (by omega)
-  rw [← Finset.sum_subset hsub]
-  · refine Finset.sum_congr rfl fun j hj => ?_
-    rw [Finset.mem_range] at hj
+  have hsub : range (i + 1) ⊆ range (2 * n + 1 - i) :=
+    range_mono (by omega)
+  rw [← sum_subset hsub]
+  · refine sum_congr rfl fun j hj => ?_
+    rw [mem_range] at hj
     have hle : 2 * n + 2 - 2 * (i + 1) + j ≤ 2 * n - i := by omega
     have hsub_eq : 2 * n - i - (2 * n + 2 - 2 * (i + 1) + j) = i - j := by omega
     rw [← Nat.choose_symm hle, hsub_eq]
   · intro j hj hjn
-    rw [Finset.mem_range] at hj hjn
+    rw [mem_range] at hj hjn
     have hlt : 2 * n - i < 2 * n + 2 - 2 * (i + 1) + j := by omega
     rw [Nat.choose_eq_zero_of_lt hlt, Nat.zero_mul]
 
 private def Fsum (N m : ℕ) : ℕ :=
-  ∑ u ∈ Finset.range (m + 1), (N - u).choose u
+  ∑ u ∈ range (m + 1), (N - u).choose u
 
 private def B (n j : ℕ) : ℕ :=
   if n ≤ j then 0 else Fsum (2 * n - j) (n - j - 1)
 
 private lemma a_eq_sum_B (n : ℕ) :
-    a n = ∑ j ∈ Finset.range n, (j + 2).choose 2 * B n j := by
+    a n = ∑ j ∈ range n, (j + 2).choose 2 * B n j := by
   unfold a
-  rw [Finset.sum_range_succ' (fun k => T n k) n, T_zero, add_zero]
+  rw [sum_range_succ' (fun k => T n k) n, T_zero, add_zero]
   have step1 :
-      ∑ i ∈ Finset.range n, T n (i + 1) =
-        ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n,
+      ∑ i ∈ range n, T n (i + 1) =
+        ∑ i ∈ range n, ∑ j ∈ range n,
           if j ≤ i then (2 * n - i).choose (i - j) * (j + 2).choose 2 else 0 := by
-    refine Finset.sum_congr rfl fun i hi => ?_
-    rw [Finset.mem_range] at hi
+    refine sum_congr rfl fun i hi => ?_
+    rw [mem_range] at hi
     rw [T_succ_eq n i hi]
-    have hsub : Finset.range (i + 1) ⊆ Finset.range n := Finset.range_mono (by omega)
-    rw [← Finset.sum_subset hsub]
-    · refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Finset.mem_range] at hj
+    have hsub : range (i + 1) ⊆ range n := range_mono (by omega)
+    rw [← sum_subset hsub]
+    · refine sum_congr rfl fun j hj => ?_
+      rw [mem_range] at hj
       have hji : j ≤ i := by omega
       simp [hji]
     · intro j hj hjn
-      rw [Finset.mem_range] at hj hjn
+      rw [mem_range] at hj hjn
       have hnot : ¬ j ≤ i := by omega
       simp [hnot]
-  rw [step1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  rw [Finset.mem_range] at hj
+  rw [step1, sum_comm]
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
   have hf :
-      ∑ i ∈ Finset.range n, (if j ≤ i then (2 * n - i).choose (i - j) * (j + 2).choose 2 else 0) =
-        (j + 2).choose 2 * ∑ i ∈ Finset.Ico j n, (2 * n - i).choose (i - j) := by
-    have hfilt : (Finset.range n).filter (fun i => j ≤ i) = Finset.Ico j n := by
+      ∑ i ∈ range n, (if j ≤ i then (2 * n - i).choose (i - j) * (j + 2).choose 2 else 0) =
+        (j + 2).choose 2 * ∑ i ∈ Ico j n, (2 * n - i).choose (i - j) := by
+    have hfilt : (range n).filter (fun i => j ≤ i) = Ico j n := by
       ext i
-      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+      simp only [mem_filter, mem_range, mem_Ico]
       omega
-    rw [← Finset.sum_filter, hfilt, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← sum_filter, hfilt, mul_sum]
+    refine sum_congr rfl fun i _ => ?_
     ring
   rw [hf]
   congr 1
-  rw [Finset.sum_Ico_eq_sum_range]
+  rw [sum_Ico_eq_sum_range]
   have hnot : ¬ n ≤ j := by omega
   have heq : n - j = (n - j - 1) + 1 := by omega
   simp only [B, hnot, ↓reduceIte, Fsum]
   rw [heq]
-  refine Finset.sum_congr rfl fun u _ => ?_
+  refine sum_congr rfl fun u _ => ?_
   have hs1 : 2 * n - (j + u) = 2 * n - j - u := by omega
   have hs2 : j + u - j = u := by omega
   rw [hs1, hs2]
 
 private lemma a_eq_sum_B_mono (n N : ℕ) (hN : n ≤ N) :
-    a n = ∑ j ∈ Finset.range N, (j + 2).choose 2 * B n j := by
+    a n = ∑ j ∈ range N, (j + 2).choose 2 * B n j := by
   rw [a_eq_sum_B]
-  rw [Finset.sum_subset (Finset.range_mono hN)]
+  rw [sum_subset (range_mono hN)]
   intro j hj hjn
-  rw [Finset.mem_range] at hj hjn
+  rw [mem_range] at hj hjn
   have hle : n ≤ j := by omega
   simp [B, hle]
 
 private lemma Fsum_step (A m : ℕ) (hm : m + 1 ≤ A) :
     Fsum (A + 1) (m + 1) = Fsum A (m + 1) + Fsum (A - 1) m := by
   unfold Fsum
-  rw [Finset.sum_range_succ' (fun u => (A + 1 - u).choose u) (m + 1),
-    Finset.sum_range_succ' (fun u => (A - u).choose u) (m + 1)]
+  rw [sum_range_succ' (fun u => (A + 1 - u).choose u) (m + 1),
+    sum_range_succ' (fun u => (A - u).choose u) (m + 1)]
   simp only [Nat.sub_zero, Nat.choose_zero_right]
   have hsum :
-      ∑ k ∈ Finset.range (m + 1), (A + 1 - (k + 1)).choose (k + 1) =
-        ∑ k ∈ Finset.range (m + 1), ((A - (k + 1)).choose (k + 1) + ((A - 1) - k).choose k) := by
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [Finset.mem_range] at hk
+      ∑ k ∈ range (m + 1), (A + 1 - (k + 1)).choose (k + 1) =
+        ∑ k ∈ range (m + 1), ((A - (k + 1)).choose (k + 1) + ((A - 1) - k).choose k) := by
+    refine sum_congr rfl fun k hk => ?_
+    rw [mem_range] at hk
     have h1 : A + 1 - (k + 1) = (A - (k + 1)) + 1 := by omega
     have h2 : A - (k + 1) = A - 1 - k := by omega
     rw [h1, Nat.choose_succ_succ, h2]
     ring
-  rw [hsum, Finset.sum_add_distrib]
+  rw [hsum, sum_add_distrib]
   ring
 
 private lemma B_rec (n j : ℕ) :
@@ -136,7 +136,7 @@ private lemma B_rec (n j : ℕ) :
         have hs3 : 2 * (n + 2) - n = n + 4 := by omega
         have hs4 : 2 * (n + 1) - n = n + 2 := by omega
         rw [hs1, hs2, hs3, hs4]
-        simp only [Fsum, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+        simp only [Fsum, sum_range_succ, sum_range_zero, zero_add,
           Nat.sub_zero, Nat.choose_zero_right, Nat.choose_one_right,
           Nat.choose_succ_self_right]
         omega
@@ -161,7 +161,7 @@ private lemma B_rec (n j : ℕ) :
         have s3 : Fsum N (m + 2) = Fsum N (m + 1) + (n + 1).choose j := by
           have hs : Fsum N (m + 2) = Fsum N (m + 1) + (N - (m + 2)).choose (m + 2) := by
             unfold Fsum
-            rw [Finset.sum_range_succ]
+            rw [sum_range_succ]
           rw [hs]
           have htop : N - (m + 2) = n + 1 := by omega
           rw [htop, ← Nat.choose_symm (by omega : m + 2 ≤ n + 1)]
@@ -176,26 +176,26 @@ private lemma B_rec (n j : ℕ) :
         linarith
 
 private def c (m : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range (m + 1), m.choose j * (j + 2).choose 2
+  ∑ j ∈ range (m + 1), m.choose j * (j + 2).choose 2
 
 private lemma a_rec_2 (n : ℕ) :
     a (n + 2) + a n = 3 * a (n + 1) + c (n + 1) := by
   rw [a_eq_sum_B_mono (n + 2) (n + 2) le_rfl,
     a_eq_sum_B_mono n (n + 2) (by omega),
     a_eq_sum_B_mono (n + 1) (n + 2) (by omega)]
-  rw [← Finset.sum_add_distrib]
+  rw [← sum_add_distrib]
   have hlhs :
-      ∑ j ∈ Finset.range (n + 2), ((j + 2).choose 2 * B (n + 2) j + (j + 2).choose 2 * B n j) =
-        ∑ j ∈ Finset.range (n + 2),
+      ∑ j ∈ range (n + 2), ((j + 2).choose 2 * B (n + 2) j + (j + 2).choose 2 * B n j) =
+        ∑ j ∈ range (n + 2),
           (3 * ((j + 2).choose 2 * B (n + 1) j) + (n + 1).choose j * (j + 2).choose 2) := by
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine sum_congr rfl fun j _ => ?_
     have hb := B_rec n j
     calc
       (j + 2).choose 2 * B (n + 2) j + (j + 2).choose 2 * B n j
           = (j + 2).choose 2 * (B (n + 2) j + B n j) := by ring
       _ = (j + 2).choose 2 * (3 * B (n + 1) j + (n + 1).choose j) := by rw [hb]
       _ = 3 * ((j + 2).choose 2 * B (n + 1) j) + (n + 1).choose j * (j + 2).choose 2 := by ring
-  rw [hlhs, Finset.sum_add_distrib, ← Finset.mul_sum]
+  rw [hlhs, sum_add_distrib, ← mul_sum]
   rfl
 
 private lemma choose_mul_succ (m k : ℕ) (hm : 1 ≤ m) :
@@ -235,32 +235,32 @@ private lemma choose_mul_succ (m k : ℕ) (hm : 1 ≤ m) :
 
 private lemma c_closed (m : ℕ) :
     8 * c m = 2 ^ m * (m ^ 2 + 7 * m + 8) := by
-  have h0 : ∑ j ∈ Finset.range (m + 1), m.choose j = 2 ^ m := Nat.sum_range_choose m
-  have h1 : ∀ t : ℕ, ∑ j ∈ Finset.range (t + 1), t.choose j * j = t * 2 ^ (t - 1) := by
+  have h0 : ∑ j ∈ range (m + 1), m.choose j = 2 ^ m := Nat.sum_range_choose m
+  have h1 : ∀ t : ℕ, ∑ j ∈ range (t + 1), t.choose j * j = t * 2 ^ (t - 1) := by
     intro t
     cases t with
     | zero => simp
     | succ r =>
-        rw [Finset.sum_range_succ' (fun j => (r + 1).choose j * j) (r + 1)]
+        rw [sum_range_succ' (fun j => (r + 1).choose j * j) (r + 1)]
         simp only [Nat.mul_zero, add_zero]
-        have hs : ∑ k ∈ Finset.range (r + 1), (r + 1).choose (k + 1) * (k + 1) =
-            ∑ k ∈ Finset.range (r + 1), (r + 1) * r.choose k := by
-          refine Finset.sum_congr rfl fun k _ => ?_
+        have hs : ∑ k ∈ range (r + 1), (r + 1).choose (k + 1) * (k + 1) =
+            ∑ k ∈ range (r + 1), (r + 1) * r.choose k := by
+          refine sum_congr rfl fun k _ => ?_
           simpa using choose_mul_succ (r + 1) k (by omega)
-        rw [hs, ← Finset.mul_sum, Nat.sum_range_choose, Nat.add_sub_cancel]
-  have h2 : ∀ t : ℕ, ∑ j ∈ Finset.range (t + 1), t.choose j * (j * (j - 1)) =
+        rw [hs, ← mul_sum, Nat.sum_range_choose, Nat.add_sub_cancel]
+  have h2 : ∀ t : ℕ, ∑ j ∈ range (t + 1), t.choose j * (j * (j - 1)) =
       t * (t - 1) * 2 ^ (t - 2) := by
     intro t
     by_cases ht : t ≤ 1
-    · interval_cases t <;> simp [Finset.sum_range_succ]
+    · interval_cases t <;> simp [sum_range_succ]
     · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 2 ≤ t)
       rw [show r + 2 - 1 = r + 1 by omega, show r + 2 - 2 = r by omega]
-      rw [Finset.sum_range_succ' (fun j => (r + 2).choose j * (j * (j - 1))) (r + 2),
-        Finset.sum_range_succ' (fun j => (r + 2).choose (j + 1) * ((j + 1) * (j + 1 - 1))) (r + 1)]
+      rw [sum_range_succ' (fun j => (r + 2).choose j * (j * (j - 1))) (r + 2),
+        sum_range_succ' (fun j => (r + 2).choose (j + 1) * ((j + 1) * (j + 1 - 1))) (r + 1)]
       simp only [Nat.zero_sub, Nat.mul_zero, add_zero, Nat.add_sub_cancel]
-      have hs : ∑ k ∈ Finset.range (r + 1), (r + 2).choose (k + 2) * ((k + 2) * (k + 1)) =
-          ∑ k ∈ Finset.range (r + 1), (r + 2) * (r + 1) * r.choose k := by
-        refine Finset.sum_congr rfl fun k _ => ?_
+      have hs : ∑ k ∈ range (r + 1), (r + 2).choose (k + 2) * ((k + 2) * (k + 1)) =
+          ∑ k ∈ range (r + 1), (r + 2) * (r + 1) * r.choose k := by
+        refine sum_congr rfl fun k _ => ?_
         have ha := choose_mul_succ (r + 2) (k + 1) (by omega)
         have hb := choose_mul_succ (r + 1) k (by omega)
         rw [show r + 2 - 1 = r + 1 by omega] at ha
@@ -272,7 +272,7 @@ private lemma c_closed (m : ℕ) :
           _ = (r + 2) * ((r + 1).choose (k + 1) * (k + 1)) := by ring
           _ = (r + 2) * ((r + 1) * r.choose k) := by rw [hb]
           _ = (r + 2) * (r + 1) * r.choose k := by ring
-      rw [hs, ← Finset.mul_sum, Nat.sum_range_choose]
+      rw [hs, ← mul_sum, Nat.sum_range_choose]
   have hexp : ∀ j : ℕ, 8 * (j + 2).choose 2 = 4 * (j * (j - 1) + 4 * j + 2) := by
     intro j
     have hc : (j + 2).choose 2 * 2 = (j + 2) * (j + 1) := by
@@ -286,18 +286,18 @@ private lemma c_closed (m : ℕ) :
         rw [show k + 1 - 1 = k by omega]
         linarith [hk]
   unfold c
-  rw [Finset.mul_sum]
+  rw [mul_sum]
   have hsum :
-      ∑ j ∈ Finset.range (m + 1), 8 * (m.choose j * (j + 2).choose 2) =
-        4 * ((∑ j ∈ Finset.range (m + 1), m.choose j * (j * (j - 1))) +
-          4 * (∑ j ∈ Finset.range (m + 1), m.choose j * j) +
-          2 * (∑ j ∈ Finset.range (m + 1), m.choose j)) := by
+      ∑ j ∈ range (m + 1), 8 * (m.choose j * (j + 2).choose 2) =
+        4 * ((∑ j ∈ range (m + 1), m.choose j * (j * (j - 1))) +
+          4 * (∑ j ∈ range (m + 1), m.choose j * j) +
+          2 * (∑ j ∈ range (m + 1), m.choose j)) := by
     have hmul1 :
-        ∑ j ∈ Finset.range (m + 1), 8 * (m.choose j * (j + 2).choose 2) =
-          4 * ∑ j ∈ Finset.range (m + 1), (m.choose j * (j * (j - 1)) + 4 * (m.choose j * j) +
+        ∑ j ∈ range (m + 1), 8 * (m.choose j * (j + 2).choose 2) =
+          4 * ∑ j ∈ range (m + 1), (m.choose j * (j * (j - 1)) + 4 * (m.choose j * j) +
             2 * m.choose j) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun j _ => ?_
       have hj := hexp j
       calc
         8 * (m.choose j * (j + 2).choose 2)
@@ -305,7 +305,7 @@ private lemma c_closed (m : ℕ) :
         _ = m.choose j * (4 * (j * (j - 1) + 4 * j + 2)) := by rw [hj]
         _ = 4 * (m.choose j * (j * (j - 1)) + 4 * (m.choose j * j) + 2 * m.choose j) := by ring
     rw [hmul1]
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+    simp only [sum_add_distrib, ← mul_sum]
   rw [hsum, h0, h1 m, h2 m]
   by_cases hm2 : m ≤ 1
   · interval_cases m <;> decide
@@ -340,33 +340,33 @@ private lemma c_1 : c 1 = 4 := by decide
 private lemma c_2 : c 2 = 13 := by decide
 
 private lemma gf_eq :
-    (PowerSeries.mk fun n => (a n : ℚ)) * ((1 - 2 * X) ^ 3 * (1 - 3 * X + X ^ 2)) =
+    (mk fun n => (a n : ℚ)) * ((1 - 2 * X) ^ 3 * (1 - 3 * X + X ^ 2)) =
       X * (1 - X) ^ 2 := by
-  let A : PowerSeries ℚ := PowerSeries.mk fun n => (a n : ℚ)
-  let C : PowerSeries ℚ := PowerSeries.mk fun n => (c n : ℚ)
+  let A : PowerSeries ℚ := mk fun n => (a n : ℚ)
+  let C : PowerSeries ℚ := mk fun n => (c n : ℚ)
   have hAC : A * (1 - 3 * X + X ^ 2) = X * C := by
     have hpow : 1 - 3 * (X : PowerSeries ℚ) + X ^ 2 =
-        1 - PowerSeries.C (3 : ℚ) * X ^ 1 + X ^ 2 := by
+        1 - C (3 : ℚ) * X ^ 1 + X ^ 2 := by
       simp only [pow_one, map_ofNat]
     rw [hpow]
     ext d
     have hlhs :
-        PowerSeries.coeff d (A * (1 - PowerSeries.C (3 : ℚ) * X ^ 1 + X ^ 2)) =
-          PowerSeries.coeff d A - 3 * (if 1 ≤ d then PowerSeries.coeff (d - 1) A else 0) +
-            (if 2 ≤ d then PowerSeries.coeff (d - 2) A else 0) := by
+        coeff d (A * (1 - C (3 : ℚ) * X ^ 1 + X ^ 2)) =
+          coeff d A - 3 * (if 1 ≤ d then coeff (d - 1) A else 0) +
+            (if 2 ≤ d then coeff (d - 2) A else 0) := by
       rw [mul_add, mul_sub, mul_one]
-      have hm1 : A * (PowerSeries.C (3 : ℚ) * X ^ 1) = PowerSeries.C (3 : ℚ) * (A * X ^ 1) := by
+      have hm1 : A * (C (3 : ℚ) * X ^ 1) = C (3 : ℚ) * (A * X ^ 1) := by
         ring
-      rw [map_add, map_sub, hm1, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-        PowerSeries.coeff_mul_X_pow']
-    have hrhs : PowerSeries.coeff d (X * C) = if 1 ≤ d then PowerSeries.coeff (d - 1) C else 0 := by
-      rw [show (X : PowerSeries ℚ) * C = C * X ^ 1 by ring, PowerSeries.coeff_mul_X_pow']
+      rw [map_add, map_sub, hm1, coeff_C_mul, coeff_mul_X_pow',
+        coeff_mul_X_pow']
+    have hrhs : coeff d (X * C) = if 1 ≤ d then coeff (d - 1) C else 0 := by
+      rw [show (X : PowerSeries ℚ) * C = C * X ^ 1 by ring, coeff_mul_X_pow']
     rw [hlhs, hrhs]
     rcases d with _ | _ | k
     · simp [A, a_0]
     · simp [A, C, a_0, a_1, c_0]
     · have hrec : (a (k + 2) : ℚ) + a k = 3 * a (k + 1) + c (k + 1) := by exact_mod_cast a_rec_2 k
-      simp only [A, C, PowerSeries.coeff_mk]
+      simp only [A, C, coeff_mk]
       have h1 : 1 ≤ k + 1 + 1 := by omega
       have h2 : 2 ≤ k + 1 + 1 := by omega
       simp only [h1, h2, ↓reduceIte]
@@ -376,43 +376,43 @@ private lemma gf_eq :
       linarith
   have hC : C * (1 - 2 * X) ^ 3 = (1 - X) ^ 2 := by
     have hpow : (1 - 2 * (X : PowerSeries ℚ)) ^ 3 =
-        1 - PowerSeries.C (6 : ℚ) * X ^ 1 + PowerSeries.C (12 : ℚ) * X ^ 2 -
-          PowerSeries.C (8 : ℚ) * X ^ 3 := by
+        1 - C (6 : ℚ) * X ^ 1 + C (12 : ℚ) * X ^ 2 -
+          C (8 : ℚ) * X ^ 3 := by
       simp only [map_ofNat]
       ring
     have hrhs_pow : (1 - (X : PowerSeries ℚ)) ^ 2 =
-        1 - PowerSeries.C (2 : ℚ) * X ^ 1 + X ^ 2 := by
+        1 - C (2 : ℚ) * X ^ 1 + X ^ 2 := by
       simp only [map_ofNat]
       ring
     rw [hpow, hrhs_pow]
     ext d
     have hlhs :
-        PowerSeries.coeff d
-            (C * (1 - PowerSeries.C (6 : ℚ) * X ^ 1 + PowerSeries.C (12 : ℚ) * X ^ 2 -
-              PowerSeries.C (8 : ℚ) * X ^ 3)) =
-          PowerSeries.coeff d C -
-            6 * (if 1 ≤ d then PowerSeries.coeff (d - 1) C else 0) +
-            12 * (if 2 ≤ d then PowerSeries.coeff (d - 2) C else 0) -
-            8 * (if 3 ≤ d then PowerSeries.coeff (d - 3) C else 0) := by
+        coeff d
+            (C * (1 - C (6 : ℚ) * X ^ 1 + C (12 : ℚ) * X ^ 2 -
+              C (8 : ℚ) * X ^ 3)) =
+          coeff d C -
+            6 * (if 1 ≤ d then coeff (d - 1) C else 0) +
+            12 * (if 2 ≤ d then coeff (d - 2) C else 0) -
+            8 * (if 3 ≤ d then coeff (d - 3) C else 0) := by
       rw [mul_sub, mul_add, mul_sub, mul_one]
-      have hm1 : C * (PowerSeries.C (6 : ℚ) * X ^ 1) = PowerSeries.C (6 : ℚ) * (C * X ^ 1) := by ring
-      have hm2 : C * (PowerSeries.C (12 : ℚ) * X ^ 2) = PowerSeries.C (12 : ℚ) * (C * X ^ 2) := by ring
-      have hm3 : C * (PowerSeries.C (8 : ℚ) * X ^ 3) = PowerSeries.C (8 : ℚ) * (C * X ^ 3) := by ring
+      have hm1 : C * (C (6 : ℚ) * X ^ 1) = C (6 : ℚ) * (C * X ^ 1) := by ring
+      have hm2 : C * (C (12 : ℚ) * X ^ 2) = C (12 : ℚ) * (C * X ^ 2) := by ring
+      have hm3 : C * (C (8 : ℚ) * X ^ 3) = C (8 : ℚ) * (C * X ^ 3) := by ring
       rw [map_sub, map_add, map_sub, hm1, hm2, hm3,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-        PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_X_pow']
+        coeff_C_mul, coeff_C_mul, coeff_C_mul,
+        coeff_mul_X_pow', coeff_mul_X_pow', coeff_mul_X_pow']
     have hrhs :
-        PowerSeries.coeff d (1 - PowerSeries.C (2 : ℚ) * X ^ 1 + X ^ 2) =
+        coeff d (1 - C (2 : ℚ) * X ^ 1 + X ^ 2) =
           (if d = 0 then 1 else 0) - 2 * (if d = 1 then 1 else 0) + (if d = 2 then 1 else 0) := by
-      rw [map_add, map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul,
-        PowerSeries.coeff_X_pow, PowerSeries.coeff_X_pow]
+      rw [map_add, map_sub, coeff_one, coeff_C_mul,
+        coeff_X_pow, coeff_X_pow]
     rw [hlhs, hrhs]
     rcases d with _ | _ | _ | k
     · simp [C, c_0]
     · simp [C, c_0, c_1]; norm_num
     · simp [C, c_0, c_1, c_2]; norm_num
     · have hc3 := c_rec_3 k
-      simp only [C, PowerSeries.coeff_mk]
+      simp only [C, coeff_mk]
       have h1 : 1 ≤ k + 1 + 1 + 1 := by omega
       have h2 : 2 ≤ k + 1 + 1 + 1 := by omega
       have h3 : 3 ≤ k + 1 + 1 + 1 := by omega
@@ -439,47 +439,47 @@ private lemma a_rec_5 (n : ℕ) (hn : 4 < n) :
     (a n : ℤ) = 9 * a (n - 1) - 31 * a (n - 2) + 50 * a (n - 3) - 36 * a (n - 4) +
       8 * a (n - 5) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
-  let A : PowerSeries ℚ := PowerSeries.mk fun m => (a m : ℚ)
-  have hgf := congrArg (PowerSeries.coeff (k + 5)) gf_eq
+  let A : PowerSeries ℚ := mk fun m => (a m : ℚ)
+  have hgf := congrArg (coeff (k + 5)) gf_eq
   have hpoly :
       (1 - 2 * (X : PowerSeries ℚ)) ^ 3 * (1 - 3 * X + X ^ 2) =
-        1 - PowerSeries.C (9 : ℚ) * X ^ 1 + PowerSeries.C (31 : ℚ) * X ^ 2 -
-          PowerSeries.C (50 : ℚ) * X ^ 3 + PowerSeries.C (36 : ℚ) * X ^ 4 -
-          PowerSeries.C (8 : ℚ) * X ^ 5 := by
+        1 - C (9 : ℚ) * X ^ 1 + C (31 : ℚ) * X ^ 2 -
+          C (50 : ℚ) * X ^ 3 + C (36 : ℚ) * X ^ 4 -
+          C (8 : ℚ) * X ^ 5 := by
     simp only [map_ofNat]
     ring
   have hrhs_poly : (X : PowerSeries ℚ) * (1 - X) ^ 2 =
-      X ^ 1 - PowerSeries.C (2 : ℚ) * X ^ 2 + X ^ 3 := by
+      X ^ 1 - C (2 : ℚ) * X ^ 2 + X ^ 3 := by
     simp only [map_ofNat]
     ring
   rw [hpoly, hrhs_poly] at hgf
   have hlhs :
-      PowerSeries.coeff (k + 5)
-          (A * (1 - PowerSeries.C (9 : ℚ) * X ^ 1 + PowerSeries.C (31 : ℚ) * X ^ 2 -
-            PowerSeries.C (50 : ℚ) * X ^ 3 + PowerSeries.C (36 : ℚ) * X ^ 4 -
-            PowerSeries.C (8 : ℚ) * X ^ 5)) =
+      coeff (k + 5)
+          (A * (1 - C (9 : ℚ) * X ^ 1 + C (31 : ℚ) * X ^ 2 -
+            C (50 : ℚ) * X ^ 3 + C (36 : ℚ) * X ^ 4 -
+            C (8 : ℚ) * X ^ 5)) =
         (a (k + 5) : ℚ) - 9 * a (k + 4) + 31 * a (k + 3) - 50 * a (k + 2) +
           36 * a (k + 1) - 8 * a k := by
     rw [mul_sub, mul_add, mul_sub, mul_add, mul_sub, mul_one]
-    have hm1 : A * (PowerSeries.C (9 : ℚ) * X ^ 1) = PowerSeries.C (9 : ℚ) * (A * X ^ 1) := by ring
-    have hm2 : A * (PowerSeries.C (31 : ℚ) * X ^ 2) = PowerSeries.C (31 : ℚ) * (A * X ^ 2) := by ring
-    have hm3 : A * (PowerSeries.C (50 : ℚ) * X ^ 3) = PowerSeries.C (50 : ℚ) * (A * X ^ 3) := by ring
-    have hm4 : A * (PowerSeries.C (36 : ℚ) * X ^ 4) = PowerSeries.C (36 : ℚ) * (A * X ^ 4) := by ring
-    have hm5 : A * (PowerSeries.C (8 : ℚ) * X ^ 5) = PowerSeries.C (8 : ℚ) * (A * X ^ 5) := by ring
+    have hm1 : A * (C (9 : ℚ) * X ^ 1) = C (9 : ℚ) * (A * X ^ 1) := by ring
+    have hm2 : A * (C (31 : ℚ) * X ^ 2) = C (31 : ℚ) * (A * X ^ 2) := by ring
+    have hm3 : A * (C (50 : ℚ) * X ^ 3) = C (50 : ℚ) * (A * X ^ 3) := by ring
+    have hm4 : A * (C (36 : ℚ) * X ^ 4) = C (36 : ℚ) * (A * X ^ 4) := by ring
+    have hm5 : A * (C (8 : ℚ) * X ^ 5) = C (8 : ℚ) * (A * X ^ 5) := by ring
     rw [map_sub, map_add, map_sub, map_add, map_sub, hm1, hm2, hm3, hm4, hm5,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_X_pow']
-    simp only [A, PowerSeries.coeff_mk,
+      coeff_C_mul, coeff_C_mul, coeff_C_mul,
+      coeff_C_mul, coeff_C_mul,
+      coeff_mul_X_pow', coeff_mul_X_pow', coeff_mul_X_pow',
+      coeff_mul_X_pow', coeff_mul_X_pow']
+    simp only [A, coeff_mk,
       show 1 ≤ k + 5 by omega, show 2 ≤ k + 5 by omega, show 3 ≤ k + 5 by omega,
       show 4 ≤ k + 5 by omega, show 5 ≤ k + 5 by omega, ↓reduceIte,
       show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
       show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega,
       show k + 5 - 5 = k by omega]
-  have hrhs : PowerSeries.coeff (k + 5) (X ^ 1 - PowerSeries.C (2 : ℚ) * X ^ 2 + X ^ 3 : PowerSeries ℚ) = 0 := by
-    rw [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow,
-      PowerSeries.coeff_X_pow, PowerSeries.coeff_X_pow]
+  have hrhs : coeff (k + 5) (X ^ 1 - C (2 : ℚ) * X ^ 2 + X ^ 3 : PowerSeries ℚ) = 0 := by
+    rw [map_add, map_sub, coeff_C_mul, coeff_X_pow,
+      coeff_X_pow, coeff_X_pow]
     simp [show k + 5 ≠ 1 by omega, show k + 5 ≠ 2 by omega, show k + 5 ≠ 3 by omega]
   rw [hlhs, hrhs] at hgf
   have hq : (a (k + 5) : ℚ) = 9 * a (k + 4) - 31 * a (k + 3) + 50 * a (k + 2) -
