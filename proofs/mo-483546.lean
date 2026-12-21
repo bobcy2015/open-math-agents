@@ -478,7 +478,7 @@ theorem factorization {n : Type*} [Fintype n] [DecidableEq n]
     calc
       M = B * delay P := hsplit.2.symm
       _ = constMatrix (evalMatrix 1 M) * ((factors++[P]).map delay).prod := by
-        rw [eq, normalized, map_append, prod_append, map_singleton,
+        rw [eq, normalized, map_append, prod_append, List.map_singleton,
           prod_cons, prod_nil, mul_one, mul_assoc]
 
 
@@ -498,8 +498,8 @@ theorem polynomial_product_det {n : Type*} [Fintype n] [DecidableEq n]
   induction factors with
   | nil => simp
   | cons P tail ih =>
-    simp only [map_cons, prod_cons, det_mul, delay_det, ih, length_cons]
-    rw [pow_succ']
+    simp only [List.map_cons, List.prod_cons, det_mul, delay_det, ih, length_cons]
+    rw [_root_.pow_succ']
 
 theorem product_entries_bound {n : Type*} [Fintype n]
     (A B : Matrix n n ℂ[X]) (a b : ℕ)
@@ -526,7 +526,7 @@ theorem word_entries_bound {n : Type*} [Fintype n] [DecidableEq n]
   | nil =>
     by_cases h : i=j <;> simp [h]
   | cons P tail ih =>
-    simp only [map_cons, prod_cons, length_cons]
+    simp only [List.map_cons, List.prod_cons, length_cons]
     simpa only [add_comm] using
       product_entries_bound (delay P) (tail.map delay).prod 1 tail.length
         (delay_entries_bound P) ih i j
