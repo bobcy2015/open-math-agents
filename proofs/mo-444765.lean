@@ -35,7 +35,7 @@ lemma psi_hasDeriv (u : ℝ) (hu : u < 0) : HasDerivAt psi (dpsi u) u := by
   have hp1 : (1 + exp u) / 2 ≠ 1 := by intro h; linarith
   have h1 := (hasDerivAt_binEntropy hp0 hp1).comp u
     (((hasDerivAt_exp u).const_add 1).div_const 2)
-  have h2 := h1.const_sub (log 2)
+  have h2 := h1.const_sub (Real.log 2)
   show HasDerivAt (fun x => log 2 - (binEntropy ∘ fun x => (1 + exp x) / 2) x)
     (dpsi u) u
   exact h2.congr_deriv (by unfold dpsi; ring)
@@ -127,7 +127,7 @@ lemma bt_max (n m : ℕ) (hn : 0 < n) (hm : m ≤ n) (j : ℕ) (hj : j ≤ n) :
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   have hp0 : 0 ≤ p := by positivity
   have hp1 : p ≤ 1 := by rw [hp, div_le_one hnr]; exact_mod_cast hm
-  rcases eq_zero_or_pos m with hm0 | hm0
+  rcases Nat.eq_zero_or_pos m with hm0 | hm0
   · subst hm0
     simp only [hp, cast_zero, zero_div]
     unfold bt
@@ -234,8 +234,8 @@ lemma J_mean (n : ℕ) (hn : 0 < n) (m : Fin (n + 1)) :
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   unfold J mean
   rw [show (1 + (2 * (m.val : ℝ) / n - 1)) / 2 = (m.val : ℝ) / n by ring]
-  rw [show -(n : ℝ) * (log 2 - binEntropy ((m.val : ℝ) / n)) =
-    n * binEntropy ((m.val : ℝ) / n) - n * log 2 by ring, exp_sub]
+  rw [show -(n : ℝ) * (Real.log 2 - binEntropy ((m.val : ℝ) / n)) =
+    n * binEntropy ((m.val : ℝ) / n) - n * Real.log 2 by ring, exp_sub]
   congr 1
   rw [exp_nat_mul, exp_log two_pos]
 
@@ -378,7 +378,7 @@ lemma part_a (k : ℕ) (hk : 0 < k) (c : ℝ) (hc : 0 < c) : IsCompact {x | c �
     apply J_cont.comp
     exact continuous_abs.rpow_const (fun _ => Or.inr (by positivity))
   have e : {x | c ≤ weight k x} =
-      Icc (-1) 1 ∩ {x | c ≤ exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))} := by
+      Set.Icc (-1) 1 ∩ {x | c ≤ exp (-(k : ℝ) * J (|x| ^ (1 / (k : ℝ))))} := by
     ext x
     simp only [mem_ofPred_eq, mem_inter_iff, mem_Icc, weight]
     rw [← abs_le]
@@ -471,7 +471,7 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
       tendsto_finsetSum _ (fun i _ => (J_cont.tendsto _).comp (hmean i))
     have e : weight k x = exp (-(∑ i, J (T i))) := by
       rw [weight_eq k x hx1, ← hτ]
-      simp only [hJT, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+      simp only [hJT, sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       congr 1; ring
     rw [e]
     exact (Real.continuous_exp.tendsto _).comp hs.neg
@@ -500,7 +500,7 @@ lemma part_b (k : ℕ) (hk : 0 < k) (G : Set ℝ) (hG : IsOpen G) (x : ℝ) (hx 
           apply div_le_div_of_nonneg_right _ (by positivity)
           exact pow_le_pow_left₀ hρ0.le h2.le n
       _ = ∏ i, (exp (-(n : ℝ) * J (mean n (m i))) / ((n : ℝ) + 1)) := by
-          rw [prod_div_distrib, prod_const, card_univ, Fintype.card_fin,
+          rw [prod_div_distrib, prod_const, Finset.card_univ, Fintype.card_fin,
             ← exp_sum, ← exp_nat_mul]
           congr 2
           rw [mul_neg, mul_sum, ← sum_neg_distrib]
