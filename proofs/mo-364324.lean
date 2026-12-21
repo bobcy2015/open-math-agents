@@ -403,13 +403,13 @@ private lemma sqrts :
     1 ≤ sqrt 2 ∧ sqrt 2 ≤ 2 ∧
     1 ≤ sqrt 3 ∧ sqrt 3 ≤ 2 :=
   ⟨by have h := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 2 by norm_num)
-      simpa only [sqrt_one] using h,
+      simpa only [Real.sqrt_one] using h,
    by have h := Real.sqrt_le_sqrt (show (2 : ℝ) ≤ 2 ^ 2 by norm_num)
-      simpa only [sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)] using h,
+      simpa only [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)] using h,
    by have h := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 3 by norm_num)
-      simpa only [sqrt_one] using h,
+      simpa only [Real.sqrt_one] using h,
    by have h := Real.sqrt_le_sqrt (show (3 : ℝ) ≤ 2 ^ 2 by norm_num)
-      simpa only [sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)] using h⟩
+      simpa only [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)] using h⟩
 
 lemma Q13 : sqrt 3 = (sqrt 6 / 2) * sqrt 2 := by
   have hp : sqrt 2 * sqrt 3 = sqrt 6 := by
