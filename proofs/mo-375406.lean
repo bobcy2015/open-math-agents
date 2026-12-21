@@ -1,25 +1,25 @@
 import OMAStatements.S_mo_375406
-open OMA.S_mo_375406
+open OMA.S_mo_375406 Set Function Nat Finset Real Polynomial Subtype Complex Int
 open MeasureTheory SchwartzMap Filter Set
 open scoped FourierTransform SchwartzMap ContDiff RealInnerProductSpace Topology
 
 namespace WaveProof
-open Polynomial.Chebyshev
+open Chebyshev
 open scoped BigOperators
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {ι : Type*} [Fintype ι]
 
-lemma sin_sinc (x : ℝ) : Real.sin x = x * Real.sinc x := by
+lemma sin_sinc (x : ℝ) : sin x = x * sinc x := by
   by_cases h : x = 0
   · simp [h]
-  rw [Real.sinc_of_ne_zero h]
+  rw [sinc_of_ne_zero h]
   field_simp
 
-lemma cos_sinc (x : ℝ) : 1 - Real.cos x = x ^ 2 / 2 * Real.sinc (x / 2) ^ 2 := by
-  have H := Real.cos_two_mul' (x / 2)
+lemma cos_sinc (x : ℝ) : 1 - cos x = x ^ 2 / 2 * sinc (x / 2) ^ 2 := by
+  have H := cos_two_mul' (x / 2)
   rw [show 2 * (x / 2) = x by ring] at H
   rw [H]
-  have he := Real.sin_sq_add_cos_sq (x / 2)
+  have he := sin_sq_add_cos_sq (x / 2)
   rw [sin_sinc] at he ⊢
   nlinarith
 
@@ -31,11 +31,11 @@ lemma steps_top : Tendsto steps atTop atTop := by
   exact Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
 
 lemma cosine_limit (a : ℝ) :
-    Tendsto (fun n => steps n ^ 2 * (1 - Real.cos (a / steps n))) atTop (𝓝 (a ^ 2 / 2)) := by
+    Tendsto (fun n => steps n ^ 2 * (1 - cos (a / steps n))) atTop (𝓝 (a ^ 2 / 2)) := by
   have H := (Real.continuous_sinc.tendsto 0).comp
     (show Tendsto (fun n => a / steps n / 2) atTop (𝓝 0) by
       simpa using (steps_top.const_div_atTop a).div_const 2)
-  simp only [zero_div, Real.sinc_zero, Function.comp_def] at H
+  simp only [zero_div, sinc_zero, comp_def] at H
   have H' := (H.pow 2).const_mul (a ^ 2 / 2)
   simp only [one_pow, mul_one] at H'
   apply H'.congr
@@ -45,33 +45,33 @@ lemma cosine_limit (a : ℝ) :
   field_simp
 
 lemma product_limit (a : ι → ℝ) (s : Finset ι) :
-    Tendsto (fun n => steps n ^ 2 * (1 - ∏ i ∈ s, Real.cos (a i / steps n)))
+    Tendsto (fun n => steps n ^ 2 * (1 - ∏ i ∈ s, cos (a i / steps n)))
       atTop (𝓝 (∑ i ∈ s, a i ^ 2 / 2)) := by
   classical
-  induction s using Finset.induction_on with
+  induction s using induction_on with
   | empty => simp
   | @insert i s hi ih =>
-    simp only [Finset.prod_insert hi, Finset.sum_insert hi]
+    simp only [prod_insert hi, sum_insert hi]
     have hc := (Real.continuous_cos.tendsto 0).comp (steps_top.const_div_atTop (a i))
-    simp only [Real.cos_zero, Function.comp_def] at hc
+    simp only [cos_zero, comp_def] at hc
     have H := (cosine_limit (a i)).add (hc.mul ih)
     rw [one_mul] at H
     exact H.congr (fun n => by ring)
 
 lemma sin_nat_bound (n : ℕ) (x : ℝ) :
-    |Real.sin ((n : ℝ) * x)| ≤ n * |Real.sin x| := by
+    |sin ((n : ℝ) * x)| ≤ n * |sin x| := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Nat.cast_succ, add_mul, one_mul, Real.sin_add]
+    rw [cast_succ, add_mul, one_mul, sin_add]
     calc
-      _ ≤ |Real.sin ((n : ℝ) * x) * Real.cos x| +
-          |Real.cos ((n : ℝ) * x) * Real.sin x| := abs_add_le _ _
+      _ ≤ |sin ((n : ℝ) * x) * cos x| +
+          |cos ((n : ℝ) * x) * sin x| := abs_add_le _ _
       _ ≤ _ := by
         rw [abs_mul, abs_mul, add_mul, one_mul]
         exact add_le_add
-          ((mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)).trans ih)
-          (mul_le_of_le_one_left (abs_nonneg _) (Real.abs_cos_le_one _))
+          ((mul_le_of_le_one_right (abs_nonneg _) (abs_cos_le_one _)).trans ih)
+          (mul_le_of_le_one_left (abs_nonneg _) (abs_cos_le_one _))
 
 lemma cheb_bound (n : ℕ) (c : ℝ) (hc : |c| ≤ 1) :
     |(U ℝ (n : ℤ)).eval c| ≤ steps n := by
@@ -82,39 +82,39 @@ lemma cheb_bound (n : ℕ) (c : ℝ) (hc : |c| ≤ 1) :
   · rw [h₂, U_eval_neg_one, abs_mul]
     norm_cast
     simp [steps, abs_of_nonneg (le_of_lt (steps_pos n))]
-  let θ := Real.arccos c
-  have hs : 0 < Real.sin θ := by
-    rw [Real.sin_arccos]
+  let θ := arccos c
+  have hs : 0 < sin θ := by
+    rw [sin_arccos]
     exact Real.sqrt_pos.2 (by nlinarith [lt_of_le_of_ne h.2 h₁, lt_of_le_of_ne h.1 (Ne.symm h₂)])
   have he := U_real_cos θ (n : ℤ)
-  rw [Real.cos_arccos h.1 h.2] at he
+  rw [cos_arccos h.1 h.2] at he
   apply le_of_mul_le_mul_right _ (abs_pos.mpr hs.ne')
   rw [← abs_mul, he]
-  simpa [steps, Nat.cast_succ] using sin_nat_bound (n + 1) θ
+  simpa [steps, cast_succ] using sin_nat_bound (n + 1) θ
 
 lemma cheb_limit {c : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a)
     (hc : ∀ n, |c n| ≤ 1) (hc₁ : Tendsto c atTop (𝓝 1))
     (hlim : Tendsto (fun n => steps n ^ 2 * (1 - c n)) atTop (𝓝 (a ^ 2 / 2))) :
-    Tendsto (fun n : ℕ => (U ℝ (n : ℤ)).eval (c n) / steps n) atTop (𝓝 (Real.sinc a)) := by
-  let θ (n : ℕ) := Real.arccos (c n)
+    Tendsto (fun n : ℕ => (U ℝ (n : ℤ)).eval (c n) / steps n) atTop (𝓝 (sinc a)) := by
+  let θ (n : ℕ) := arccos (c n)
   have hθ : Tendsto θ atTop (𝓝 0) := by
-    simpa [θ, Function.comp_def] using (Real.continuous_arccos.tendsto 1).comp hc₁
-  have hh : Tendsto (fun n => Real.sinc (θ n / 2)) atTop (𝓝 1) := by
-    simpa [Function.comp_def] using (Real.continuous_sinc.tendsto (0 / 2)).comp (hθ.div_const 2)
-  have hcos n : Real.cos (θ n) = c n :=
-    Real.cos_arccos (abs_le.mp (hc n)).1 (abs_le.mp (hc n)).2
+    simpa [θ, comp_def] using (Real.continuous_arccos.tendsto 1).comp hc₁
+  have hh : Tendsto (fun n => sinc (θ n / 2)) atTop (𝓝 1) := by
+    simpa [comp_def] using (Real.continuous_sinc.tendsto (0 / 2)).comp (hθ.div_const 2)
+  have hcos n : cos (θ n) = c n :=
+    cos_arccos (abs_le.mp (hc n)).1 (abs_le.mp (hc n)).2
   have hroot n :
-      Real.sqrt (steps n ^ 2 * (1 - c n) / 2) = steps n * Real.sin (θ n / 2) := by
-    have H := Real.cos_two_mul' (θ n / 2)
+      sqrt (steps n ^ 2 * (1 - c n) / 2) = steps n * sin (θ n / 2) := by
+    have H := cos_two_mul' (θ n / 2)
     rw [show 2 * (θ n / 2) = θ n by ring, hcos] at H
-    have E : steps n ^ 2 * (1 - c n) / 2 = (steps n * Real.sin (θ n / 2)) ^ 2 := by
-      have E' := Real.sin_sq_add_cos_sq (θ n / 2)
+    have E : steps n ^ 2 * (1 - c n) / 2 = (steps n * sin (θ n / 2)) ^ 2 := by
+      have E' := sin_sq_add_cos_sq (θ n / 2)
       linear_combination -(steps n ^ 2 / 2) * (H + E')
-    rw [E, Real.sqrt_sq (mul_nonneg (steps_pos n).le (Real.sin_nonneg_of_nonneg_of_le_pi
-      (by exact div_nonneg (Real.arccos_nonneg _) (by norm_num)) (by linarith [Real.arccos_le_pi (c n), Real.pi_pos])))]
+    rw [E, sqrt_sq (mul_nonneg (steps_pos n).le (sin_nonneg_of_nonneg_of_le_pi
+      (by exact div_nonneg (arccos_nonneg _) (by norm_num)) (by linarith [arccos_le_pi (c n), pi_pos])))]
   have hsqrt := ((Real.continuous_sqrt.tendsto (a ^ 2 / 2 / 2)).comp (hlim.div_const 2)).const_mul 2
-  have ha' : 2 * Real.sqrt (a ^ 2 / 2 / 2) = a := by
-    rw [show a ^ 2 / 2 / 2 = (a / 2) ^ 2 by ring, Real.sqrt_sq (by positivity)]
+  have ha' : 2 * sqrt (a ^ 2 / 2 / 2) = a := by
+    rw [show a ^ 2 / 2 / 2 = (a / 2) ^ 2 by ring, sqrt_sq (by positivity)]
     ring
   rw [ha'] at hsqrt
   have hscaled : Tendsto (fun n => steps n * θ n) atTop (𝓝 a) := by
@@ -122,22 +122,22 @@ lemma cheb_limit {c : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a)
     rw [div_one] at H
     apply H.congr'
     filter_upwards [hh.eventually_ne one_ne_zero] with n hn
-    dsimp [Function.comp_def] at *
+    dsimp [comp_def] at *
     rw [hroot, sin_sinc, mul_left_comm (steps n)]
     field_simp
-  have hd : Tendsto (fun n => Real.sinc (θ n)) atTop (𝓝 1) := by
-    simpa [Function.comp_def] using (Real.continuous_sinc.tendsto 0).comp hθ
+  have hd : Tendsto (fun n => sinc (θ n)) atTop (𝓝 1) := by
+    simpa [comp_def] using (Real.continuous_sinc.tendsto 0).comp hθ
   have H := ((Real.continuous_sinc.tendsto a).comp hscaled).div hd one_ne_zero
   rw [div_one] at H
   apply H.congr'
   filter_upwards [hd.eventually_ne one_ne_zero] with n hn
-  change Real.sinc (steps n * θ n) / Real.sinc (θ n) = _
+  change sinc (steps n * θ n) / sinc (θ n) = _
   by_cases h : θ n = 0
   · have E := hcos n
-    rw [h, Real.cos_zero] at E
+    rw [h, cos_zero] at E
     simp [h, ← E, U_eval_one, steps, show (n : ℝ) + 1 ≠ 0 by positivity]
   have E := U_real_cos (θ n) (n : ℤ)
-  rw [hcos, Int.cast_natCast, sin_sinc (θ n), sin_sinc ((↑n + 1) * θ n)] at E
+  rw [hcos, cast_natCast, sin_sinc (θ n), sin_sinc ((↑n + 1) * θ n)] at E
   change _ * _ = (steps n * θ n) * _ at E
   apply (div_eq_div_iff hn (steps_pos n).ne').2
   apply mul_right_cancel₀ h
@@ -145,12 +145,12 @@ lemma cheb_limit {c : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a)
   linear_combination -E
 
 noncomputable def phase (x ξ : V) : ℂ :=
-  Complex.exp (↑(-2 * Real.pi * inner ℝ ξ x) * Complex.I)
+  exp (↑(-2 * pi * inner ℝ ξ x) * I)
 
 lemma phase_add (x y : V) : phase (x + y) = phase x * phase y := by
   funext ξ
   simp only [phase, Pi.mul_apply, inner_add_right]
-  rw [← Complex.exp_add]
+  rw [← exp_add]
   push_cast
   ring_nf
 
@@ -165,7 +165,7 @@ lemma phase_mem (u x : V) {r : ℝ} (h : |inner ℝ x u| ≤ r) : phase x ∈ ba
   Submodule.subset_span ⟨x, h, rfl⟩
 
 lemma band_mono (u : V) {r s : ℝ} (h : r ≤ s) : band u r ≤ band u s :=
-  Submodule.span_mono (Set.image_mono (fun _ hx => le_trans hx h))
+  Submodule.span_mono (image_mono (fun _ hx => le_trans hx h))
 
 lemma band_one (u : V) : 1 ∈ band u 0 := by
   rw [← phase_zero]
@@ -191,11 +191,11 @@ lemma band_mul {u : V} {r s : ℝ} {f g : V → ℂ}
   | smul a f _ hf => simpa [smul_mul_assoc] using (band u (r + s)).smul_mem a hf
 
 lemma band_cos (u x : V) :
-    (fun ξ => (Real.cos (2 * Real.pi * inner ℝ ξ x) : ℂ)) ∈ band u |inner ℝ x u| := by
-  have E : (fun ξ => (Real.cos (2 * Real.pi * inner ℝ ξ x) : ℂ)) =
+    (fun ξ => (cos (2 * pi * inner ℝ ξ x) : ℂ)) ∈ band u |inner ℝ x u| := by
+  have E : (fun ξ => (cos (2 * pi * inner ℝ ξ x) : ℂ)) =
       (2 : ℂ)⁻¹ • (phase x + phase (-x)) := by
     funext ξ
-    simp only [Complex.ofReal_cos, Complex.cos, phase, Pi.smul_apply, Pi.add_apply,
+    simp only [ofReal_cos, cos, phase, Pi.smul_apply, Pi.add_apply,
       inner_neg_right, smul_eq_mul, div_eq_mul_inv]
     push_cast
     ring_nf
@@ -204,52 +204,52 @@ lemma band_cos (u x : V) :
     (phase_mem u (-x) (by simp)))
 
 noncomputable def stencil (b : ι → V) (h : ℝ) (ξ : V) : ℝ :=
-  ∏ i, Real.cos (2 * Real.pi * h * inner ℝ ξ (b i))
+  ∏ i, cos (2 * pi * h * inner ℝ ξ (b i))
 
 lemma band_stencil (b : ι → V) (u : V) (h : ℝ) :
     (fun ξ => (stencil b h ξ : ℂ)) ∈ band u (∑ i, |inner ℝ (h • b i) u|) := by
   classical
   unfold stencil
   have H (s : Finset ι) : (fun ξ => (↑(∏ i ∈ s,
-      Real.cos (2 * Real.pi * h * inner ℝ ξ (b i))) : ℂ)) ∈
+      cos (2 * pi * h * inner ℝ ξ (b i))) : ℂ)) ∈
       band u (∑ i ∈ s, |inner ℝ (h • b i) u|) := by
-    induction s using Finset.induction_on with
+    induction s using induction_on with
     | empty =>
-      simp only [Finset.prod_empty, Finset.sum_empty, Complex.ofReal_one]
+      simp only [prod_empty, sum_empty, ofReal_one]
       exact band_one u
     | @insert i s hi ih =>
-      simp only [Finset.prod_insert hi, Finset.sum_insert hi, Complex.ofReal_mul]
-      have E : (fun ξ => (Real.cos (2 * Real.pi * h * inner ℝ ξ (b i)) : ℂ)) =
-          (fun ξ => (Real.cos (2 * Real.pi * inner ℝ ξ (h • b i)) : ℂ)) := by
+      simp only [prod_insert hi, sum_insert hi, ofReal_mul]
+      have E : (fun ξ => (cos (2 * pi * h * inner ℝ ξ (b i)) : ℂ)) =
+          (fun ξ => (cos (2 * pi * inner ℝ ξ (h • b i)) : ℂ)) := by
         funext ξ
         rw [real_inner_smul_right]
         ring_nf
       exact band_mul (E.symm ▸ band_cos u (h • b i)) ih
-  exact H Finset.univ
+  exact H univ
 
 lemma band_cheb (u : V) {h : ℝ} (hh : 0 ≤ h) (c : V → ℝ)
     (hc : (fun ξ => (c ξ : ℂ)) ∈ band u h) (n : ℕ) :
     (fun ξ => (↑((U ℝ (n : ℤ)).eval (c ξ)) : ℂ)) ∈ band u ((n : ℝ) * h) := by
-  induction n using Nat.twoStepInduction with
+  induction n using twoStepInduction with
   | zero =>
-    simp only [Nat.cast_zero, U_zero, Polynomial.eval_one, Complex.ofReal_one, zero_mul]
+    simp only [cast_zero, U_zero, eval_one, ofReal_one, zero_mul]
     exact band_one u
   | one =>
-    simp only [Nat.cast_one, Int.cast_one, U_one, Polynomial.eval_mul, Polynomial.eval_ofNat,
-      Polynomial.eval_X, Complex.ofReal_mul, Complex.ofReal_ofNat, one_mul]
+    simp only [cast_one, cast_one, U_one, eval_mul, eval_ofNat,
+      eval_X, ofReal_mul, ofReal_ofNat, one_mul]
     exact (band u h).smul_mem (2 : ℂ) hc
   | more n hn hm =>
-    simp only [Nat.cast_succ]
+    simp only [cast_succ]
     rw [show (n : ℤ) + 1 + 1 = (n : ℤ) + 2 by omega, U_add_two]
     have H := (band u (h + ((n + 1 : ℕ) : ℝ) * h)).smul_mem (2 : ℂ) (band_mul hc hm)
     have E : h + ((n + 1 : ℕ) : ℝ) * h = ((n : ℝ) + 1 + 1) * h := by push_cast; ring
     rw [E] at H
     have Hn := band_mono u (show (n : ℝ) * h ≤ ((n : ℝ) + 1 + 1) * h by nlinarith) hn
-    simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_ofNat,
-      Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_ofNat]
+    simp only [eval_sub, eval_mul, eval_X, eval_ofNat,
+      ofReal_mul, ofReal_sub, ofReal_ofNat]
     convert (band u _).sub_mem H Hn using 1
     funext ξ
-    simp only [Pi.sub_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, Nat.cast_succ]
+    simp only [Pi.sub_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, cast_succ]
     ring
 
 variable [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [SecondCountableTopology V]
@@ -258,12 +258,12 @@ lemma phase_integrable (f : 𝓢(V,ℂ)) (x : V) :
     Integrable (fun ξ => phase x ξ * f ξ) := by
   apply f.integrable.bdd_mul
   · exact (show Continuous (phase x) by unfold phase; fun_prop).aestronglyMeasurable
-  · exact Eventually.of_forall (fun ξ => (Complex.norm_exp_ofReal_mul_I _).le)
+  · exact Eventually.of_forall (fun ξ => (norm_exp_ofReal_mul_I _).le)
 
 lemma phase_pair (f : 𝓢(V,ℂ)) (x : V) :
     (∫ ξ, phase x ξ * (𝓕⁻ f) ξ) = f x := by
   have H := congrArg (fun g : 𝓢(V,ℂ) => g x) (FourierInvPair.fourier_fourierInv_eq (F := 𝓢(V,ℂ)) f)
-  simpa only [SchwartzMap.fourier_coe, Real.fourier_eq', phase, smul_eq_mul] using H
+  simpa only [SchwartzMap.fourier_coe, fourier_eq', phase, smul_eq_mul] using H
 
 lemma band_pair {u : V} {r : ℝ} (f : 𝓢(V,ℂ)) (g : V → ℂ) (hg : g ∈ band u r)
     (hf : ∀ x, |inner ℝ x u| ≤ r → f x = 0) : (∫ ξ, g ξ * (𝓕⁻ f) ξ) = 0 := by
@@ -281,14 +281,14 @@ lemma band_pair {u : V} {r : ℝ} (f : 𝓢(V,ℂ)) (g : V → ℂ) (hg : g ∈ 
     exact ⟨hg.1.const_mul _, by rw [integral_const_mul, hg.2, mul_zero]⟩
 
 lemma abs_stencil (b : ι → V) (h : ℝ) (ξ : V) : |stencil b h ξ| ≤ 1 := by
-  rw [stencil, Finset.abs_prod]
-  exact Finset.prod_le_one (fun _ _ => abs_nonneg _) (fun _ _ => Real.abs_cos_le_one _)
+  rw [stencil, abs_prod]
+  exact prod_le_one (fun _ _ => abs_nonneg _) (fun _ _ => abs_cos_le_one _)
 
 lemma stencil_limit (b : OrthonormalBasis ι ℝ V) (r : ℝ) (hr : 0 ≤ r) (ξ : V) :
     Tendsto (fun n : ℕ => (U ℝ (n : ℤ)).eval (stencil b (r / steps n) ξ) / steps n) atTop
-      (𝓝 (Real.sinc (r * (2 * Real.pi * ‖ξ‖)))) := by
-  let a i := r * (2 * Real.pi * inner ℝ ξ (b i))
-  have E n : stencil b (r / steps n) ξ = ∏ i, Real.cos (a i / steps n) := by
+      (𝓝 (sinc (r * (2 * pi * ‖ξ‖)))) := by
+  let a i := r * (2 * pi * inner ℝ ξ (b i))
+  have E n : stencil b (r / steps n) ξ = ∏ i, cos (a i / steps n) := by
     unfold stencil
     congr 1
     funext i
@@ -301,17 +301,17 @@ lemma stencil_limit (b : OrthonormalBasis ι ℝ V) (r : ℝ) (hr : 0 ≤ r) (ξ
     rw [← E]
     exact abs_stencil _ _ _
   · have H (i : ι) := (Real.continuous_cos.tendsto 0).comp (steps_top.const_div_atTop (a i))
-    simpa [Function.comp_def] using tendsto_finset_prod Finset.univ (fun i _ => H i)
-  · have H := product_limit a Finset.univ
+    simpa [comp_def] using tendsto_finset_prod univ (fun i _ => H i)
+  · have H := product_limit a univ
     have Hnorm : ∑ i, inner ℝ ξ (b i) ^ 2 = ‖ξ‖ ^ 2 := by
       rw [← real_inner_self_eq_norm_sq, ← b.sum_inner_mul_inner ξ ξ]
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro i _
       rw [real_inner_comm (b i) ξ, pow_two]
     convert H using 2
-    rw [show (r * (2 * Real.pi * ‖ξ‖)) ^ 2 / 2 =
-        (r * (2 * Real.pi)) ^ 2 / 2 * ‖ξ‖ ^ 2 by ring, ← Hnorm, Finset.mul_sum]
-    apply Finset.sum_congr rfl
+    rw [show (r * (2 * pi * ‖ξ‖)) ^ 2 / 2 =
+        (r * (2 * pi)) ^ 2 / 2 * ‖ξ‖ ^ 2 by ring, ← Hnorm, mul_sum]
+    apply sum_congr rfl
     intro i _
     dsimp [a]
     ring
@@ -355,7 +355,7 @@ lemma multiplier_pair (b : OrthonormalBasis ι ℝ V) (j : ι) (t : ℝ) (f : �
       apply Eventually.of_forall
       intro ξ
       have H := cheb_bound n (c n ξ) (abs_stencil _ _ _)
-      simp only [F, g, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      simp only [F, g, norm_mul, norm_real, norm_eq_abs,
         abs_of_nonneg (div_nonneg hr (steps_pos n).le)]
       apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
       calc
@@ -366,7 +366,7 @@ lemma multiplier_pair (b : OrthonormalBasis ι ℝ V) (j : ι) (t : ℝ) (f : �
       have H := Complex.continuous_ofReal.continuousAt.tendsto.comp
         ((stencil_limit b r hr ξ).const_mul r)
       have H' := H.mul_const ((𝓕⁻ f) ξ)
-      simpa only [Function.comp_def, Complex.ofReal_mul, Complex.ofReal_div, multiplier,
+      simpa only [comp_def, ofReal_mul, ofReal_div, multiplier,
         F, g, c, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc, r] using H'
   have H₀ : Tendsto (fun n => ∫ ξ, F n ξ) atTop (𝓝 0) :=
     tendsto_const_nhds.congr (fun n => (hzero n).symm)
@@ -375,12 +375,12 @@ lemma multiplier_pair (b : OrthonormalBasis ι ℝ V) (j : ι) (t : ℝ) (f : �
 lemma exists_basis_vector (u : V) (hu : ‖u‖ = 1) :
     ∃ (w : Finset V) (b : OrthonormalBasis (↥w) ℝ V) (j : ↥w), b j = u := by
   classical
-  have ho : Orthonormal ℝ (Subtype.val : ({u} : Set V) → V) := by
+  have ho : Orthonormal ℝ (val : ({u} : Set V) → V) := by
     rw [orthonormal_iff_ite]
     intro i j
     have hi : (i : V) = u := i.property
     have hj : (j : V) = u := j.property
-    have hij : i = j := Subtype.ext (hi.trans hj.symm)
+    have hij : i = j := ext (hi.trans hj.symm)
     simp [hi, hj, hij, real_inner_self_eq_norm_sq, hu]
   obtain ⟨w, b, hw, hb⟩ := ho.exists_orthonormalBasis_extension
   let j : w := ⟨u, hw (by simp)⟩
