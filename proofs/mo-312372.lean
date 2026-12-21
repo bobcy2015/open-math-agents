@@ -3,7 +3,7 @@ import Mathlib
 
 namespace MO312372
 
-open Real Complex MeasureTheory Set Function Measure
+open Real Complex MeasureTheory Set
 
 private lemma gauss2d (a b : ℝ) (ha : 0 < a) :
     ∫ z : ℂ, exp (-a * ‖z‖ ^ 2 + b * z.re) =
@@ -45,7 +45,7 @@ private lemma integrable_gauss2d (a b : ℝ) (ha : 0 < a) :
 private lemma intervalIntegral_cos_shift (c φ : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * π), exp (c * cos (θ + φ)) =
       ∫ θ in (0 : ℝ)..(2 * π), exp (c * cos θ) := by
-  have hper : Periodic (fun θ : ℝ => exp (c * cos θ)) (2 * π) := by
+  have hper : Function.Periodic (fun θ : ℝ => exp (c * cos θ)) (2 * π) := by
     intro θ; simp [cos_add_two_pi]
   have h1 := hper.intervalIntegral_add_eq φ 0
   rw [zero_add] at h1
@@ -55,7 +55,7 @@ private lemma intervalIntegral_cos_shift (c φ : ℝ) :
 private lemma intervalIntegral_cos_Ioo (c : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * π), exp (c * cos θ) =
       ∫ θ in Ioo (-π) π, exp (c * cos θ) := by
-  have hper : Periodic (fun θ : ℝ => exp (c * cos θ)) (2 * π) := by
+  have hper : Function.Periodic (fun θ : ℝ => exp (c * cos θ)) (2 * π) := by
     intro θ; simp [cos_add_two_pi]
   have h1 := hper.intervalIntegral_add_eq (-π) 0
   rw [zero_add, show -π + 2 * π = π by ring] at h1
@@ -113,7 +113,7 @@ private lemma part4 (a b : ℝ) (ha : 0 < a) :
         (Ioi (0 : ℝ) ×ˢ Ioo (-π) π) := by
       have hconst : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioo (-π) π) :=
         integrableOn_const (by simp [volume_Ioo])
-      rw [IntegrableOn, volume_eq_prod, ← prod_restrict]
+      rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict]
       exact hrad.mul_prod hconst
     refine hprod.mono' (Continuous.aestronglyMeasurable (by fun_prop)) ?_
     refine (ae_restrict_iff' (measurableSet_Ioi.prod measurableSet_Ioo)).mpr (Filter.Eventually.of_forall fun p hp => ?_)
@@ -131,8 +131,8 @@ private lemma part4 (a b : ℝ) (ha : 0 < a) :
     rw [← polarCoord_target, h2d, gauss2d a b ha]
   have hFub := setIntegral_prod
     (fun p : ℝ × ℝ => p.1 * exp (-a * p.1 ^ 2) * exp (b * p.1 * cos p.2))
-    (by simpa [volume_eq_prod] using hIntProd')
-  rw [← volume_eq_prod] at hFub
+    (by simpa [Measure.volume_eq_prod] using hIntProd')
+  rw [← Measure.volume_eq_prod] at hFub
   have hL : (∫ R in Ioi (0 : ℝ), R * exp (-a * R ^ 2) *
         ((2 * π)⁻¹ * ∫ θ in (0 : ℝ)..(2 * π), exp (b * R * cos θ))) =
       (2 * π)⁻¹ * ∫ R in Ioi (0 : ℝ), ∫ θ in Ioo (-π) π,
