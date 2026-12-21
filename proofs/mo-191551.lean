@@ -209,7 +209,7 @@ lemma piece_fN (N i : ℕ) (hi : i < N) : piece (fN N) (EE i) = phi i := by
     · rw [indicator_of_notMem hξ, psi_apply]
       have : b (ξ - (i:ℝ)) = 0 := by
         apply b_zero
-        simp only [EE, mem_Ioo, not_and, not_lt, cast_natCast] at hξ ⊢
+        simp only [EE, Set.mem_Ioo, not_and, not_lt, cast_natCast] at hξ ⊢
         by_cases h : (i:ℝ) - 1/2 < ξ
         · have := hξ h
           rw [le_abs]; left; linarith
@@ -242,11 +242,11 @@ lemma op_fN (N : ℕ) (a : ℕ → ℂ) (x : ℝ) :
   · intro j hj; simp [cc, hj]
 
 lemma e_add (m n : ℤ) (x : ℝ) : e (m + n) x = e m x * e n x := by
-  unfold e; rw [← exp_add]; congr 1; push_cast; ring
+  unfold e; rw [← Complex.exp_add]; congr 1; push_cast; ring
 
 lemma norm_e (n : ℤ) (x : ℝ) : ‖e n x‖ = 1 := by
   unfold e
-  rw [show (2 * pi * I * n * x : ℂ) = ((2 * pi * n * x : ℝ) : ℂ) * I by
+  rw [show (2 * pi * I * n * x : ℂ) = ((2 * Real.pi * n * x : ℝ) : ℂ) * I by
     push_cast; ring]
   exact norm_exp_ofReal_mul_I _
 
@@ -281,7 +281,7 @@ lemma uu_eq (M : ℕ) (a : ℕ → ℂ) (x : ℝ) :
   unfold uu
   refine sum_congr rfl fun m _ => ?_
   unfold e
-  rw [← exp_nat_mul]
+  rw [← Complex.exp_nat_mul]
   congr 2
   push_cast
   ring
@@ -305,12 +305,12 @@ lemma int_op_u (N M : ℕ) (a : ℕ → ℂ) (ha : ∀ m, a m ^ 2 = 1) (hM : 2 *
   simp_rw [h1]
   rw [integral_finsetSum _ (fun j _ => integrable_finsetSum _ fun k _ =>
     integrable_finsetSum _ fun m _ => integrable_term _ _)]
-  have h2 : ∀ j ∈ range N, ∫ x, ∑ k ∈ range N, ∑ m ∈ range M,
+  have h2 : ∀ j ∈ Finset.range N, ∫ x, ∑ k ∈ range N, ∑ m ∈ range M,
         (a (j + k) / 2 * a m) * (e ((j:ℤ) + k - m) x * (phi 0 x * phi 0 x)) =
         (N:ℂ) * kap / 2 := by
     intro j hj
     rw [integral_finsetSum _ (fun k _ => integrable_finsetSum _ fun m _ => integrable_term _ _)]
-    have h3 : ∀ k ∈ range N, ∫ x, ∑ m ∈ range M,
+    have h3 : ∀ k ∈ Finset.range N, ∫ x, ∑ m ∈ range M,
         (a (j + k) / 2 * a m) * (e ((j:ℤ) + k - m) x * (phi 0 x * phi 0 x)) = (kap:ℂ) / 2 := by
       intro k hk
       rw [integral_finsetSum _ (fun m _ => integrable_term _ _)]
@@ -335,7 +335,7 @@ lemma int_fN (N : ℕ) : ∫ x, ‖fN N x‖ ^ 2 = N * kap := by
   have h1 : ∀ ξ, ‖𝓕 (fN N) ξ‖ ^ 2 = ∑ j ∈ range N, b (ξ - j) * b (ξ - j) := by
     intro ξ
     rw [SchwartzMap.fourier_coe, fourier_fN, ← ofReal_sum, norm_real,
-      norm_eq_abs, sq_abs, sq, sum_mul]
+      Real.norm_eq_abs, sq_abs, sq, sum_mul]
     refine sum_congr rfl fun j hj => ?_
     rw [mul_sum, sum_eq_single j]
     · intro l _ hl
@@ -348,7 +348,7 @@ lemma int_fN (N : ℕ) : ∫ x, ‖fN N x‖ ^ 2 = N * kap := by
   simp_rw [h1]
   rw [integral_finsetSum (f := fun (j:ℕ) (ξ:ℝ) => b (ξ - j) * b (ξ - j)) (range N)
     (fun j _ => bb_integrable.comp_sub_right (j:ℝ))]
-  have h2 : ∀ j ∈ range N, ∫ ξ, b (ξ - j) * b (ξ - j) = kap := by
+  have h2 : ∀ j ∈ Finset.range N, ∫ ξ, b (ξ - j) * b (ξ - j) = kap := by
     intro j _
     exact integral_sub_right_eq_self (fun η => b η * b η) (j:ℝ)
   rw [sum_congr rfl h2]
@@ -356,7 +356,7 @@ lemma int_fN (N : ℕ) : ∫ x, ‖fN N x‖ ^ 2 = N * kap := by
 
 lemma EE_disj : Pairwise fun i j : ℤ => Disjoint (EE i) (EE j) := by
   intro i j hij
-  rw [disjoint_left]
+  rw [Set.disjoint_left]
   intro x hx hy
   simp only [EE, mem_Ioo] at hx hy
   have h1 : (i:ℝ) - j < 1 := by linarith [hx.1, hx.2, hy.1, hy.2]
@@ -389,7 +389,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_191551.main) := by
   have hA0 : 0 ≤ (A:ℝ) := A.2
   rw [← ofReal_integral_norm_eq_lintegral_enorm (op_integrable _ a),
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at key
-  rw [int_fN, mul_assoc, mul_self_sqrt (by have := kap_pos; positivity)] at key
+  rw [int_fN, mul_assoc, Real.mul_self_sqrt (by have := kap_pos; positivity)] at key
   push_cast at key
   have hu : ∀ x, ‖uu (2 ^ (n + 1)) a x‖ ≤ sqrt (2 ^ (n + 2)) := by
     intro x
