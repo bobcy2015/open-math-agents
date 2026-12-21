@@ -11,7 +11,7 @@ import Mathlib
 /-! A factorial ratio with period 30 improves the elementary lcm lower bound.
 Each prime-power layer contributes at most one to the ratio. -/
 namespace ChebyshevThirty
-open Nat Finset Chebyshev Real
+open Nat Finset Chebyshev
 
 private theorem floor_bound (n : ℕ) :
     n + n/30 ≤ n/2 + n/3 + n/5 + 1 := by
@@ -22,7 +22,7 @@ private theorem floor_bound (n : ℕ) :
 
 private theorem div_scale (k d c : ℕ) (hc : 0<c) : ((c*k)/d)/c = k/d := by
   calc
-    _ = ((c*k)/c)/d := by simp only [Nat.div_div_eq_div_mul,mul_comm d c]
+    _ = ((c*k)/c)/d := by simp only [Nat.div_div_eq_div_mul,Nat.mul_comm d c]
     _ = _ := by rw [mul_div_cancel_left _ hc]
 
 private theorem layer (k d : ℕ) :
@@ -39,7 +39,7 @@ private theorem ratio_dvd (k : ℕ) :
       ((15*k).factorial*(10*k).factorial*(6*k).factorial)*lcmUpto (30*k) := by
   have hD : (15*k).factorial*(10*k).factorial*(6*k).factorial ≠ 0 :=
     mul_ne_zero (mul_ne_zero (factorial_ne_zero _) (factorial_ne_zero _)) (factorial_ne_zero _)
-  rw [← factorization_prime_le_iff_dvd
+  rw [← Nat.factorization_prime_le_iff_dvd
     (mul_ne_zero (factorial_ne_zero _) k.factorial_ne_zero)
     (mul_ne_zero hD (lcmUpto_ne_zero _))]
   intro p hp
@@ -48,9 +48,9 @@ private theorem ratio_dvd (k : ℕ) :
       a.factorial.factorization p = ∑ i ∈ Ico 1 (L+1), a/(p^i) :=
     factorization_factorial hp (lt_succ_of_le (log_mono_right ha))
   rw [Nat.factorization_mul (factorial_ne_zero _) k.factorial_ne_zero,
-    factorization_mul hD (lcmUpto_ne_zero _),
-    factorization_mul (mul_ne_zero (factorial_ne_zero _) (factorial_ne_zero _)) (factorial_ne_zero _),
-    factorization_mul (factorial_ne_zero _) (factorial_ne_zero _)]
+    Nat.factorization_mul hD (lcmUpto_ne_zero _),
+    Nat.factorization_mul (mul_ne_zero (factorial_ne_zero _) (factorial_ne_zero _)) (factorial_ne_zero _),
+    Nat.factorization_mul (factorial_ne_zero _) (factorial_ne_zero _)]
   simp only [Finsupp.coe_add,Pi.add_apply, factorization_lcmUpto _ hp]
   rw [f (30*k) (by omega), f k (by omega), f (15*k) (by omega), f (10*k) (by omega),
     f (6*k) (by omega)]
@@ -76,8 +76,8 @@ private theorem ratio_growth (k : ℕ) :
   | succ k ih =>
     rw [show 32*(k+1)=32*k+32 by omega,pow_add,factorial_step 15,factorial_step 10,
       factorial_step 6, factorial_step 30, factorial_succ]
-    have h := mul_le_mul ih (ratio_step k)
-    simpa only [mul_comm,mul_left_comm,mul_assoc] using h
+    have h := Nat.mul_le_mul ih (ratio_step k)
+    simpa only [Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc] using h
 
 /-- At every multiple of thirty, the lcm of 1,...,30k exceeds 2^(32k). -/
 theorem lcm_lower (k : ℕ) : 2^(32*k) ≤ lcmUpto (30*k) := by
@@ -103,7 +103,7 @@ private theorem error_bound {x : ℝ} (hx : 2^40 ≤ x) :
     exact hx
   have htlog : log x ≤ 4*t := by
     rw [←ht4,log_pow]
-    norm_num only [Nat.cast_ofNat]
+    norm_num only [cast_ofNat]
     linarith [log_le_sub_one_of_pos (show 0<t by linarith)]
   have he := mul_le_mul_of_nonneg_left htlog (show 0 ≤ 2*√x by positivity)
   have hh := mul_le_mul_of_nonneg_right ht (show 0 ≤ t^3 by positivity)
@@ -120,10 +120,10 @@ theorem primorial_lower (k : ℕ) (hk : 2^40 ≤ 30*k) :
   have hpsi : (32*k : ℕ)*log 2 ≤ Chebyshev.psi (m : ℝ) := by
     rw [Chebyshev.psi_eq_log_lcmUpto]
     have h := log_le_log (by positivity : 0 < (2:ℝ)^(32*k))
-      (show (2:ℝ)^(32*k) ≤ (Nat.lcmUpto m : ℝ) by exact_mod_cast lcm_lower k)
+      (show (2:ℝ)^(32*k) ≤ (lcmUpto m : ℝ) by exact_mod_cast lcm_lower k)
     simpa only [log_pow] using h
   have ht := Chebyshev.psi_sub_theta_le (x := (m : ℝ)) (by linarith)
-  rw [Chebyshev.theta_eq_log_primorial,Nat.floor_natCast] at ht
+  rw [Chebyshev.theta_eq_log_primorial,floor_natCast] at ht
   have hlog : log ((2:ℝ)^(m+1)) < log (primorial m) := by
     rw [log_pow]
     dsimp [m] at *
@@ -145,4 +145,4 @@ theorem OMA.solution : OMA.R_oeis_a396456_R1_H1_R1.H2 := by
   intro m hm hmul
   obtain ⟨k, rfl⟩ := dvd_trans (by decide +kernel : 30 ∣ primorial 127) hmul
   exact ChebyshevThirty.primorial_lower k
-    ((show 2^40 ≤ primorial 127 by decide +kernel).trans (Nat.le_of_dvd hm hmul))
+    ((show 2^40 ≤ primorial 127 by decide +kernel).trans (le_of_dvd hm hmul))
