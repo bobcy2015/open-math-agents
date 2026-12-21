@@ -92,7 +92,7 @@ private theorem perturb_unit {n : ℕ} (A : Mat n) (ε : ℝ) (he : 0 < ε) :
   rw [isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   have hScale : t • (1 : Mat n) = scalar _ (t:ℂ) := by
     ext i j
-    by_cases h : i = j <;> simp [smul_apply, one_apply, scalar_apply,
+    by_cases h : i = j <;> simp [Matrix.Matrix.smul_apply, one_apply, scalar_apply,
       real_smul, h]
   rw [hScale, ← eval_charpoly]
   exact hn
@@ -127,7 +127,7 @@ private theorem adjoint_norm {n : ℕ} (p : Seminorm ℝ (Mat n)) (hp : unitaril
       rw [← hUnit _ hu, ← hscale, conjTranspose_sub]
       have hTs : (t • (1 : Mat n))ᴴ = t • (1 : Mat n) := by
         ext i j
-        by_cases h : i=j <;> simp [smul_apply, one_apply, conjTranspose_apply,
+        by_cases h : i=j <;> simp [Matrix.Matrix.smul_apply, one_apply, conjTranspose_apply,
           real_smul, h, eq_comm (a := j)]
       rw [hTs, sub_eq_add_neg]
       simpa [map_neg_eq_map, add_comm] using map_add_le_add p (t • (1 : Mat n)) (-Aᴴ)
@@ -178,7 +178,7 @@ private theorem diag_contraction {n : ℕ} {p : Seminorm ℝ (Mat n)} (hp : unit
   have hi (s : Finset (Fin (n+1))) :
       p (cdiag (fun i ↦ if i ∈ s then a i else 1) * X) ≤ p X := by
     classical
-    induction s using induction_on with
+    induction s using Finset.induction_on with
     | empty => simp [cdiag_one]
     | insert j s hj ih =>
       have hh : cdiag (fun i ↦ if i ∈ insert j s then a i else 1) =
@@ -202,7 +202,7 @@ private theorem diag_scaled_left {n : ℕ} {p : Seminorm ℝ (Mat n)} (hp : unit
     ext i j
     by_cases e : i=j
     · subst j
-      simp [cdiag, smul_apply, real_smul]
+      simp [cdiag, Matrix.smul_apply, real_smul]
       push_cast
       field_simp [Complex.ofReal_ne_zero.mpr hr.ne']
     · simp [cdiag, e]
