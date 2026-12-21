@@ -392,7 +392,7 @@ theorem digit (c : ℕ → ℕ) (B : ℕ) (hc : ∀ i, c i < B) (r N : ℕ) (hr 
   rw [e, show ∑ i ∈ range r, c i * B ^ i + c r * B ^ r + B ^ r * (B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x)
       = ∑ i ∈ range r, c i * B ^ i + B ^ r * (c r + B * ∑ x ∈ range M, c (r + 1 + x) * B ^ x) by ring]
   rw [Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt (low_le c B hc r), zero_add,
-    Nat.add_mul_mod_self_left, mod_eq_of_lt (hc r)]
+    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hc r)]
 
 theorem rank_digit (r : ℕ) (hr : r < 75) : rankCount 37 6 r = totC / BB ^ r % BB := by
   have hdeg : P.natDegree < 75 := by
