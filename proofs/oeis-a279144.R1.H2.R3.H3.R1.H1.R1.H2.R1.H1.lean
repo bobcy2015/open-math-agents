@@ -429,8 +429,10 @@ lemma run_fst (fuel start : ℕ) (rs : Array ℕ) :
   | zero => rfl
   | succ fuel ih => simp [run, iterateFrom, ih]
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk0 : (run 16 0 B0).1 = B16 ∧ (run 16 0 B0).2 = [false, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk0_bits : (run 16 0 B0).2 = [false, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true] := chunk0.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk0 (i : ℕ) (hi : i < 16) :
@@ -447,8 +449,10 @@ lemma B16_eq_packedRows : B16 = packedRows 16 := by
   rw [run_fst, B0_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk16 : (run 16 16 B16).1 = B32 ∧ (run 16 16 B16).2 = [true, true, false, true, true, false, true, true, true, true, true, false, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk16_bits : (run 16 16 B16).2 = [true, true, false, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk16.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk16 (i : ℕ) (hi : i < 16) :
@@ -465,8 +469,10 @@ lemma B32_eq_packedRows : B32 = packedRows 32 := by
   rw [run_fst, B16_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk32 : (run 16 32 B32).1 = B48 ∧ (run 16 32 B32).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk32_bits : (run 16 32 B32).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk32.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk32 (i : ℕ) (hi : i < 16) :
@@ -483,8 +489,10 @@ lemma B48_eq_packedRows : B48 = packedRows 48 := by
   rw [run_fst, B32_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk48 : (run 16 48 B48).1 = B64 ∧ (run 16 48 B48).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk48_bits : (run 16 48 B48).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk48.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk48 (i : ℕ) (hi : i < 16) :
@@ -501,8 +509,10 @@ lemma B64_eq_packedRows : B64 = packedRows 64 := by
   rw [run_fst, B48_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk64 : (run 16 64 B64).1 = B80 ∧ (run 16 64 B64).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk64_bits : (run 16 64 B64).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk64.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk64 (i : ℕ) (hi : i < 16) :
@@ -519,8 +529,10 @@ lemma B80_eq_packedRows : B80 = packedRows 80 := by
   rw [run_fst, B64_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk80 : (run 16 80 B80).1 = B96 ∧ (run 16 80 B80).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk80_bits : (run 16 80 B80).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk80.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk80 (i : ℕ) (hi : i < 16) :
@@ -537,8 +549,10 @@ lemma B96_eq_packedRows : B96 = packedRows 96 := by
   rw [run_fst, B80_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk96 : (run 16 96 B96).1 = B112 ∧ (run 16 96 B96).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk96_bits : (run 16 96 B96).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk96.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk96 (i : ℕ) (hi : i < 16) :
@@ -555,8 +569,10 @@ lemma B112_eq_packedRows : B112 = packedRows 112 := by
   rw [run_fst, B96_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk112 : (run 16 112 B112).1 = B128 ∧ (run 16 112 B112).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk112_bits : (run 16 112 B112).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk112.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk112 (i : ℕ) (hi : i < 16) :
@@ -573,8 +589,10 @@ lemma B128_eq_packedRows : B128 = packedRows 128 := by
   rw [run_fst, B112_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk128 : (run 16 128 B128).1 = B144 ∧ (run 16 128 B128).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk128_bits : (run 16 128 B128).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk128.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk128 (i : ℕ) (hi : i < 16) :
@@ -591,8 +609,10 @@ lemma B144_eq_packedRows : B144 = packedRows 144 := by
   rw [run_fst, B128_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk144 : (run 16 144 B144).1 = B160 ∧ (run 16 144 B144).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk144_bits : (run 16 144 B144).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk144.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk144 (i : ℕ) (hi : i < 16) :
@@ -609,8 +629,10 @@ lemma B160_eq_packedRows : B160 = packedRows 160 := by
   rw [run_fst, B144_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk160 : (run 16 160 B160).1 = B176 ∧ (run 16 160 B160).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk160_bits : (run 16 160 B160).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk160.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk160 (i : ℕ) (hi : i < 16) :
@@ -627,8 +649,10 @@ lemma B176_eq_packedRows : B176 = packedRows 176 := by
   rw [run_fst, B160_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk176 : (run 16 176 B176).1 = B192 ∧ (run 16 176 B176).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk176_bits : (run 16 176 B176).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk176.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk176 (i : ℕ) (hi : i < 16) :
@@ -645,8 +669,10 @@ lemma B192_eq_packedRows : B192 = packedRows 192 := by
   rw [run_fst, B176_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk192 : (run 16 192 B192).1 = B208 ∧ (run 16 192 B192).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk192_bits : (run 16 192 B192).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk192.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk192 (i : ℕ) (hi : i < 16) :
@@ -663,8 +689,10 @@ lemma B208_eq_packedRows : B208 = packedRows 208 := by
   rw [run_fst, B192_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk208 : (run 16 208 B208).1 = B224 ∧ (run 16 208 B208).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk208_bits : (run 16 208 B208).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk208.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk208 (i : ℕ) (hi : i < 16) :
@@ -681,8 +709,10 @@ lemma B224_eq_packedRows : B224 = packedRows 224 := by
   rw [run_fst, B208_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk224 : (run 16 224 B224).1 = B240 ∧ (run 16 224 B224).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk224_bits : (run 16 224 B224).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk224.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk224 (i : ℕ) (hi : i < 16) :
@@ -699,8 +729,10 @@ lemma B240_eq_packedRows : B240 = packedRows 240 := by
   rw [run_fst, B224_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk240 : (run 16 240 B240).1 = B256 ∧ (run 16 240 B240).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk240_bits : (run 16 240 B240).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk240.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk240 (i : ℕ) (hi : i < 16) :
@@ -717,8 +749,10 @@ lemma B256_eq_packedRows : B256 = packedRows 256 := by
   rw [run_fst, B240_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk256 : (run 16 256 B256).1 = B272 ∧ (run 16 256 B256).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk256_bits : (run 16 256 B256).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk256.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk256 (i : ℕ) (hi : i < 16) :
@@ -735,8 +769,10 @@ lemma B272_eq_packedRows : B272 = packedRows 272 := by
   rw [run_fst, B256_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk272 : (run 16 272 B272).1 = B288 ∧ (run 16 272 B272).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk272_bits : (run 16 272 B272).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk272.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk272 (i : ℕ) (hi : i < 16) :
@@ -753,8 +789,10 @@ lemma B288_eq_packedRows : B288 = packedRows 288 := by
   rw [run_fst, B272_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk288 : (run 16 288 B288).1 = B304 ∧ (run 16 288 B288).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := by constructor <;> rfl
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk288_bits : (run 16 288 B288).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk288.2
 set_option maxRecDepth 100000 in
 lemma bit_chunk288 (i : ℕ) (hi : i < 16) :
@@ -771,6 +809,7 @@ lemma B304_eq_packedRows : B304 = packedRows 304 := by
   rw [run_fst, B288_eq_packedRows, iterateFrom_packedRows] at h
   exact h.symm
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 5000000 in
 lemma chunk304_bits : (run 15 304 B304).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true] := by rfl
 set_option maxRecDepth 100000 in
 lemma bit_chunk304 (i : ℕ) (hi : i < 15) :
