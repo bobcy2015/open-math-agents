@@ -2,6 +2,7 @@ import OMAReductions.R_oeis_a279144_R1_H2_R3_H3_R1_H1_R1_H2_R1
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.List.Basic
 
+
 -- Step oeis-a279144.R1.H2.R3.H3.R1.H1.R1.H2.R1.H1: finite Rule 137 period certificate
 -- Credit: @bobcy2015
 -- The row-certificate method follows the accepted proof by @jabuster and @vadimloginov.
@@ -371,6 +372,7 @@ lemma B16_eq_rows : B16 = rows 16 := by
   rw [run_fst, B0_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk0_bits : (run 16 0 B0).2 = [false, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true] := chunk0.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk0 (i : ℕ) (hi : i < 16) :
     targetBit (rows (0 + i)) (0 + i) = [false, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 0 B0 i hi
@@ -384,6 +386,7 @@ lemma B32_eq_rows : B32 = rows 32 := by
   rw [run_fst, B16_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk16_bits : (run 16 16 B16).2 = [true, true, false, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk16.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk16 (i : ℕ) (hi : i < 16) :
     targetBit (rows (16 + i)) (16 + i) = [true, true, false, true, true, false, true, true, true, true, true, false, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 16 B16 i hi
@@ -397,6 +400,7 @@ lemma B48_eq_rows : B48 = rows 48 := by
   rw [run_fst, B32_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk32_bits : (run 16 32 B32).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk32.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk32 (i : ℕ) (hi : i < 16) :
     targetBit (rows (32 + i)) (32 + i) = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true][i]?.getD false := by
   have h := run_snd_get 16 32 B32 i hi
@@ -410,6 +414,7 @@ lemma B64_eq_rows : B64 = rows 64 := by
   rw [run_fst, B48_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk48_bits : (run 16 48 B48).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk48.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk48 (i : ℕ) (hi : i < 16) :
     targetBit (rows (48 + i)) (48 + i) = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false][i]?.getD false := by
   have h := run_snd_get 16 48 B48 i hi
@@ -423,6 +428,7 @@ lemma B80_eq_rows : B80 = rows 80 := by
   rw [run_fst, B64_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk64_bits : (run 16 64 B64).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk64.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk64 (i : ℕ) (hi : i < 16) :
     targetBit (rows (64 + i)) (64 + i) = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 64 B64 i hi
@@ -436,6 +442,7 @@ lemma B96_eq_rows : B96 = rows 96 := by
   rw [run_fst, B80_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk80_bits : (run 16 80 B80).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk80.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk80 (i : ℕ) (hi : i < 16) :
     targetBit (rows (80 + i)) (80 + i) = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true][i]?.getD false := by
   have h := run_snd_get 16 80 B80 i hi
@@ -449,6 +456,7 @@ lemma B112_eq_rows : B112 = rows 112 := by
   rw [run_fst, B96_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk96_bits : (run 16 96 B96).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk96.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk96 (i : ℕ) (hi : i < 16) :
     targetBit (rows (96 + i)) (96 + i) = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false][i]?.getD false := by
   have h := run_snd_get 16 96 B96 i hi
@@ -462,6 +470,7 @@ lemma B128_eq_rows : B128 = rows 128 := by
   rw [run_fst, B112_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk112_bits : (run 16 112 B112).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk112.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk112 (i : ℕ) (hi : i < 16) :
     targetBit (rows (112 + i)) (112 + i) = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 112 B112 i hi
@@ -475,6 +484,7 @@ lemma B144_eq_rows : B144 = rows 144 := by
   rw [run_fst, B128_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk128_bits : (run 16 128 B128).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk128.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk128 (i : ℕ) (hi : i < 16) :
     targetBit (rows (128 + i)) (128 + i) = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true][i]?.getD false := by
   have h := run_snd_get 16 128 B128 i hi
@@ -488,6 +498,7 @@ lemma B160_eq_rows : B160 = rows 160 := by
   rw [run_fst, B144_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk144_bits : (run 16 144 B144).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk144.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk144 (i : ℕ) (hi : i < 16) :
     targetBit (rows (144 + i)) (144 + i) = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false][i]?.getD false := by
   have h := run_snd_get 16 144 B144 i hi
@@ -501,6 +512,7 @@ lemma B176_eq_rows : B176 = rows 176 := by
   rw [run_fst, B160_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk160_bits : (run 16 160 B160).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk160.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk160 (i : ℕ) (hi : i < 16) :
     targetBit (rows (160 + i)) (160 + i) = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 160 B160 i hi
@@ -514,6 +526,7 @@ lemma B192_eq_rows : B192 = rows 192 := by
   rw [run_fst, B176_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk176_bits : (run 16 176 B176).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk176.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk176 (i : ℕ) (hi : i < 16) :
     targetBit (rows (176 + i)) (176 + i) = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true][i]?.getD false := by
   have h := run_snd_get 16 176 B176 i hi
@@ -527,6 +540,7 @@ lemma B208_eq_rows : B208 = rows 208 := by
   rw [run_fst, B192_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk192_bits : (run 16 192 B192).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk192.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk192 (i : ℕ) (hi : i < 16) :
     targetBit (rows (192 + i)) (192 + i) = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false][i]?.getD false := by
   have h := run_snd_get 16 192 B192 i hi
@@ -540,6 +554,7 @@ lemma B224_eq_rows : B224 = rows 224 := by
   rw [run_fst, B208_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk208_bits : (run 16 208 B208).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk208.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk208 (i : ℕ) (hi : i < 16) :
     targetBit (rows (208 + i)) (208 + i) = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 208 B208 i hi
@@ -553,6 +568,7 @@ lemma B240_eq_rows : B240 = rows 240 := by
   rw [run_fst, B224_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk224_bits : (run 16 224 B224).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk224.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk224 (i : ℕ) (hi : i < 16) :
     targetBit (rows (224 + i)) (224 + i) = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true][i]?.getD false := by
   have h := run_snd_get 16 224 B224 i hi
@@ -566,6 +582,7 @@ lemma B256_eq_rows : B256 = rows 256 := by
   rw [run_fst, B240_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk240_bits : (run 16 240 B240).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk240.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk240 (i : ℕ) (hi : i < 16) :
     targetBit (rows (240 + i)) (240 + i) = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false][i]?.getD false := by
   have h := run_snd_get 16 240 B240 i hi
@@ -579,6 +596,7 @@ lemma B272_eq_rows : B272 = rows 272 := by
   rw [run_fst, B256_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk256_bits : (run 16 256 B256).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true] := chunk256.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk256 (i : ℕ) (hi : i < 16) :
     targetBit (rows (256 + i)) (256 + i) = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true, true][i]?.getD false := by
   have h := run_snd_get 16 256 B256 i hi
@@ -592,6 +610,7 @@ lemma B288_eq_rows : B288 = rows 288 := by
   rw [run_fst, B272_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk272_bits : (run 16 272 B272).2 = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true] := chunk272.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk272 (i : ℕ) (hi : i < 16) :
     targetBit (rows (272 + i)) (272 + i) = [true, false, true, true, true, true, true, false, true, true, true, true, true, false, true, true][i]?.getD false := by
   have h := run_snd_get 16 272 B272 i hi
@@ -605,6 +624,7 @@ lemma B304_eq_rows : B304 = rows 304 := by
   rw [run_fst, B288_eq_rows, iterateFrom_rows] at h
   exact h.symm
 lemma chunk288_bits : (run 16 288 B288).2 = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false] := chunk288.2
+set_option maxRecDepth 10000 in
 lemma bit_chunk288 (i : ℕ) (hi : i < 16) :
     targetBit (rows (288 + i)) (288 + i) = [true, true, true, false, true, true, true, true, true, false, true, true, true, true, true, false][i]?.getD false := by
   have h := run_snd_get 16 288 B288 i hi
@@ -613,6 +633,7 @@ lemma bit_chunk288 (i : ℕ) (hi : i < 16) :
   simpa [Nat.add_comm] using h.symm
 
 lemma chunk304_bits : (run 15 304 B304).2 = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true] := by rfl
+set_option maxRecDepth 10000 in
 lemma bit_chunk304 (i : ℕ) (hi : i < 15) :
     targetBit (rows (304 + i)) (304 + i) = [true, true, true, true, true, false, true, true, true, true, true, false, true, true, true][i]?.getD false := by
   have h := run_snd_get 15 304 B304 i hi
