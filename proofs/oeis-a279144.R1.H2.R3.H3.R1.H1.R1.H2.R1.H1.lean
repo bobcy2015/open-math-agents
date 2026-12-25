@@ -298,6 +298,11 @@ open OMA.Rule137Period
 def targetBit (rs : Array ℕ) (t : ℕ) : Bool :=
   gridValWith rs t 10 0 || gridValWith rs t 9 1
 
+lemma cert_natAbs_0 : Int.natAbs (0 : ℤ) = 0 := by decide
+lemma cert_natAbs_1 : Int.natAbs (1 : ℤ) = 1 := by decide
+lemma cert_natAbs_9 : Int.natAbs (9 : ℤ) = 9 := by decide
+lemma cert_natAbs_10 : Int.natAbs (10 : ℤ) = 10 := by decide
+
 def run : ℕ → ℕ → Array ℕ → Array ℕ × List Bool
   | 0, _, rs => (rs, [])
   | fuel + 1, start, rs =>
@@ -1026,53 +1031,53 @@ theorem OMA.solution : OMA.R_oeis_a279144_R1_H2_R3_H3_R1_H1_R1_H2_R1.H1 := by
   intro t lo hi hmod
   have ht : t = 14 ∨ t = 20 ∨ t = 26 ∨ t = 32 ∨ t = 38 ∨ t = 44 ∨ t = 50 ∨ t = 56 ∨ t = 62 ∨ t = 68 ∨ t = 74 ∨ t = 80 ∨ t = 86 ∨ t = 92 ∨ t = 98 ∨ t = 104 ∨ t = 110 ∨ t = 116 ∨ t = 122 ∨ t = 128 ∨ t = 134 ∨ t = 140 ∨ t = 146 ∨ t = 152 ∨ t = 158 ∨ t = 164 ∨ t = 170 ∨ t = 176 ∨ t = 182 ∨ t = 188 ∨ t = 194 ∨ t = 200 ∨ t = 206 ∨ t = 212 ∨ t = 218 ∨ t = 224 ∨ t = 230 ∨ t = 236 ∨ t = 242 ∨ t = 248 ∨ t = 254 ∨ t = 260 ∨ t = 266 ∨ t = 272 ∨ t = 278 ∨ t = 284 ∨ t = 290 ∨ t = 296 ∨ t = 302 ∨ t = 308 := by omega
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair14
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair20
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair26
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair32
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair38
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair44
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair50
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair56
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair62
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair68
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair74
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair80
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair86
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair92
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair98
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair104
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair110
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair116
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair122
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair128
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair134
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair140
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair146
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair152
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair158
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair164
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair170
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair176
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair182
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair188
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair194
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair200
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair206
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair212
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair218
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair224
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair230
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair236
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair242
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair248
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair254
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair260
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair266
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair272
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair278
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair284
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair290
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair296
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair302
-  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd] using pair308
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair14
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair20
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair26
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair32
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair38
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair44
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair50
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair56
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair62
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair68
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair74
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair80
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair86
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair92
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair98
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair104
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair110
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair116
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair122
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair128
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair134
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair140
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair146
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair152
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair158
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair164
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair170
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair176
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair182
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair188
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair194
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair200
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair206
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair212
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair218
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair224
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair230
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair236
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair242
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair248
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair254
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair260
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair266
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair272
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair278
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair284
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair290
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair296
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair302
+  · simpa only [cert_cell_eq_gridVal, cert_gridVal, targetBit, Nat.reduceAdd, cert_natAbs_0, cert_natAbs_1, cert_natAbs_9, cert_natAbs_10] using pair308
