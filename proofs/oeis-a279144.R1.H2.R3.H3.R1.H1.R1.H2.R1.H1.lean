@@ -111,14 +111,14 @@ def stepRow (rs : Array ℕ) (t j : ℕ) : ℕ :=
   (center &&& parity) ||| ((mask ^^^ any) &&& (mask ^^^ center))
 
 def stepRows (rs : Array ℕ) (t : ℕ) : Array ℕ :=
-  ((List.range (t + 2)).map (stepRow rs t)).toArray
+  Array.ofFn fun j : Fin (t + 2) => stepRow rs t j.val
 
 def rows : ℕ → Array ℕ
   | 0 => #[1]
   | t + 1 => stepRows (rows t) t
 
 def packRows (rs : Array ℕ) (t : ℕ) : Array ℕ :=
-  ((List.range (t + 1)).map (fun j => rowBits rs t j (t + 3))).toArray
+  Array.ofFn fun j : Fin (t + 1) => rowBits rs t j.val (t + 3)
 
 def packedRows : ℕ → Array ℕ
   | 0 => #[1]
@@ -246,11 +246,11 @@ lemma testBit_stepRow (rs : Array ℕ) (t j i : ℕ) (hi : i ≤ t + 1) (hj : j 
 
 lemma stepRows_get (rs : Array ℕ) (t j : ℕ) (hj : j < t + 2) :
     (stepRows rs t)[j]? = some (stepRow rs t j) := by
-  simp [stepRows, List.getElem?_map, List.getElem?_range, hj]
+  simp [stepRows, hj]
 
 lemma packRows_get (rs : Array ℕ) (t j : ℕ) (hj : j < t + 1) :
     (packRows rs t)[j]? = some (rowBits rs t j (t + 3)) := by
-  simp [packRows, List.getElem?_map, List.getElem?_range, hj]
+  simp [packRows, hj]
 
 lemma gridValWith_packRows (rs : Array ℕ) (t i j : ℕ) :
     gridValWith (packRows rs t) t i j = gridValWith rs t i j := by
